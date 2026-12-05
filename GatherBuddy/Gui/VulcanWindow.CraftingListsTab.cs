@@ -277,7 +277,7 @@ public partial class VulcanWindow
         {
             PrepareCreateListPopup(folderPath);
             _openCreateListPopup = true;
-            GatherBuddy.Log.Debug($"[VulcanWindow] Queued Create List popup for folder '{folderPath}'"##folder_new_list"");
+            GatherBuddy.Log.Debug($"[VulcanWindow] 폴더 '{folderPath}'의 목록 만들기 팝업을 대기열에 추가했습니다"##folder_new_list"");
         }
 
         if (M3Menu.Item("##folder_new_subfolder", "하위 폴더 만들기", FontAwesomeIcon.FolderPlus))
