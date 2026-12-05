@@ -309,7 +309,7 @@ public static class VendorInteractionHelper
         if (selectionState.NextStepIndex >= selectionState.MenuIndices.Count)
         {
             ResetShopSelectionState(npcId, shopType, shopId);
-            error = $"{DescribeMenuShopType(shopType)} menu path for vendor {npcId} and shop {shopId} was exhausted before the shop opened.";
+            error = $"상점이 열리기 전에 상인 {npcId}, 상점 {shopId}의 {DescribeMenuShopType(shopType)} 메뉴 경로 탐색이 끝났습니다.";
             return false;
         }
 
@@ -320,7 +320,7 @@ public static class VendorInteractionHelper
             if (menuIndex >= iconMenu->PopupMenu.PopupMenu.EntryCount)
             {
                 ResetShopSelectionState(npcId, shopType, shopId);
-                error = $"{DescribeMenuShopType(shopType)} menu option {menuIndex} is not currently available in SelectIconString for vendor {npcId} and shop {shopId}.";
+                error = $"상인 {npcId}, 상점 {shopId}의 {DescribeMenuShopType(shopType)} 메뉴 옵션 {menuIndex}을(를) SelectIconString에서 현재 선택할 수 없습니다.";
                 return false;
             }
 
@@ -335,7 +335,7 @@ public static class VendorInteractionHelper
             if (menuIndex >= master.EntryCount)
             {
                 ResetShopSelectionState(npcId, shopType, shopId);
-                error = $"{DescribeMenuShopType(shopType)} option {menuIndex} is not currently available in SelectString for vendor {npcId} and shop {shopId}.";
+                error = $"상인 {npcId}, 상점 {shopId}의 {DescribeMenuShopType(shopType)} 옵션 {menuIndex}을(를) SelectString에서 현재 선택할 수 없습니다.";
                 return false;
             }
 
@@ -380,7 +380,7 @@ public static class VendorInteractionHelper
         error = null;
         if (pageIndex < 0)
         {
-            error = $"Invalid InclusionShop page index {pageIndex}.";
+            error = $"InclusionShop 페이지 인덱스가 잘못되었습니다: {pageIndex}";
             return false;
         }
 
@@ -423,7 +423,7 @@ public static class VendorInteractionHelper
         error = null;
         if (subPageIndex <= 0)
         {
-            error = $"Invalid InclusionShop subpage index {subPageIndex}.";
+            error = $"InclusionShop 하위 페이지 인덱스가 잘못되었습니다: {subPageIndex}";
             return false;
         }
 
@@ -467,7 +467,7 @@ public static class VendorInteractionHelper
         error = null;
         if (itemIndex < 0)
         {
-            error = $"Invalid InclusionShop item index {itemIndex}.";
+            error = $"InclusionShop 아이템 인덱스가 잘못되었습니다: {itemIndex}";
             return false;
         }
 
@@ -502,7 +502,7 @@ public static class VendorInteractionHelper
         error = null;
         if (itemIndex < 0)
         {
-            error = $"Invalid SpecialShop item index {itemIndex}.";
+            error = $"SpecialShop 아이템 인덱스가 잘못되었습니다: {itemIndex}";
             return false;
         }
 
@@ -518,7 +518,7 @@ public static class VendorInteractionHelper
             var liveItemIndex = FindShopExchangeCurrencyItemIndex(currencyShop, requestedItemId);
             if (liveItemIndex < 0)
             {
-                error = $"Could not find requested item {requestedItemId} in live ShopExchangeCurrency rows.";
+                error = $"현재 ShopExchangeCurrency 목록에서 요청한 아이템 {requestedItemId}을(를) 찾을 수 없습니다.";
                 return false;
             }
 
@@ -561,13 +561,13 @@ public static class VendorInteractionHelper
         var targetItem = reader.Items.FirstOrDefault(item => item.ItemId == requestedItemId);
         if (targetItem == null)
         {
-            error = $"Could not find requested item {requestedItemId} in live GrandCompanyExchange rows.";
+            error = $"현재 GrandCompanyExchange 목록에서 요청한 아이템 {requestedItemId}을(를) 찾을 수 없습니다.";
             return false;
         }
 
         if (currentGrandCompanyRank < targetItem.RequiredRank)
         {
-            error = $"The current Grand Company rank is too low to buy {targetItem.Name}.";
+            error = $"현재 총사령부 계급으로는 {targetItem.Name}을(를) 구매할 수 없습니다.";
             return false;
         }
 
@@ -594,7 +594,7 @@ public static class VendorInteractionHelper
         error = null;
         if (quantity == 0)
         {
-            error = "Grand Company exchange quantity must be greater than zero.";
+            error = "총사령부 교환 수량은 0보다 커야 합니다.";
             return false;
         }
 
@@ -605,14 +605,14 @@ public static class VendorInteractionHelper
 
         if (addon->UldManager.NodeListCount <= 8 || addon->UldManager.NodeList[8] == null)
         {
-            error = "Could not find the quantity input in ShopExchangeCurrencyDialog.";
+            error = "ShopExchangeCurrencyDialog에서 수량 입력란을 찾을 수 없습니다.";
             return false;
         }
 
         var numericInput = addon->UldManager.NodeList[8]->GetAsAtkComponentNumericInput();
         if (numericInput == null)
         {
-            error = "ShopExchangeCurrencyDialog quantity input is unavailable.";
+            error = "ShopExchangeCurrencyDialog의 수량 입력란을 사용할 수 없습니다.";
             return false;
         }
 
@@ -723,7 +723,7 @@ public static class VendorInteractionHelper
 
         if (!TryBuildShopMenuSelectionPath(npcId, shopType, shopId, out var menuIndices))
         {
-            error = $"Could not determine the {DescribeMenuShopType(shopType)} menu path for vendor {npcId} and shop {shopId}.";
+            error = $"상인 {npcId}, 상점 {shopId}의 {DescribeMenuShopType(shopType)} 메뉴 경로를 확인할 수 없습니다.";
             selectionState = null!;
             return false;
         }
@@ -1144,7 +1144,7 @@ public static class VendorInteractionHelper
 
         if (!TryClickGrandCompanyTab(addon, button))
         {
-            error = $"GrandCompanyExchange {tabType} tab {tabIndex + 1} is not currently clickable.";
+            error = $"GrandCompanyExchange의 {tabType} 탭 {tabIndex + 1}을(를) 현재 클릭할 수 없습니다.";
             return false;
         }
         return true;
@@ -1158,7 +1158,7 @@ public static class VendorInteractionHelper
         error = null;
         if (tabIndex < 0)
         {
-            error = $"Invalid GrandCompanyExchange {tabType} tab index {tabIndex}.";
+            error = $"GrandCompanyExchange의 {tabType} 탭 인덱스가 잘못되었습니다: {tabIndex}";
             return false;
         }
 
@@ -1170,7 +1170,7 @@ public static class VendorInteractionHelper
         var tabNode = addon->GetNodeById(baseNodeId + (uint)tabIndex);
         if (tabNode == null || !tabNode->IsVisible())
         {
-            error = $"Could not find GrandCompanyExchange {tabType} tab {tabIndex + 1}.";
+            error = $"GrandCompanyExchange의 {tabType} 탭 {tabIndex + 1}을(를) 찾을 수 없습니다.";
             return false;
         }
 
@@ -1180,7 +1180,7 @@ public static class VendorInteractionHelper
             return true;
         }
 
-        error = $"Could not find GrandCompanyExchange {tabType} tab {tabIndex + 1}.";
+        error = $"GrandCompanyExchange의 {tabType} 탭 {tabIndex + 1}을(를) 찾을 수 없습니다.";
         return false;
     }
 
@@ -1354,7 +1354,7 @@ public static class VendorInteractionHelper
             return true;
         }
 
-        error = $"Could not find requested item {requestedItemId} in the currently visible InclusionShop rows.";
+        error = $"현재 표시 중인 InclusionShop 목록에서 요청한 아이템 {requestedItemId}을(를) 찾을 수 없습니다.";
         GatherBuddy.Log.Debug($"[VendorInteractionHelper] {error} Visible rows: {DescribeVisibleInclusionShopItems(addon)}");
         return false;
     }
