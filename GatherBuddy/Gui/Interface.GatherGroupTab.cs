@@ -224,7 +224,7 @@ public partial class Interface
         ImGui.AlignTextToFramePadding();
         using (M3Text.Push(M3TextStyle.Muted))
         {
-            ImGui.TextUnformatted("from");
+            ImGui.TextUnformatted("부터");
         }
 
         ImGui.SameLine();
@@ -232,7 +232,7 @@ public partial class Interface
         ImGui.SameLine();
         using (M3Text.Push(M3TextStyle.Muted))
         {
-            ImGui.TextUnformatted("to");
+            ImGui.TextUnformatted("까지");
         }
 
         ImGui.SameLine();
