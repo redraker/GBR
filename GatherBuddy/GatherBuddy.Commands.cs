@@ -36,53 +36,53 @@ public partial class GatherBuddy
     {
         _commands["/gatherbuddy"] = new CommandInfo(OnGatherBuddy)
         {
-            HelpMessage = "Use to open the GatherBuddy interface.",
+            HelpMessage = "GatherBuddy 인터페이스를 엽니다.",
             ShowInHelp = false,
         };
 
         _commands["/gbr"] = new CommandInfo(OnGatherBuddy)
         {
-            HelpMessage = "Use to open the GatherBuddy interface.",
+            HelpMessage = "GatherBuddy 인터페이스를 엽니다.",
             ShowInHelp = true,
         };
 
         _commands["/gather"] = new CommandInfo(OnGather)
         {
-            HelpMessage = "Mark the nearest node containing the item supplied, teleport to the nearest aetheryte, equip appropriate gear.\n"
-              + "You can use 'alarm' to gather the last triggered alarm or 'next' to gather the same item as before, but in the next-best location.",
+            HelpMessage = "입력한 아이템이 있는 가장 가까운 채집 지점을 지도에 표시하고, 가장 가까운 에테라이트로 순간이동한 뒤 적절한 장비를 착용합니다.\n"
+              + "'alarm'을 사용하면 마지막으로 발동한 알림의 아이템을 채집하고, 'next'를 사용하면 이전과 같은 아이템을 다음으로 적합한 장소에서 채집합니다.",
             ShowInHelp = true,
         };
 
         _commands["/gatherbtn"] = new CommandInfo(OnGatherBtn)
         {
             HelpMessage =
-                "Mark the nearest botanist node containing the item supplied, teleport to the nearest aetheryte, equip appropriate gear.",
+                "입력한 아이템이 있는 가장 가까운 원예가 채집 지점을 지도에 표시하고, 가장 가까운 에테라이트로 순간이동한 뒤 적절한 장비를 착용합니다.",
             ShowInHelp = true,
         };
 
         _commands["/gathermin"] = new CommandInfo(OnGatherMin)
         {
             HelpMessage =
-                "Mark the nearest miner node containing the item supplied, teleport to the nearest aetheryte, equip appropriate gear.",
+                "입력한 아이템이 있는 가장 가까운 광부 채집 지점을 지도에 표시하고, 가장 가까운 에테라이트로 순간이동한 뒤 적절한 장비를 착용합니다.",
             ShowInHelp = true,
         };
 
         _commands["/gatherfish"] = new CommandInfo(OnGatherFish)
         {
             HelpMessage =
-                "Mark the nearest fishing spot containing the fish supplied, teleport to the nearest aetheryte and equip fishing gear.",
+                "입력한 물고기가 있는 가장 가까운 낚시터를 지도에 표시하고, 가장 가까운 에테라이트로 순간이동한 뒤 낚시 장비를 착용합니다.",
             ShowInHelp = true,
         };
 
         _commands["/gathergroup"] = new CommandInfo(OnGatherGroup)
         {
-            HelpMessage = "Teleport to the node of a group corresponding to current time. Use /gathergroup for more details.",
+            HelpMessage = "현재 시각에 해당하는 채집 그룹의 채집 지점으로 순간이동합니다. 자세한 내용은 /gathergroup를 사용하세요.",
             ShowInHelp = true,
         };
 
         _commands["/gbc"] = new CommandInfo(OnGatherBuddyShort)
         {
-            HelpMessage = "Some quick toggles for config options. Use without argument for help.",
+            HelpMessage = "설정 옵션을 빠르게 전환합니다. 인수 없이 실행하면 도움말을 표시합니다.",
             ShowInHelp = true,
         };
 
@@ -93,31 +93,31 @@ public partial class GatherBuddy
 
         _commands["/vulcan"] = new CommandInfo(OnVulcan)
         {
-            HelpMessage = "Open the Vulcan crafting interface. Use with a list ID/name to jump to that list, or 'craft <recipeId|name> [qty]' to start the full gather+craft pipeline immediately.",
+            HelpMessage = "Vulcan 제작 인터페이스를 엽니다. 목록 ID 또는 이름을 지정하면 해당 목록으로 이동하며, 'craft <recipeId|name> [qty]'를 사용하면 채집부터 제작까지 즉시 시작합니다.",
             ShowInHelp = true,
         };
 
         _commands["/vvendor"] = new CommandInfo(OnVendor)
         {
-            HelpMessage = "Open the Vulcan Vendors tab. Use 'buylist' to open the Vendor Buy List window.",
+            HelpMessage = "Vulcan의 상인 탭을 엽니다. 'buylist'를 사용하면 상인 구매 목록 창을 엽니다.",
             ShowInHelp = true,
         };
 
         _commands["/vbuylist"] = new CommandInfo(OnVendorBuyList)
         {
-            HelpMessage = "Open the Vulcan Vendor Buy List window.",
+            HelpMessage = "Vulcan 상인 구매 목록 창을 엽니다.",
             ShowInHelp = true,
         };
 
         _commands["/vulcanmb"] = new CommandInfo(OnVulcanMarketboard)
         {
-            HelpMessage = "Open the Vulcan Marketboard tab.",
+            HelpMessage = "Vulcan 장터 탭을 엽니다.",
             ShowInHelp = true,
         };
 
         _commands["/vcollect"] = new CommandInfo(OnCollectablesWindow)
         {
-            HelpMessage = "Open the Collectables turn-in and purchase window.",
+            HelpMessage = "소장품 납품 및 구매 창을 엽니다.",
             ShowInHelp = true,
         };
 
@@ -285,14 +285,14 @@ public partial class GatherBuddy
                 CollectableManager.Stop();
                 return;
             default:
-                var shortHelpString = new SeStringBuilder().AddText("Use ").AddColoredText(command, Config.SeColorCommands)
-                    .AddText(" with one of the following arguments:\n")
-                    .AddColoredText("        window", Config.SeColorArguments).AddText(" - Toggle the Gather Window on or off.\n")
-                    .AddColoredText("        alarm", Config.SeColorArguments).AddText(" - Toggle Alarms on or off.\n")
-                    .AddColoredText("        spear", Config.SeColorArguments).AddText(" - Toggle the Spearfishing Helper on or off.\n")
-                    .AddColoredText("        fish", Config.SeColorArguments).AddText(" - Toggle the Fish Timer window on or off.\n")
-                    .AddColoredText("        edit", Config.SeColorArguments).AddText(" - Toggle edit mode for the fish timer.\n")
-                    .AddColoredText("        unlock", Config.SeColorArguments).AddText(" - Unlock the main window position and size.")
+                var shortHelpString = new SeStringBuilder().AddText("사용법: ").AddColoredText(command, Config.SeColorCommands)
+                    .AddText(" 다음 인수 중 하나를 지정하세요:\n")
+                    .AddColoredText("        window", Config.SeColorArguments).AddText(" - 채집 창을 켜거나 끕니다.\n")
+                    .AddColoredText("        alarm", Config.SeColorArguments).AddText(" - 알림을 켜거나 끕니다.\n")
+                    .AddColoredText("        spear", Config.SeColorArguments).AddText(" - 작살 채집 도우미를 켜거나 끕니다.\n")
+                    .AddColoredText("        fish", Config.SeColorArguments).AddText(" - 낚시 타이머 창을 켜거나 끕니다.\n")
+                    .AddColoredText("        edit", Config.SeColorArguments).AddText(" - 낚시 타이머 편집 모드를 전환합니다.\n")
+                    .AddColoredText("        unlock", Config.SeColorArguments).AddText(" - 메인 창의 위치 및 크기 잠금을 해제합니다.")
                     .BuiltString;
                 Communicator.Print(shortHelpString);
                 return;
@@ -344,7 +344,7 @@ public partial class GatherBuddy
     {
         if (parts.Length < 2)
         {
-            Communicator.Print("/vulcan craft <recipeId | itemName> [quantity]");
+            Communicator.Print("/vulcan craft <recipeId | itemName> [수량]");
             return;
         }
 
@@ -368,7 +368,7 @@ public partial class GatherBuddy
             recipe = RecipeManager.GetRecipe(recipeId);
             if (recipe == null)
             {
-                Communicator.Print($"No recipe found with ID {recipeId}.");
+                Communicator.Print($"ID가 {recipeId}인 레시피를 찾을 수 없습니다.");
                 return;
             }
         }
@@ -377,13 +377,13 @@ public partial class GatherBuddy
             var matches = RecipeManager.FindByItemName(recipeArg);
             if (matches.Count == 0)
             {
-                Communicator.Print($"No recipe found matching '{recipeArg}'.");
+                Communicator.Print($"'{recipeArg}'와 일치하는 레시피를 찾을 수 없습니다.");
                 return;
             }
 
             if (matches.Count > 1)
             {
-                Communicator.Print($"Multiple recipes match '{recipeArg}'. Use the recipe ID:");
+                Communicator.Print($"'{recipeArg}'와 일치하는 레시피가 여러 개입니다. 레시피 ID를 사용하세요:");
                 var classJobSheet = Dalamud.GameData.GetExcelSheet<Lumina.Excel.Sheets.ClassJob>();
                 foreach (var m in matches)
                 {
@@ -400,12 +400,12 @@ public partial class GatherBuddy
         var tempList = new CraftingListDefinition
         {
             ID = -1,
-            Name = $"Command: {itemName} x{quantity}",
+            Name = $"명령: {itemName} x{quantity}",
         };
         tempList.Recipes.Add(new CraftingListItem(recipe.Value.RowId, quantity));
 
         GatherBuddy.Log.Information($"[Commands] /vulcan craft: {itemName} x{quantity} (recipe {recipe.Value.RowId})");
-        Communicator.Print($"Starting: {itemName} x{quantity}");
+        Communicator.Print($"시작: {itemName} x{quantity}");
         Gui.VulcanWindow.StartCraftingList(tempList);
     }
 
@@ -421,8 +421,8 @@ public partial class GatherBuddy
             case "findrecipe":
                 if (parts.Length < 2)
                 {
-                    Communicator.Print("Usage: /gatherdebug findrecipe <itemName>\n" +
-                        "Example: /gatherdebug findrecipe Rarefied Sykon");
+                    Communicator.Print("사용법: /gatherdebug findrecipe <아이템 이름>\n" +
+                        "예시: /gatherdebug findrecipe Rarefied Sykon");
                     return;
                 }
 
@@ -430,7 +430,7 @@ public partial class GatherBuddy
                 var recipeSheet = Dalamud.GameData.GetExcelSheet<Lumina.Excel.Sheets.Recipe>();
                 if (recipeSheet == null)
                 {
-                    Communicator.Print("Failed to load recipe sheet");
+                    Communicator.Print("레시피 데이터를 불러오지 못했습니다.");
                     return;
                 }
 
@@ -451,15 +451,15 @@ public partial class GatherBuddy
 
                 if (matches.Count == 0)
                 {
-                    Communicator.Print($"No recipes found matching '{searchName}'");
+                    Communicator.Print($"'{searchName}'와 일치하는 레시피가 없습니다.");
                 }
                 else
                 {
-                    Communicator.Print($"Found {matches.Count} recipe(s) matching '{searchName}':");
+                    Communicator.Print($"'{searchName}'와 일치하는 레시피 {matches.Count}개를 찾았습니다:");
                     foreach (var recipe in matches)
                     {
                         var itemName = recipe.ItemResult.Value.Name.ExtractText();
-                        Communicator.Print($"  {itemName} - Recipe ID: {recipe.RowId}");
+                        Communicator.Print($"  {itemName} - 레시피 ID: {recipe.RowId}");
                     }
                 }
                 return;
@@ -467,7 +467,7 @@ public partial class GatherBuddy
             case "recipenote":
                 if (parts.Length < 3)
                 {
-                    Communicator.Print("Usage: /gatherdebug recipenote <ingredientIndex> <clickCount> [hq] [open|recipeId]\n" +
+                    Communicator.Print("사용법: /gatherdebug recipenote <재료 인덱스> <클릭 횟수> [hq] [open|레시피 ID]\n" +
                         "Example: /gatherdebug recipenote 0 5 hq       (click ingredient 0, 5 times HQ)\n" +
                         "Example: /gatherdebug recipenote 0 5 hq open  (open Recipe Note, then click)\n" +
                         "Example: /gatherdebug recipenote 0 5 hq 30503 (open recipe 30503, then click)");
@@ -476,13 +476,13 @@ public partial class GatherBuddy
 
                 if (!uint.TryParse(parts[1], out var index))
                 {
-                    Communicator.Print($"Invalid ingredient index: {parts[1]}");
+                    Communicator.Print($"잘못된 재료 인덱스: {parts[1]}");
                     return;
                 }
 
                 if (!int.TryParse(parts[2], out var count))
                 {
-                    Communicator.Print($"Invalid click count: {parts[2]}");
+                    Communicator.Print($"잘못된 클릭 횟수: {parts[2]}");
                     return;
                 }
 
@@ -505,11 +505,11 @@ public partial class GatherBuddy
                 return;
 
             case "wary":
-                Dalamud.ToastGui.ShowQuest("The fish have become wary of your presence. It might be time to shift your position...");
+                Dalamud.ToastGui.ShowQuest("물고기들이 주변의 기척을 눈치챈 것 같습니다. 장소를 옮길 때가 된 것 같습니다...");
                 Communicator.Print("Debug: Triggered 'wary' quest toast [EN] (ID 5517)");
                 break;
             case "amiss":
-                Dalamud.ToastGui.ShowQuest("The fish sense something amiss. Perhaps it is time to try another location.");
+                Dalamud.ToastGui.ShowQuest("물고기들이 뭔가 이상하다고 느끼는 것 같습니다. 다른 장소로 이동하는 편이 좋겠습니다.");
                 Communicator.Print("Debug: Triggered 'amiss' quest toast [EN] (ID 3516)");
                 break;
             case "wary-de":
