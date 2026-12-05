@@ -400,7 +400,23 @@ public partial class FishTimerWindow
                         using var tooltip = ImRaii.Tooltip();
                         window._style.Push(ImGuiStyleVar.ItemSpacing, window._originalSpacing);
 
-                        ImGui.TextUnformatted($"이 물고기는 {_fish.OceanSpecies.ToString().ToLower()}종입니다.");
+                        var speciesName = _fish.OceanSpecies switch
+                        {
+                            OceanSpecies.Octopus => "문어",
+                            OceanSpecies.Shark => "상어",
+                            OceanSpecies.Jellyfish => "해파리",
+                            OceanSpecies.Seadragon => "해룡",
+                            OceanSpecies.Fugu => "복어",
+                            OceanSpecies.Crab => "게",
+                            OceanSpecies.Manta => "쥐가오리",
+                            OceanSpecies.Shellfish => "조개",
+                            OceanSpecies.Squid => "오징어",
+                            OceanSpecies.Shrimp => "새우",
+                            OceanSpecies.Prehistoric => "선사시대 생물",
+                            OceanSpecies.Mantis => "갯가재",
+                            _ => "알 수 없는",
+                        };
+                        ImGui.TextUnformatted($"이 물고기는 {speciesName} 계열입니다.");
 
                         window._style.Pop();
                     }
