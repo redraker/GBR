@@ -89,7 +89,7 @@ public partial class FishTimerWindow : Window, IDisposable
         DrawCenteredText(_windowSize.X, "물고기");
         ImGui.SetCursorPosY((_windowSize.Y - 4 * ImGui.GetTextLineHeightWithSpacing()) / 2);
         DrawCenteredText(_windowSize.X, "타이머");
-        DrawCenteredText(_windowSize.X, "\nDisable \"Edit Fish Timer\"");
+        DrawCenteredText(_windowSize.X, "\n\"낚시 타이머 편집\"을 비활성화");
         DrawCenteredText(_windowSize.X, " /gatherbuddy -> 설정에서");
         DrawCenteredText(_windowSize.X, "-> 인터페이스 -> 낚시 타이머 창");
         DrawCenteredText(_windowSize.X, "실제 기능을 활성화하고");
