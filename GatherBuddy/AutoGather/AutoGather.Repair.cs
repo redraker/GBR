@@ -84,7 +84,7 @@ public unsafe partial class AutoGather
         if (!GatherBuddy.Config.AutoGatherConfig.DoRepair)
         {
             Communicator.PrintError("장비 내구도가 거의 바닥났습니다. 자동 채집을 활성화하기 전에 수리하세요.");
-            AbortAutoGather("Repairs needed.");
+            AbortAutoGather("장비 수리가 필요합니다.");
             return true;
         }
 
@@ -165,7 +165,7 @@ public unsafe partial class AutoGather
         if (!GatherBuddy.Config.AutoGatherConfig.DoRepair)
         {
             Communicator.PrintError("장비 내구도가 거의 바닥났습니다. 자동 채집을 활성화하기 전에 수리하세요.");
-            AbortAutoGather("Repairs needed.");
+            AbortAutoGather("장비 수리가 필요합니다.");
             return true;
         }
 
