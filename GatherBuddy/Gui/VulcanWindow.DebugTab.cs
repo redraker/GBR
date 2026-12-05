@@ -167,15 +167,15 @@ public partial class VulcanWindow
     }
     private static string GetDebugJobName(uint jobId) => jobId switch
     {
-        8 => "Carpenter (CRP)",
-        9 => "Blacksmith (BSM)",
-        10 => "Armorer (ARM)",
-        11 => "Goldsmith (GSM)",
-        12 => "Leatherworker (LTW)",
-        13 => "Weaver (WVR)",
-        14 => "Alchemist (ALC)",
-        15 => "Culinarian (CUL)",
-        _ => "Unknown"
+        8 => "목수 (CRP)",
+        9 => "대장장이 (BSM)",
+        10 => "갑주제작사 (ARM)",
+        11 => "보석공예가 (GSM)",
+        12 => "가죽공예가 (LTW)",
+        13 => "재봉사 (WVR)",
+        14 => "연금술사 (ALC)",
+        15 => "요리사 (CUL)",
+        _ => "알 수 없음"
     };
 
     private static string GetTerritoryName(uint territoryId)
@@ -183,7 +183,7 @@ public partial class VulcanWindow
         var territorySheet = Dalamud.GameData.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>();
         if (territorySheet?.TryGetRow(territoryId, out var territory) == true)
         {
-            return territory.PlaceName.ValueNullable?.Name.ExtractText() ?? "Unknown";
+            return territory.PlaceName.ValueNullable?.Name.ExtractText() ?? "알 수 없음";
         }
         return "Unknown";
     }
