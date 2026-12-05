@@ -31,9 +31,9 @@ internal sealed partial class GatherBuddySettings
                 Float("탈것 탑승 거리", "채집 지점으로 이동하기 위해 탈것에 탑승할 거리입니다.",
                     () => AutoCfg.MountUpDistance, v => AutoCfg.MountUpDistance = v, 0.1f, 100f, 0.5f, unit: "y"),
                 Float("착지 거리",
-                    "The fixed distance from the node at which you will try to land. Used when random landing positions are disabled, "
-                  + "or when no collected data is available. Low values make it harder to dismount; high values may produce odd paths. "
-                  + "Reasonable values are between 4 and 8 yalms.",
+                    "채집 지점에서 착지할 고정 거리입니다. 무작위 착지 위치가 비활성화되었을 때 사용합니다. "
+                  + "수집된 데이터가 없을 때도 사용합니다. 값이 낮으면 탈것에서 내리기 어렵고, 높으면 경로가 부자연스러울 수 있습니다. "
+                  + "적절한 값은 4~8얄름입니다.",
                     () => AutoCfg.LandingDistance, v => AutoCfg.LandingDistance = v, 0f, 50f, 0.5f, unit: "y"),
                 Toggle("탈것 탑승 중 이동", "탈것을 호출하는 동안 다음 채집 지점으로 경로 탐색을 시작합니다.",
                     () => AutoCfg.MoveWhileMounting, v => AutoCfg.MoveWhileMounting = v),
@@ -53,8 +53,8 @@ internal sealed partial class GatherBuddySettings
                 PluginToggle("집사 인벤토리 확인", "인벤토리 수량 계산 시 Allagan Tools로 집사 인벤토리를 확인합니다.",
                     () => AutoCfg.CheckRetainers, v => AutoCfg.CheckRetainers = v, AllaganTools),
                 Toggle("다음 시간제 아이템으로 순간이동",
-                    "Teleport to an upcoming timed node or fishing spot and wait at the aetheryte when there is nothing else to gather. "
-                  + "This option has priority over going home when idle.",
+                    "다른 채집 대상이 없으면 곧 출현할 시간제 채집 지점이나 낚시터로 순간이동해 에테라이트에서 대기합니다. "
+                  + "대기 중 귀환보다 우선 적용됩니다.",
                     () => AutoCfg.TeleportToNextNode, v => AutoCfg.TeleportToNextNode = v),
                 PluginToggle("채집 완료 후 귀환", "채집이 끝나면 '/li auto' 명령을 사용해 귀환합니다.",
                     () => AutoCfg.GoHomeWhenDone, v => AutoCfg.GoHomeWhenDone = v, Lifestream),
@@ -72,19 +72,19 @@ internal sealed partial class GatherBuddySettings
                     () => AutoCfg.AlwaysGatherMaps, v => AutoCfg.AlwaysGatherMaps = v)),
             new M3SettingsGroup("fishing", "낚시", FontAwesomeIcon.Fish, null,
                 PluginToggle("AutoHook 전역 프리셋 사용",
-                    "Clear AutoHook's selected custom preset and let AutoHook use its built-in Global Preset for rod fishing. "
-                  + "This takes precedence over both GBR-generated presets and fish ID AutoHook presets. Spearfishing still uses GBR-generated AutoGig presets.",
+                    "AutoHook에서 선택한 사용자 지정 프리셋을 해제하고 낚싯대 낚시에 내장된 전역 프리셋을 사용합니다. "
+                  + "GBR 생성 프리셋 및 물고기 ID 기반 AutoHook 프리셋보다 우선 적용됩니다. 작살 채집은 계속 GBR 생성 AutoGig 프리셋을 사용합니다.",
                     () => AutoCfg.UseAutoHookGlobalPreset, v => AutoCfg.UseAutoHookGlobalPreset = v, AutoHook),
                 PluginToggle("기존 AutoHook 프리셋 사용",
-                    "Use your own AutoHook presets instead of GBR-generated ones. Name your preset using the fish's item ID (for example '46188' for Goldentail); "
-                  + "find fish IDs by hovering over fish in the Fish page. Ignored when the AutoHook global preset is in use. "
-                  + "Your presets are never deleted; only GBR-generated presets are cleaned up.",
+                    "GBR 생성 프리셋 대신 직접 만든 AutoHook 프리셋을 사용합니다. 물고기의 아이템 ID를 프리셋 이름으로 지정하세요(예: Goldentail은 '46188'). "
+                  + "물고기 페이지에서 물고기에 마우스를 올리면 ID를 확인할 수 있습니다. AutoHook 전역 프리셋 사용 시에는 무시됩니다. "
+                  + "사용자 프리셋은 삭제되지 않으며 GBR이 생성한 프리셋만 정리됩니다.",
                     () => AutoCfg.UseExistingAutoHookPresets, v => AutoCfg.UseExistingAutoHookPresets = v, AutoHook),
                 IntSlider("낚시터 최대 체류 시간(분)", "한 낚시터에서 낚시할 최대 시간(분)입니다.",
                     () => AutoCfg.MaxFishingSpotMinutes, v => AutoCfg.MaxFishingSpotMinutes = v, 1, 40),
                 Toggle("낚시 데이터 수집 참여",
-                    "Whenever you catch a fish, the data for that fish is uploaded to a remote server, to make a usable auto-fishing feature possible. "
-                  + "No personal information about you or your character is collected, only data relevant to the caught fish. You can opt out again at any time.",
+                    "물고기를 낚을 때마다 자동 낚시 기능을 구현하기 위해 해당 물고기 데이터가 원격 서버로 업로드됩니다. "
+                  + "사용자 또는 캐릭터의 개인정보는 수집하지 않으며 낚은 물고기와 관련된 데이터만 수집합니다. 언제든 참여를 취소할 수 있습니다.",
                     () => AutoCfg.FishDataCollection, v => AutoCfg.FishDataCollection = v, "share"),
                 Toggle("소장품 자동 처리", "최소 소장 가치에 따라 소장품 물고기를 자동으로 수락하거나 거절합니다.",
                     () => AutoCfg.AutoCollectablesFishing, v => AutoCfg.AutoCollectablesFishing = v),
@@ -103,7 +103,7 @@ internal sealed partial class GatherBuddySettings
             new M3SettingsGroup("advanced", "고급", FontAwesomeIcon.Wrench, null,
                 Custom("필요 시 장비 수리 repair threshold durability", () =>
                 {
-                    SettingRows.Switch("필요 시 장비 수리", "Repair gear when it is almost broken.",
+                    SettingRows.Switch("필요 시 장비 수리", "장비 내구도가 거의 소진되면 수리합니다.",
                         AutoCfg.DoRepair, v => AutoCfg.DoRepair = v);
                     if (!AutoCfg.DoRepair)
                     {
@@ -128,8 +128,8 @@ internal sealed partial class GatherBuddySettings
 
                     using var sub = M3SubGroup.Begin();
                     SettingRows.Switch("모든 아이템 항상 분해",
-                        "When free inventory slots drop below 20 while gathering, emergency reduction is performed for all items at once "
-                      + "instead of only one item type.",
+                        "채집 중 인벤토리 빈 슬롯이 20개 미만으로 줄어들면 모든 아이템을 한 번에 긴급 분해합니다. "
+                      + "한 종류의 아이템만 분해하는 대신 실행합니다.",
                         AutoCfg.AlwaysReduceAllItems, v => AutoCfg.AlwaysReduceAllItems = v);
                 }),
                 Custom("AutoRetainer 다중 모드 대기 threshold 초 delay timed nodes", () =>
@@ -151,8 +151,8 @@ internal sealed partial class GatherBuddySettings
                         AutoCfg.AutoRetainerDelayForTimedNodes, v => AutoCfg.AutoRetainerDelayForTimedNodes = v);
                 }),
                 Toggle("디아뎀 자동 에테르 대포",
-                    "Automatically target and fire the aethercannon at nearby enemies when the gauge is ready (200 or more). "
-                  + "Only fires while not pathing, with a 2 second cooldown between uses.",
+                    "게이지가 준비되면(200 이상) 주변 적을 자동으로 조준해 에테르 대포를 발사합니다. "
+                  + "경로 탐색 중이 아닐 때만 발사하며 사용 사이에 2초의 재사용 대기시간이 있습니다.",
                     () => AutoCfg.DiademAutoAetherCannon, v => AutoCfg.DiademAutoAetherCannon = v),
                 Toggle("디아뎀 윈드마이어 점프",
                     "일반 이동보다 거리를 크게 단축할 수 있을 때 디아뎀의 섬 사이를 이동하기 위해 윈드마이어를 사용합니다.",
@@ -183,8 +183,8 @@ internal sealed partial class GatherBuddySettings
                 Toggle("걷기 강제", "걷기 강제 to nodes instead of using mounts.",
                     () => AutoCfg.ForceWalking, v => AutoCfg.ForceWalking = v),
                 Toggle("무작위 착지 위치 비활성화",
-                    "GBR collects the positions where players were seen gathering and lands at one of them at random. "
-                  + "Turn this on to use the fixed landing distance instead.",
+                    "GBR은 플레이어가 채집한 위치를 수집하고 그중 한 곳에 무작위로 착지합니다. "
+                  + "이 옵션을 켜면 고정 착지 거리를 사용합니다.",
                     () => AutoCfg.DisableRandomLandingPositions, v => AutoCfg.DisableRandomLandingPositions = v, "offsets")));
 
     private unsafe void RefreshMounts()
