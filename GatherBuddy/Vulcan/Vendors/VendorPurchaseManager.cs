@@ -221,7 +221,7 @@ public sealed class VendorPurchaseManager : IDisposable
         }
         catch (Exception ex)
         {
-            Fail($"Vendor purchase failed for {_request.ItemName}: {ex.Message}");
+            Fail($"{_request.ItemName} 구매에 실패했습니다: {ex.Message}");
         }
     }
 
@@ -491,7 +491,7 @@ public sealed class VendorPurchaseManager : IDisposable
                 _state = State.PurchasingItem;
                 _stateStartTime = DateTime.UtcNow;
                 _lastActionTime = DateTime.MinValue;
-                _statusText = $"Selecting {_request.ItemName} in the direct special shop ({_completedQuantity:N0}/{_request.Quantity:N0})";
+                _statusText = $"특수 화폐 상점에서 {_request.ItemName}을(를) 선택하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
                 return;
             }
         }
@@ -532,7 +532,7 @@ public sealed class VendorPurchaseManager : IDisposable
         {
             if (_interactionAttempts >= MaxInteractionTries)
             {
-                Fail($"Timed out opening {_request.Vendor.Name}'s {DescribeShopLabel(_request)} for {_request.ItemName}.");
+                Fail($"{_request.Vendor.Name} 상점 열기 시간이 초과되었습니다's {DescribeShopLabel(_request)} for {_request.ItemName}.");
                 return;
             }
 
@@ -571,7 +571,7 @@ public sealed class VendorPurchaseManager : IDisposable
         {
             if (DateTime.UtcNow - _stateStartTime > ShopOpenTimeout)
             {
-                Fail($"The gil shop closed before {_request.ItemName} could be selected.");
+                Fail($"{_request.ItemName}을(를) 선택하기 전에 길 상점이 닫혔습니다.");
             }
 
             return;
@@ -586,7 +586,7 @@ public sealed class VendorPurchaseManager : IDisposable
         var targetItem = reader.Items.FirstOrDefault(item => item.ItemId == _request.ItemId);
         if (targetItem == null)
         {
-            Fail($"Could not find {_request.ItemName} in {_request.Vendor.Name}'s gil shop.");
+            Fail($"{_request.Vendor.Name}의 백화 교환 상점에서 {_request.ItemName}을(를) 찾지 못했습니다.'s gil shop.");
             return;
         }
         if (!TryPrepareBatchQuantity(remainingQuantity))
@@ -689,7 +689,7 @@ public sealed class VendorPurchaseManager : IDisposable
     {
         if (_request == null)
         {
-            return "Could not recover the InclusionShop item selection.";
+            return "백화 교환 상점에서 아이템 선택을 복구하지 못했습니다.";
         }
 
         var scannedSubPages = 1 + _inclusionRecoverySubPageCandidateIndex;
@@ -706,7 +706,7 @@ public sealed class VendorPurchaseManager : IDisposable
     private static string DescribeInclusionSubPageIndex(int subPageIndex)
         => subPageIndex > 0
             ? subPageIndex.ToString()
-            : "unknown";
+            : "알 수 없음";
 
     private static List<int> BuildInclusionRecoverySubPageCandidates(int expectedSubPageIndex, int currentSubPageIndex, int knownSubPageCount)
     {
@@ -759,7 +759,7 @@ public sealed class VendorPurchaseManager : IDisposable
 
         if (_request.Vendor.ShopItemIndex < 0)
         {
-            Fail($"No special-shop item index is available for {_request.ItemName}.");
+            Fail($"{_request.ItemName}의 특수 상점 아이템 인덱스를 찾을 수 없습니다.");
             return;
         }
 
@@ -777,7 +777,7 @@ public sealed class VendorPurchaseManager : IDisposable
         {
             if (DateTime.UtcNow - _stateStartTime > ShopOpenTimeout)
             {
-                Fail($"The direct special shop closed before {_request.ItemName} could be selected.");
+                Fail($"{_request.ItemName}을(를) 선택하기 전에 특수 화폐 상점이 닫혔습니다.");
             }
 
             return;
@@ -808,7 +808,7 @@ public sealed class VendorPurchaseManager : IDisposable
         _state = State.ConfirmingPurchase;
         _stateStartTime = DateTime.UtcNow;
         _lastActionTime = DateTime.UtcNow;
-        _statusText = $"Confirming purchase of {_currentBatchQuantity:N0}x {_request.ItemName} ({_completedQuantity:N0}/{_request.Quantity:N0})";
+        _statusText = $"{_request.ItemName} {_currentBatchQuantity:N0}개 구매를 확인하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
     }
 
     private unsafe void UpdatePurchasingSpecialCurrencyItem()
@@ -826,7 +826,7 @@ public sealed class VendorPurchaseManager : IDisposable
 
         if (_request.Vendor.ShopItemIndex < 0)
         {
-            Fail($"No inclusion-shop item index is available for {_request.ItemName}.");
+            Fail($"{_request.ItemName}의 백화 교환 상점 아이템 인덱스를 찾을 수 없습니다.");
             return;
         }
 
@@ -834,7 +834,7 @@ public sealed class VendorPurchaseManager : IDisposable
         {
             if (DateTime.UtcNow - _stateStartTime > ShopOpenTimeout)
             {
-                Fail($"The inclusion shop closed before {_request.ItemName} could be selected.");
+                Fail($"{_request.ItemName}을(를) 선택하기 전에 백화 교환 상점이 닫혔습니다.");
             }
 
             return;
@@ -928,7 +928,7 @@ public sealed class VendorPurchaseManager : IDisposable
         {
             if (DateTime.UtcNow - _stateStartTime > ShopOpenTimeout)
             {
-                Fail($"The grand-company shop closed before {_request.ItemName} could be selected.");
+                Fail($"{_request.ItemName}을(를) 선택하기 전에 총사령부 보급 상점이 닫혔습니다.");
             }
 
             return;
@@ -1000,14 +1000,14 @@ public sealed class VendorPurchaseManager : IDisposable
         var currentGrandCompanyId = GetCurrentGrandCompanyId();
         if (currentGrandCompanyId == 0)
         {
-            Fail("Could not determine the current Grand Company for the requested shop.");
+            Fail("요청한 상점에 해당하는 현재 총사령부를 확인할 수 없습니다.");
             return;
         }
 
         var currentSealCurrencyItemId = GetGrandCompanySealCurrencyItemId(currentGrandCompanyId);
         if (_request.CurrencyItemId != 0 && currentSealCurrencyItemId != 0 && _request.CurrencyItemId != currentSealCurrencyItemId)
         {
-            Fail($"{_request.ItemName} is not sold by the current Grand Company.");
+            Fail($"현재 소속된 총사령부에서는 해당 아이템을 판매하지 않습니다.");
             return;
         }
         var remainingQuantity = GetRemainingQuantity();
@@ -1083,7 +1083,7 @@ public sealed class VendorPurchaseManager : IDisposable
 
         if (DateTime.UtcNow - _stateStartTime > ConfirmTimeout)
         {
-            Fail($"Timed out waiting for the {_request.ItemName} purchase confirmation.");
+            Fail($"{_request.ItemName}의 구매 확인 대기 시간이 초과되었습니다.");
         }
     }
 
@@ -1112,7 +1112,7 @@ public sealed class VendorPurchaseManager : IDisposable
 
         if (DateTime.UtcNow - _stateStartTime > PurchaseTimeout)
         {
-            Fail($"Timed out waiting for {_request.ItemName} to be added to inventory or armoury.");
+            Fail($"{_request.ItemName}이(가) 인벤토리 또는 장비 보관함에 들어오기를 기다리다 시간이 초과되었습니다.");
         }
     }
 
