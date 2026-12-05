@@ -161,7 +161,7 @@ public readonly struct BitfieldUptime : IEquatable<BitfieldUptime>
         if (hours != null)
         {
             var (start, end) = hours.Value;
-            return simple ? $"{start:D2}-{end:D2}" : $"{start:D2}:00 - {end:D2}:00 ET";
+            return simple ? $"{start:D2}-{end:D2}" : $"{start:D2}:00 - {end:D2}:00 에오르제아 시간";
         }
 
         void AddString()
@@ -179,8 +179,8 @@ public readonly struct BitfieldUptime : IEquatable<BitfieldUptime>
                 }
                 else
                 {
-                    ret = ret.Replace(" and ", ", ");
-                    ret += " and ";
+                    ret = ret.Replace(" 및 ", ", ");
+                    ret += " 및 ";
                 }
             }
 
@@ -190,7 +190,7 @@ public readonly struct BitfieldUptime : IEquatable<BitfieldUptime>
             }
             else
             {
-                ret += $"{min:D2}:00 - {max + 1:D2}:00 ET";
+                ret += $"{min:D2}:00 - {max + 1:D2}:00 에오르제아 시간";
             }
 
             min = -1;
