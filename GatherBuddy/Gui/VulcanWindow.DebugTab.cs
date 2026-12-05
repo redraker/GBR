@@ -44,9 +44,9 @@ public partial class VulcanWindow
         using (M3Card.Begin("##debugRepair", "수리", FontAwesomeIcon.Wrench, M3.AccentFor(2)))
         {
             M3Widgets.RowValue("장착 장비 최저 내구도", $"{Crafting.RepairManager.GetMinEquippedPercent()}%");
-            M3Widgets.RowValue("직접 수리 가능", Crafting.RepairManager.CanRepairAny() ? "예" : "No");
+            M3Widgets.RowValue("직접 수리 가능", Crafting.RepairManager.CanRepairAny() ? "예" : "아니요");
             var npcNearby = Crafting.RepairManager.RepairNPCNearby(out _);
-            M3Widgets.RowValue("수리 NPC nearby", npcNearby ? "예" : "No");
+            M3Widgets.RowValue("수리 NPC 근처에 있음", npcNearby ? "예" : "아니요");
             if (npcNearby)
             {
                 M3Widgets.RowValue("NPC 수리 비용", $"{Crafting.RepairManager.GetNPCRepairPrice():N0}길");
@@ -55,9 +55,9 @@ public partial class VulcanWindow
 
         using (M3Card.Begin("##debugMateria", "마테리아 추출", FontAwesomeIcon.Gem, M3.AccentFor(3)))
         {
-            M3Widgets.RowValue("추출 해금", Crafting.MateriaManager.IsExtractionUnlocked() ? "예" : "No");
+            M3Widgets.RowValue("추출 해금", Crafting.MateriaManager.IsExtractionUnlocked() ? "예" : "아니요");
             M3Widgets.RowValue("준비된 아이템", Crafting.MateriaManager.ReadySpiritbondItemCount().ToString());
-            M3Widgets.RowValue("빈 인벤토리 슬롯", Crafting.MateriaManager.HasFreeInventorySlots() ? "예" : "No");
+            M3Widgets.RowValue("빈 인벤토리 슬롯", Crafting.MateriaManager.HasFreeInventorySlots() ? "예" : "아니요");
         }
 
         using (M3Card.Begin("##debugGearset", "장비 세트 능력치", FontAwesomeIcon.UserCog, M3.AccentFor(4)))
@@ -140,8 +140,8 @@ public partial class VulcanWindow
             (GamepadButtons.R2, "R2")));
 
         var io = ImGui.GetIO();
-        M3Widgets.RowValue("탐색 활성화", io.NavActive ? "예" : "No");
-        M3Widgets.RowValue("탐색 표시", io.NavVisible ? "예" : "No");
+        M3Widgets.RowValue("탐색 활성화", io.NavActive ? "예" : "아니요");
+        M3Widgets.RowValue("탐색 표시", io.NavVisible ? "예" : "아니요");
         M3Widgets.RowValue("설정 플래그", io.ConfigFlags.ToString());
 
         var navKeyboardEnabled = (io.ConfigFlags & ImGuiConfigFlags.NavEnableKeyboard) != 0;
@@ -163,7 +163,7 @@ public partial class VulcanWindow
             GatherBuddy.Log.Information($"[VulcanWindow] {(navKeyboardEnabled ? "Disabled" : "Enabled")} ImGui keyboard navigation");
         }
 
-        M3Text.Draw("Press Tab or use the 방향 패드 to start navigating.", M3TextStyle.Muted);
+        M3Text.Draw("Tab 키를 누르거나 방향 패드를 사용해 탐색을 시작하세요.", M3TextStyle.Muted);
     }
     private static string GetDebugJobName(uint jobId) => jobId switch
     {
