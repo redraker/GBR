@@ -37,7 +37,7 @@ public partial class Interface
         }
 
         public WeatherTable()
-            : base("날씨Table", CachedWeather.CreateWeatherCache(), CreateWeatherColumns())
+            : base("WeatherTable", CachedWeather.CreateWeatherCache(), CreateWeatherColumns())
         {
             GatherBuddy.Time.WeatherChanged += SetDirty;
             Flags &= ~ImGuiTableFlags.NoBordersInBody;
