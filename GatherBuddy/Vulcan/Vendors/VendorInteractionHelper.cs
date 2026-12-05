@@ -535,16 +535,16 @@ public static class VendorInteractionHelper
     }
 
     public static unsafe bool IsGrandCompanyRankTabSelected(int rankIndex, out string? error)
-        => IsGrandCompanyTabSelected(37u, rankIndex, "rank", out error);
+        => IsGrandCompanyTabSelected(37u, rankIndex, "계급", out error);
 
     public static unsafe bool IsGrandCompanyCategoryTabSelected(int categoryIndex, out string? error)
-        => IsGrandCompanyTabSelected(44u, categoryIndex, "category", out error);
+        => IsGrandCompanyTabSelected(44u, categoryIndex, "분류", out error);
 
     public static unsafe bool TrySelectGrandCompanyRankTab(int rankIndex, out string? error)
-        => TrySelectGrandCompanyTab(37u, rankIndex, "rank", out error);
+        => TrySelectGrandCompanyTab(37u, rankIndex, "계급", out error);
 
     public static unsafe bool TrySelectGrandCompanyCategoryTab(int categoryIndex, out string? error)
-        => TrySelectGrandCompanyTab(44u, categoryIndex, "category", out error);
+        => TrySelectGrandCompanyTab(44u, categoryIndex, "분류", out error);
 
     public static unsafe bool TrySelectGrandCompanyItem(uint requestedItemId, uint quantity, uint currentGrandCompanyRank,
         out uint selectedQuantity, out bool opensCurrencyExchange, out string? error)
@@ -870,13 +870,13 @@ public static class VendorInteractionHelper
     private static string DescribeMenuShopType(VendorMenuShopType shopType)
         => shopType switch
         {
-            VendorMenuShopType.GilShop => "gil-shop",
-            VendorMenuShopType.SpecialShop => "special-shop",
-            VendorMenuShopType.InclusionShop => "inclusion-shop",
-            VendorMenuShopType.CollectablesShop => "collectables-shop",
-            VendorMenuShopType.GrandCompanyShop => "grand-company shop",
-            VendorMenuShopType.FreeCompanyCreditShop => "free-company shop",
-            _ => "vendor",
+            VendorMenuShopType.GilShop => "길 상점",
+            VendorMenuShopType.SpecialShop => "특수 상점",
+            VendorMenuShopType.InclusionShop => "교환 상점",
+            VendorMenuShopType.CollectablesShop => "소장품 상점",
+            VendorMenuShopType.GrandCompanyShop => "총사령부 상점",
+            VendorMenuShopType.FreeCompanyCreditShop => "자유부대 상점",
+            _ => "상인",
         };
 
     private static unsafe bool TryGetVisibleMenuRowIds(uint npcId, IReadOnlyList<RowRef> menuEntries, out List<uint> visibleMenuRowIds)
