@@ -176,7 +176,7 @@ public partial class VulcanWindow
             M3Widgets.RowValue("작업 숙련도", req.Craftsmanship.ToString());
             M3Widgets.RowValue("가공 숙련도", req.Control.ToString());
             M3Widgets.RowValue("CP", req.CP.ToString());
-            M3Widgets.RowValue("능숙한 땜질", req.Manipulation ? "예" : "No");
+            M3Widgets.RowValue("능숙한 땜질", req.Manipulation ? "예" : "아니요");
             M3Widgets.RowValue("전문장인", req.Specialist ? "예" : "No");
             M3Widgets.RowValue("초기 품질", req.InitialQuality.ToString());
         }
