@@ -13,7 +13,7 @@ namespace GatherBuddy.Gui;
 public partial class VulcanWindow
 {
     internal static RebornUI.HostedPanelWindow CreateTeamCraftImportWindow()
-        => new("GatherBuddyTeamCraft가져오기", "TeamCraft 가져오기", new Vector2(540f, 500f), new Vector2(420f, 400f), bodyScrolls: false);
+        => new("GatherBuddyTeamCraftImport", "TeamCraft 가져오기", new Vector2(540f, 500f), new Vector2(420f, 400f), bodyScrolls: false);
 
     private void OpenTeamCraftImport()
     {
