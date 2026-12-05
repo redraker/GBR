@@ -174,27 +174,27 @@ public partial class VulcanWindow
         var routeParts = new List<string>();
         if (npc.GcRankIndex >= 0)
         {
-            routeParts.Add($"Rank {npc.GcRankIndex + 1}");
+            routeParts.Add($"계급 {npc.GcRankIndex + 1}");
         }
 
         if (npc.GcCategoryIndex >= 0)
         {
-            routeParts.Add($"Category {npc.GcCategoryIndex + 1}");
+            routeParts.Add($"분류 {npc.GcCategoryIndex + 1}");
         }
 
         if (npc.InclusionPageIndex >= 0)
         {
-            routeParts.Add($"Page {npc.InclusionPageIndex + 1}");
+            routeParts.Add($"페이지 {npc.InclusionPageIndex + 1}");
         }
 
         if (npc.InclusionSubPageIndex > 0)
         {
-            routeParts.Add($"Tab {npc.InclusionSubPageIndex}");
+            routeParts.Add($"탭 {npc.InclusionSubPageIndex}");
         }
 
         if (routeParts.Count == 0 && npc.SourceShopId != 0)
         {
-            routeParts.Add($"Route {npc.SourceShopId}");
+            routeParts.Add($"경로 {npc.SourceShopId}");
         }
 
         return string.Join(" / ", routeParts);
@@ -384,7 +384,7 @@ public partial class VulcanWindow
         }
 
         if (DrawVendorIconButton($"vendor_flag_{row.IdSuffix}", FontAwesomeIcon.MapMarkerAlt,
-                VendorMarkerButtonColor, $"Place a map marker for {selectedNpc!.Npc.Name}"))
+                VendorMarkerButtonColor, $"{selectedNpc!.Npc.Name} 지도 표식 배치"))
         {
             VendorNavigator.PlaceMapMarker(location);
         }
@@ -405,12 +405,12 @@ public partial class VulcanWindow
         var territorySheet = Dalamud.GameData.GetExcelSheet<TerritoryType>();
         if (territorySheet == null || !territorySheet.TryGetRow(location.TerritoryId, out var territory))
         {
-            return _vendorZoneNames[location.TerritoryId] = $"Territory {location.TerritoryId}";
+            return _vendorZoneNames[location.TerritoryId] = $"지역 {location.TerritoryId}";
         }
 
         zoneName = territory.PlaceName.RowId != 0
             ? territory.PlaceName.Value.Name.ToString()
-            : $"Territory {location.TerritoryId}";
+            : $"지역 {location.TerritoryId}";
         _vendorZoneNames[location.TerritoryId] = zoneName;
         return zoneName;
     }
@@ -602,7 +602,7 @@ public partial class VulcanWindow
 
             if (DrawVendorFilterButton(ref flow, $"vendorTopLevel_{shopType}_{group}", label,
                     currencyItemId != 0 ? GetVendorCurrencyIconId(currencyItemId) : (ushort)0,
-                    IsVendorTopLevelFilterSelected(shopType, group), $"{label}\n{count:N0} items"))
+                    IsVendorTopLevelFilterSelected(shopType, group), $"{label}\n아이템 {count:N0}개"))
             {
                 SelectVendorTopLevelFilter(shopType, group);
             }
@@ -617,7 +617,7 @@ public partial class VulcanWindow
         {
             gilCounts.TryGetValue(filter, out var count);
             var isSelected = _vendorGilFilter == filter;
-            if (DrawVendorFilterButton(ref flow, $"vendor길_{filter}", label, GetVendorGilFilterIconId(filter), isSelected, $"{label}\n{count:N0} items")
+            if (DrawVendorFilterButton(ref flow, $"vendor길_{filter}", label, GetVendorGilFilterIconId(filter), isSelected, $"{label}\n아이템 {count:N0}개")
              && !isSelected)
             {
                 _vendorGilFilter = filter;
@@ -668,7 +668,7 @@ public partial class VulcanWindow
         foreach (var (currencyItemId, label, count) in currencyFilters)
         {
             if (DrawVendorFilterButton(ref flow, $"vendor화폐_{currencyItemId}", label, GetVendorCurrencyIconId(currencyItemId),
-                    _vendorSelectedCurrencyItemId == currencyItemId, $"{label}\n{count:N0} items")
+                    _vendorSelectedCurrencyItemId == currencyItemId, $"{label}\n아이템 {count:N0}개")
              && _vendorSelectedCurrencyItemId != currencyItemId)
             {
                 _vendorSelectedCurrencyItemId = currencyItemId;
@@ -931,12 +931,12 @@ public partial class VulcanWindow
 
         ImGui.SameLine(0, M3.Space2);
         Ui.CenterInRow(M3Widgets.ButtonHeight, ImGui.GetFrameHeight());
-        M3Badge.Draw(VendorBuyListManager.Entries.Count == 1 ? $"{VendorBuyListManager.ActiveListName}: 1 item" : $"{VendorBuyListManager.ActiveListName}: {VendorBuyListManager.Entries.Count} items",
+        M3Badge.Draw(VendorBuyListManager.Entries.Count == 1 ? $"{VendorBuyListManager.ActiveListName}: 아이템 1개" : $"{VendorBuyListManager.ActiveListName}: 아이템 {VendorBuyListManager.Entries.Count}개",
             M3.Scheme.Tertiary, "현재 활성화된 상인 구매 목록");
 
         if (!string.IsNullOrWhiteSpace(buyListManager.StatusText))
         {
-            M3Text.Draw($"Buy list: {buyListManager.StatusText}", M3TextStyle.Warning, true);
+            M3Text.Draw($"구매 목록: {buyListManager.StatusText}", M3TextStyle.Warning, true);
         }
 
         if (purchaseManager.IsRunning)
@@ -1114,7 +1114,7 @@ public partial class VulcanWindow
         var options = row.NpcOptions;
         var index = selectedNpc == null ? 0 : options.IndexOf(o => VendorPreferenceHelper.MatchesVendor(o.Npc, selectedNpc.Npc));
         if (M3Widgets.Combo($"##vnpc_{row.IdSuffix}", ref index, options.Count, i => GetVendorNpcDisplayLabel(row, options[i]),
-                ImGui.GetContentRegionAvail().X, tooltip: $"{options.Count} vendors sell this. Pick the one to use."))
+                ImGui.GetContentRegionAvail().X, tooltip: $"상인 {options.Count}명이 판매합니다. 이용할 상인을 선택하세요."))
         {
             SetVendorNpcPref(row.Entry, options[index].Npc);
         }
@@ -1163,14 +1163,14 @@ public partial class VulcanWindow
     {
         if (selectedNpc == null)
         {
-            DrawVendorIconButton($"vendor_add_disabled_{row.IdSuffix}", FontAwesomeIcon.Plus, VendorBuyListButtonColor, "No vendor available for the buy list", true);
+            DrawVendorIconButton($"vendor_add_disabled_{row.IdSuffix}", FontAwesomeIcon.Plus, VendorBuyListButtonColor, "구매 목록에 이용 가능한 상인이 없습니다", true);
             return;
         }
 
         if (!VendorPurchaseManager.IsPurchaseSupported(row.Entry, selectedNpc.Npc))
         {
             DrawVendorIconButton($"vendor_add_disabled_{row.IdSuffix}", FontAwesomeIcon.Plus, VendorBuyListButtonColor,
-                "Automation is not available for the selected vendor route", true);
+                "선택한 상인 경로에서는 자동화를 사용할 수 없습니다", true);
             return;
         }
 
@@ -1183,7 +1183,7 @@ public partial class VulcanWindow
 
         var targetQuantity = (uint)System.Math.Max(1, GetVendorPurchaseQuantity(row.Entry));
         if (DrawVendorIconButton($"vendor_add_{row.IdSuffix}", FontAwesomeIcon.Plus, VendorBuyListButtonColor,
-                "Add to the active buy list. Right-click for more options.")
+                "활성 구매 목록에 추가합니다. 우클릭하면 추가 옵션이 표시됩니다.")
          && !buyListManager.TryAddTarget(row.Entry, selectedNpc.Npc, targetQuantity, openWindow: false, announce: false))
         {
             GatherBuddy.Log.Debug($"[VulcanWindow] Unable to add {row.Entry.ItemName} to active vendor list '{VendorBuyListManager.ActiveListName}' with target {targetQuantity:N0}.");
@@ -1222,8 +1222,8 @@ public partial class VulcanWindow
         if (isActive)
         {
             if (!DrawVendorIconButton($"vendor_go_active_{row.IdSuffix}", FontAwesomeIcon.Stop, M3.Scheme.Warning, isPurchaseActive
-                    ? $"{purchaseManager.StatusText}. Click to cancel."
-                    : $"Going to {selectedNpc.Npc.Name}. Click to cancel."))
+                    ? $"{purchaseManager.StatusText}. 클릭하면 취소합니다."
+                    : $"{selectedNpc.Npc.Name}(으)로 이동 중입니다. 클릭하면 취소합니다."))
             {
                 return;
             }
@@ -1241,8 +1241,8 @@ public partial class VulcanWindow
         }
 
         if (!DrawVendorIconButton($"vendor_go_{row.IdSuffix}", FontAwesomeIcon.ShoppingCart, VendorAutomationButtonColor, canPurchaseHere
-                ? $"Go to {selectedNpc.Npc.Name} and buy {requestedQuantity:N0}× {entry.ItemName}"
-                : $"Go to {selectedNpc.Npc.Name}"))
+                ? $"{selectedNpc.Npc.Name}(으)로 이동해 {entry.ItemName} {requestedQuantity:N0}개 구매"
+                : $"{selectedNpc.Npc.Name}(으)로 이동"))
         {
             return;
         }
