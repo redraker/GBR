@@ -194,8 +194,8 @@ internal sealed partial class GatherBuddySettings
     {
         var seconds = Config.FishTimerScale / 1000f;
         SettingRows.Number("낚시 타이머 bite time scale",
-            "The fish timer's bite times are scaled to this. Bites longer than this don't show their progress bar and bite windows. "
-          + "Keep it as high as your longest bite window and otherwise as low as possible; about 40 seconds is usually enough.",
+            "낚시 타이머의 입질 시간은 이 값을 기준으로 조정됩니다. 이 값보다 긴 입질은 진행률 막대와 입질 창에 표시되지 않습니다. "
+          + "가장 긴 입질 시간만큼 높게 설정하되 가능한 한 낮게 유지하세요. 일반적으로 약 40초면 충분합니다.",
             seconds, FishRecord.MinBiteTime * 2 / 1000f, FishRecord.MaxBiteTime / 1000f,
             v => Config.FishTimerScale = (ushort)Math.Clamp((int)(v * 1000f + 0.9f), FishRecord.MinBiteTime * 2, FishRecord.MaxBiteTime),
             0.5f, "%.1f", "s");
