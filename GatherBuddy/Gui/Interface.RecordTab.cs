@@ -32,7 +32,7 @@ public partial class Interface
             : base("낚시 기록", _plugin.FishRecorder.Records, _catchHeader, _baitHeader, _durationHeader, _castStartHeader,
                 _biteTypeHeader, _hookHeader, _amountHeader, _spotHeader, _contentIdHeader, _gatheringHeader, _perceptionHeader, _sizeHeader,
                 _flagHeader)
-            => 상태 |= ImGuiTable상태.Resizable | ImGuiTable상태.Reorderable | ImGuiTable상태.Hideable;
+            => Flags |= ImGuiTableFlags.Resizable | ImGuiTableFlags.Reorderable | ImGuiTableFlags.Hideable;
 
         private int _lastCount;
         private static int _deleteIdx = -1;
@@ -53,9 +53,9 @@ public partial class Interface
         }
 
         private static readonly ContentIdHeader _contentIdHeader = new() { Label = "콘텐츠 ID" };
-        private static readonly 미끼Header _baitHeader = new() { Label = "미끼" };
+        private static readonly BaitHeader _baitHeader = new() { Label = "미끼" };
         private static readonly SpotHeader _spotHeader = new() { Label = "낚시터" };
-        private static readonly CatchHeader _catchHeader = new() { Label = "획득한 물고기" };
+        private static readonly CatchHeader _catchHeader = new() { Label = "낚은 물고기" };
         private static readonly CastStartHeader _castStartHeader = new() { Label = "시각" };
         private static readonly BiteTypeHeader _biteTypeHeader = new() { Label = "입질" };
         private static readonly HookHeader _hookHeader = new() { Label = "챔질" };
@@ -127,12 +127,12 @@ public partial class Interface
             public override void DrawColumn(FishRecord record, int _)
             {
                 var tt = string.Empty;
-                if (record.상태.HasFlag(Effects.Large))
+                if (record.Flags.HasFlag(Effects.Large))
                 {
-                    tt = "대물!";
+                    tt = "대물 낚시 성공!";
                 }
 
-                if (record.상태.HasFlag(Effects.소장품))
+                if (record.Flags.HasFlag(Effects.Collectible))
                 {
                     tt += tt.Length > 0 ? "\n소장품!" : "소장품!";
                 }
@@ -147,7 +147,7 @@ public partial class Interface
         private sealed class ContentIdHeader : ColumnString<FishRecord>
         {
             public override string ToName(FishRecord item)
-                => item.상태.HasFlag(Effects.이전 버전) ? "이전 버전" : item.ContentIdHash.ToString("X8");
+                => item.Flags.HasFlag(Effects.Legacy) ? "이전 버전" : item.ContentIdHash.ToString("X8");
 
             public override float Width
                 => 75 * ImGuiHelpers.GlobalScale;
@@ -156,10 +156,10 @@ public partial class Interface
                 => lhs.ContentIdHash.CompareTo(rhs.ContentIdHash);
         }
 
-        private sealed class 미끼Header : ColumnString<FishRecord>
+        private sealed class BaitHeader : ColumnString<FishRecord>
         {
             public override string ToName(FishRecord item)
-                => item.미끼.Name;
+                => item.Bait.Name;
 
             public override float Width
                 => 150 * ImGuiHelpers.GlobalScale;
@@ -178,8 +178,8 @@ public partial class Interface
         {
             public CatchHeader()
             {
-                상태 |= ImGuiTableColumn상태.NoHide;
-                상태 |= ImGuiTableColumn상태.NoReorder;
+                Flags |= ImGuiTableColumnFlags.NoHide;
+                Flags |= ImGuiTableColumnFlags.NoReorder;
             }
 
             public override string ToName(FishRecord record)
@@ -206,10 +206,10 @@ public partial class Interface
             {
                 if (!GatherBuddy.Config.UseUnixTimeFishRecords)
                 {
-                    return (record.시각.Time / 1000).ToString();
+                    return (record.TimeStamp.Time / 1000).ToString();
                 }
 
-                var dateTime = DateTimeOffset.FromUnixTimeMilliseconds(record.시각.Time).ToLocalTime();
+                var dateTime = DateTimeOffset.FromUnixTimeMilliseconds(record.TimeStamp.Time).ToLocalTime();
                 return dateTime.ToString("g");
             }
 
@@ -217,7 +217,7 @@ public partial class Interface
                 => 80 * ImGuiHelpers.GlobalScale;
 
             public override int Compare(FishRecord lhs, FishRecord rhs)
-                => lhs.시각.CompareTo(rhs.시각);
+                => lhs.TimeStamp.CompareTo(rhs.TimeStamp);
 
             public override void DrawColumn(FishRecord record, int _)
             {
@@ -225,40 +225,40 @@ public partial class Interface
                 if (ImGui.IsItemHovered())
                 {
                     using var tt = ImRaii.Tooltip();
-                    ImGui.TextUnformatted($"{record.시각}");
-                    var et = record.시각.ConvertToEorzea().RoundToSecond();
+                    ImGui.TextUnformatted($"{record.TimeStamp}");
+                    var et = record.TimeStamp.ConvertToEorzea().RoundToSecond();
                     ImGui.TextUnformatted($"{et.CurrentHour:D2}:{et.CurrentMinute:D2}:{et.CurrentSecond:D2} ET");
                 }
             }
         }
 
-        [상태]
-        private enum 입질TypeFilter : byte
+        [Flags]
+        private enum TugTypeFilter : byte
         {
             Weak = 0x01,
             Strong = 0x02,
             Legendary = 0x04,
-            알 수 없음 = 0x08,
-            없음 = 0x10,
+            Unknown = 0x08,
+            None = 0x10,
         }
 
-        private sealed class BiteTypeHeader : Column상태<입질TypeFilter, FishRecord>
+        private sealed class BiteTypeHeader : ColumnFlags<TugTypeFilter, FishRecord>
         {
             public BiteTypeHeader()
             {
-                All상태 = 입질TypeFilter.Weak | 입질TypeFilter.Strong | 입질TypeFilter.Legendary | 입질TypeFilter.알 수 없음 | 입질TypeFilter.없음;
-                _filter = All상태;
+                AllFlags = TugTypeFilter.Weak | TugTypeFilter.Strong | TugTypeFilter.Legendary | TugTypeFilter.Unknown | TugTypeFilter.None;
+                _filter = AllFlags;
             }
 
             public override int Compare(FishRecord lhs, FishRecord rhs)
-                => lhs.입질.CompareTo(rhs.입질);
+                => lhs.Tug.CompareTo(rhs.Tug);
 
             public override void DrawColumn(FishRecord item, int idx)
-                => ImGui.Text(item.입질.ToString());
+                => ImGui.Text(item.Tug.ToString());
 
-            private 입질TypeFilter _filter;
+            private TugTypeFilter _filter;
 
-            protected override void SetValue(입질TypeFilter value, bool enable)
+            protected override void SetValue(TugTypeFilter value, bool enable)
             {
                 if (enable)
                 {
@@ -270,24 +270,24 @@ public partial class Interface
                 }
             }
 
-            public override 입질TypeFilter FilterValue
+            public override TugTypeFilter FilterValue
                 => _filter;
 
             public override bool FilterFunc(FishRecord item)
-                => item.입질 switch
+                => item.Tug switch
                 {
-                    BiteType.Weak => _filter.HasFlag(입질TypeFilter.Weak),
-                    BiteType.Strong => _filter.HasFlag(입질TypeFilter.Strong),
-                    BiteType.Legendary => _filter.HasFlag(입질TypeFilter.Legendary),
-                    BiteType.없음 => _filter.HasFlag(입질TypeFilter.없음),
-                    _ => _filter.HasFlag(입질TypeFilter.알 수 없음),
+                    BiteType.Weak => _filter.HasFlag(TugTypeFilter.Weak),
+                    BiteType.Strong => _filter.HasFlag(TugTypeFilter.Strong),
+                    BiteType.Legendary => _filter.HasFlag(TugTypeFilter.Legendary),
+                    BiteType.None => _filter.HasFlag(TugTypeFilter.None),
+                    _ => _filter.HasFlag(TugTypeFilter.Unknown),
                 };
 
             public override float Width
                 => 60 * ImGuiHelpers.GlobalScale;
         }
 
-        [상태]
+        [Flags]
         private enum HookSetFilter : byte
         {
             Regular = 0x01,
@@ -295,24 +295,24 @@ public partial class Interface
             Powerful = 0x04,
             Double = 0x08,
             Triple = 0x10,
-            알 수 없음 = 0x20,
+            Unknown = 0x20,
             Stellar = 0x40,
-            없음 = 0x80,
+            None = 0x80,
         }
 
-        private sealed class HookHeader : Column상태<HookSetFilter, FishRecord>
+        private sealed class HookHeader : ColumnFlags<HookSetFilter, FishRecord>
         {
             public HookHeader()
             {
-                All상태 = HookSetFilter.Precise
+                AllFlags = HookSetFilter.Precise
                   | HookSetFilter.Powerful
                   | HookSetFilter.Regular
                   | HookSetFilter.Double
                   | HookSetFilter.Triple
                   | HookSetFilter.Stellar
-                  | HookSetFilter.알 수 없음
-                  | HookSetFilter.없음;
-                _filter = All상태;
+                  | HookSetFilter.Unknown
+                  | HookSetFilter.None;
+                _filter = AllFlags;
             }
 
             public override int Compare(FishRecord lhs, FishRecord rhs)
@@ -347,8 +347,8 @@ public partial class Interface
                     HookSet.DoubleHook => _filter.HasFlag(HookSetFilter.Double),
                     HookSet.TripleHook => _filter.HasFlag(HookSetFilter.Triple),
                     HookSet.Stellar => _filter.HasFlag(HookSetFilter.Stellar),
-                    HookSet.없음 => _filter.HasFlag(HookSetFilter.없음),
-                    _ => _filter.HasFlag(HookSetFilter.알 수 없음),
+                    HookSet.None => _filter.HasFlag(HookSetFilter.None),
+                    _ => _filter.HasFlag(HookSetFilter.Unknown),
                 };
 
             public override float Width
@@ -370,30 +370,30 @@ public partial class Interface
                 => lhs.Bite.CompareTo(rhs.Bite);
         }
 
-        private class FlagHeader : TriStateColumn상태<FlagHeader.ColumnEffects, FishRecord>
+        private class FlagHeader : TriStateColumnFlags<FlagHeader.ColumnEffects, FishRecord>
         {
             private float _iconScale;
             private readonly (ISharedImmediateTexture, Effects)[] _effects;
 
-            [상태]
+            [Flags]
             public enum ColumnEffects : ulong
             {
                 LargeCatch = Effects.Large,
                 AverageCatch = (ulong)Effects.Large << 32,
-                소장품On = Effects.소장품,
-                소장품Off = (ulong)Effects.소장품 << 32,
-                인내On = Effects.인내,
-                인내Off = (ulong)Effects.인내 << 32,
-                인내2On = Effects.인내2,
-                인내2Off = (ulong)Effects.인내2 << 32,
-                직감On = Effects.직감,
-                직감Off = (ulong)Effects.직감 << 32,
-                갈고리 낚기On = Effects.갈고리 낚기,
-                갈고리 낚기Off = (ulong)Effects.갈고리 낚기 << 32,
+                CollectibleOn = Effects.Collectible,
+                CollectibleOff = (ulong)Effects.Collectible << 32,
+                PatienceOn = Effects.Patience,
+                PatienceOff = (ulong)Effects.Patience << 32,
+                Patience2On = Effects.Patience2,
+                Patience2Off = (ulong)Effects.Patience2 << 32,
+                IntuitionOn = Effects.Intuition,
+                IntuitionOff = (ulong)Effects.Intuition << 32,
+                SnaggingOn = Effects.Snagging,
+                SnaggingOff = (ulong)Effects.Snagging << 32,
                 FishEyesOn = Effects.FishEyes,
                 FishEyesOff = (ulong)Effects.FishEyes << 32,
-                밑밥On = Effects.밑밥,
-                밑밥Off = (ulong)Effects.밑밥 << 32,
+                ChumOn = Effects.Chum,
+                ChumOff = (ulong)Effects.Chum << 32,
                 PrizeCatchOn = Effects.PrizeCatch,
                 PrizeCatchOff = (ulong)Effects.PrizeCatch << 32,
                 IdenticalCastOn = Effects.IdenticalCast,
@@ -424,13 +424,13 @@ public partial class Interface
             private static readonly (ColumnEffects On, ColumnEffects Off)[] _values =
             [
                 (ColumnEffects.LargeCatch, ColumnEffects.AverageCatch),
-                (ColumnEffects.소장품On, ColumnEffects.소장품Off),
-                (ColumnEffects.인내On, ColumnEffects.인내Off),
-                (ColumnEffects.인내2On, ColumnEffects.인내2Off),
-                (ColumnEffects.직감On, ColumnEffects.직감Off),
-                (ColumnEffects.갈고리 낚기On, ColumnEffects.갈고리 낚기Off),
+                (ColumnEffects.CollectibleOn, ColumnEffects.CollectibleOff),
+                (ColumnEffects.PatienceOn, ColumnEffects.PatienceOff),
+                (ColumnEffects.Patience2On, ColumnEffects.Patience2Off),
+                (ColumnEffects.IntuitionOn, ColumnEffects.IntuitionOff),
+                (ColumnEffects.SnaggingOn, ColumnEffects.SnaggingOff),
                 (ColumnEffects.FishEyesOn, ColumnEffects.FishEyesOff),
-                (ColumnEffects.밑밥On, ColumnEffects.밑밥Off),
+                (ColumnEffects.ChumOn, ColumnEffects.ChumOff),
                 (ColumnEffects.PrizeCatchOn, ColumnEffects.PrizeCatchOff),
                 (ColumnEffects.IdenticalCastOn, ColumnEffects.IdenticalCastOff),
                 (ColumnEffects.SurfaceSlapOn, ColumnEffects.SurfaceSlapOff),
@@ -449,12 +449,12 @@ public partial class Interface
                 "갈고리 낚기",
                 "물고기의 눈",
                 "밑밥",
-                "대어 낚기",
-                "같은 미끼 던지기",
-                "수면 강타",
+                "진귀한 물고기",
+                "동일한 미끼",
+                "표층 강타",
                 "대물 낚시",
                 "야심찬 미끼",
-                "소박한 미끼",
+                "수수한 미끼",
             ];
 
             protected override IReadOnlyList<(ColumnEffects On, ColumnEffects Off)> Values
@@ -499,20 +499,20 @@ public partial class Interface
                 [
                     (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211112), (Effects)_values[00].On), // Nature's Bounty
                     (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211008), (Effects)_values[01].On), // Collector's Glove
-                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(216023), (Effects)_values[02].On), // 인내
-                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211106), (Effects)_values[03].On), // 인내 II
-                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211101), (Effects)_values[04].On), // 직감
-                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211102), (Effects)_values[05].On), // 갈고리 낚기
-                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211103), (Effects)_values[06].On), // 물고기의 눈
-                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211104), (Effects)_values[07].On), // 밑밥
-                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211119), (Effects)_values[08].On), // 대어 낚기
-                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211116), (Effects)_values[09].On), // 같은 미끼 던지기
-                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211115), (Effects)_values[10].On), // 수면 강타
-                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211122), (Effects)_values[11].On), // 대물 낚시
+                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(216023), (Effects)_values[02].On), // Patience
+                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211106), (Effects)_values[03].On), // Patience II
+                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211101), (Effects)_values[04].On), // Intuition
+                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211102), (Effects)_values[05].On), // Snagging
+                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211103), (Effects)_values[06].On), // Fish Eyes
+                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211104), (Effects)_values[07].On), // Chum
+                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211119), (Effects)_values[08].On), // Prize Catch
+                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211116), (Effects)_values[09].On), // Identical Cast
+                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211115), (Effects)_values[10].On), // Surface Slap
+                    (Icons.DefaultStorage.TextureProvider.GetFromGameIcon(211122), (Effects)_values[11].On), // Big Game Fishing
                 ];
-                All상태 = Mask;
-                _filter = All상태;
-                Combo상태 |= ImGuiCombo상태.HeightLarge;
+                AllFlags = Mask;
+                _filter = AllFlags;
+                ComboFlags |= ImGuiComboFlags.HeightLarge;
             }
 
             public override float Width
@@ -538,19 +538,19 @@ public partial class Interface
             {
                 var enabled = (Effects)(_filter & Mask);
                 var disabled = (Effects)(((ulong)_filter >> 32) & (ulong)Mask);
-                var flags = item.상태 & (Effects)Mask;
-                var inv상태 = ~flags & (Effects)Mask;
-                return (flags & enabled) == flags && (inv상태 & disabled) == inv상태;
+                var flags = item.Flags & (Effects)Mask;
+                var invFlags = ~flags & (Effects)Mask;
+                return (flags & enabled) == flags && (invFlags & disabled) == invFlags;
             }
 
             public override int Compare(FishRecord lhs, FishRecord rhs)
-                => lhs.상태.CompareTo(rhs.상태);
+                => lhs.Flags.CompareTo(rhs.Flags);
 
             public override ColumnEffects FilterValue
                 => _filter;
 
             private void DrawIcon(FishRecord item, ISharedImmediateTexture icon, Effects flag)
-                => DrawIcon(icon, item.상태.HasFlag(flag), flag.ToString());
+                => DrawIcon(icon, item.Flags.HasFlag(flag), flag.ToString());
 
             private void DrawIcon(ISharedImmediateTexture icon, bool enabled, string tooltip)
             {
@@ -582,24 +582,24 @@ public partial class Interface
                     ImGui.SameLine();
                 }
 
-                switch (item.상태.AmbitiousLure())
+                switch (item.Flags.AmbitiousLure())
                 {
                     case 0:
                         DrawIcon(Icons.DefaultStorage.TextureProvider.GetFromGameIcon(218905), false, "야심찬 미끼");
                         ImGui.SameLine();
-                        switch (item.상태.ModestLure())
+                        switch (item.Flags.ModestLure())
                         {
                             case 0:
-                                DrawIcon(Icons.DefaultStorage.TextureProvider.GetFromGameIcon(218909), false, "소박한 미끼");
+                                DrawIcon(Icons.DefaultStorage.TextureProvider.GetFromGameIcon(218909), false, "수수한 미끼");
                                 break;
                             case 1:
-                                DrawIcon(Icons.DefaultStorage.TextureProvider.GetFromGameIcon(218909), true, "소박한 미끼");
+                                DrawIcon(Icons.DefaultStorage.TextureProvider.GetFromGameIcon(218909), true, "수수한 미끼");
                                 break;
                             case 2:
-                                DrawIcon(Icons.DefaultStorage.TextureProvider.GetFromGameIcon(218910), true, "소박한 미끼");
+                                DrawIcon(Icons.DefaultStorage.TextureProvider.GetFromGameIcon(218910), true, "수수한 미끼");
                                 break;
                             case 3:
-                                DrawIcon(Icons.DefaultStorage.TextureProvider.GetFromGameIcon(218911), true, "소박한 미끼");
+                                DrawIcon(Icons.DefaultStorage.TextureProvider.GetFromGameIcon(218911), true, "수수한 미끼");
                                 break;
                         }
 
@@ -616,7 +616,7 @@ public partial class Interface
                 }
 
                 ImGui.SameLine();
-                DrawIcon(Icons.DefaultStorage.TextureProvider.GetFromGameIcon(218909), false, "소박한 미끼");
+                DrawIcon(Icons.DefaultStorage.TextureProvider.GetFromGameIcon(218909), false, "수수한 미끼");
             }
         }
 
@@ -624,7 +624,7 @@ public partial class Interface
         {
             var sb = new StringBuilder(Items.Count * 128);
             sb.Append(
-                "Fish\tFishId\tBite\t미끼\t미끼Id\tSpot\tSpotId\t입질\t챔질\tTimestamp\tEorzea Time\tTransition\tWeather\tAmount\t일름\tGathering\tPerception\t인내\t인내2\t직감\t갈고리 낚기\t물고기의 눈\t밑밥\t대어 낚기\t같은 미끼 던지기\t수면 강타\t소장품\t대물 낚시\t야심찬 미끼\t소박한 미끼\n");
+                "물고기\t물고기 ID\t입질\t미끼\t미끼 ID\t낚시터\t낚시터 ID\t입질 유형\t챔질\t시각\t에오르제아 시각\t날씨 전환\t날씨\t수량\t일름\t채집력\t감별력\t인내\t인내 II\t직감\t갈고리 낚기\t물고기의 눈\t밑밥\t진귀한 물고기\t동일한 미끼\t표층 강타\t소장품\t대물 낚시\t야심찬 미끼\t수수한 미끼\n");
             var sortedRecords = new List<(FishRecord Record, int Index)>(Items.Count);
             foreach (var item in Items)
             {
@@ -633,17 +633,17 @@ public partial class Interface
 
             sortedRecords.Sort(static (lhs, rhs) =>
             {
-                var order = lhs.Record.시각.CompareTo(rhs.Record.시각);
+                var order = lhs.Record.TimeStamp.CompareTo(rhs.Record.TimeStamp);
                 return order != 0 ? order : lhs.Index.CompareTo(rhs.Index);
             });
             foreach (var (record, _) in sortedRecords)
             {
-                var (hour, minute) = record.시각.CurrentEorzeaTimeOfDay();
+                var (hour, minute) = record.TimeStamp.CurrentEorzeaTimeOfDay();
                 var spot = record.FishingSpot;
                 var (weather, transition) = ("알 수 없음", "알 수 없음");
                 if (spot != null)
                 {
-                    var weathers = WeatherManager.GetForecast(spot.Territory, 2, record.시각.AddEorzeaHours(-8));
+                    var weathers = WeatherManager.GetForecast(spot.Territory, 2, record.TimeStamp.AddEorzeaHours(-8));
                     transition = weathers[0].Weather.Name;
                     weather = weathers[1].Weather.Name;
                 }
@@ -652,10 +652,10 @@ public partial class Interface
                     .Append(record.CatchId).Append('\t')
                     .Append(_durationHeader.ToName(record)).Append('\t')
                     .Append(_baitHeader.ToName(record)).Append('\t')
-                    .Append(record.미끼Id).Append('\t')
+                    .Append(record.BaitId).Append('\t')
                     .Append(_spotHeader.ToName(record)).Append('\t')
                     .Append(record.SpotId).Append('\t')
-                    .Append(record.입질.ToString()).Append('\t')
+                    .Append(record.Tug.ToString()).Append('\t')
                     .Append(record.Hook.ToString()).Append('\t')
                     .Append(_castStartHeader.ToName(record)).Append('\t')
                     .Append($"{hour}:{minute:D2}").Append('\t')
@@ -665,19 +665,19 @@ public partial class Interface
                     .Append(_sizeHeader.ToName(record)).Append('\t')
                     .Append(_gatheringHeader.ToName(record)).Append('\t')
                     .Append(_perceptionHeader.ToName(record)).Append('\t')
-                    .Append(record.상태.HasFlag(Effects.인내) ? "x\t" : "\t")
-                    .Append(record.상태.HasFlag(Effects.인내2) ? "x\t" : "\t")
-                    .Append(record.상태.HasFlag(Effects.직감) ? "x\t" : "\t")
-                    .Append(record.상태.HasFlag(Effects.갈고리 낚기) ? "x\t" : "\t")
-                    .Append(record.상태.HasFlag(Effects.FishEyes) ? "x\t" : "\t")
-                    .Append(record.상태.HasFlag(Effects.밑밥) ? "x\t" : "\t")
-                    .Append(record.상태.HasFlag(Effects.PrizeCatch) ? "x\t" : "\t")
-                    .Append(record.상태.HasFlag(Effects.IdenticalCast) ? "x\t" : "\t")
-                    .Append(record.상태.HasFlag(Effects.SurfaceSlap) ? "x\t" : "\t")
-                    .Append(record.상태.HasFlag(Effects.소장품) ? "x\t" : "\t")
-                    .Append(record.상태.HasFlag(Effects.BigGameFishing) ? "x\t" : "\t")
-                    .Append($"{record.상태.AmbitiousLure()}\t")
-                    .Append($"{record.상태.ModestLure()}\t")
+                    .Append(record.Flags.HasFlag(Effects.Patience) ? "x\t" : "\t")
+                    .Append(record.Flags.HasFlag(Effects.Patience2) ? "x\t" : "\t")
+                    .Append(record.Flags.HasFlag(Effects.Intuition) ? "x\t" : "\t")
+                    .Append(record.Flags.HasFlag(Effects.Snagging) ? "x\t" : "\t")
+                    .Append(record.Flags.HasFlag(Effects.FishEyes) ? "x\t" : "\t")
+                    .Append(record.Flags.HasFlag(Effects.Chum) ? "x\t" : "\t")
+                    .Append(record.Flags.HasFlag(Effects.PrizeCatch) ? "x\t" : "\t")
+                    .Append(record.Flags.HasFlag(Effects.IdenticalCast) ? "x\t" : "\t")
+                    .Append(record.Flags.HasFlag(Effects.SurfaceSlap) ? "x\t" : "\t")
+                    .Append(record.Flags.HasFlag(Effects.Collectible) ? "x\t" : "\t")
+                    .Append(record.Flags.HasFlag(Effects.BigGameFishing) ? "x\t" : "\t")
+                    .Append($"{record.Flags.AmbitiousLure()}\t")
+                    .Append($"{record.Flags.ModestLure()}\t")
                     .Append('\n');
             }
 
@@ -690,8 +690,8 @@ public partial class Interface
     private bool WriteJson = false;
 
 
-    private const string Record내보내기DialogId = "##record내보내기Dialog";
-    private string _record내보내기Path = string.Empty;
+    private const string RecordExportDialogId = "##recordExportDialog";
+    private string _recordExportPath = string.Empty;
 
     private void DrawRecordPage()
     {
@@ -720,12 +720,12 @@ public partial class Interface
         }
 
         NextButton();
-        if (M3Widgets.Button("##copy", "복사", M3ButtonStyle.Tonal, FontAwesomeIcon.복사,
-                tooltip: "복사 all fish records to your clipboard, to share them with other people. This may be a lot."))
+        if (M3Widgets.Button("##copy", "복사", M3ButtonStyle.Tonal, FontAwesomeIcon.Copy,
+                tooltip: "모든 낚시 기록을 클립보드에 복사해 다른 사람과 공유합니다. 기록이 많을 수 있습니다."))
         {
             try
             {
-                ImGui.SetClipboardText(_plugin.FishRecorder.내보내기Base64());
+                ImGui.SetClipboardText(_plugin.FishRecorder.ExportBase64());
                 M3Snackbar.Show($"Copied {total} fish records.");
             }
             catch (Exception e)
@@ -736,11 +736,11 @@ public partial class Interface
 
         NextButton();
         if (M3Widgets.Button("##import", "가져오기", M3ButtonStyle.Tonal, FontAwesomeIcon.Paste,
-                tooltip: "가져오기 fish records shared with you from your clipboard. Duplicates are skipped."))
+                tooltip: "클립보드에서 공유받은 낚시 기록을 가져옵니다. 중복 기록은 건너뜁니다."))
         {
             try
             {
-                _plugin.FishRecorder.가져오기Base64(ImGui.GetClipboardText());
+                _plugin.FishRecorder.ImportBase64(ImGui.GetClipboardText());
             }
             catch (Exception e)
             {
@@ -749,26 +749,26 @@ public partial class Interface
         }
 
         NextButton();
-        if (M3Widgets.Button("##json", "JSON 내보내기", M3ButtonStyle.Text, FontAwesomeIcon.File내보내기,
-                tooltip: "내보내기 all records to a single JSON file."))
+        if (M3Widgets.Button("##json", "JSON 내보내기", M3ButtonStyle.Text, FontAwesomeIcon.FileExport,
+                tooltip: "모든 기록을 하나의 JSON 파일로 내보냅니다."))
         {
             WriteJson = true;
             WriteTsv = false;
-            M3Dialog.Open(Record내보내기DialogId);
+            M3Dialog.Open(RecordExportDialogId);
         }
 
         NextButton();
         if (M3Widgets.Button("##tsv", "TSV 내보내기", M3ButtonStyle.Text, FontAwesomeIcon.FileCsv,
-                tooltip: "내보내기 all records to a single tab-separated file."))
+                tooltip: "모든 기록을 하나의 탭으로 구분된 파일로 내보냅니다."))
         {
             WriteTsv = true;
             WriteJson = false;
-            M3Dialog.Open(Record내보내기DialogId);
+            M3Dialog.Open(RecordExportDialogId);
         }
 
         NextButton();
-        if (M3Widgets.Button("##caught", "복사 caught fish", M3ButtonStyle.Text, FontAwesomeIcon.ClipboardList,
-                tooltip: "복사 the item IDs of every fish in your fish log that you have caught, as JSON."))
+        if (M3Widgets.Button("##caught", "낚은 물고기 복사", M3ButtonStyle.Text, FontAwesomeIcon.ClipboardList,
+                tooltip: "낚시 기록에서 낚은 모든 물고기의 아이템 ID를 JSON 형식으로 복사합니다."))
         {
             try
             {
@@ -797,36 +797,36 @@ public partial class Interface
             }
         }
 
-        DrawRecord내보내기Dialog();
+        DrawRecordExportDialog();
     }
 
-    private void DrawRecord내보내기Dialog()
+    private void DrawRecordExportDialog()
     {
-        using var dialog = M3Dialog.Begin(Record내보내기DialogId, WriteTsv ? "내보내기 fish records as TSV" : "내보내기 fish records as JSON",
-            "The full path of the file to write. An existing file is overwritten.", FontAwesomeIcon.File내보내기, 420f);
+        using var dialog = M3Dialog.Begin(RecordExportDialogId, WriteTsv ? "낚시 기록을 TSV로 내보내기" : "낚시 기록을 JSON으로 내보내기",
+            "The full path of the file to write. An existing file is overwritten.", FontAwesomeIcon.FileExport, 420f);
         if (!dialog.IsOpen)
         {
             return;
         }
 
-        M3Widgets.TextField("##path", "파일 경로", ref _record내보내기Path, ImGui.GetContentRegionAvail().X, 512);
+        M3Widgets.TextField("##path", "파일 경로", ref _recordExportPath, ImGui.GetContentRegionAvail().X, 512);
         var pressed = M3Dialog.Actions(
         [
             new M3DialogAction("취소"),
-            new M3DialogAction("내보내기", M3ButtonStyle.Filled, FontAwesomeIcon.Save, _record내보내기Path.Trim().Length > 0),
+            new M3DialogAction("내보내기", M3ButtonStyle.Filled, FontAwesomeIcon.Save, _recordExportPath.Trim().Length > 0),
         ]);
         if (pressed != 1)
         {
             return;
         }
 
-        var name = _record내보내기Path.Trim();
+        var name = _recordExportPath.Trim();
         if (WriteJson)
         {
             try
             {
-                _plugin.FishRecorder.내보내기Json(new FileInfo(name));
-                M3Snackbar.Show($"내보내기ed {_recordTable.TotalItems} fish records.");
+                _plugin.FishRecorder.ExportJson(new FileInfo(name));
+                M3Snackbar.Show($"낚시 기록 {_recordTable.TotalItems}개를 내보냈습니다.");
             }
             catch (Exception e)
             {
@@ -839,8 +839,8 @@ public partial class Interface
             try
             {
                 File.WriteAllText(name, _recordTable.CreateTsv());
-                GatherBuddy.Log.Information($"내보내기ed {_recordTable.TotalItems} fish records to {name}.");
-                M3Snackbar.Show($"내보내기ed {_recordTable.TotalItems} fish records.");
+                GatherBuddy.Log.Information($"낚시 기록 {_recordTable.TotalItems}개를 {name}에 내보냈습니다.");
+                M3Snackbar.Show($"낚시 기록 {_recordTable.TotalItems}개를 내보냈습니다.");
             }
             catch (Exception e)
             {
