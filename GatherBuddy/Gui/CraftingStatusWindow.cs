@@ -22,7 +22,7 @@ public class CraftingStatusWindow : M3Window
     private int _cachedEstimateActionDelayMs = -1;
 
     public CraftingStatusWindow()
-        : base("제작 상태###GatherBuddyCraftingStatus"", ImGuiWindowFlags.AlwaysAutoResize)
+        : base("제작 상태###GatherBuddyCraftingStatus", ImGuiWindowFlags.AlwaysAutoResize)
     {
         IsOpen = false;
         ShowCloseButton = true;
