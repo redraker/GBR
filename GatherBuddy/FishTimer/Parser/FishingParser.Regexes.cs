@@ -1,6 +1,5 @@
 ﻿using Dalamud.Game;
 using System;
-using System.ComponentModel;
 using System.Text.RegularExpressions;
 
 namespace GatherBuddy.FishTimer.Parser;
@@ -22,7 +21,8 @@ public partial class FishingParser
                 ClientLanguage.German => German.Value,
                 ClientLanguage.French => French.Value,
                 ClientLanguage.Japanese => Japanese.Value,
-                _ => throw new InvalidEnumArgumentException(),
+                // Korean and other unsupported client languages use the English log patterns.
+                _ => English.Value,
             };
         }
 
