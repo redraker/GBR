@@ -63,7 +63,7 @@ internal sealed partial class GatherBuddySettings
                 Toggle("대지의 은혜 재사용 대기시간 중이 아닐 때 크리스탈 채집",
                     "대지의 은혜를 사용할 수 있으면 현재 목표 아이템과 관계없이 일반 채집 지점에서 임의의 크리스탈을 채집합니다.",
                     () => AutoCfg.UseGivingLandOnCooldown, v => AutoCfg.UseGivingLandOnCooldown = v),
-                Toggle("대체 아이템에 기술 사용", "Use skills when gathering items from fallback presets.",
+                Toggle("대체 아이템에 기술 사용", "대체 프리셋의 아이템을 채집할 때 기술을 사용합니다.",
                     () => AutoCfg.UseSkillsForFallbackItems, v => AutoCfg.UseSkillsForFallbackItems = v),
                 Toggle("필요한 아이템이 없는 채집 지점 포기",
                     "필요한 수량을 모두 채집했거나 채집 지점에 필요한 아이템이 없다면 채집을 중단하고 해당 지점을 포기합니다.",
@@ -80,24 +80,24 @@ internal sealed partial class GatherBuddySettings
                   + "find fish IDs by hovering over fish in the Fish page. Ignored when the AutoHook global preset is in use. "
                   + "Your presets are never deleted; only GBR-generated presets are cleaned up.",
                     () => AutoCfg.UseExistingAutoHookPresets, v => AutoCfg.UseExistingAutoHookPresets = v, AutoHook),
-                IntSlider("낚시터 최대 체류 시간(분)", "The maximum number of minutes you will fish at a fishing spot.",
+                IntSlider("낚시터 최대 체류 시간(분)", "한 낚시터에서 낚시할 최대 시간(분)입니다.",
                     () => AutoCfg.MaxFishingSpotMinutes, v => AutoCfg.MaxFishingSpotMinutes = v, 1, 40),
                 Toggle("낚시 데이터 수집 참여",
                     "Whenever you catch a fish, the data for that fish is uploaded to a remote server, to make a usable auto-fishing feature possible. "
                   + "No personal information about you or your character is collected, only data relevant to the caught fish. You can opt out again at any time.",
                     () => AutoCfg.FishDataCollection, v => AutoCfg.FishDataCollection = v, "share"),
-                Toggle("소장품 자동 처리", "Auto accept or decline collectable fish based on minimum collectability.",
+                Toggle("소장품 자동 처리", "최소 소장 가치에 따라 소장품 물고기를 자동으로 수락하거나 거절합니다.",
                     () => AutoCfg.AutoCollectablesFishing, v => AutoCfg.AutoCollectablesFishing = v),
                 Toggle("낚시 버프 중 수리 연기",
-                    "Prevents GBR from stopping fishing for repairs while you have active fishing buffs, like Patience, Surface Slap, Identical Cast or Prize Catch.",
+                    "인내, 표층 강타, 동일한 미끼 또는 진귀한 물고기 등의 낚시 버프가 활성화된 동안 수리를 위해 낚시를 중단하지 않도록 합니다.",
                     () => AutoCfg.DeferRepairDuringFishingBuffs, v => AutoCfg.DeferRepairDuringFishingBuffs = v),
                 Toggle("낚시 버프 중 정령의 분해 연기",
-                    "Prevents GBR from stopping fishing for aetherial reduction while you have active fishing buffs.",
+                    "낚시 버프가 활성화된 동안 정령의 분해를 위해 낚시를 중단하지 않도록 합니다.",
                     () => AutoCfg.DeferReductionDuringFishingBuffs, v => AutoCfg.DeferReductionDuringFishingBuffs = v),
                 Toggle("낚시 버프 중 마테리아 추출 연기",
-                    "Prevents GBR from stopping fishing for materia extraction while you have active fishing buffs.",
+                    "낚시 버프가 활성화된 동안 마테리아 추출을 위해 낚시를 중단하지 않도록 합니다.",
                     () => AutoCfg.DeferMateriaExtractionDuringFishingBuffs, v => AutoCfg.DeferMateriaExtractionDuringFishingBuffs = v),
-                PluginToggle("AutoHook 프리셋에서 입질 타이머 사용", "Enable bite timer windows in generated AutoHook presets.",
+                PluginToggle("AutoHook 프리셋에서 입질 타이머 사용", "생성된 AutoHook 프리셋에서 입질 타이머 창을 활성화합니다.",
                     () => AutoCfg.UseHookTimers, v => AutoCfg.UseHookTimers = v, AutoHook),
                 Custom("프리셋 수동 생성기 AutoHook preset generate fish", DrawManualPresetGenerator)),
             new M3SettingsGroup("advanced", "고급", FontAwesomeIcon.Wrench, null,
@@ -147,7 +147,7 @@ internal sealed partial class GatherBuddySettings
                         "How many 초 before a retainer venture completes GBR should pause and wait for multi-mode.",
                         AutoCfg.AutoRetainerMultiModeThreshold, 0, 3600, v => AutoCfg.AutoRetainerMultiModeThreshold = v, 10, "s");
                     SettingRows.Switch("시간제 채집 지점 이후 집사 처리",
-                        "Wait to process retainers until after active and upcoming timed nodes are gathered.",
+                        "현재 및 다음 시간제 채집 지점의 채집이 끝난 후 집사를 처리하도록 대기합니다.",
                         AutoCfg.AutoRetainerDelayForTimedNodes, v => AutoCfg.AutoRetainerDelayForTimedNodes = v);
                 }),
                 Toggle("디아뎀 자동 에테르 대포",
@@ -229,7 +229,7 @@ internal sealed partial class GatherBuddySettings
         RefreshMounts();
         var current = AutoCfg.AutoGatherMountId;
         var index = Math.Max(0, _mounts.FindIndex(m => m.Id == current));
-        if (M3Widgets.RowCombo("탈것", ref index, _mounts.Count, i => _mounts[i].Name, "The mount auto-gather summons.", search: true)
+        if (M3Widgets.RowCombo("탈것", ref index, _mounts.Count, i => _mounts[i].Name, "자동 채집에서 소환할 탈것입니다.", search: true)
          && index >= 0 && index < _mounts.Count && _mounts[index].Id != current)
         {
             AutoCfg.AutoGatherMountId = _mounts[index].Id;
@@ -275,7 +275,7 @@ internal sealed partial class GatherBuddySettings
 
         var fish = _presetFish[_presetFishIndex];
         M3Widgets.RowText("프리셋 이름##preset_name", ref _presetName, fish.ItemId.ToString(),
-            "The preset name should match the fish's item ID for GBR to use it automatically.", 64);
+            "GBR이 자동으로 사용하려면 프리셋 이름이 물고기의 아이템 ID와 일치해야 합니다.", 64);
         if (M3Widgets.RowButton("프리셋 생성##preset_generate", "프리셋 생성", null, M3ButtonStyle.Filled, FontAwesomeIcon.Magic))
         {
             GenerateManualPreset(fish, _presetName);
@@ -292,20 +292,20 @@ internal sealed partial class GatherBuddySettings
         var name = fish.Name[GatherBuddy.Language];
         if (!AutoHookIntegration.AutoHookService.ExportPresetToAutoHook(presetName, [fish], _interface.MatchConfigPreset(fish)))
         {
-            Dalamud.Chat.PrintError($"[GatherBuddy] Failed to generate preset for {name}");
-            M3Snackbar.Show($"Couldn't generate a preset for {name}.", severity: M3Severity.Error);
+            Dalamud.Chat.PrintError($"[GatherBuddy] {name}의 프리셋을 생성하지 못했습니다");
+            M3Snackbar.Show($"{name}의 프리셋을 생성하지 못했습니다.", severity: M3Severity.Error);
             return;
         }
 
         if (HasOnlyRodPredators(fish))
         {
-            Dalamud.Chat.Print($"[GatherBuddy] Generated 2 presets for {name}: '{presetName}_Predators' and '{presetName}_Target'");
-            M3Snackbar.Show($"Generated '{presetName}_Predators' and '{presetName}_Target' for {name}.", severity: M3Severity.Success);
+            Dalamud.Chat.Print($"[GatherBuddy] {name}의 프리셋 2개를 생성했습니다: '{presetName}_Predators' 및 '{presetName}_Target'");
+            M3Snackbar.Show($"{name}의 '{presetName}_Predators' 및 '{presetName}_Target' 프리셋을 생성했습니다.", severity: M3Severity.Success);
         }
         else
         {
-            Dalamud.Chat.Print($"[GatherBuddy] Generated preset '{presetName}' for {name}");
-            M3Snackbar.Show($"Generated '{presetName}' for {name}.", severity: M3Severity.Success);
+            Dalamud.Chat.Print($"[GatherBuddy] {name}의 프리셋 '{presetName}'을 생성했습니다");
+            M3Snackbar.Show($"{name}의 '{presetName}' 프리셋을 생성했습니다.", severity: M3Severity.Success);
         }
     }
 
