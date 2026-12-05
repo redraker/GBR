@@ -159,7 +159,7 @@ public partial class Interface
     public static CraftingListDefinition? CurrentCraftingList
         => _plugin._vulcanWindow?.CurrentCraftingList;
 
-    private static readonly string[] AutoGatherItemColumns = ["##drag", "##delete", "On", "아이템", "보유량", "목표량", "장소"];
+    private static readonly string[] AutoGatherItemColumns = ["##drag", "##delete", "활성화", "아이템", "보유량", "목표량", "장소"];
 
     private void DrawAutoGatherListsLine()
     {
