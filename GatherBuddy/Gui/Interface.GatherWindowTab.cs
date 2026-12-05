@@ -111,7 +111,7 @@ public partial class Interface
         var current = _gatherWindowCache.Selector.Current;
         var row = new Ui.Row(M3Widgets.ButtonHeight);
         row.Place(M3Widgets.IconButtonSize);
-        if (M3Widgets.IconButton("##copy", FontAwesomeIcon.Copy, "Copy this gather window preset to your clipboard", enabled: current != null))
+        if (M3Widgets.IconButton("##copy", FontAwesomeIcon.Copy, "이 채집 창 프리셋을 클립보드에 복사", enabled: current != null))
         {
             try
             {
@@ -135,11 +135,11 @@ public partial class Interface
 
         row.Next(ImGui.GetFrameHeight(), M3.Space2);
         M3Widgets.HelpMarker(
-            "If the gather window is not sorted by uptimes, items are added once each, in the order of the enabled presets and then their items.\n"
-          + "Drag presets in the list to move them.\n"
-          + "Drag items in a preset to move them.\n"
-          + "Drag an item onto another preset in the list to move it there.\n"
-          + "In the gather window itself, hold Control and right-click an item to delete it from its preset. Removing the last item of a preset removes the preset too.");
+            "채집 창이 출현 시간순으로 정렬되지 않은 경우 활성화된 프리셋 순서와 각 프리셋의 아이템 순서대로 아이템을 한 번씩 추가합니다.\n"
+          + "목록에서 프리셋을 드래그해 순서를 변경하세요.\n"
+          + "프리셋 안의 아이템을 드래그해 순서를 변경하세요.\n"
+          + "아이템을 목록의 다른 프리셋 위로 드래그해 이동하세요.\n"
+          + "채집 창에서 Ctrl 키를 누른 채 아이템을 우클릭하면 해당 프리셋에서 삭제됩니다. 프리셋의 마지막 아이템을 삭제하면 프리셋도 함께 제거됩니다.");
     }
 
     private void DrawGatherWindowPreset(GatherWindowPreset preset)
@@ -169,7 +169,7 @@ public partial class Interface
         Ui.RowText(enabled ? "활성화" : "비활성화", M3TextField.Height, M3TextStyle.Muted);
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
-        M3Widgets.SectionLabel($"Items ({preset.Items.Count})");
+        M3Widgets.SectionLabel($"아이템 ({preset.Items.Count})");
         var comboWidth = SetInputWidth * 1.4f;
         for (var i = 0; i < preset.Items.Count; ++i)
         {
