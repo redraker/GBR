@@ -50,7 +50,7 @@ internal sealed partial class GatherBuddySettings
                     () => Config.ShowStatusLine, v => Config.ShowStatusLine = v),
                 Toggle("GatherClippy 버튼 숨기기", "채집 아이템 및 물고기 페이지에서 GatherClippy 버튼을 영구적으로 숨깁니다.",
                     () => Config.HideClippy, v => Config.HideClippy = v),
-                Int("Upcoming windows uptime count", "예정된 출현 시간 툴팁에 표시할 채집 창의 개수입니다.",
+                Int("예정된 출현 시간 표시 개수", "예정된 출현 시간 툴팁에 표시할 채집 창의 개수입니다.",
                     () => Config.UpcomingUptimesCount, v => Config.UpcomingUptimesCount = (ushort)v, 1, 100)),
             new M3SettingsGroup("fish_timer", "낚시 타이머", FontAwesomeIcon.Stopwatch, null,
                 Toggle("낚시 기록 보관", "낚시 기록을 컴퓨터에 저장합니다. 낚시 타이머가 입질 시간을 계산하는 데 사용합니다.",
