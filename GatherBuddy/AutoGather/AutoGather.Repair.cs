@@ -83,14 +83,14 @@ public unsafe partial class AutoGather
 
         if (!GatherBuddy.Config.AutoGatherConfig.DoRepair)
         {
-            Communicator.PrintError("Your gear is almost broken. Repair it before enabling Auto-Gather.");
+            Communicator.PrintError("장비 내구도가 거의 바닥났습니다. 자동 채집을 활성화하기 전에 수리하세요.");
             AbortAutoGather("Repairs needed.");
             return true;
         }
 
         if (!HasRepairJob((Item)itemToRepair))
         {
-            AbortAutoGather("Repairs needed, but no repair job found.");
+            AbortAutoGather("장비 수리가 필요하지만 수리 가능한 제작 직업을 찾을 수 없습니다.");
             return true;
         }
         if (!HasDarkMatter((Item)itemToRepair))
@@ -164,14 +164,14 @@ public unsafe partial class AutoGather
 
         if (!GatherBuddy.Config.AutoGatherConfig.DoRepair)
         {
-            Communicator.PrintError("Your gear is almost broken. Repair it before enabling Auto-Gather.");
+            Communicator.PrintError("장비 내구도가 거의 바닥났습니다. 자동 채집을 활성화하기 전에 수리하세요.");
             AbortAutoGather("Repairs needed.");
             return true;
         }
 
         if (!HasRepairJob((Item)itemToRepair))
         {
-            AbortAutoGather("Repairs needed, but no repair job found.");
+            AbortAutoGather("장비 수리가 필요하지만 수리 가능한 제작 직업을 찾을 수 없습니다.");
             return true;
         }
         if (!HasDarkMatter((Item)itemToRepair))
