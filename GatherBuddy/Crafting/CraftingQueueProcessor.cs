@@ -203,7 +203,7 @@ public class CraftingQueueProcessor
                         if (IsInventoryFull())
                         {
                             _craftHangSince = DateTime.MinValue;
-                            PauseForInventoryFull("Queue paused because crafting cannot continue with a full inventory.");
+                            PauseForInventoryFull("인벤토리가 가득 차 제작을 계속할 수 없어 대기열을 일시 정지했습니다.");
                             break;
                         }
                         GatherBuddy.Log.Warning("[CraftingQueueProcessor] Craft hang detected: game idle but craft never started, auto-recovering to WaitingForJobSwitch");
@@ -574,7 +574,7 @@ public class CraftingQueueProcessor
 
         if (IsInventoryFull())
         {
-            PauseForInventoryFull("Queue paused because crafting cannot start with a full inventory.");
+            PauseForInventoryFull("인벤토리가 가득 차 제작을 시작할 수 없어 대기열을 일시 정지했습니다.");
             return;
         }
 
@@ -780,7 +780,7 @@ public class CraftingQueueProcessor
         {
             if (IsInventoryFull())
             {
-                PauseForInventoryFull("Queue paused because the inventory filled during crafting.");
+                PauseForInventoryFull("제작 도중 인벤토리가 가득 차 대기열을 일시 정지했습니다.");
                 return;
             }
             GatherBuddy.Log.Warning($"[CraftingQueueProcessor] Craft cancelled at index {_currentQueueIndex}");
@@ -1723,7 +1723,7 @@ public class CraftingQueueProcessor
 
     private void PauseForInventoryFull(string message)
     {
-        var pauseReason = $"{message} Clear inventory, then press Resume to continue the current queue.";
+        var pauseReason = $"{message} 인벤토리를 정리한 뒤 재개를 눌러 현재 대기열을 계속 진행하세요.";
         GatherBuddy.Log.Warning($"[CraftingQueueProcessor] {pauseReason}");
         Pause(pauseReason);
     }
