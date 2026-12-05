@@ -396,7 +396,7 @@ public partial class Interface
                 ImGui.SameLine();
                 tt = locationCount == 0
                     ? "이 장소에 저장된 표식이 없습니다."
-                    : $"제거 the stored markers for this location:\n\n{FormatMarkers(location.Markers)}";
+                    : $"이 장소에 저장된 표식을 제거합니다:\n\n{FormatMarkers(location.Markers)}";
                 if (M3Widgets.IconButton("##remove", FontAwesomeIcon.Trash, tt, diameter: ImGui.GetFrameHeight(), enabled: locationCount > 0))
                 {
                     _plugin.LocationManager.SetMarkers(location, WaymarkSet.None);
