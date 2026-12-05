@@ -72,7 +72,7 @@ public class CraftingTreeWindow : M3PanelWindow
     private Vector2 _itemSpacing;
 
     public CraftingTreeWindow()
-        : base(WindowId, "제작ing Tree", DefaultSize, DefaultConstraints)
+        : base(WindowId, "제작 트리", DefaultSize, DefaultConstraints)
     {
         BlocksGameInput = false;
     }
@@ -617,7 +617,7 @@ public class CraftingTreeWindow : M3PanelWindow
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Error($"[제작ingTreeWindow] Failed to rebuild tree for list '{_editor?.ListName}': {ex.Message}");
+            GatherBuddy.Log.Error($"[CraftingTreeWindow] Failed to rebuild tree for list '{_editor?.ListName}': {ex.Message}");
             _cachedTree = [];
         }
 
@@ -749,7 +749,7 @@ public class CraftingTreeWindow : M3PanelWindow
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Verbose($"[제작ingTreeWindow] Could not resolve gather territory for {itemId}: {ex.Message}");
+            GatherBuddy.Log.Verbose($"[CraftingTreeWindow] Could not resolve gather territory for {itemId}: {ex.Message}");
         }
         return string.Empty;
     }
@@ -796,7 +796,7 @@ public class CraftingTreeWindow : M3PanelWindow
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Verbose($"[제작ingTreeWindow] Could not resolve vendor options for {itemId}: {ex.Message}");
+            GatherBuddy.Log.Verbose($"[CraftingTreeWindow] Could not resolve vendor options for {itemId}: {ex.Message}");
         }
         return options;
     }
