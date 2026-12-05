@@ -146,9 +146,9 @@ public class CraftingStatusWindow : M3Window
         {
             var remainingMs = GetRemainingEstimate(currentIndex);
             M3Text.Draw($"약 {CraftingTimeEstimator.FormatDuration(remainingMs)} 남음", M3TextStyle.Muted);
-            M3Tooltip.Hovered("Estimate based on the active craft path for each queue item. Macros, Standard Solver, and Progress Only are simulated, "
-              + "while Raphael uses cached solution length when available and falls back to a provisional default until ready. "
-              + "Excludes time spent gathering, repairing, or switching jobs.");
+            M3Tooltip.Hovered("대기열의 각 항목에 적용된 제작 경로를 기준으로 예상합니다. 매크로, 표준 계산기 및 진행도 우선은 시뮬레이션하며, "
+              + "Raphael은 사용 가능한 경우 캐시된 계산 결과의 길이를 사용하고 준비될 때까지 임시 기본값을 적용합니다. "
+              + "채집, 수리 또는 직업 변경 시간은 포함하지 않습니다.");
         }
         else if (!ShouldRetainRemainingEstimateCache(currentState))
         {
