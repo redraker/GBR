@@ -16,7 +16,7 @@ namespace GatherBuddy.Gui;
 public partial class VulcanWindow
 {
     private const string BulkAddRecipesDialogId = "##bulkAddRecipes";
-    private static readonly M3PluginRequirement[] RecipeAllaganToolsPlugin = [new("InventoryTools", "전체agan Tools")];
+    private static readonly M3PluginRequirement[] RecipeAllaganToolsPlugin = [new("InventoryTools", "Allagan Tools")];
 
     private void DrawFilterPanel()
     {
@@ -459,11 +459,11 @@ public partial class VulcanWindow
         GatherBuddy.Log.Information($"Recipe.IsSpecializationRequired: {recipe.Recipe.IsSpecializationRequired}");
         GatherBuddy.Log.Information($"Recipe.DifficultyFactor: {recipe.Recipe.DifficultyFactor}");
         GatherBuddy.Log.Information($"Recipe.QualityFactor: {recipe.Recipe.QualityFactor}");
-        GatherBuddy.Log.Information($"Recipe.Recipe레벨Table.RowId: {recipe.Recipe.RecipeLevelTable.RowId}");
+        GatherBuddy.Log.Information($"Recipe.RecipeLevelTable.RowId: {recipe.Recipe.RecipeLevelTable.RowId}");
         GatherBuddy.Log.Information($"Recipe.RecipeNotebookList.RowId: {recipe.Recipe.RecipeNotebookList.RowId}");
         var resultItem = recipe.Recipe.ItemResult.Value;
         GatherBuddy.Log.Information($"Item.RowId: {resultItem.RowId}");
-        GatherBuddy.Log.Information($"Item.Always소장품: {resultItem.AlwaysCollectable}");
+        GatherBuddy.Log.Information($"Item.AlwaysCollectable: {resultItem.AlwaysCollectable}");
         GatherBuddy.Log.Information($"Item.IsUnique: {resultItem.IsUnique}");
         GatherBuddy.Log.Information($"Item.IsUntradable: {resultItem.IsUntradable}");
         GatherBuddy.Log.Information($"Item.ItemSearchCategory.RowId: {resultItem.ItemSearchCategory.RowId}");
