@@ -179,7 +179,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
                 return (manager.StatusText, manager.IsRunning ? M3.Scheme.Primary : null);
             }
 
-            return (VendorBuyListManager.Lists.Count == 1 ? "목록 1개" : $"{VendorBuyListManager.Lists.Count} lists", null);
+            return (VendorBuyListManager.Lists.Count == 1 ? "목록 1개" : $"목록 {VendorBuyListManager.Lists.Count}개", null);
         }
     }
 
@@ -226,16 +226,16 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         var canModifyLists = !manager.IsBusy;
         var width = ImGui.GetContentRegionAvail().X;
 
-        M3Widgets.SectionLabel($"Lists · {VendorBuyListManager.Lists.Count}");
+        M3Widgets.SectionLabel($"목록 · {VendorBuyListManager.Lists.Count}개");
         if (M3Widgets.Button("##vendor_new_list", "새 목록", M3ButtonStyle.Tonal, FontAwesomeIcon.Plus, width, canModifyLists,
-                canModifyLists ? null : "Wait until the running list finishes."))
+                canModifyLists ? null : "실행 중인 목록이 완료될 때까지 기다리세요."))
         {
             var list = manager.CreateList("상인 목록");
             OpenListNamePopup(list.Id, list.Name);
         }
 
         if (M3Widgets.Button("##vendor_teamcraft_import", "TeamCraft 가져오기", M3ButtonStyle.Text, FontAwesomeIcon.FileImport, width, canModifyLists,
-                canModifyLists ? "TeamCraft 목록의 '상인' 항목을 가져옵니다." : "Wait until the running list finishes."))
+                canModifyLists ? "TeamCraft 목록의 '상인' 항목을 가져옵니다." : "실행 중인 목록이 완료될 때까지 기다리세요."))
         {
             OpenTeamCraftImportWindow(manager);
         }
@@ -259,15 +259,15 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         var scale = M3.Scale;
         var pendingCount = VendorBuyListManager.GetPendingEntryCount(list);
         var running = manager.IsRunning && manager.RunningListId == list.Id;
-        var summary = $"{list.Entries.Count} entry(s)";
+        var summary = $"항목 {list.Entries.Count}개";
         if (pendingCount > 0)
         {
-            summary += $" · {pendingCount} pending";
+            summary += $" · 대기 {pendingCount}개";
         }
 
         if (running)
         {
-            summary += " · running";
+            summary += " · 실행 중";
         }
 
         var width = MathF.Max(1f, ImGui.GetContentRegionAvail().X);
@@ -378,7 +378,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
             titleHeight = ImGui.CalcTextSize(title).Y;
         }
 
-        var summary = $"{entryCount} entry(s) · {pending} pending";
+        var summary = $"항목 {entryCount}개 · 대기 {pending}개";
         var height = MathF.Max(M3Widgets.ButtonHeight, titleHeight + 2f * M3.Scale + ImGui.GetTextLineHeight());
         var drawList = ImGui.GetWindowDrawList();
         var textTop = origin.Y + (height - titleHeight - 2f * M3.Scale - ImGui.GetTextLineHeight()) * 0.5f;
@@ -556,7 +556,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         if (ImGui.IsItemHovered())
         {
             M3Tooltip.Show($"{requirement.CurrencyName}\n보유: {requirement.AvailableAmount:N0}\n필요: {requirement.RequiredAmount:N0}"
-              + (enough ? string.Empty : $"\nShort by {requirement.RequiredAmount - requirement.AvailableAmount:N0}"));
+              + (enough ? string.Empty : $"\n부족: {requirement.RequiredAmount - requirement.AvailableAmount:N0}"));
         }
     }
 
@@ -729,7 +729,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         var nameColor = isActive ? s.Primary : !entry.Enabled ? M3.Alpha(s.OnSurfaceVariant, 0.7f) : s.OnSurface;
         Ui.RowText(entry.ItemName, rowHeight, nameColor);
 
-        M3Tooltip.Hovered(isActive ? $"{entry.ItemName}\nBuying this now." : entry.ItemName);
+        M3Tooltip.Hovered(isActive ? $"{entry.ItemName}\n지금 구매합니다." : entry.ItemName);
 
         ImGui.TableNextColumn();
         Ui.RowTextFixed($"{entry.Cost:N0}", costWidth, rowHeight);
@@ -773,7 +773,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         {
             var here = Dalamud.ClientState.TerritoryType == selectedVendor.Location.TerritoryId;
             Ui.RowText(selectedVendor.ZoneName, rowHeight, here ? success : s.OnSurface);
-            M3Tooltip.Hovered(here ? $"{selectedVendor.ZoneName}\nYou are in this zone." : selectedVendor.ZoneName);
+            M3Tooltip.Hovered(here ? $"{selectedVendor.ZoneName}\n현재 이 지역에 있습니다." : selectedVendor.ZoneName);
         }
 
         ImGui.TableNextColumn();
@@ -794,7 +794,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         }
 
         var locationCacheReady = VendorNpcLocationCache.IsInitialized;
-        var selectableNpcs = VendorDevExclusions.GetSelectableNpcs(liveEntry.Npcs, "building the vendor buy list", liveEntry.ItemName);
+        var selectableNpcs = VendorDevExclusions.GetSelectableNpcs(liveEntry.Npcs, "상인 구매 목록을 만드는 중", liveEntry.ItemName);
         foreach (var npc in selectableNpcs)
         {
             var location = VendorNpcLocationCache.TryGetFirstLocation(npc.NpcId);
@@ -889,7 +889,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         var index = vendorOptions.IndexOf(o => VendorPreferenceHelper.MatchesVendor(o.Npc, current.Npc));
         if (M3Widgets.Combo($"##vendorBuyList상인_{entry.Id}", ref index, vendorOptions.Count, i => GetVendorNpcDisplayLabel(vendorOptions, vendorOptions[i]),
                 ImGui.GetContentRegionAvail().X, selectedLabel, enabled: !(isActive || manager.IsBusy),
-                tooltip: $"{selectedLabel}\n{vendorOptions.Count} vendors sell this; pick the one to buy from.")
+                tooltip: $"{selectedLabel}\n상인 {vendorOptions.Count}명이 판매합니다. 구매할 상인을 선택하세요.")
          && index >= 0
          && manager.UpdateEntryVendor(entry.Id, vendorOptions[index].Npc))
         {
@@ -942,27 +942,27 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         var routeParts = new List<string>();
         if (npc.GcRankIndex >= 0)
         {
-            routeParts.Add($"Rank {npc.GcRankIndex + 1}");
+            routeParts.Add($"계급 {npc.GcRankIndex + 1}");
         }
 
         if (npc.GcCategoryIndex >= 0)
         {
-            routeParts.Add($"Category {npc.GcCategoryIndex + 1}");
+            routeParts.Add($"분류 {npc.GcCategoryIndex + 1}");
         }
 
         if (npc.InclusionPageIndex >= 0)
         {
-            routeParts.Add($"Page {npc.InclusionPageIndex + 1}");
+            routeParts.Add($"페이지 {npc.InclusionPageIndex + 1}");
         }
 
         if (npc.InclusionSubPageIndex > 0)
         {
-            routeParts.Add($"Tab {npc.InclusionSubPageIndex}");
+            routeParts.Add($"탭 {npc.InclusionSubPageIndex}");
         }
 
         if (routeParts.Count == 0 && npc.SourceShopId != 0)
         {
-            routeParts.Add($"Route {npc.SourceShopId}");
+            routeParts.Add($"경로 {npc.SourceShopId}");
         }
 
         return string.Join(" / ", routeParts);
@@ -978,12 +978,12 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         var territorySheet = Dalamud.GameData.GetExcelSheet<TerritoryType>();
         if (territorySheet == null || !territorySheet.TryGetRow(location.TerritoryId, out var territory))
         {
-            return _zoneNames[location.TerritoryId] = $"Territory {location.TerritoryId}";
+            return _zoneNames[location.TerritoryId] = $"지역 {location.TerritoryId}";
         }
 
         zoneName = territory.PlaceName.RowId != 0
             ? territory.PlaceName.Value.Name.ToString()
-            : $"Territory {location.TerritoryId}";
+            : $"지역 {location.TerritoryId}";
         _zoneNames[location.TerritoryId] = zoneName;
         return zoneName;
     }
