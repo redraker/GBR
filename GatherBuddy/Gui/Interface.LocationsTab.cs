@@ -41,7 +41,7 @@ public partial class Interface
             _coordColumnWidth = TextWidth("X 좌표") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
             _radiusColumnWidth = TextWidth("반경") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
             _levelColumnWidth = TextWidth("레벨") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
-            _typeColumnWidth = MaxTextWidth(Enum.GetValues<GatheringType>(), static t => t.ToString()) / ImGuiHelpers.GlobalScale;
+            _typeColumnWidth = MaxTextWidth(Enum.GetValues<GatheringType>(), static t => GetGatheringTypeLabel(t)) / ImGuiHelpers.GlobalScale;
         }
 
         private static readonly NameColumn _nameColumn = new() { Label = "이름" };
@@ -54,6 +54,21 @@ public partial class Interface
         private static readonly RadiusColumn _radiusColumn = new() { Label = "반경" };
         private static readonly MarkerColumn _markerColumn = new() { Label = "표식" };
         private static readonly ItemColumn _itemColumn = new() { Label = "아이템" };
+
+        private static string GetGatheringTypeLabel(GatheringType type)
+            => type switch
+            {
+                GatheringType.Mining => "광맥 채굴",
+                GatheringType.Quarrying => "채석",
+                GatheringType.Logging => "벌목",
+                GatheringType.Harvesting => "수확",
+                GatheringType.Spearfishing => "작살 채집",
+                GatheringType.Botanist => "원예가",
+                GatheringType.Miner => "광부",
+                GatheringType.Fisher => "어부",
+                GatheringType.Multiple => "여러 직업",
+                _ => "알 수 없음",
+            };
 
         private sealed class NameColumn : ColumnString<ILocation>
         {
@@ -99,7 +114,7 @@ public partial class Interface
             }
 
             public override void DrawColumn(ILocation location, int _)
-                => Ui.RowText(location.GatheringType.ToString(), M3Widgets.ComboHeight);
+                => Ui.RowText(GetGatheringTypeLabel(location.GatheringType), M3Widgets.ComboHeight);
 
             public override int Compare(ILocation a, ILocation b)
                 => a.GatheringType.CompareTo(b.GatheringType);
