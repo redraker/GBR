@@ -117,11 +117,11 @@ public partial class Interface
             {
                 var s = new GatherWindowPreset.Config(current!).ToBase64();
                 ImGui.SetClipboardText(s);
-                Communicator.PrintClipboardMessage("Gather window preset ", current!.Name);
+                Communicator.PrintClipboardMessage("채집 창 프리셋 ", current!.Name);
             }
             catch (Exception e)
             {
-                Communicator.PrintClipboardMessage("Gather window preset ", current!.Name, e);
+                Communicator.PrintClipboardMessage("채집 창 프리셋 ", current!.Name, e);
             }
         }
 
