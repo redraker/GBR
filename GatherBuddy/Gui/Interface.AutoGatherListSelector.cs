@@ -192,7 +192,7 @@ public partial class Interface
             using var node = M3Tree.Node($"##list_{leaf.Name}", CheckUnnamed(list.Name), ReferenceEquals(list, _selected), true,
                 list.Enabled ? FontAwesomeIcon.CheckCircle : FontAwesomeIcon.Circle,
                 color: list.Enabled ? null : M3Text.ColorOf(M3TextStyle.Faint),
-                tooltip: $"{CheckUnnamed(list.Name)}\n{(list.활성화d ? "Enabled" : "Disabled")}{(list.Fallback ? ", fallback" : string.Empty)}\n"
+                tooltip: $"{CheckUnnamed(list.Name)}\n{(list.활성화d ? "활성화" : "비활성화")}{(list.Fallback ? ", fallback" : string.Empty)}\n"
                   + $"{list.Items.Count} items\nDouble-click to {(list.활성화d ? "disable" : "enable")} it.",
                 trailing: list.Items.Count.ToString());
             _rows[leaf] = _row++;
