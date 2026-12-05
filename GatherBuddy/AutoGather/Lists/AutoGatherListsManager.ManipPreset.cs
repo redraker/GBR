@@ -239,7 +239,7 @@ public partial class AutoGatherListsManager
             if (missingBaits.Count > 0)
             {
                 var baitIds = string.Join(", ", missingBaits);
-                Communicator.PrintError($"[Auto-Gather] Cannot enable list '{list.Name}': Missing required bait IDs (and no Versatile Lure): {baitIds}");
+                Communicator.PrintError($"[Auto-Gather] '{list.Name}' 목록을 활성화할 수 없습니다. 필요한 미끼 ID가 없고 만능 루어도 없습니다: {baitIds}");
                 GatherBuddy.Log.Error($"[Auto-Gather] List '{list.Name}' not enabled: Missing bait IDs {baitIds} and no Versatile Lure");
                 return false;
             }
@@ -291,7 +291,7 @@ public partial class AutoGatherListsManager
 
             if (GetInventoryItemCount(baitId) == 0 && GetInventoryItemCount(VersatileLureId) == 0)
             {
-                Communicator.PrintError($"[Auto-Gather] Cannot add/enable {fish.Name[GatherBuddy.Language]}: Missing bait ID {baitId} and no Versatile Lure");
+                Communicator.PrintError($"[Auto-Gather] {fish.Name[GatherBuddy.Language]}을(를) 추가하거나 활성화할 수 없습니다. 미끼 ID {baitId}가 없고 만능 루어도 없습니다.");
                 GatherBuddy.Log.Error($"[Auto-Gather] Fish {fish.ItemId} not enabled: Missing bait ID {baitId} and no Versatile Lure");
                 return false;
             }
@@ -361,7 +361,7 @@ public partial class AutoGatherListsManager
             if (insufficientPerception.Count > 0)
             {
                 var itemDetails = string.Join(", ", insufficientPerception.ConvertAll(x => $"{x.Name} (needs {x.Required})"));
-                Communicator.PrintError($"[Auto-Gather] Cannot enable list '{list.Name}': Insufficient perception (current: {playerPerception}): {itemDetails}");
+                Communicator.PrintError($"[Auto-Gather] '{list.Name}' 목록을 활성화할 수 없습니다. 감별력이 부족합니다(현재: {playerPerception}): {itemDetails}");
                 GatherBuddy.Log.Error($"[Auto-Gather] List '{list.Name}' not enabled: Insufficient perception {playerPerception}");
                 return false;
             }
@@ -413,7 +413,7 @@ public partial class AutoGatherListsManager
 
             if (playerPerception < requiredPerception)
             {
-                Communicator.PrintError($"[Auto-Gather] Cannot add/enable {gatherable.Name[GatherBuddy.Language]}: Insufficient perception (needs {requiredPerception}, current: {playerPerception})");
+                Communicator.PrintError($"[Auto-Gather] {gatherable.Name[GatherBuddy.Language]}을(를) 추가하거나 활성화할 수 없습니다. 감별력이 부족합니다(필요: {requiredPerception}, 현재: {playerPerception}).");
                 GatherBuddy.Log.Error($"[Auto-Gather] Gatherable {gatherable.ItemId} not enabled: Needs {requiredPerception} perception, current: {playerPerception}");
                 return false;
             }
