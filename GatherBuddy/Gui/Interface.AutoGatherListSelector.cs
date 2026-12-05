@@ -193,7 +193,7 @@ public partial class Interface
                 list.Enabled ? FontAwesomeIcon.CheckCircle : FontAwesomeIcon.Circle,
                 color: list.Enabled ? null : M3Text.ColorOf(M3TextStyle.Faint),
                 tooltip: $"{CheckUnnamed(list.Name)}\n{(list.Enabled ? "활성화" : "비활성화")}{(list.Fallback ? ", 대체 목록" : string.Empty)}\n"
-                  + $"{list.Items.Count} 개\n더블 클릭하면 {(list.Enabled ? "비활성화" : "활성화")}합니다.",
+                  + $"아이템 {list.Items.Count}개\n더블 클릭하면 {(list.Enabled ? "비활성화" : "활성화")}합니다.",
                 trailing: list.Items.Count.ToString());
             _rows[leaf] = _row++;
             if (node.Clicked)
@@ -548,7 +548,7 @@ public partial class Interface
         {
             var folder = _dialogFolder;
             var lists = folder?.CountLeaves() ?? 0;
-            using var dialog = M3Dialog.Begin(DeleteFolderDialogId, $"삭제 {folder?.Name ?? "폴더"} 삭제?",
+            using var dialog = M3Dialog.Begin(DeleteFolderDialogId, $"{folder?.Name ?? "폴더"} 삭제?",
                 lists == 0 ? "폴더가 비어 있습니다." : lists == 1 ? "폴더 안의 목록도 함께 삭제됩니다." : $"폴더 안의 목록 {lists}개도 함께 삭제됩니다.",
                 FontAwesomeIcon.Trash, 380f);
             if (!dialog.IsOpen)
