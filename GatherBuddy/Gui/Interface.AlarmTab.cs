@@ -217,7 +217,7 @@ public partial class Interface
 
         Ui.TrackActiveInput(ref _alarmCache.ActiveOffsetInputId, prevActiveId);
 
-        M3Tooltip.Hovered("아이템을 다시 획득할 수 있게 되기 지정한 초 전에 알림을 울립니다.");
+        M3Tooltip.Hovered("아이템을 다시 획득할 수 있게 되기 전에 지정한 시간(초)만큼 미리 알립니다.");
 
         ImGui.TableNextColumn();
         Ui.CenterInRow(rowHeight, M3Widgets.CheckboxHitSize().Y);
