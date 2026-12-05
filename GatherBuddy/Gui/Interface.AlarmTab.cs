@@ -217,7 +217,7 @@ public partial class Interface
 
         Ui.TrackActiveInput(ref _alarmCache.ActiveOffsetInputId, prevActiveId);
 
-        M3Tooltip.Hovered("아이템을 다시 획득할 수 있기 지정한 초 전에 알림을 울립니다.");
+        M3Tooltip.Hovered("아이템을 다시 획득할 수 있게 되기 지정한 초 전에 알림을 울립니다.");
 
         ImGui.TableNextColumn();
         Ui.CenterInRow(rowHeight, M3Widgets.CheckboxHitSize().Y);
@@ -343,7 +343,7 @@ public partial class Interface
         }
 
         offsetWidth = MathF.Ceiling(Ui.ActiveNumberFieldWidth(ref _alarmCache.ActiveOffsetInputId, offsetWidth, true, "s"));
-        var onHeaderWidth = MathF.Ceiling(M3Text.Measure("On", M3TextStyle.Label).X);
+        var onHeaderWidth = MathF.Ceiling(M3Text.Measure("활성화", M3TextStyle.Label).X);
         var chatHeaderWidth = MathF.Ceiling(M3Text.Measure("채팅", M3TextStyle.Label).X);
         var checkboxWidth = M3Widgets.CheckboxHitSize().X;
 
