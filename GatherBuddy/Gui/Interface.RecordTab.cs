@@ -59,11 +59,11 @@ public partial class Interface
         private static readonly CastStartHeader _castStartHeader = new() { Label = "시각" };
         private static readonly BiteTypeHeader _biteTypeHeader = new() { Label = "입질" };
         private static readonly HookHeader _hookHeader = new() { Label = "챔질" };
-        private static readonly DurationHeader _durationHeader = new() { Label = "입질" };
+        private static readonly DurationHeader _durationHeader = new() { Label = "지속 시간" };
         private static readonly GatheringHeader _gatheringHeader = new() { Label = "채집력" };
         private static readonly PerceptionHeader _perceptionHeader = new() { Label = "감별력" };
         private static readonly AmountHeader _amountHeader = new() { Label = "수량" };
-        private static readonly SizeHeader _sizeHeader = new() { Label = "일름" };
+        private static readonly SizeHeader _sizeHeader = new() { Label = "크기" };
         private static readonly FlagHeader _flagHeader = new() { Label = "상태" };
 
         private sealed class GatheringHeader : ColumnString<FishRecord>
