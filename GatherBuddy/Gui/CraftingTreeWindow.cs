@@ -486,12 +486,12 @@ public class CraftingTreeWindow : M3PanelWindow
         M3Text.Draw($"필요 수량: {node.Quantity:N0}", M3TextStyle.Muted);
         if (node.IsCraft && node.RecipeYield > 1 && node.CraftCount > 0)
         {
-            M3Text.Draw($"제작s: {node.CraftCount:N0} (yields {node.RecipeYield} each)", M3TextStyle.Muted);
+            M3Text.Draw($"제작 횟수: {node.CraftCount:N0}회 (1회당 {node.RecipeYield}개 제작)", M3TextStyle.Muted);
         }
 
         if (node.IsCraft && node.CrafterClassName is { Length: > 0 })
         {
-            TextColored($"제작er: {node.CrafterClassName}", tone);
+            TextColored($"제작 직업: {node.CrafterClassName}", tone);
         }
 
         if (node.GatherTerritory is { Length: > 0 })
