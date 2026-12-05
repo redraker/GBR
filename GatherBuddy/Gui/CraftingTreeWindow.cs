@@ -306,7 +306,7 @@ public class CraftingTreeWindow : M3PanelWindow
         var crafts = SumCrafts(tree);
         var gather = SumLeaves(tree, MaterialSource.Gatherable, MaterialSource.Fish);
         var vendor = SumLeaves(tree, MaterialSource.GilVendor, MaterialSource.SpecialCurrency, MaterialSource.Scrip);
-        return $"{tree.Count} 최종 · {crafts} {(crafts == 1 ? "하위 제작" : "하위 제작s")} · {gather} 채집 · {vendor} 상인/화폐";
+        return $"{tree.Count} 최종 · {crafts} "하위 제작" · {gather} 채집 · {vendor} 상인/화폐";
     }
 
     private void DrawTreeNode(TreeNode node, int depth, bool isLast)
