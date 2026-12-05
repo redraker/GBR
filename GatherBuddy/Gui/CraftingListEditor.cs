@@ -2008,7 +2008,7 @@ public class CraftingListEditor
     }
 
     private static string RaphaelTooltip(RaphaelAssessment assessment)
-        => $"Raphael: {assessment.Summary}\n{assessment.Details}";
+        => $"Raphael 검증: {assessment.Summary}\n{assessment.Details}";
 
     private string? DrawRowContent(ImDrawListPtr drawList, Vector2 min, Vector2 max, bool hovered, RaphaelAssessment? raphael,
         MacroValidationResult? validation, string? prefix, float prefixWidth, string name, string? quantity, Vector4 nameColor, bool strike, Recipe recipe)
@@ -2336,7 +2336,7 @@ public class CraftingListEditor
             }
             catch (Exception ex)
             {
-                GatherBuddy.Log.Error($"Error generating queue: {ex.Message}");
+                GatherBuddy.Log.Error($"대기열 생성 오류: {ex.Message}");
             }
             finally
             {
@@ -2394,7 +2394,7 @@ public class CraftingListEditor
             }
             catch (Exception ex)
             {
-                GatherBuddy.Log.Error($"Error generating materials: {ex.Message}");
+                GatherBuddy.Log.Error($"재료 계산 오류: {ex.Message}");
             }
             finally
             {
@@ -2524,7 +2524,7 @@ public class CraftingListEditor
             parts.Add($"소대 수첩: {GetItemLabel(settings.SquadronManualItemId.Value, false)}");
         }
 
-        return parts.Count > 0 ? string.Join(" | ", parts) : "None";
+        return parts.Count > 0 ? string.Join(" | ", parts) : "없음";
     }
 
     private static string GetItemLabel(uint itemId, bool hq)
