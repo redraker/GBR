@@ -86,9 +86,9 @@ public partial class FishTimerWindow : Window, IDisposable
             ColorId.FishTimerBackground.Value(), Rounding);
         ImGui.GetWindowDrawList().AddRect(_windowPos, _windowPos + _windowSize, ColorId.FishTimerMarkersAll.Value(), Rounding);
         ImGui.SetCursorPosY((_windowSize.Y - 6 * ImGui.GetTextLineHeightWithSpacing()) / 2);
-        DrawCenteredText(_windowSize.X, "FISH");
+        DrawCenteredText(_windowSize.X, "물고기");
         ImGui.SetCursorPosY((_windowSize.Y - 4 * ImGui.GetTextLineHeightWithSpacing()) / 2);
-        DrawCenteredText(_windowSize.X, "TIMER");
+        DrawCenteredText(_windowSize.X, "타이머");
         DrawCenteredText(_windowSize.X, "\nDisable \"Edit Fish Timer\"");
         DrawCenteredText(_windowSize.X, " /gatherbuddy -> 설정에서");
         DrawCenteredText(_windowSize.X, "-> 인터페이스 -> 낚시 타이머 창");
