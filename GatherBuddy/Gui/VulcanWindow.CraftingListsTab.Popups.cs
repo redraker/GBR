@@ -70,7 +70,7 @@ public partial class VulcanWindow
         }
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
-        M3Widgets.RowSwitch("Ephemeral##importListEphemeral", ref _importListEphemeral, EphemeralSupporting);
+        M3Widgets.RowSwitch("임시##importListEphemeral", ref _importListEphemeral, EphemeralSupporting);
 
         var pressed = M3Dialog.Actions(
         [
@@ -123,7 +123,7 @@ public partial class VulcanWindow
             return;
         }
 
-        var supporting = string.IsNullOrEmpty(_newListFolderPath) ? null : $"In {CraftingListManager.FormatFolderPath(_newListFolderPath)}";
+        var supporting = string.IsNullOrEmpty(_newListFolderPath) ? null : $"위치: {CraftingListManager.FormatFolderPath(_newListFolderPath)}";
         using var dialog = M3Dialog.Begin(CreateListDialogId, "새 제작 목록", supporting, FontAwesomeIcon.None, 420f);
         if (!dialog.IsOpen)
         {
@@ -132,7 +132,7 @@ public partial class VulcanWindow
 
         if (_newListRecipeId.HasValue)
         {
-            M3Widgets.Pill("##new_list_recipe", $"Starts with {_newListRecipeName}", M3.Scheme.Primary, FontAwesomeIcon.Hammer);
+            M3Widgets.Pill("##new_list_recipe", $"첫 레시피: {_newListRecipeName}", M3.Scheme.Primary, FontAwesomeIcon.Hammer);
             ImGui.Dummy(new Vector2(0f, M3.Space1));
         }
 
@@ -148,7 +148,7 @@ public partial class VulcanWindow
         }
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
-        M3Widgets.RowSwitch("Ephemeral##newListEphemeral", ref _newListEphemeral, EphemeralSupporting);
+        M3Widgets.RowSwitch("임시##newListEphemeral", ref _newListEphemeral, EphemeralSupporting);
 
         var canCreate = !string.IsNullOrWhiteSpace(_newListName);
         var pressed = M3Dialog.Actions(
@@ -195,7 +195,7 @@ public partial class VulcanWindow
             return;
         }
 
-        var supporting = string.IsNullOrEmpty(_newFolderParentPath) ? null : $"Inside {CraftingListManager.FormatFolderPath(_newFolderParentPath)}";
+        var supporting = string.IsNullOrEmpty(_newFolderParentPath) ? null : $"위치: {CraftingListManager.FormatFolderPath(_newFolderParentPath)}";
         using var dialog = M3Dialog.Begin(CreateFolderDialogId, "새 폴더", supporting, FontAwesomeIcon.None, 400f);
         if (!dialog.IsOpen)
         {
