@@ -172,7 +172,7 @@ internal sealed partial class GatherBuddySettings
                 Int("시간제 채집 지점 사전 감지", "How many 초 before a node is actually up GBR should consider it up.",
                     () => AutoCfg.TimedNodePrecog, v => AutoCfg.TimedNodePrecog = v, 0, 600, 5, "s", "초"),
                 Int("실행 지연", "각 행동의 실행을 지정한 시간만큼 지연합니다.",
-                    () => (int)AutoCfg.ExecutionDelay, v => AutoCfg.ExecutionDelay = (uint)Math.Clamp(v, 0, 10000), 0, 10000, 50, "ms", "milli초"),
+                    () => (int)AutoCfg.ExecutionDelay, v => AutoCfg.ExecutionDelay = (uint)Math.Clamp(v, 0, 10000), 0, 10000, 50, "ms", "밀리초"),
                 Toggle("채집 창 상호작용 활성화",
                     "아이템을 자동으로 채집합니다. 이동 전용 모드에서는 끄세요. 비활성화 상태는 지원되지 않습니다.",
                     () => AutoCfg.DoGathering, v => AutoCfg.DoGathering = v, "이동만 수행"),
