@@ -183,7 +183,7 @@ public partial class Interface
             _plugin.AlarmManager.ChangeAlarmName(group, alarmIdx, name);
         }
 
-        M3Tooltip.Hovered("이름s are optional and can be used in the alarm message that is printed to chat.");
+        M3Tooltip.Hovered("이름은 선택 사항이며 채팅에 출력되는 알림 메시지에 사용할 수 있습니다.");
 
         ImGui.TableNextColumn();
         Ui.CenterInRow(rowHeight, M3Widgets.CheckboxHitSize().Y);
@@ -376,7 +376,7 @@ public partial class Interface
         }
 
         ImGui.TableNextColumn();
-        M3TextField.Draw("##name", "이름 of the new alarm", ref _alarmCache.NewName, SetInputWidth, 64);
+        M3TextField.Draw("##name", "새 알림 이름", ref _alarmCache.NewName, SetInputWidth, 64);
         ImGui.TableNextColumn();
         Ui.CenterInRow(rowHeight, M3Widgets.CheckboxHitSize().Y);
         M3Widgets.Checkbox("##enabled", ref _alarmCache.NewEnabled);
