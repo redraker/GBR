@@ -721,7 +721,7 @@ namespace GatherBuddy.AutoGather
             if (!_homeWorldWarning && !Functions.OnHomeWorld())
             {
                 _homeWorldWarning = true;
-                Communicator.PrintError("You are not on your home world, some items will not be gatherable.");
+                Communicator.PrintError("현재 홈 월드가 아니므로 일부 아이템은 채집할 수 없습니다.");
             }
 
             if (DiscipleOfLand.NextTreasureMapAllowance == DateTime.MinValue)
@@ -897,7 +897,7 @@ namespace GatherBuddy.AutoGather
                 catch (NoCollectableActionsException)
                 {
                     Communicator.PrintError(
-                        "Unable to pick a collectability increasing action to use. Make sure that at least one of the collectable actions is enabled.");
+                        "소장 가치 증가 기술을 선택할 수 없습니다. 소장품 관련 기술을 하나 이상 활성화했는지 확인하세요.");
                     AbortAutoGather();
                 }
 
@@ -1003,7 +1003,7 @@ namespace GatherBuddy.AutoGather
                 {
                     GatherBuddy.Log.Warning("[AutoGather] Fishing data collection opt-in is disabled. Enable fishing data collection in configuration or remove fish from auto-gather lists.");
                     Communicator.PrintError(
-                        "You have fish on your auto-gather list but you have not opted in to fishing data collection. Auto-gather cannot continue. Please enable fishing data collection in your configuration options or remove fish from your auto-gather lists.");
+                        "자동 채집 목록에 물고기가 있지만 낚시 데이터 수집에 동의하지 않았습니다. 자동 채집을 계속할 수 없습니다. 설정에서 낚시 데이터 수집을 활성화하거나 자동 채집 목록에서 물고기를 제거하세요.");
                     AbortAutoGather();
                     return;
                 }
@@ -1011,7 +1011,7 @@ namespace GatherBuddy.AutoGather
                 if (!AutoHook.Enabled)
                 {
                     Communicator.PrintError(
-                        "[GatherBuddyReborn] You have fish on your auto-gather list but AutoHook is not installed or enabled. Auto-gather cannot continue. Please install and enable AutoHook or remove fish from your auto-gather lists.");
+                        "[GatherBuddyReborn] 자동 채집 목록에 물고기가 있지만 AutoHook이 설치되어 있지 않거나 활성화되지 않았습니다. 자동 채집을 계속할 수 없습니다. AutoHook을 설치하고 활성화하거나 자동 채집 목록에서 물고기를 제거하세요.");
                     AbortAutoGather();
                     return;
                 }
@@ -1651,7 +1651,7 @@ namespace GatherBuddy.AutoGather
                     }
 
                     Communicator.PrintError(
-                        $"No position data for fishing spot {fish.FishingSpot.Name}. Auto-Fishing cannot continue. Please, manually fish at least once at {fish.FishingSpot.Name} so GBR can know its location.");
+                        $"낚시터 {fish.FishingSpot.Name}의 위치 데이터가 없습니다. 자동 낚시를 계속할 수 없습니다. GBR이 위치를 파악할 수 있도록 해당 낚시터에서 수동으로 한 번 이상 낚시하세요.");
                     AbortAutoGather();
                     return;
                 }
@@ -1732,7 +1732,7 @@ namespace GatherBuddy.AutoGather
                     {
                         _processingFishingToast = false;
                         Communicator.PrintError(
-                            $"No alternate position data for fishing spot {fish.FishingSpot.Name}. Auto-Fishing cannot continue.");
+                            $"낚시터 {fish.FishingSpot.Name}의 대체 위치 데이터가 없습니다. 자동 낚시를 계속할 수 없습니다.");
                         AbortAutoGather();
                         return;
                     }
@@ -2734,7 +2734,7 @@ namespace GatherBuddy.AutoGather
             };
             if (level < Actions.Collect.MinLevel)
             {
-                Communicator.PrintError("You've put a collectable on the gathering list, but your level is not high enough to gather it.");
+                Communicator.PrintError("채집 목록에 소장품을 추가했지만, 해당 아이템을 채집하기에는 레벨이 부족합니다.");
                 return false;
             }
 
@@ -2747,7 +2747,7 @@ namespace GatherBuddy.AutoGather
 
             if (questId != 0 && !QuestManager.IsQuestComplete(questId))
             {
-                Communicator.PrintError("You've put a collectable on the gathering list, but you haven't unlocked the collectables.");
+                Communicator.PrintError("채집 목록에 소장품을 추가했지만, 소장품 기능을 아직 해금하지 않았습니다.");
                 var sheet = Dalamud.GameData.GetExcelSheet<Lumina.Excel.Sheets.Quest>()!;
                 var row = sheet.GetRow(questId)!;
                 var loc = row.IssuerLocation.Value!;
@@ -2800,21 +2800,21 @@ namespace GatherBuddy.AutoGather
             };
             if (classJobId == 0)
             {
-                Communicator.PrintError($"No job type associated with {job}.");
+                Communicator.PrintError($"{job}에 해당하는 직업 유형이 없습니다.");
                 return false;
             }
 
             var gearsetModule = RaptureGearsetModule.Instance();
             if (gearsetModule == null)
             {
-                Communicator.PrintError("Could not read saved gear sets.");
+                Communicator.PrintError("저장된 장비 세트를 읽을 수 없습니다.");
                 return false;
             }
 
             if (!GearsetStatsReader.TryResolveExistingGearsetIndex(gearsetModule, classJobId, preferredName, out var gearsetIndex,
                     out var gearsetName))
             {
-                Communicator.PrintError($"No saved gear set for {job} found.");
+                Communicator.PrintError($"{job}의 저장된 장비 세트를 찾을 수 없습니다.");
                 return false;
             }
 
@@ -2951,7 +2951,7 @@ namespace GatherBuddy.AutoGather
                 if (insufficientPerception.Count > 0)
                 {
                     var itemDetails = string.Join(", ", insufficientPerception.ConvertAll(x => $"{x.Name} (needs {x.Required})"));
-                    Communicator.PrintError($"[AutoGather] Cannot enable AutoGather: Insufficient perception (current: {playerPerception}): {itemDetails}");
+                    Communicator.PrintError($"[AutoGather] 자동 채집을 활성화할 수 없습니다. 감별력이 부족합니다(현재: {playerPerception}): {itemDetails}");
                     GatherBuddy.Log.Error($"[AutoGather] AutoGather not enabled: Insufficient perception {playerPerception}");
                     return false;
                 }
