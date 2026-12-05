@@ -360,11 +360,11 @@ public sealed class CollectablesWindow : M3PanelWindow
         var width = ImGui.GetContentRegionAvail().X;
         ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + width);
         GuideStep("1. Vulcan의 상인 페이지에서 구매 목록 만들기",
-            "Vulcan 열기, switch to the Vendors page, search for the scrip item you want, set the quantity, then use the + button to add it to the active vendor list. "
+            "Vulcan을 열고 상인 페이지로 이동한 다음 원하는 화폐 아이템을 검색하고 수량을 설정한 뒤 + 버튼으로 활성 상인 목록에 추가하세요. "
           + "+ 버튼을 우클릭해 새 목록을 만들거나 아이템을 다른 목록에 추가하세요.");
         GuideStep("2. 상인 구매 목록에서 목록 확인",
-            "상인 구매 목록 열기 to rename the list, adjust target quantities, and confirm the vendor route if an item has several NPCs.");
-        GuideStep("3. Assign the list in 소장품",
+            "상인 구매 목록을 열어 목록 이름과 목표 수량을 변경하고, 여러 NPC가 판매하는 아이템은 구매할 상인 경로를 확인하세요.");
+        GuideStep("3. 소장품 창에서 목록 지정",
             "자동 채집 및 채집 수동 납품에 사용할 채집 구매 목록과 Vulcan 대기열 및 "
           + "제작 수동 납품에 사용할 제작 구매 목록을 선택하세요. '활성 목록 사용'을 누르면 활성 상인 목록이 해당 항목에 복사됩니다.");
         GuideStep("4. 원하는 구매 동작 활성화",
