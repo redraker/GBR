@@ -36,7 +36,7 @@ public partial class VulcanWindow
         var coordinator = GatherBuddy.RaphaelSolveCoordinator;
         var raphaelConfig = GatherBuddy.Config.RaphaelSolverConfig;
 
-        M3Widgets.SearchField("##solutionsSearch", "Search items", ref _solutionsSearch, VulcanUiScaling.Scaled(240f));
+        M3Widgets.SearchField("##solutionsSearch", "아이템 검색", ref _solutionsSearch, VulcanUiScaling.Scaled(240f));
         var rowTop = ImGui.GetItemRectMin().Y;
         var rowHeight = ImGui.GetItemRectSize().Y;
 
@@ -47,15 +47,15 @@ public partial class VulcanWindow
         }
 
         SameRow(M3Widgets.ButtonHeight, M3.Space2);
-        if (M3Widgets.Button("##stopQueue", "Stop queue", M3ButtonStyle.Tonal, FontAwesomeIcon.Stop, enabled: coordinator.PendingSolves > 0,
-                tooltip: "Cancel queued and active Raphael solves while keeping completed cached solutions."))
+        if (M3Widgets.Button("##stopQueue", "대기열 중지", M3ButtonStyle.Tonal, FontAwesomeIcon.Stop, enabled: coordinator.PendingSolves > 0,
+                tooltip: "대기 중이거나 진행 중인 Raphael 계산을 취소합니다. 완료되어 캐시된 결과는 유지됩니다."))
         {
             coordinator.CancelAllPendingSolves();
         }
 
         SameRow(M3Widgets.ButtonHeight, M3.Space2);
-        if (M3Widgets.Button("##clearAll", "Clear all", M3ButtonStyle.Text, FontAwesomeIcon.Trash, enabled: _solutionsList.Count > 0,
-                tooltip: "Forget every cached solution."))
+        if (M3Widgets.Button("##clearAll", "모두 삭제", M3ButtonStyle.Text, FontAwesomeIcon.Trash, enabled: _solutionsList.Count > 0,
+                tooltip: "캐시된 모든 계산 결과를 삭제합니다."))
         {
             coordinator.Clear();
             _selectedSolutionKey = null;
@@ -64,17 +64,17 @@ public partial class VulcanWindow
 
         SameRow(Ui.LabeledCheckboxHeight, M3.Space2);
         var autoClear = raphaelConfig.AutoClearSolutionCache;
-        if (M3Widgets.LabeledCheckbox("Clear when a queue starts", ref autoClear,
-                tooltip: "Clears cached solutions each time a new crafting queue starts.\nTurn this off to reuse solutions across queue runs when your stats haven't changed."))
+        if (M3Widgets.LabeledCheckbox("대기열 시작 시 캐시 삭제", ref autoClear,
+                tooltip: "새 제작 대기열을 시작할 때마다 캐시된 계산 결과를 삭제합니다.\n능력치가 바뀌지 않았다면 대기열 간 결과를 재사용하도록 끌 수 있습니다."))
         {
             raphaelConfig.AutoClearSolutionCache = autoClear;
             GatherBuddy.Config.Save();
         }
 
         SameRow(ImGui.GetFrameHeight(), M3.Space2);
-        M3Badge.Draw($"Active {coordinator.ActiveSolves}", coordinator.ActiveSolves > 0 ? M3.Scheme.Success : M3.Scheme.Outline, "Solves running now");
+        M3Badge.Draw($"Active {coordinator.ActiveSolves}", coordinator.ActiveSolves > 0 ? M3.Scheme.Success : M3.Scheme.Outline, "현재 실행 중인 계산");
         SameRow(ImGui.GetFrameHeight(), M3.Space1);
-        M3Badge.Draw($"Pending {coordinator.PendingSolves}", coordinator.PendingSolves > 0 ? M3.Scheme.Warning : M3.Scheme.Outline, "Solves waiting in the queue");
+        M3Badge.Draw($"Pending {coordinator.PendingSolves}", coordinator.PendingSolves > 0 ? M3.Scheme.Warning : M3.Scheme.Outline, "대기열에서 기다리는 계산");
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
 
@@ -93,9 +93,9 @@ public partial class VulcanWindow
 
         if (filtered.Count == 0)
         {
-            M3Widgets.EmptyState("##noSolutions", _solutionsList.Count == 0 ? "No cached solutions" : "No matches",
+            M3Widgets.EmptyState("##noSolutions", _solutionsList.Count == 0 ? "캐시된 계산 결과가 없습니다" : "일치하는 항목이 없습니다",
                 _solutionsList.Count == 0
-                    ? "Start a queue with the Raphael solver to generate solutions."
+                    ? "Raphael 계산기로 제작 대기열을 시작하면 계산 결과가 생성됩니다."
                     : "No solutions match your search.", FontAwesomeIcon.Lightbulb);
             return;
         }
@@ -130,14 +130,14 @@ public partial class VulcanWindow
                 _selectedSolutionKey = solution.Key;
             }
 
-            M3Tooltip.Hovered($"{name}\nLevel {req.Level}, {req.Craftsmanship}/{req.Control}/{req.CP}, {solution.ActionIds.Count} steps");
+            M3Tooltip.Hovered($"{name}\n레벨 {req.레벨}, {req.작업 숙련도}/{req.가공 숙련도}/{req.CP}, {solution.ActionIds.Count} steps");
         }, iconSize + M3.Space2 + ImGui.GetStyle().ItemSpacing.Y);
     }
     private void DrawSolutionDetail()
     {
         if (_selectedSolutionKey == null)
         {
-            M3Widgets.EmptyState("##noSolution", "No solution selected", "Pick a solution on the left to see its steps.", FontAwesomeIcon.Lightbulb);
+            M3Widgets.EmptyState("##noSolution", "선택된 계산 결과가 없습니다", "단계를 확인하려면 왼쪽에서 계산 결과를 선택하세요.", FontAwesomeIcon.Lightbulb);
             return;
         }
 
@@ -166,19 +166,19 @@ public partial class VulcanWindow
                 ImGui.TextUnformatted(name);
             }
 
-            M3Text.Draw($"Recipe {req.RecipeId}, solved {solution.GeneratedAt.ToLocalTime():yyyy-MM-dd HH:mm}", M3TextStyle.Muted);
+            M3Text.Draw($"레시피 {req.RecipeId}, 계산 시각 {solution.GeneratedAt.ToLocalTime():yyyy-MM-dd HH:mm}", M3TextStyle.Muted);
         }
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
-        using (M3Card.Begin("##solveParameters", "Solve parameters", FontAwesomeIcon.SlidersH, M3.AccentFor(0)))
+        using (M3Card.Begin("##solveParameters", "계산 매개변수", FontAwesomeIcon.SlidersH, M3.AccentFor(0)))
         {
-            M3Widgets.RowValue("Level", req.Level.ToString());
-            M3Widgets.RowValue("Craftsmanship", req.Craftsmanship.ToString());
-            M3Widgets.RowValue("Control", req.Control.ToString());
+            M3Widgets.RowValue("레벨", req.레벨.ToString());
+            M3Widgets.RowValue("작업 숙련도", req.작업 숙련도.ToString());
+            M3Widgets.RowValue("가공 숙련도", req.가공 숙련도.ToString());
             M3Widgets.RowValue("CP", req.CP.ToString());
-            M3Widgets.RowValue("Manipulation", req.Manipulation ? "Yes" : "No");
-            M3Widgets.RowValue("Specialist", req.Specialist ? "Yes" : "No");
-            M3Widgets.RowValue("Initial quality", req.InitialQuality.ToString());
+            M3Widgets.RowValue("능숙한 손놀림", req.능숙한 손놀림 ? "예" : "No");
+            M3Widgets.RowValue("전문장인", req.전문장인 ? "예" : "No");
+            M3Widgets.RowValue("초기 품질", req.InitialQuality.ToString());
         }
 
         M3Widgets.SectionLabel($"Actions ({solution.ActionIds.Count})");
