@@ -1335,7 +1335,7 @@ public class CraftingListEditor
 
         ImGui.SameLine(0, M3.Space1);
         if (M3Widgets.Button("##removeSelected", "제거", M3ButtonStyle.Text, FontAwesomeIcon.Trash,
-                tooltip: $"제거 the {selectionCount} selected recipes from this list.", accent: M3.Scheme.Error))
+                tooltip: $"선택한 레시피 {selectionCount}개를 이 목록에서 제거합니다.", accent: M3.Scheme.Error))
         {
             indicesToRemove.AddRange(_selectedRecipeIndices);
         }
@@ -1839,7 +1839,7 @@ public class CraftingListEditor
         ImGui.SameLine(0, gap);
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, top.Y + (rowHeight - buttonSize) * 0.5f));
         if (M3Widgets.IconButton("##skip", skipping ? FontAwesomeIcon.Check : FontAwesomeIcon.Ban,
-                skipping ? "대기열에서 이 레시피를 다시 활성화합니다." : "건너뛰기 this recipe in the queue.", tint: skipping ? s.Primary : null,
+                skipping ? "대기열에서 이 레시피를 다시 활성화합니다." : "대기열에서 이 레시피를 건너뜁니다.", tint: skipping ? s.Primary : null,
                 diameter: buttonSize))
         {
             item.Options.Skipping = !skipping;
