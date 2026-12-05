@@ -405,7 +405,7 @@ public class CraftingListManager
 
     public static string FormatFolderPath(string? folderPath)
         => string.IsNullOrEmpty(NormalizeFolderPath(folderPath))
-            ? "Root"
+            ? "최상위"
             : NormalizeFolderPath(folderPath).Replace("/", " / ");
 
     private void Save()
