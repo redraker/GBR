@@ -468,9 +468,9 @@ public partial class GatherBuddy
                 if (parts.Length < 3)
                 {
                     Communicator.Print("사용법: /gatherdebug recipenote <재료 인덱스> <클릭 횟수> [hq] [open|레시피 ID]\n" +
-                        "Example: /gatherdebug recipenote 0 5 hq       (click ingredient 0, 5 times HQ)\n" +
-                        "Example: /gatherdebug recipenote 0 5 hq open  (open Recipe Note, then click)\n" +
-                        "Example: /gatherdebug recipenote 0 5 hq 30503 (open recipe 30503, then click)");
+                        "예시: /gatherdebug recipenote 0 5 hq       (재료 0번을 HQ로 5회 클릭)\n" +
+                        "예시: /gatherdebug recipenote 0 5 hq open  (제작수첩을 연 뒤 클릭)\n" +
+                        "예시: /gatherdebug recipenote 0 5 hq 30503 (레시피 30503을 연 뒤 클릭)");
                     return;
                 }
 
@@ -490,14 +490,14 @@ public partial class GatherBuddy
                 var autoOpen = Array.Exists(parts, p => p.Equals("open", StringComparison.OrdinalIgnoreCase));
 
                 uint recipeId = 0;
-                // Check if last arg is a recipe ID (number > 1000)
+                // 마지막 인수가 레시피 ID인지 확인 (1000 초과 숫자)
                 if (parts.Length > 3)
                 {
                     var lastArg = parts[^1];
                     if (uint.TryParse(lastArg, out var id) && id > 1000)
                     {
                         recipeId = id;
-                        autoOpen = true; // Implies open
+                        autoOpen = true; // 레시피 자동 열기를 의미
                     }
                 }
 
@@ -506,42 +506,42 @@ public partial class GatherBuddy
 
             case "wary":
                 Dalamud.ToastGui.ShowQuest("물고기들이 주변의 기척을 눈치챈 것 같습니다. 장소를 옮길 때가 된 것 같습니다...");
-                Communicator.Print("Debug: Triggered 'wary' quest toast [EN] (ID 5517)");
+                Communicator.Print("디버그: 'wary' 퀘스트 알림 표시 [영어] (ID 5517)");
                 break;
             case "amiss":
                 Dalamud.ToastGui.ShowQuest("물고기들이 뭔가 이상하다고 느끼는 것 같습니다. 다른 장소로 이동하는 편이 좋겠습니다.");
-                Communicator.Print("Debug: Triggered 'amiss' quest toast [EN] (ID 3516)");
+                Communicator.Print("디버그: 'amiss' 퀘스트 알림 표시 [영어] (ID 3516)");
                 break;
             case "wary-de":
                 Dalamud.ToastGui.ShowQuest("Die Fische in der Umgebung sind auf dich aufmerksam geworden. Besser, du wechselst den Ort ...");
-                Communicator.Print("Debug: Triggered 'wary' quest toast [DE] (ID 5517)");
+                Communicator.Print("디버그: 'wary' 퀘스트 알림 표시 [독일어] (ID 5517)");
                 break;
             case "amiss-de":
                 Dalamud.ToastGui.ShowQuest("Die Fische sind misstrauisch und kommen keinen Ilm näher. Versuch es lieber an einer anderen Stelle.");
-                Communicator.Print("Debug: Triggered 'amiss' quest toast [DE] (ID 3516)");
+                Communicator.Print("디버그: 'amiss' 퀘스트 알림 표시 [독일어] (ID 3516)");
                 break;
             case "wary-fr":
                 Dalamud.ToastGui.ShowQuest("Les poissons des environs commencent à se méfier de vous. Il est temps d'aller voir ailleurs...");
-                Communicator.Print("Debug: Triggered 'wary' quest toast [FR] (ID 5517)");
+                Communicator.Print("디버그: 'wary' 퀘스트 알림 표시 [프랑스어] (ID 5517)");
                 break;
             case "amiss-fr":
                 Dalamud.ToastGui.ShowQuest("Les poissons sont devenus méfiants. Vous devriez aller pêcher dans un autre endroit.");
-                Communicator.Print("Debug: Triggered 'amiss' quest toast [FR] (ID 3516)");
+                Communicator.Print("디버그: 'amiss' 퀘스트 알림 표시 [프랑스어] (ID 3516)");
                 break;
             case "wary-jp":
                 Dalamud.ToastGui.ShowQuest("周辺の魚が警戒し始めている。そろそろ移動した方が良さそうだ……");
-                Communicator.Print("Debug: Triggered 'wary' quest toast [JP] (ID 5517)");
+                Communicator.Print("디버그: 'wary' 퀘스트 알림 표시 [일본어] (ID 5517)");
                 break;
             case "amiss-jp":
                 Dalamud.ToastGui.ShowQuest("魚たちに警戒されてしまったようだ……。少し場所を変えたほうがいいだろう。");
-                Communicator.Print("Debug: Triggered 'amiss' quest toast [JP] (ID 3516)");
+                Communicator.Print("디버그: 'amiss' 퀘스트 알림 표시 [일본어] (ID 3516)");
                 break;
             case "repair":
-                Communicator.Print("[Debug] Forcing repair mode for testing...");
+                Communicator.Print("[디버그] 수리 모드 테스트를 강제로 시작합니다...");
                 Crafting.CraftingGatherBridge.TestRepairSystem();
                 break;
             case "repairstop":
-                Communicator.Print("[Debug] Stopping repair test...");
+                Communicator.Print("[디버그] 수리 테스트를 중지합니다...");
                 Crafting.CraftingGatherBridge.StopQueue();
                 Crafting.CraftingTasks.StopNavigation();
                 break;
@@ -549,11 +549,11 @@ public partial class GatherBuddy
                 var repairNPCs = Crafting.RepairNPCHelper.RepairNPCs;
                 if (repairNPCs.Count == 0)
                 {
-                    Communicator.Print("[Debug] No repair NPCs found. Run /gatherdebug repairpopulate first.");
+                    Communicator.Print("[디버그] 수리 NPC를 찾을 수 없습니다. 먼저 /gatherdebug repairpopulate를 실행하세요.");
                 }
                 else
                 {
-                    Communicator.Print($"[Debug] Found {repairNPCs.Count} repair NPCs:");
+                    Communicator.Print($"[디버그] 수리 NPC {repairNPCs.Count}명을 찾았습니다:");
                     for (var npcIndex = 0; npcIndex < repairNPCs.Count && npcIndex < 10; npcIndex++)
                     {
                         var npc = repairNPCs[npcIndex];
@@ -569,17 +569,17 @@ public partial class GatherBuddy
                 }
                 break;
             case "repairpopulate":
-                Communicator.Print("[Debug] Populating repair NPCs (this may take a moment)...");
+                Communicator.Print("[디버그] 수리 NPC 정보를 수집합니다. 잠시 기다려 주세요...");
                 System.Threading.Tasks.Task.Run(() =>
                 {
                     try
                     {
                         Crafting.RepairNPCHelper.PopulateRepairNPCs();
-                        Communicator.Print($"[Debug] Populated {Crafting.RepairNPCHelper.RepairNPCs.Count} repair NPCs");
+                        Communicator.Print($"[디버그] 수리 NPC {Crafting.RepairNPCHelper.RepairNPCs.Count}명의 정보를 수집했습니다.");
                     }
                     catch (Exception ex)
                     {
-                        Communicator.Print($"[Debug] Error: {ex.Message}");
+                        Communicator.Print($"[디버그] 오류: {ex.Message}");
                     }
                 });
                 break;
