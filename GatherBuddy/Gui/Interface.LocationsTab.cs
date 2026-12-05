@@ -420,7 +420,7 @@ public partial class Interface
                 ImDrawFlags.None, MathF.Max(1f, 1.5f * M3.Scale));
 
         public LocationTable()
-            : base("##위치Table", _plugin.LocationManager.AllLocations, _nameColumn,
+            : base("##LocationTable"", _plugin.LocationManager.AllLocations, _nameColumn,
                 _typeColumn, _aetheryteColumn, _xCoordColumn, _yCoordColumn, _radiusColumn, _markerColumn, _territoryColumn, _levelColumn, _itemColumn)
         { }
     }
