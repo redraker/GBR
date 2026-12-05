@@ -3,7 +3,7 @@ using Dalamud.Interface;
 using Dalamud.Interface.Textures;
 using GatherBuddy.RebornUI;
 using GatherBuddy.Utility;
-using GatherBuddy.Vulcan.상인s;
+using GatherBuddy.Vulcan.Vendors;
 using Lumina.Excel.Sheets;
 using RebornMaterial;
 using System;
@@ -15,85 +15,85 @@ namespace GatherBuddy.Gui;
 
 public partial class VulcanWindow
 {
-    private sealed record 상인DisplayNpcOption(상인Npc Npc, 상인Npc위치? 위치, string Zone이름);
-    private sealed record 상인DisplayRow(
-        상인ShopEntry Entry,
+    private sealed record VendorDisplayNpcOption(VendorNpc Npc, VendorNpcLocation? Location, string ZoneName);
+    private sealed record VendorDisplayRow(
+        VendorShopEntry Entry,
         ISharedImmediateTexture Icon,
-        ushort 화폐IconId,
-        IReadOnlyList<상인DisplayNpcOption> NpcOptions,
-        string Fallback상인이름,
+        ushort CurrencyIconId,
+        IReadOnlyList<VendorDisplayNpcOption> NpcOptions,
+        string FallbackVendorName,
         string IdSuffix,
-        string 가격Text
+        string CostText
     );
-    private enum 상인정렬Column { 이름, 가격, 화폐, 상인, 위치 }
-    private enum 상인정렬Direction { Ascending, Descending }
-    private static readonly (상인화폐Group Group, string Label, uint 화폐아이템Id)[] Special화폐Groups =
+    private enum VendorSortColumn { Name, Cost, Currency, Vendor, Location }
+    private enum VendorSortDirection { Ascending, Descending }
+    private static readonly (VendorCurrencyGroup Group, string Label, uint CurrencyItemId)[] SpecialCurrencyGroups =
     [
-        (상인화폐Group.석판,       "석판",       28),
-        (상인화폐Group.BicolorGemstones, "알라그 석판", 상인ShopResolver.Bicolor화폐아이템Id),
-        (상인화폐Group.HuntSeals,        "몬스터 사냥",         상인ShopResolver.전체iedSeal화폐아이템Id),
-        (상인화폐Group.화폐,           "화폐",           33913),
-        (상인화폐Group.MGP,              "MGP",              상인ShopResolver.Mgp화폐아이템Id),
-        (상인화폐Group.PvP,              "PvP",              상인ShopResolver.WolfMark화폐아이템Id),
-        (상인화폐Group.기타,            "기타",            0),
+        (VendorCurrencyGroup.Tomestones,       "석판",       28),
+        (VendorCurrencyGroup.BicolorGemstones, "알라그 석판", VendorShopResolver.BicolorCurrencyItemId),
+        (VendorCurrencyGroup.HuntSeals,        "몬스터 사냥",         VendorShopResolver.AlliedSealCurrencyItemId),
+        (VendorCurrencyGroup.Scrips,           "화폐",           33913),
+        (VendorCurrencyGroup.MGP,              "MGP",              VendorShopResolver.MgpCurrencyItemId),
+        (VendorCurrencyGroup.PvP,              "PvP",              VendorShopResolver.WolfMarkCurrencyItemId),
+        (VendorCurrencyGroup.Other,            "기타",            0),
     ];
 
-    private static readonly (상인길Filter Filter, string Label)[] 길Filters =
+    private static readonly (VendorGilFilter Filter, string Label)[] GilFilters =
     [
-        (상인길Filter.전체,        "전체"),
-        (상인길Filter.채집 아이템, "채집 아이템"),
-        (상인길Filter.물고기,       "물고기"),
-        (상인길Filter.제작 아이템,  "제작 아이템"),
-        (상인길Filter.Housing,    "하우징/가구"),
-        (상인길Filter.염료,       "염료"),
-        (상인길Filter.기타,      "기타"),
+        (VendorGilFilter.All,        "전체"),
+        (VendorGilFilter.Gatherable, "채집 아이템"),
+        (VendorGilFilter.Fish,       "물고기"),
+        (VendorGilFilter.Craftable,  "제작 아이템"),
+        (VendorGilFilter.Housing,    "하우징/가구"),
+        (VendorGilFilter.Dyes,       "염료"),
+        (VendorGilFilter.Other,      "기타"),
     ];
     private const uint MinerClassJobId = 16;
-    private const uint 물고기erClassJobId = 18;
+    private const uint FisherClassJobId = 18;
     private const uint CraftingLogMainCommandId = 9;
     private const uint HousingMainCommandId = 44;
     private const uint DyeGeneralActionId = 15;
 
-    private 상인ShopType _vendorCategory = 상인ShopType.길Shop;
-    private 상인화폐Group? _vendorSelectedGroup = null;
-    private uint? _vendorSelected화폐아이템Id;
-    private 상인길Filter _vendor길Filter = 상인길Filter.전체;
-    private 상인정렬Column _vendor정렬Column = 상인정렬Column.이름;
-    private 상인정렬Direction _vendor정렬Direction = 상인정렬Direction.Ascending;
+    private VendorShopType _vendorCategory = VendorShopType.GilShop;
+    private VendorCurrencyGroup? _vendorSelectedGroup = null;
+    private uint? _vendorSelectedCurrencyItemId;
+    private VendorGilFilter _vendorGilFilter = VendorGilFilter.All;
+    private VendorSortColumn _vendorSortColumn = VendorSortColumn.Name;
+    private VendorSortDirection _vendorSortDirection = VendorSortDirection.Ascending;
     private string _vendorSearch = string.Empty;
     private bool _vendorFilterDirty = true;
-    private List<상인DisplayRow> _vendorDisplay = [];
-    private bool _vendorDisplayBuiltWithResolved위치s;
+    private List<VendorDisplayRow> _vendorDisplay = [];
+    private bool _vendorDisplayBuiltWithResolvedLocations;
     private int _vendorDisplayShopRevision = -1;
-    private int _vendorDisplay위치Revision = -1;
-    private Dictionary<상인화폐Group, int>? _vendorGroupCounts;
-    private Dictionary<상인길Filter, int>? _vendor길Counts;
-    private readonly Dictionary<상인길Filter, ushort> _vendor길FilterIconIds = [];
-    private readonly Dictionary<uint, ushort> _vendor화폐IconIds = [];
-    private readonly Dictionary<uint, string> _vendor화폐이름s = [];
-    private readonly Dictionary<uint, string> _vendorZone이름s = [];
-    private readonly Dictionary<(상인ShopType ShopType, uint 아이템Id, uint 화폐아이템Id, uint 가격), int> _vendorPurchaseQuantities = [];
-    private uint _active상인수량InputId;
-    private static Vector4 상인MarkerButtonColor
+    private int _vendorDisplayLocationRevision = -1;
+    private Dictionary<VendorCurrencyGroup, int>? _vendorGroupCounts;
+    private Dictionary<VendorGilFilter, int>? _vendorGilCounts;
+    private readonly Dictionary<VendorGilFilter, ushort> _vendorGilFilterIconIds = [];
+    private readonly Dictionary<uint, ushort> _vendorCurrencyIconIds = [];
+    private readonly Dictionary<uint, string> _vendorCurrencyNames = [];
+    private readonly Dictionary<uint, string> _vendorZoneNames = [];
+    private readonly Dictionary<(VendorShopType ShopType, uint ItemId, uint CurrencyItemId, uint Cost), int> _vendorPurchaseQuantities = [];
+    private uint _activeVendorQuantityInputId;
+    private static Vector4 VendorMarkerButtonColor
         => M3.Scheme.Info;
 
-    private static Vector4 상인BuyListButtonColor
+    private static Vector4 VendorBuyListButtonColor
         => M3.Scheme.Tertiary;
 
-    private static Vector4 상인AutomationButtonColor
+    private static Vector4 VendorAutomationButtonColor
         => M3.Scheme.Success;
 
-    private static readonly M3PluginRequirement[] Required상인AutomationPlugins =
+    private static readonly M3PluginRequirement[] RequiredVendorAutomationPlugins =
     [
         new("InventoryTools", "전체agan Tools"),
-        new(상인AutomationRequirements.전체agan아이템SearchInternal이름, "전체agan 아이템 Search"),
+        new(VendorAutomationRequirements.AllaganItemSearchInternalName, "전체agan 아이템 Search"),
     ];
-    private static (상인ShopType ShopType, uint 아이템Id, uint 화폐아이템Id, uint 가격) 상인수량Key(상인ShopEntry entry)
-        => (entry.ShopType, entry.아이템Id, entry.화폐아이템Id, entry.가격);
+    private static (VendorShopType ShopType, uint ItemId, uint CurrencyItemId, uint Cost) VendorQuantityKey(VendorShopEntry entry)
+        => (entry.ShopType, entry.ItemId, entry.CurrencyItemId, entry.Cost);
 
-    private int Get상인Purchase수량(상인ShopEntry entry)
+    private int GetVendorPurchaseQuantity(VendorShopEntry entry)
     {
-        var key = 상인수량Key(entry);
+        var key = VendorQuantityKey(entry);
         if (_vendorPurchaseQuantities.TryGetValue(key, out var quantity) && quantity > 0)
         {
             return quantity;
@@ -103,27 +103,27 @@ public partial class VulcanWindow
         return 1;
     }
 
-    private void Set상인Purchase수량(상인ShopEntry entry, int quantity)
-        => _vendorPurchaseQuantities[상인수량Key(entry)] = System.Math.Max(1, quantity);
+    private void SetVendorPurchaseQuantity(VendorShopEntry entry, int quantity)
+        => _vendorPurchaseQuantities[VendorQuantityKey(entry)] = System.Math.Max(1, quantity);
 
-    private float Get상인수량InputWidth()
+    private float GetVendorQuantityInputWidth()
     {
         var width = MathF.Max(MathF.Ceiling(M3Text.Measure("수량", M3TextStyle.Label).X), M3Widgets.NumberFieldWidth("99999", true));
-        return MathF.Ceiling(Ui.ActiveNumberFieldWidth(ref _active상인수량InputId, width, true));
+        return MathF.Ceiling(Ui.ActiveNumberFieldWidth(ref _activeVendorQuantityInputId, width, true));
     }
 
-    private static void Set상인NpcPref(상인ShopEntry entry, 상인Npc vendor)
-        => 상인PreferenceHelper.SetPreferredNpc(entry, vendor);
+    private static void SetVendorNpcPref(VendorShopEntry entry, VendorNpc vendor)
+        => VendorPreferenceHelper.SetPreferredNpc(entry, vendor);
 
-    private static string Get상인DisplayRowId(상인ShopEntry entry)
-        => $"{(int)entry.ShopType}_{(int)entry.Group}_{entry.아이템Id}_{entry.화폐아이템Id}_{entry.가격}";
+    private static string GetVendorDisplayRowId(VendorShopEntry entry)
+        => $"{(int)entry.ShopType}_{(int)entry.Group}_{entry.ItemId}_{entry.CurrencyItemId}_{entry.Cost}";
 
     private static int GetCurrentGrandCompanyEntryCount()
     {
         var count = 0;
-        foreach (var entry in 상인ShopResolver.GcShopEntries)
+        foreach (var entry in VendorShopResolver.GcShopEntries)
         {
-            if (상인ShopResolver.MatchesCurrentGrandCompany(entry))
+            if (VendorShopResolver.MatchesCurrentGrandCompany(entry))
             {
                 count++;
             }
@@ -132,44 +132,44 @@ public partial class VulcanWindow
         return count;
     }
 
-    private static uint GetCurrentGrandCompany화폐아이템Id()
-        => 상인ShopResolver.GetCurrentGrandCompanySeal화폐아이템Id() is var currency아이템Id && currency아이템Id != 0
-            ? currency아이템Id
-            : 상인ShopResolver.GetGrandCompanySeal화폐아이템Id(1);
+    private static uint GetCurrentGrandCompanyCurrencyItemId()
+        => VendorShopResolver.GetCurrentGrandCompanySealCurrencyItemId() is var currencyItemId && currencyItemId != 0
+            ? currencyItemId
+            : VendorShopResolver.GetGrandCompanySealCurrencyItemId(1);
 
-    private ushort Get상인화폐IconId(uint currency아이템Id)
+    private ushort GetVendorCurrencyIconId(uint currencyItemId)
     {
-        if (_vendor화폐IconIds.TryGetValue(currency아이템Id, out var iconId))
+        if (_vendorCurrencyIconIds.TryGetValue(currencyItemId, out var iconId))
         {
             return iconId;
         }
 
-        var itemSheet = Dalamud.GameData.GetExcelSheet<아이템>();
-        iconId = itemSheet != null && itemSheet.TryGetRow(currency아이템Id, out var item)
+        var itemSheet = Dalamud.GameData.GetExcelSheet<Item>();
+        iconId = itemSheet != null && itemSheet.TryGetRow(currencyItemId, out var item)
             ? (ushort)item.Icon
             : (ushort)0;
-        _vendor화폐IconIds[currency아이템Id] = iconId;
+        _vendorCurrencyIconIds[currencyItemId] = iconId;
         return iconId;
     }
 
-    private string Get상인화폐이름(uint currency아이템Id, string fallback이름 = "")
+    private string GetVendorCurrencyName(uint currencyItemId, string fallbackName = "")
     {
-        if (_vendor화폐이름s.TryGetValue(currency아이템Id, out var currency이름))
+        if (_vendorCurrencyNames.TryGetValue(currencyItemId, out var currencyName))
         {
-            return currency이름;
+            return currencyName;
         }
 
-        var itemSheet = Dalamud.GameData.GetExcelSheet<아이템>();
-        currency이름 = itemSheet != null && itemSheet.TryGetRow(currency아이템Id, out var item)
-            ? item.이름.ExtractText()
-            : string.IsNullOrWhiteSpace(fallback이름)
-                ? $"화폐 {currency아이템Id}"
-                : fallback이름;
-        _vendor화폐이름s[currency아이템Id] = currency이름;
-        return currency이름;
+        var itemSheet = Dalamud.GameData.GetExcelSheet<Item>();
+        currencyName = itemSheet != null && itemSheet.TryGetRow(currencyItemId, out var item)
+            ? item.Name.ExtractText()
+            : string.IsNullOrWhiteSpace(fallbackName)
+                ? $"화폐 {currencyItemId}"
+                : fallbackName;
+        _vendorCurrencyNames[currencyItemId] = currencyName;
+        return currencyName;
     }
 
-    private static string Get상인RouteLabel(상인Npc npc)
+    private static string GetVendorRouteLabel(VendorNpc npc)
     {
         var routeParts = new List<string>();
         if (npc.GcRankIndex >= 0)
@@ -192,40 +192,40 @@ public partial class VulcanWindow
             routeParts.Add($"Tab {npc.InclusionSubPageIndex}");
         }
 
-        if (routeParts.Count == 0 && npc.획득처ShopId != 0)
+        if (routeParts.Count == 0 && npc.SourceShopId != 0)
         {
-            routeParts.Add($"Route {npc.획득처ShopId}");
+            routeParts.Add($"Route {npc.SourceShopId}");
         }
 
         return string.Join(" / ", routeParts);
     }
 
-    private void Draw상인sPage()
+    private void DrawVendorsPage()
     {
-        if (!상인ShopResolver.IsInitialized && !상인ShopResolver.IsInitializing)
+        if (!VendorShopResolver.IsInitialized && !VendorShopResolver.IsInitializing)
         {
-            상인ShopResolver.InitializeAsync();
+            VendorShopResolver.InitializeAsync();
         }
 
-        if (상인ShopResolver.IsInitializing)
+        if (VendorShopResolver.IsInitializing)
         {
             M3Widgets.LinearProgressIndeterminate(new Vector2(ImGui.GetContentRegionAvail().X, 4f * M3.Scale));
             M3Text.Draw("상인 데이터 불러오는 중...", M3TextStyle.Muted);
             return;
         }
 
-        Draw상인sTabContent();
+        DrawVendorsTabContent();
     }
 
-    private void Draw상인sTabContent()
+    private void DrawVendorsTabContent()
     {
-        Invalidate상인DisplayForCacheRevisions();
+        InvalidateVendorDisplayForCacheRevisions();
         var avail = ImGui.GetContentRegionAvail();
         using (var left = M3Panel.Begin("##vendorLeft", new Vector2(VulcanUiScaling.Scaled(240f), avail.Y), true, VulcanUiStyle.PanelBackground))
         {
             if (left)
             {
-                Draw상인Sidebar();
+                DrawVendorSidebar();
             }
         }
 
@@ -233,61 +233,61 @@ public partial class VulcanWindow
         using var right = M3Panel.Begin("##vendorRight", new Vector2(0, avail.Y), false);
         if (right)
         {
-            Draw상인아이템Table();
+            DrawVendorItemTable();
         }
     }
 
-    private 상인DisplayRow Build상인DisplayRow(상인ShopEntry entry, bool locationCacheReady)
+    private VendorDisplayRow BuildVendorDisplayRow(VendorShopEntry entry, bool locationCacheReady)
     {
-        var selectableNpcs = 상인DevExclusions.GetSelectableNpcs(entry.Npcs, "building the 상인s tab", entry.아이템이름);
-        var npcOptions = new List<상인DisplayNpcOption>(selectableNpcs.Count);
+        var selectableNpcs = VendorDevExclusions.GetSelectableNpcs(entry.Npcs, "building the 상인s tab", entry.ItemName);
+        var npcOptions = new List<VendorDisplayNpcOption>(selectableNpcs.Count);
         foreach (var npc in selectableNpcs)
         {
-            var location = 상인Npc위치Cache.TryGetFirst위치(npc.NpcId);
+            var location = VendorNpcLocationCache.TryGetFirstLocation(npc.NpcId);
             if (locationCacheReady && location == null)
             {
                 continue;
             }
 
-            npcOptions.Add(new 상인DisplayNpcOption(
+            npcOptions.Add(new VendorDisplayNpcOption(
                 npc,
                 location,
-                location != null ? Get상인Zone이름(location) : string.Empty));
+                location != null ? GetVendorZoneName(location) : string.Empty));
         }
 
-        return new 상인DisplayRow(
+        return new VendorDisplayRow(
             entry,
             Icons.DefaultStorage.TextureProvider.GetFromGameIcon(new GameIconLookup(entry.IconId)),
-            Get상인화폐IconId(entry.화폐아이템Id),
+            GetVendorCurrencyIconId(entry.CurrencyItemId),
             npcOptions,
             selectableNpcs.Count > 0
-                ? selectableNpcs[0].이름
+                ? selectableNpcs[0].Name
                 : entry.Npcs.Count > 0
-                    ? entry.Npcs[0].이름
+                    ? entry.Npcs[0].Name
                     : "알 수 없음",
-            Get상인DisplayRowId(entry),
-            $"{entry.가격:N0}");
+            GetVendorDisplayRowId(entry),
+            $"{entry.Cost:N0}");
     }
 
-    private static 상인DisplayNpcOption? GetSelected상인Option(상인DisplayRow row)
+    private static VendorDisplayNpcOption? GetSelectedVendorOption(VendorDisplayRow row)
     {
         if (row.NpcOptions.Count == 0)
         {
             return null;
         }
 
-        var npcs = new List<상인Npc>(row.NpcOptions.Count);
+        var npcs = new List<VendorNpc>(row.NpcOptions.Count);
         foreach (var option in row.NpcOptions)
         {
             npcs.Add(option.Npc);
         }
 
-        var preferredNpc = 상인PreferenceHelper.ResolvePreferredNpc(row.Entry, npcs);
+        var preferredNpc = VendorPreferenceHelper.ResolvePreferredNpc(row.Entry, npcs);
         if (preferredNpc != null)
         {
             foreach (var option in row.NpcOptions)
             {
-                if (상인PreferenceHelper.Matches상인(option.Npc, preferredNpc))
+                if (VendorPreferenceHelper.MatchesVendor(option.Npc, preferredNpc))
                 {
                     return option;
                 }
@@ -297,14 +297,14 @@ public partial class VulcanWindow
         return row.NpcOptions[0];
     }
 
-    private static bool HasMultipleNpcOptions(IReadOnlyList<상인DisplayNpcOption> options, 상인DisplayNpcOption option, bool matchZone)
+    private static bool HasMultipleNpcOptions(IReadOnlyList<VendorDisplayNpcOption> options, VendorDisplayNpcOption option, bool matchZone)
     {
         var matches = 0;
         for (var i = 0; i < options.Count; i++)
         {
             var other = options[i];
-            if (other.Npc.이름.Equals(option.Npc.이름, StringComparison.OrdinalIgnoreCase)
-             && (!matchZone || string.Equals(other.Zone이름, option.Zone이름, StringComparison.OrdinalIgnoreCase))
+            if (other.Npc.Name.Equals(option.Npc.Name, StringComparison.OrdinalIgnoreCase)
+             && (!matchZone || string.Equals(other.ZoneName, option.ZoneName, StringComparison.OrdinalIgnoreCase))
              && ++matches > 1)
             {
                 return true;
@@ -314,48 +314,48 @@ public partial class VulcanWindow
         return false;
     }
 
-    private static string Get상인NpcDisplayLabel(상인DisplayRow row, 상인DisplayNpcOption option)
+    private static string GetVendorNpcDisplayLabel(VendorDisplayRow row, VendorDisplayNpcOption option)
     {
         var duplicateRoute = HasMultipleNpcOptions(row.NpcOptions, option, true);
         if (duplicateRoute)
         {
-            var routeLabel = Get상인RouteLabel(option.Npc);
-            if (!string.IsNullOrWhiteSpace(option.Zone이름) && !string.IsNullOrWhiteSpace(routeLabel))
+            var routeLabel = GetVendorRouteLabel(option.Npc);
+            if (!string.IsNullOrWhiteSpace(option.ZoneName) && !string.IsNullOrWhiteSpace(routeLabel))
             {
-                return $"{option.Npc.이름} ({option.Zone이름} · {routeLabel})";
+                return $"{option.Npc.Name} ({option.ZoneName} · {routeLabel})";
             }
 
-            if (!string.IsNullOrWhiteSpace(option.Zone이름))
+            if (!string.IsNullOrWhiteSpace(option.ZoneName))
             {
-                return $"{option.Npc.이름} ({option.Zone이름})";
+                return $"{option.Npc.Name} ({option.ZoneName})";
             }
 
             if (!string.IsNullOrWhiteSpace(routeLabel))
             {
-                return $"{option.Npc.이름} [{routeLabel}]";
+                return $"{option.Npc.Name} [{routeLabel}]";
             }
 
-            return $"{option.Npc.이름} [{option.Npc.NpcId}]";
+            return $"{option.Npc.Name} [{option.Npc.NpcId}]";
         }
-        var duplicate이름 = HasMultipleNpcOptions(row.NpcOptions, option, false);
-        if (!duplicate이름)
+        var duplicateName = HasMultipleNpcOptions(row.NpcOptions, option, false);
+        if (!duplicateName)
         {
-            return !string.IsNullOrWhiteSpace(option.Zone이름)
-                ? $"{option.Npc.이름} ({option.Zone이름})"
-                : option.Npc.이름;
+            return !string.IsNullOrWhiteSpace(option.ZoneName)
+                ? $"{option.Npc.Name} ({option.ZoneName})"
+                : option.Npc.Name;
         }
 
-        if (!string.IsNullOrWhiteSpace(option.Zone이름))
+        if (!string.IsNullOrWhiteSpace(option.ZoneName))
         {
-            return $"{option.Npc.이름} ({option.Zone이름})";
+            return $"{option.Npc.Name} ({option.ZoneName})";
         }
 
-        return $"{option.Npc.이름} [{option.Npc.NpcId}]";
+        return $"{option.Npc.Name} [{option.Npc.NpcId}]";
     }
 
-    private static void Draw상인ZoneCell(상인DisplayNpcOption? selectedNpc, float rowHeight)
+    private static void DrawVendorZoneCell(VendorDisplayNpcOption? selectedNpc, float rowHeight)
     {
-        var location = selectedNpc?.위치;
+        var location = selectedNpc?.Location;
         if (location == null)
         {
             Ui.RowText("알 수 없음", rowHeight, M3TextStyle.Faint);
@@ -364,69 +364,69 @@ public partial class VulcanWindow
 
         if (Dalamud.ClientState.TerritoryType == location.TerritoryId)
         {
-            Ui.RowText(selectedNpc!.Zone이름, rowHeight, M3.Scheme.Success);
+            Ui.RowText(selectedNpc!.ZoneName, rowHeight, M3.Scheme.Success);
             M3Tooltip.Hovered("현재 위치한 지역입니다.");
         }
         else
         {
-            Ui.RowText(selectedNpc!.Zone이름, rowHeight);
+            Ui.RowText(selectedNpc!.ZoneName, rowHeight);
         }
     }
 
-    private static void Draw상인MapMarkerButton(상인DisplayRow row, 상인DisplayNpcOption? selectedNpc)
+    private static void DrawVendorMapMarkerButton(VendorDisplayRow row, VendorDisplayNpcOption? selectedNpc)
     {
-        var location = selectedNpc?.위치;
+        var location = selectedNpc?.Location;
         if (location == null)
         {
-            Draw상인IconButton($"vendor_flag_disabled_{row.IdSuffix}", FontAwesomeIcon.MapMarkerAlt,
-                상인MarkerButtonColor, "위치 정보가 없습니다.", true);
+            DrawVendorIconButton($"vendor_flag_disabled_{row.IdSuffix}", FontAwesomeIcon.MapMarkerAlt,
+                VendorMarkerButtonColor, "위치 정보가 없습니다.", true);
             return;
         }
 
-        if (Draw상인IconButton($"vendor_flag_{row.IdSuffix}", FontAwesomeIcon.MapMarkerAlt,
-                상인MarkerButtonColor, $"Place a map marker for {selectedNpc!.Npc.이름}"))
+        if (DrawVendorIconButton($"vendor_flag_{row.IdSuffix}", FontAwesomeIcon.MapMarkerAlt,
+                VendorMarkerButtonColor, $"Place a map marker for {selectedNpc!.Npc.Name}"))
         {
-            상인Navigator.PlaceMapMarker(location);
+            VendorNavigator.PlaceMapMarker(location);
         }
     }
 
-    private string Get상인Zone이름(상인Npc위치? location)
+    private string GetVendorZoneName(VendorNpcLocation? location)
     {
         if (location == null)
         {
             return "알 수 없음";
         }
 
-        if (_vendorZone이름s.TryGetValue(location.TerritoryId, out var zone이름))
+        if (_vendorZoneNames.TryGetValue(location.TerritoryId, out var zoneName))
         {
-            return zone이름;
+            return zoneName;
         }
 
         var territorySheet = Dalamud.GameData.GetExcelSheet<TerritoryType>();
         if (territorySheet == null || !territorySheet.TryGetRow(location.TerritoryId, out var territory))
         {
-            return _vendorZone이름s[location.TerritoryId] = $"Territory {location.TerritoryId}";
+            return _vendorZoneNames[location.TerritoryId] = $"Territory {location.TerritoryId}";
         }
 
-        zone이름 = territory.Place이름.RowId != 0
-            ? territory.Place이름.Value.이름.ToString()
+        zoneName = territory.PlaceName.RowId != 0
+            ? territory.PlaceName.Value.Name.ToString()
             : $"Territory {location.TerritoryId}";
-        _vendorZone이름s[location.TerritoryId] = zone이름;
-        return zone이름;
+        _vendorZoneNames[location.TerritoryId] = zoneName;
+        return zoneName;
     }
 
-    private static bool Draw상인IconButton(string id, FontAwesomeIcon icon, Vector4 color, string tooltip, bool disabled = false)
+    private static bool DrawVendorIconButton(string id, FontAwesomeIcon icon, Vector4 color, string tooltip, bool disabled = false)
         => M3Widgets.IconButton($"##{id}", icon, tooltip, tint: disabled ? null : color, diameter: ImGui.GetFrameHeight(), enabled: !disabled);
 
-    private Dictionary<상인화폐Group, int> GetGroupCounts()
+    private Dictionary<VendorCurrencyGroup, int> GetGroupCounts()
     {
         if (_vendorGroupCounts != null)
         {
             return _vendorGroupCounts;
         }
 
-        var groupCounts = new Dictionary<상인화폐Group, int>();
-        foreach (var entry in 상인ShopResolver.SpecialShopEntries)
+        var groupCounts = new Dictionary<VendorCurrencyGroup, int>();
+        foreach (var entry in VendorShopResolver.SpecialShopEntries)
         {
             groupCounts.TryGetValue(entry.Group, out var count);
             groupCounts[entry.Group] = count + 1;
@@ -436,33 +436,33 @@ public partial class VulcanWindow
         return _vendorGroupCounts;
     }
 
-    private Dictionary<상인길Filter, int> Get길Counts()
+    private Dictionary<VendorGilFilter, int> GetGilCounts()
     {
-        if (_vendor길Counts != null)
+        if (_vendorGilCounts != null)
         {
-            return _vendor길Counts;
+            return _vendorGilCounts;
         }
 
-        var entries = 상인ShopResolver.길ShopEntries;
-        _vendor길Counts = new Dictionary<상인길Filter, int>
+        var entries = VendorShopResolver.GilShopEntries;
+        _vendorGilCounts = new Dictionary<VendorGilFilter, int>
         {
-            [상인길Filter.전체] = entries.Count,
-            [상인길Filter.채집 아이템] = Count길Entries(entries, 상인길Filter.채집 아이템),
-            [상인길Filter.물고기] = Count길Entries(entries, 상인길Filter.물고기),
-            [상인길Filter.제작 아이템] = Count길Entries(entries, 상인길Filter.제작 아이템),
-            [상인길Filter.Housing] = Count길Entries(entries, 상인길Filter.Housing),
-            [상인길Filter.염료] = Count길Entries(entries, 상인길Filter.염료),
-            [상인길Filter.기타] = Count길Entries(entries, 상인길Filter.기타),
+            [VendorGilFilter.All] = entries.Count,
+            [VendorGilFilter.Gatherable] = CountGilEntries(entries, VendorGilFilter.Gatherable),
+            [VendorGilFilter.Fish] = CountGilEntries(entries, VendorGilFilter.Fish),
+            [VendorGilFilter.Craftable] = CountGilEntries(entries, VendorGilFilter.Craftable),
+            [VendorGilFilter.Housing] = CountGilEntries(entries, VendorGilFilter.Housing),
+            [VendorGilFilter.Dyes] = CountGilEntries(entries, VendorGilFilter.Dyes),
+            [VendorGilFilter.Other] = CountGilEntries(entries, VendorGilFilter.Other),
         };
-        return _vendor길Counts;
+        return _vendorGilCounts;
     }
 
-    private static int Count길Entries(IReadOnlyList<상인ShopEntry> entries, 상인길Filter filter)
+    private static int CountGilEntries(IReadOnlyList<VendorShopEntry> entries, VendorGilFilter filter)
     {
         var count = 0;
         for (var i = 0; i < entries.Count; i++)
         {
-            if (Matches길Filter(entries[i], filter))
+            if (MatchesGilFilter(entries[i], filter))
             {
                 count++;
             }
@@ -471,55 +471,55 @@ public partial class VulcanWindow
         return count;
     }
 
-    private static bool Matches길Filter(상인ShopEntry entry, 상인길Filter filter)
+    private static bool MatchesGilFilter(VendorShopEntry entry, VendorGilFilter filter)
         => filter switch
         {
-            상인길Filter.채집 아이템 => 상인ShopResolver.채집 아이템Ids.Contains(entry.아이템Id),
-            상인길Filter.물고기 => 상인ShopResolver.물고기Ids.Contains(entry.아이템Id),
-            상인길Filter.제작 아이템 => 상인ShopResolver.제작 아이템Ids.Contains(entry.아이템Id),
-            상인길Filter.Housing => 상인ShopResolver.Housing아이템Ids.Contains(entry.아이템Id),
-            상인길Filter.염료 => 상인ShopResolver.Dye아이템Ids.Contains(entry.아이템Id),
-            상인길Filter.기타 => Is길기타Entry(entry),
+            VendorGilFilter.Gatherable => VendorShopResolver.GatherableIds.Contains(entry.ItemId),
+            VendorGilFilter.Fish => VendorShopResolver.FishIds.Contains(entry.ItemId),
+            VendorGilFilter.Craftable => VendorShopResolver.CraftableIds.Contains(entry.ItemId),
+            VendorGilFilter.Housing => VendorShopResolver.HousingItemIds.Contains(entry.ItemId),
+            VendorGilFilter.Dyes => VendorShopResolver.DyeItemIds.Contains(entry.ItemId),
+            VendorGilFilter.Other => IsGilOtherEntry(entry),
             _ => true,
         };
 
-    private static bool Is길기타Entry(상인ShopEntry entry)
-        => !상인ShopResolver.채집 아이템Ids.Contains(entry.아이템Id)
-        && !상인ShopResolver.물고기Ids.Contains(entry.아이템Id)
-        && !상인ShopResolver.제작 아이템Ids.Contains(entry.아이템Id)
-        && !상인ShopResolver.Housing아이템Ids.Contains(entry.아이템Id)
-        && !상인ShopResolver.Dye아이템Ids.Contains(entry.아이템Id);
-    private int Get상인TopLevelFilterCount(상인ShopType shopType, 상인화폐Group? group = null)
+    private static bool IsGilOtherEntry(VendorShopEntry entry)
+        => !VendorShopResolver.GatherableIds.Contains(entry.ItemId)
+        && !VendorShopResolver.FishIds.Contains(entry.ItemId)
+        && !VendorShopResolver.CraftableIds.Contains(entry.ItemId)
+        && !VendorShopResolver.HousingItemIds.Contains(entry.ItemId)
+        && !VendorShopResolver.DyeItemIds.Contains(entry.ItemId);
+    private int GetVendorTopLevelFilterCount(VendorShopType shopType, VendorCurrencyGroup? group = null)
         => shopType switch
         {
-            상인ShopType.길Shop => 상인ShopResolver.길ShopEntries.Count,
-            상인ShopType.GrandCompanySeals => GetCurrentGrandCompanyEntryCount(),
-            상인ShopType.Special화폐 when group.HasValue => GetGroupCounts().GetValueOrDefault(group.Value, 0),
-            상인ShopType.Special화폐 => 상인ShopResolver.SpecialShopEntries.Count,
+            VendorShopType.GilShop => VendorShopResolver.GilShopEntries.Count,
+            VendorShopType.GrandCompanySeals => GetCurrentGrandCompanyEntryCount(),
+            VendorShopType.SpecialCurrency when group.HasValue => GetGroupCounts().GetValueOrDefault(group.Value, 0),
+            VendorShopType.SpecialCurrency => VendorShopResolver.SpecialShopEntries.Count,
             _ => 0,
         };
 
-    private bool Is상인TopLevelFilterSelected(상인ShopType shopType, 상인화폐Group? group = null)
+    private bool IsVendorTopLevelFilterSelected(VendorShopType shopType, VendorCurrencyGroup? group = null)
         => _vendorCategory == shopType
-        && (shopType != 상인ShopType.Special화폐 || _vendorSelectedGroup == group);
+        && (shopType != VendorShopType.SpecialCurrency || _vendorSelectedGroup == group);
 
-    private void Select상인TopLevelFilter(상인ShopType shopType, 상인화폐Group? group = null)
+    private void SelectVendorTopLevelFilter(VendorShopType shopType, VendorCurrencyGroup? group = null)
     {
-        if (Is상인TopLevelFilterSelected(shopType, group))
+        if (IsVendorTopLevelFilterSelected(shopType, group))
         {
             return;
         }
 
         _vendorCategory = shopType;
-        _vendorSelectedGroup = shopType == 상인ShopType.Special화폐 ? group : null;
-        _vendorSelected화폐아이템Id = null;
+        _vendorSelectedGroup = shopType == VendorShopType.SpecialCurrency ? group : null;
+        _vendorSelectedCurrencyItemId = null;
         _vendorFilterDirty = true;
     }
 
-    private static ushort Get상인ClassJobIconId(uint classJobId)
+    private static ushort GetVendorClassJobIconId(uint classJobId)
         => classJobId == 0 ? (ushort)0 : (ushort)(62100 + classJobId);
 
-    private static ushort Get상인MainCommandIconId(uint mainCommandId)
+    private static ushort GetVendorMainCommandIconId(uint mainCommandId)
     {
         var sheet = Dalamud.GameData.GetExcelSheet<MainCommand>();
         return sheet != null && sheet.TryGetRow(mainCommandId, out var mainCommand)
@@ -527,7 +527,7 @@ public partial class VulcanWindow
             : (ushort)0;
     }
 
-    private static ushort Get상인GeneralActionIconId(uint generalActionId)
+    private static ushort GetVendorGeneralActionIconId(uint generalActionId)
     {
         var sheet = Dalamud.GameData.GetExcelSheet<GeneralAction>();
         return sheet != null && sheet.TryGetRow(generalActionId, out var generalAction)
@@ -535,175 +535,175 @@ public partial class VulcanWindow
             : (ushort)0;
     }
 
-    private ushort Get상인길FilterIconId(상인길Filter filter)
+    private ushort GetVendorGilFilterIconId(VendorGilFilter filter)
     {
-        if (_vendor길FilterIconIds.TryGetValue(filter, out var iconId))
+        if (_vendorGilFilterIconIds.TryGetValue(filter, out var iconId))
         {
             return iconId;
         }
 
         iconId = filter switch
         {
-            상인길Filter.전체 => Get상인화폐IconId(상인ShopResolver.길화폐아이템Id),
-            상인길Filter.채집 아이템 => Get상인ClassJobIconId(MinerClassJobId),
-            상인길Filter.물고기 => Get상인ClassJobIconId(물고기erClassJobId),
-            상인길Filter.제작 아이템 => Get상인MainCommandIconId(CraftingLogMainCommandId),
-            상인길Filter.Housing => Get상인MainCommandIconId(HousingMainCommandId),
-            상인길Filter.염료 => Get상인GeneralActionIconId(DyeGeneralActionId),
+            VendorGilFilter.All => GetVendorCurrencyIconId(VendorShopResolver.GilCurrencyItemId),
+            VendorGilFilter.Gatherable => GetVendorClassJobIconId(MinerClassJobId),
+            VendorGilFilter.Fish => GetVendorClassJobIconId(FisherClassJobId),
+            VendorGilFilter.Craftable => GetVendorMainCommandIconId(CraftingLogMainCommandId),
+            VendorGilFilter.Housing => GetVendorMainCommandIconId(HousingMainCommandId),
+            VendorGilFilter.Dyes => GetVendorGeneralActionIconId(DyeGeneralActionId),
             _ => 0,
         };
 
-        if (iconId == 0 && filter != 상인길Filter.기타)
+        if (iconId == 0 && filter != VendorGilFilter.Other)
         {
             GatherBuddy.Log.Debug($"[VulcanWindow] Failed to resolve an icon for vendor gil filter {filter}.");
         }
 
-        _vendor길FilterIconIds[filter] = iconId;
+        _vendorGilFilterIconIds[filter] = iconId;
         return iconId;
     }
 
-    private static float 상인FilterButtonSize
+    private static float VendorFilterButtonSize
         => VulcanUiScaling.Scaled(34f);
 
-    private static bool Draw상인FilterButton(ref M3Flow flow, string id, string label, ushort iconId, bool selected, string tooltip)
+    private static bool DrawVendorFilterButton(ref M3Flow flow, string id, string label, ushort iconId, bool selected, string tooltip)
     {
         if (iconId != 0)
         {
-            flow.Next(상인FilterButtonSize);
-            return M3Widgets.GameIconButton($"##{id}", iconId, 상인FilterButtonSize, tooltip: tooltip, selected: selected);
+            flow.Next(VendorFilterButtonSize);
+            return M3Widgets.GameIconButton($"##{id}", iconId, VendorFilterButtonSize, tooltip: tooltip, selected: selected);
         }
 
         flow.Next(M3Widgets.ChipWidth(label));
-        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + MathF.Max(0f, (상인FilterButtonSize - M3Widgets.ChipHeight) * 0.5f));
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + MathF.Max(0f, (VendorFilterButtonSize - M3Widgets.ChipHeight) * 0.5f));
         return M3Widgets.Chip($"##{id}", label, selected, tooltip: tooltip);
     }
 
-    private void Draw상인TopLevel화폐Filters()
+    private void DrawVendorTopLevelCurrencyFilters()
     {
-        var currentGc화폐아이템Id = GetCurrentGrandCompany화폐아이템Id();
-        var topLevelFilters = new List<(상인ShopType ShopType, 상인화폐Group? Group, string Label, uint 화폐아이템Id)>
+        var currentGcCurrencyItemId = GetCurrentGrandCompanyCurrencyItemId();
+        var topLevelFilters = new List<(VendorShopType ShopType, VendorCurrencyGroup? Group, string Label, uint CurrencyItemId)>
         {
-            (상인ShopType.길Shop,           null, "길",      상인ShopResolver.길화폐아이템Id),
-            (상인ShopType.GrandCompanySeals, null, "총사령부 인장", currentGc화폐아이템Id),
+            (VendorShopType.GilShop,           null, "길",      VendorShopResolver.GilCurrencyItemId),
+            (VendorShopType.GrandCompanySeals, null, "총사령부 인장", currentGcCurrencyItemId),
         };
-        foreach (var (specialGroup, specialLabel, special화폐아이템Id) in Special화폐Groups)
+        foreach (var (specialGroup, specialLabel, specialCurrencyItemId) in SpecialCurrencyGroups)
         {
-            topLevelFilters.Add((상인ShopType.Special화폐, specialGroup, specialLabel, special화폐아이템Id));
+            topLevelFilters.Add((VendorShopType.SpecialCurrency, specialGroup, specialLabel, specialCurrencyItemId));
         }
 
         var flow = new M3Flow(M3.Space1);
-        foreach (var (shopType, group, label, currency아이템Id) in topLevelFilters)
+        foreach (var (shopType, group, label, currencyItemId) in topLevelFilters)
         {
-            var count = Get상인TopLevelFilterCount(shopType, group);
+            var count = GetVendorTopLevelFilterCount(shopType, group);
             if (count == 0)
             {
                 continue;
             }
 
-            if (Draw상인FilterButton(ref flow, $"vendorTopLevel_{shopType}_{group}", label,
-                    currency아이템Id != 0 ? Get상인화폐IconId(currency아이템Id) : (ushort)0,
-                    Is상인TopLevelFilterSelected(shopType, group), $"{label}\n{count:N0} items"))
+            if (DrawVendorFilterButton(ref flow, $"vendorTopLevel_{shopType}_{group}", label,
+                    currencyItemId != 0 ? GetVendorCurrencyIconId(currencyItemId) : (ushort)0,
+                    IsVendorTopLevelFilterSelected(shopType, group), $"{label}\n{count:N0} items"))
             {
-                Select상인TopLevelFilter(shopType, group);
+                SelectVendorTopLevelFilter(shopType, group);
             }
         }
     }
 
-    private void Draw상인길FilterButtons()
+    private void DrawVendorGilFilterButtons()
     {
-        var gilCounts = Get길Counts();
+        var gilCounts = GetGilCounts();
         var flow = new M3Flow(M3.Space1);
-        foreach (var (filter, label) in 길Filters)
+        foreach (var (filter, label) in GilFilters)
         {
             gilCounts.TryGetValue(filter, out var count);
-            var isSelected = _vendor길Filter == filter;
-            if (Draw상인FilterButton(ref flow, $"vendor길_{filter}", label, Get상인길FilterIconId(filter), isSelected, $"{label}\n{count:N0} items")
+            var isSelected = _vendorGilFilter == filter;
+            if (DrawVendorFilterButton(ref flow, $"vendor길_{filter}", label, GetVendorGilFilterIconId(filter), isSelected, $"{label}\n{count:N0} items")
              && !isSelected)
             {
-                _vendor길Filter = filter;
-                _vendorSelected화폐아이템Id = null;
+                _vendorGilFilter = filter;
+                _vendorSelectedCurrencyItemId = null;
                 _vendorFilterDirty = true;
             }
         }
     }
 
-    private List<(uint 화폐아이템Id, string Label, int Count)> GetSpecific화폐Filters()
+    private List<(uint CurrencyItemId, string Label, int Count)> GetSpecificCurrencyFilters()
     {
-        var filters = new List<(uint 화폐아이템Id, string Label, int Count)>();
+        var filters = new List<(uint CurrencyItemId, string Label, int Count)>();
         var filterIndexes = new Dictionary<uint, int>();
-        foreach (var entry in Get상인BaseEntries())
+        foreach (var entry in GetVendorBaseEntries())
         {
-            if (filterIndexes.TryGetValue(entry.화폐아이템Id, out var filterIndex))
+            if (filterIndexes.TryGetValue(entry.CurrencyItemId, out var filterIndex))
             {
                 var filter = filters[filterIndex];
-                filters[filterIndex] = (filter.화폐아이템Id, filter.Label, filter.Count + 1);
+                filters[filterIndex] = (filter.CurrencyItemId, filter.Label, filter.Count + 1);
             }
             else
             {
-                filterIndexes.Add(entry.화폐아이템Id, filters.Count);
-                filters.Add((entry.화폐아이템Id, Get상인화폐이름(entry.화폐아이템Id, entry.화폐이름), 1));
+                filterIndexes.Add(entry.CurrencyItemId, filters.Count);
+                filters.Add((entry.CurrencyItemId, GetVendorCurrencyName(entry.CurrencyItemId, entry.CurrencyName), 1));
             }
         }
 
-        filters.Stable정렬(static (lhs, rhs) => StringComparer.OrdinalIgnoreCase.Compare(lhs.Label, rhs.Label));
+        filters.StableSort(static (lhs, rhs) => StringComparer.OrdinalIgnoreCase.Compare(lhs.Label, rhs.Label));
         return filters;
     }
 
-    private void Draw상인Specific화폐Buttons()
+    private void DrawVendorSpecificCurrencyButtons()
     {
-        var currencyFilters = GetSpecific화폐Filters();
+        var currencyFilters = GetSpecificCurrencyFilters();
         if (currencyFilters.Count <= 1)
         {
             return;
         }
 
         var flow = new M3Flow(M3.Space1);
-        var is전체Selected = _vendorSelected화폐아이템Id == null;
-        if (Draw상인FilterButton(ref flow, "vendor화폐_all", "전체", 0, is전체Selected, "전체 currencies") && !is전체Selected)
+        var isAllSelected = _vendorSelectedCurrencyItemId == null;
+        if (DrawVendorFilterButton(ref flow, "vendor화폐_all", "전체", 0, isAllSelected, "전체 currencies") && !isAllSelected)
         {
-            _vendorSelected화폐아이템Id = null;
+            _vendorSelectedCurrencyItemId = null;
             _vendorFilterDirty = true;
         }
 
-        foreach (var (currency아이템Id, label, count) in currencyFilters)
+        foreach (var (currencyItemId, label, count) in currencyFilters)
         {
-            if (Draw상인FilterButton(ref flow, $"vendor화폐_{currency아이템Id}", label, Get상인화폐IconId(currency아이템Id),
-                    _vendorSelected화폐아이템Id == currency아이템Id, $"{label}\n{count:N0} items")
-             && _vendorSelected화폐아이템Id != currency아이템Id)
+            if (DrawVendorFilterButton(ref flow, $"vendor화폐_{currencyItemId}", label, GetVendorCurrencyIconId(currencyItemId),
+                    _vendorSelectedCurrencyItemId == currencyItemId, $"{label}\n{count:N0} items")
+             && _vendorSelectedCurrencyItemId != currencyItemId)
             {
-                _vendorSelected화폐아이템Id = currency아이템Id;
+                _vendorSelectedCurrencyItemId = currencyItemId;
                 _vendorFilterDirty = true;
             }
         }
     }
 
-    private void Draw상인Sidebar()
+    private void DrawVendorSidebar()
     {
         M3Widgets.SectionLabel("화폐");
-        Draw상인TopLevel화폐Filters();
+        DrawVendorTopLevelCurrencyFilters();
 
-        if (_vendorCategory == 상인ShopType.길Shop)
+        if (_vendorCategory == VendorShopType.GilShop)
         {
             M3Widgets.SectionLabel("획득처");
-            Draw상인길FilterButtons();
+            DrawVendorGilFilterButtons();
         }
-        else if (GetSpecific화폐Filters().Count > 1)
+        else if (GetSpecificCurrencyFilters().Count > 1)
         {
             M3Widgets.SectionLabel("특정 화폐");
-            Draw상인Specific화폐Buttons();
+            DrawVendorSpecificCurrencyButtons();
         }
     }
 
-    private IEnumerable<상인ShopEntry> Get상인BaseEntries()
+    private IEnumerable<VendorShopEntry> GetVendorBaseEntries()
     {
         switch (_vendorCategory)
         {
-            case 상인ShopType.길Shop:
+            case VendorShopType.GilShop:
                 {
-                    var gilFilter = _vendor길Filter;
-                    foreach (var entry in 상인ShopResolver.길ShopEntries)
+                    var gilFilter = _vendorGilFilter;
+                    foreach (var entry in VendorShopResolver.GilShopEntries)
                     {
-                        if (Matches길Filter(entry, gilFilter))
+                        if (MatchesGilFilter(entry, gilFilter))
                         {
                             yield return entry;
                         }
@@ -711,18 +711,18 @@ public partial class VulcanWindow
 
                     break;
                 }
-            case 상인ShopType.GrandCompanySeals:
-                foreach (var entry in 상인ShopResolver.GcShopEntries)
+            case VendorShopType.GrandCompanySeals:
+                foreach (var entry in VendorShopResolver.GcShopEntries)
                 {
-                    if (상인ShopResolver.MatchesCurrentGrandCompany(entry))
+                    if (VendorShopResolver.MatchesCurrentGrandCompany(entry))
                     {
                         yield return entry;
                     }
                 }
 
                 break;
-            case 상인ShopType.Special화폐:
-                foreach (var entry in 상인ShopResolver.SpecialShopEntries)
+            case VendorShopType.SpecialCurrency:
+                foreach (var entry in VendorShopResolver.SpecialShopEntries)
                 {
                     if (_vendorSelectedGroup == null || entry.Group == _vendorSelectedGroup)
                     {
@@ -734,66 +734,66 @@ public partial class VulcanWindow
         }
     }
 
-    private string Get상인정렬Label()
-        => _vendor정렬Column switch
+    private string GetVendorSortLabel()
+        => _vendorSortColumn switch
         {
-            상인정렬Column.이름 => "이름",
-            상인정렬Column.가격 => "가격",
-            상인정렬Column.화폐 => "화폐",
-            상인정렬Column.상인 => "상인",
-            상인정렬Column.위치 => "위치",
+            VendorSortColumn.Name => "이름",
+            VendorSortColumn.Cost => "가격",
+            VendorSortColumn.Currency => "화폐",
+            VendorSortColumn.Vendor => "상인",
+            VendorSortColumn.Location => "위치",
             _ => "정렬",
         };
 
-    private string Get상인정렬상인이름(상인DisplayRow row)
-        => GetSelected상인Option(row)?.Npc.이름
-        ?? row.Fallback상인이름;
+    private string GetVendorSortVendorName(VendorDisplayRow row)
+        => GetSelectedVendorOption(row)?.Npc.Name
+        ?? row.FallbackVendorName;
 
-    private string Get상인정렬Zone이름(상인DisplayRow row)
-        => GetSelected상인Option(row)?.Zone이름 ?? "알 수 없음";
+    private string GetVendorSortZoneName(VendorDisplayRow row)
+        => GetSelectedVendorOption(row)?.ZoneName ?? "알 수 없음";
 
-    private readonly record struct 상인정렬Key(상인DisplayRow Row, string Text, int 위치Missing, int 기타Territory, int Index);
+    private readonly record struct VendorSortKey(VendorDisplayRow Row, string Text, int LocationMissing, int OtherTerritory, int Index);
 
-    private static int Compare상인정렬Keys(상인정렬Key lhs, 상인정렬Key rhs, 상인정렬Column column, bool descending)
+    private static int CompareVendorSortKeys(VendorSortKey lhs, VendorSortKey rhs, VendorSortColumn column, bool descending)
     {
         var (first, second) = descending ? (rhs, lhs) : (lhs, rhs);
         int order;
         switch (column)
         {
-            case 상인정렬Column.가격:
-                order = first.Row.Entry.가격.CompareTo(second.Row.Entry.가격);
+            case VendorSortColumn.Cost:
+                order = first.Row.Entry.Cost.CompareTo(second.Row.Entry.Cost);
                 if (order == 0)
                 {
-                    order = StringComparer.OrdinalIgnoreCase.Compare(lhs.Row.Entry.아이템이름, rhs.Row.Entry.아이템이름);
+                    order = StringComparer.OrdinalIgnoreCase.Compare(lhs.Row.Entry.ItemName, rhs.Row.Entry.ItemName);
                 }
 
                 break;
-            case 상인정렬Column.화폐:
+            case VendorSortColumn.Currency:
                 order = StringComparer.OrdinalIgnoreCase.Compare(first.Text, second.Text);
                 if (order == 0)
                 {
-                    order = lhs.Row.Entry.가격.CompareTo(rhs.Row.Entry.가격);
+                    order = lhs.Row.Entry.Cost.CompareTo(rhs.Row.Entry.Cost);
                 }
 
                 if (order == 0)
                 {
-                    order = StringComparer.OrdinalIgnoreCase.Compare(lhs.Row.Entry.아이템이름, rhs.Row.Entry.아이템이름);
+                    order = StringComparer.OrdinalIgnoreCase.Compare(lhs.Row.Entry.ItemName, rhs.Row.Entry.ItemName);
                 }
 
                 break;
-            case 상인정렬Column.상인:
+            case VendorSortColumn.Vendor:
                 order = StringComparer.OrdinalIgnoreCase.Compare(first.Text, second.Text);
                 if (order == 0)
                 {
-                    order = StringComparer.OrdinalIgnoreCase.Compare(lhs.Row.Entry.아이템이름, rhs.Row.Entry.아이템이름);
+                    order = StringComparer.OrdinalIgnoreCase.Compare(lhs.Row.Entry.ItemName, rhs.Row.Entry.ItemName);
                 }
 
                 break;
-            case 상인정렬Column.위치:
-                order = lhs.위치Missing.CompareTo(rhs.위치Missing);
+            case VendorSortColumn.Location:
+                order = lhs.LocationMissing.CompareTo(rhs.LocationMissing);
                 if (order == 0)
                 {
-                    order = first.기타Territory.CompareTo(second.기타Territory);
+                    order = first.OtherTerritory.CompareTo(second.OtherTerritory);
                 }
 
                 if (order == 0)
@@ -803,15 +803,15 @@ public partial class VulcanWindow
 
                 if (order == 0)
                 {
-                    order = StringComparer.OrdinalIgnoreCase.Compare(lhs.Row.Entry.아이템이름, rhs.Row.Entry.아이템이름);
+                    order = StringComparer.OrdinalIgnoreCase.Compare(lhs.Row.Entry.ItemName, rhs.Row.Entry.ItemName);
                 }
 
                 break;
             default:
-                order = StringComparer.OrdinalIgnoreCase.Compare(first.Row.Entry.아이템이름, second.Row.Entry.아이템이름);
+                order = StringComparer.OrdinalIgnoreCase.Compare(first.Row.Entry.ItemName, second.Row.Entry.ItemName);
                 if (order == 0)
                 {
-                    order = lhs.Row.Entry.가격.CompareTo(rhs.Row.Entry.가격);
+                    order = lhs.Row.Entry.Cost.CompareTo(rhs.Row.Entry.Cost);
                 }
 
                 break;
@@ -820,53 +820,53 @@ public partial class VulcanWindow
         return order != 0 ? order : lhs.Index.CompareTo(rhs.Index);
     }
 
-    private void 정렬상인DisplayRows(List<상인DisplayRow> rows)
+    private void SortVendorDisplayRows(List<VendorDisplayRow> rows)
     {
         if (rows.Count <= 1)
         {
             return;
         }
 
-        var column = _vendor정렬Column;
-        var descending = _vendor정렬Direction != 상인정렬Direction.Ascending;
+        var column = _vendorSortColumn;
+        var descending = _vendorSortDirection != VendorSortDirection.Ascending;
         var currentTerritory = Dalamud.ClientState.TerritoryType;
-        var keyedRows = new List<상인정렬Key>(rows.Count);
+        var keyedRows = new List<VendorSortKey>(rows.Count);
         for (var i = 0; i < rows.Count; i++)
         {
             var row = rows[i];
-            var option = column is 상인정렬Column.상인 or 상인정렬Column.위치 ? GetSelected상인Option(row) : null;
+            var option = column is VendorSortColumn.Vendor or VendorSortColumn.Location ? GetSelectedVendorOption(row) : null;
             var text = column switch
             {
-                상인정렬Column.화폐 => Get상인화폐이름(row.Entry.화폐아이템Id, row.Entry.화폐이름),
-                상인정렬Column.상인 => option?.Npc.이름 ?? row.Fallback상인이름,
-                상인정렬Column.위치 => option?.Zone이름 ?? "알 수 없음",
+                VendorSortColumn.Currency => GetVendorCurrencyName(row.Entry.CurrencyItemId, row.Entry.CurrencyName),
+                VendorSortColumn.Vendor => option?.Npc.Name ?? row.FallbackVendorName,
+                VendorSortColumn.Location => option?.ZoneName ?? "알 수 없음",
                 _ => string.Empty,
             };
-            keyedRows.Add(new 상인정렬Key(row, text, option?.위치 == null ? 1 : 0, option?.위치?.TerritoryId == currentTerritory ? 0 : 1, i));
+            keyedRows.Add(new VendorSortKey(row, text, option?.Location == null ? 1 : 0, option?.Location?.TerritoryId == currentTerritory ? 0 : 1, i));
         }
 
-        keyedRows.정렬((lhs, rhs) => Compare상인정렬Keys(lhs, rhs, column, descending));
+        keyedRows.Sort((lhs, rhs) => CompareVendorSortKeys(lhs, rhs, column, descending));
         for (var i = 0; i < keyedRows.Count; i++)
         {
             rows[i] = keyedRows[i].Row;
         }
     }
 
-    private void Draw상인정렬Control()
+    private void DrawVendorSortControl()
     {
-        var label = Get상인정렬Label();
-        if (M3Widgets.Button("##vendor정렬Btn", label, M3ButtonStyle.Text, FontAwesomeIcon.정렬, tooltip: "정렬 by"))
+        var label = GetVendorSortLabel();
+        if (M3Widgets.Button("##vendor정렬Btn", label, M3ButtonStyle.Text, FontAwesomeIcon.Sort, tooltip: "정렬 by"))
         {
             M3Menu.Open("##vendor정렬Menu");
         }
 
         ImGui.SameLine(0, M3.Space1);
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + (M3Widgets.ButtonHeight - M3Widgets.IconButtonSize) * 0.5f);
-        var ascending = _vendor정렬Direction == 상인정렬Direction.Ascending;
+        var ascending = _vendorSortDirection == VendorSortDirection.Ascending;
         if (M3Widgets.IconButton("##vendor정렬Direction", ascending ? FontAwesomeIcon.ArrowUp : FontAwesomeIcon.ArrowDown,
                 ascending ? "오름차순, 클릭하면 내림차순" : "내림차순, 클릭하면 오름차순"))
         {
-            _vendor정렬Direction = ascending ? 상인정렬Direction.Descending : 상인정렬Direction.Ascending;
+            _vendorSortDirection = ascending ? VendorSortDirection.Descending : VendorSortDirection.Ascending;
             _vendorFilterDirty = true;
         }
 
@@ -876,44 +876,44 @@ public partial class VulcanWindow
             return;
         }
 
-        foreach (var sortColumn in Enum.GetValues<상인정렬Column>())
+        foreach (var sortColumn in Enum.GetValues<VendorSortColumn>())
         {
-            if (M3Menu.아이템($"##vendor정렬{sortColumn}", sortColumn.ToString(), selected: _vendor정렬Column == sortColumn))
+            if (M3Menu.Item($"##vendor정렬{sortColumn}", sortColumn.ToString(), selected: _vendorSortColumn == sortColumn))
             {
-                _vendor정렬Column = sortColumn;
+                _vendorSortColumn = sortColumn;
                 _vendorFilterDirty = true;
             }
         }
     }
 
-    private float Get상인정렬ControlWidth()
-        => M3Widgets.ButtonWidth(FontAwesomeIcon.정렬, Get상인정렬Label()) + M3.Space1 + M3Widgets.IconButtonSize;
+    private float GetVendorSortControlWidth()
+        => M3Widgets.ButtonWidth(FontAwesomeIcon.Sort, GetVendorSortLabel()) + M3.Space1 + M3Widgets.IconButtonSize;
 
-    private void Draw상인가격Cell(상인DisplayRow row, float iconSize, float rowHeight)
+    private void DrawVendorCostCell(VendorDisplayRow row, float iconSize, float rowHeight)
     {
         var line = new Ui.Row(rowHeight);
-        if (row.화폐IconId != 0)
+        if (row.CurrencyIconId != 0)
         {
             line.Place(iconSize);
-            M3Widgets.GameIcon(row.화폐IconId, iconSize);
+            M3Widgets.GameIcon(row.CurrencyIconId, iconSize);
             line.Next(rowHeight, M3.Space1);
         }
 
-        Ui.RowText(row.가격Text, rowHeight);
-        M3Tooltip.Hovered(Get상인화폐이름(row.Entry.화폐아이템Id, row.Entry.화폐이름));
+        Ui.RowText(row.CostText, rowHeight);
+        M3Tooltip.Hovered(GetVendorCurrencyName(row.Entry.CurrencyItemId, row.Entry.CurrencyName));
     }
 
-    private void Draw상인아이템Table()
+    private void DrawVendorItemTable()
     {
-        var locationCacheReady = 상인Npc위치Cache.IsInitialized;
-        if (_vendorDisplayBuiltWithResolved위치s != locationCacheReady)
+        var locationCacheReady = VendorNpcLocationCache.IsInitialized;
+        if (_vendorDisplayBuiltWithResolvedLocations != locationCacheReady)
         {
-            GatherBuddy.Log.Debug($"[VulcanWindow] Rebuilding vendor display after location cache state change ({_vendorDisplayBuiltWithResolved위치s} -> {locationCacheReady})");
+            GatherBuddy.Log.Debug($"[VulcanWindow] Rebuilding vendor display after location cache state change ({_vendorDisplayBuiltWithResolvedLocations} -> {locationCacheReady})");
         }
 
-        if (_vendorFilterDirty || _vendorDisplayBuiltWithResolved위치s != locationCacheReady)
+        if (_vendorFilterDirty || _vendorDisplayBuiltWithResolvedLocations != locationCacheReady)
         {
-            Rebuild상인Display();
+            RebuildVendorDisplay();
         }
 
         if (DrawSearchInputWithInlineClear("##vendorSearch", "아이템 검색", ref _vendorSearch, 256))
@@ -922,16 +922,16 @@ public partial class VulcanWindow
         }
 
         ImGui.Dummy(new Vector2(0, M3.Space1));
-        var buyListManager = GatherBuddy.상인BuyListManager;
-        var purchaseManager = GatherBuddy.상인PurchaseManager;
+        var buyListManager = GatherBuddy.VendorBuyListManager;
+        var purchaseManager = GatherBuddy.VendorPurchaseManager;
         if (M3Widgets.Button("##openBuyList", "구매 목록 열기", M3ButtonStyle.Tonal, FontAwesomeIcon.ShoppingCart))
         {
-            상인BuyListManager.OpenWindow();
+            VendorBuyListManager.OpenWindow();
         }
 
         ImGui.SameLine(0, M3.Space2);
         Ui.CenterInRow(M3Widgets.ButtonHeight, ImGui.GetFrameHeight());
-        M3Badge.Draw(상인BuyListManager.Entries.Count == 1 ? $"{상인BuyListManager.ActiveList이름}: 1 item" : $"{상인BuyListManager.ActiveList이름}: {상인BuyListManager.Entries.Count} items",
+        M3Badge.Draw(VendorBuyListManager.Entries.Count == 1 ? $"{VendorBuyListManager.ActiveListName}: 1 item" : $"{VendorBuyListManager.ActiveListName}: {VendorBuyListManager.Entries.Count} items",
             M3.Scheme.Tertiary, "현재 활성화된 상인 구매 목록");
 
         if (!string.IsNullOrWhiteSpace(buyListManager.StatusText))
@@ -944,15 +944,15 @@ public partial class VulcanWindow
             M3Text.Draw(purchaseManager.StatusText, M3TextStyle.Info, true);
         }
 
-        if (!상인AutomationRequirements.IsAvailable)
+        if (!VendorAutomationRequirements.IsAvailable)
         {
-            M3Widgets.Banner("##vendorAutomation", 상인AutomationRequirements.UnavailableStatusText, M3Severity.Warning, FontAwesomeIcon.Robot,
-                tooltip: 상인AutomationRequirements.UnavailableHelpText);
-            M3Widgets.PluginPill("##vendorPlugins", Required상인AutomationPlugins, any: true);
-            M3Text.Draw(상인AutomationRequirements.UnavailableHelpText, M3TextStyle.Muted, true);
+            M3Widgets.Banner("##vendorAutomation", VendorAutomationRequirements.UnavailableStatusText, M3Severity.Warning, FontAwesomeIcon.Robot,
+                tooltip: VendorAutomationRequirements.UnavailableHelpText);
+            M3Widgets.PluginPill("##vendorPlugins", RequiredVendorAutomationPlugins, any: true);
+            M3Text.Draw(VendorAutomationRequirements.UnavailableHelpText, M3TextStyle.Muted, true);
         }
 
-        if (_vendorCategory == 상인ShopType.GrandCompanySeals && GetCurrentGrandCompanyEntryCount() == 0)
+        if (_vendorCategory == VendorShopType.GrandCompanySeals && GetCurrentGrandCompanyEntryCount() == 0)
         {
             M3Widgets.LinearProgressIndeterminate(new Vector2(ImGui.GetContentRegionAvail().X, 4f * M3.Scale));
             M3Text.Draw("총사령부 인장 데이터 불러오는 중...", M3TextStyle.Muted);
@@ -963,11 +963,11 @@ public partial class VulcanWindow
         var overflow = _vendorDisplay.Count > 500;
         Ui.RowText(overflow ? $"{_vendorDisplay.Count}개 중 500개 표시 중입니다. 검색 조건을 좁혀 보세요." : $"검색 결과 {_vendorDisplay.Count}개", M3Widgets.ButtonHeight,
             M3TextStyle.Muted);
-        ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), ImGui.GetWindowContentRegionMax().X - Get상인정렬ControlWidth()));
-        Draw상인정렬Control();
+        ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), ImGui.GetWindowContentRegionMax().X - GetVendorSortControlWidth()));
+        DrawVendorSortControl();
 
-        var showAutomationControls = _vendorCategory is 상인ShopType.길Shop or 상인ShopType.Special화폐 or 상인ShopType.GrandCompanySeals;
-        var quantityWidth = showAutomationControls ? Get상인수량InputWidth() : 0f;
+        var showAutomationControls = _vendorCategory is VendorShopType.GilShop or VendorShopType.SpecialCurrency or VendorShopType.GrandCompanySeals;
+        var quantityWidth = showAutomationControls ? GetVendorQuantityInputWidth() : 0f;
         string[] headers = showAutomationControls
             ? ["아이템", "가격", "수량", "상인", "위치", "##flag", "##list", "##go"]
             : ["아이템", "가격", "상인", "위치", "##flag", "##go"];
@@ -1015,7 +1015,7 @@ public partial class VulcanWindow
         {
             for (var i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
             {
-                Draw상인TableRow(_vendorDisplay[i], showAutomationControls, iconSize, quantityWidth);
+                DrawVendorTableRow(_vendorDisplay[i], showAutomationControls, iconSize, quantityWidth);
             }
         }
 
@@ -1032,10 +1032,10 @@ public partial class VulcanWindow
         }
     }
 
-    private void Draw상인TableRow(상인DisplayRow row, bool show길Controls, float iconSize, float quantityWidth)
+    private void DrawVendorTableRow(VendorDisplayRow row, bool showGilControls, float iconSize, float quantityWidth)
     {
         var entry = row.Entry;
-        var selectedNpc = GetSelected상인Option(row);
+        var selectedNpc = GetSelectedVendorOption(row);
 
         var rowHeight = M3Widgets.NumberFieldHeight;
         ImGui.TableNextRow();
@@ -1052,178 +1052,178 @@ public partial class VulcanWindow
         }
 
         line.Next(rowHeight, M3.Space1);
-        Ui.RowText(entry.아이템이름, rowHeight);
+        Ui.RowText(entry.ItemName, rowHeight);
 
         ImGui.TableNextColumn();
-        Draw상인가격Cell(row, iconSize, rowHeight);
-        if (show길Controls)
+        DrawVendorCostCell(row, iconSize, rowHeight);
+        if (showGilControls)
         {
             ImGui.TableNextColumn();
-            Draw상인수량Cell(row, quantityWidth);
+            DrawVendorQuantityCell(row, quantityWidth);
         }
 
         ImGui.TableNextColumn();
-        Draw상인NpcCell(row, selectedNpc, rowHeight);
+        DrawVendorNpcCell(row, selectedNpc, rowHeight);
 
         ImGui.TableNextColumn();
-        Draw상인ZoneCell(selectedNpc, rowHeight);
+        DrawVendorZoneCell(selectedNpc, rowHeight);
 
         ImGui.TableNextColumn();
         Ui.CenterInRow(rowHeight, ImGui.GetFrameHeight());
-        Draw상인MapMarkerButton(row, selectedNpc);
-        if (show길Controls)
+        DrawVendorMapMarkerButton(row, selectedNpc);
+        if (showGilControls)
         {
             ImGui.TableNextColumn();
             Ui.CenterInRow(rowHeight, ImGui.GetFrameHeight());
-            Draw상인AddToListButton(row, selectedNpc);
+            DrawVendorAddToListButton(row, selectedNpc);
         }
 
         ImGui.TableNextColumn();
         Ui.CenterInRow(rowHeight, ImGui.GetFrameHeight());
-        Draw상인GoButton(row, selectedNpc);
+        DrawVendorGoButton(row, selectedNpc);
     }
 
-    private void Draw상인수량Cell(상인DisplayRow row, float quantityWidth)
+    private void DrawVendorQuantityCell(VendorDisplayRow row, float quantityWidth)
     {
-        var quantity = Get상인Purchase수량(row.Entry);
+        var quantity = GetVendorPurchaseQuantity(row.Entry);
         using var id = ImRaii.PushId(row.IdSuffix);
         var prevActiveId = ImGuiP.GetActiveID();
         if (M3Widgets.NumberField("##vendorQty", ref quantity, quantityWidth, 1, 1, 99999))
         {
-            Set상인Purchase수량(row.Entry, quantity);
+            SetVendorPurchaseQuantity(row.Entry, quantity);
         }
 
-        Ui.TrackActiveInput(ref _active상인수량InputId, prevActiveId);
+        Ui.TrackActiveInput(ref _activeVendorQuantityInputId, prevActiveId);
     }
 
-    private static void Draw상인NpcCell(상인DisplayRow row, 상인DisplayNpcOption? selectedNpc, float rowHeight)
+    private static void DrawVendorNpcCell(VendorDisplayRow row, VendorDisplayNpcOption? selectedNpc, float rowHeight)
     {
         if (row.NpcOptions.Count == 0)
         {
-            Ui.RowText(row.Fallback상인이름, rowHeight, M3TextStyle.Faint);
+            Ui.RowText(row.FallbackVendorName, rowHeight, M3TextStyle.Faint);
             return;
         }
 
         if (row.NpcOptions.Count == 1)
         {
-            Ui.RowText(row.NpcOptions[0].Npc.이름, rowHeight);
+            Ui.RowText(row.NpcOptions[0].Npc.Name, rowHeight);
             return;
         }
 
         Ui.CenterInRow(rowHeight, M3Widgets.ComboHeight);
         var options = row.NpcOptions;
-        var index = selectedNpc == null ? 0 : options.IndexOf(o => 상인PreferenceHelper.Matches상인(o.Npc, selectedNpc.Npc));
-        if (M3Widgets.Combo($"##vnpc_{row.IdSuffix}", ref index, options.Count, i => Get상인NpcDisplayLabel(row, options[i]),
+        var index = selectedNpc == null ? 0 : options.IndexOf(o => VendorPreferenceHelper.MatchesVendor(o.Npc, selectedNpc.Npc));
+        if (M3Widgets.Combo($"##vnpc_{row.IdSuffix}", ref index, options.Count, i => GetVendorNpcDisplayLabel(row, options[i]),
                 ImGui.GetContentRegionAvail().X, tooltip: $"{options.Count} vendors sell this. Pick the one to use."))
         {
-            Set상인NpcPref(row.Entry, options[index].Npc);
+            SetVendorNpcPref(row.Entry, options[index].Npc);
         }
     }
 
-    private static void Draw상인AddToListMenu(상인ShopEntry entry, 상인Npc vendor, uint target수량)
+    private static void DrawVendorAddToListMenu(VendorShopEntry entry, VendorNpc vendor, uint targetQuantity)
     {
-        var buyListManager = GatherBuddy.상인BuyListManager;
+        var buyListManager = GatherBuddy.VendorBuyListManager;
         if (buyListManager == null)
         {
             return;
         }
 
-        M3Menu.Heading(entry.아이템이름);
-        if (M3Menu.아이템("##newList", "새 구매 목록...", FontAwesomeIcon.Plus))
+        M3Menu.Heading(entry.ItemName);
+        if (M3Menu.Item("##newList", "새 구매 목록...", FontAwesomeIcon.Plus))
         {
-            var vendorBuyListWindow = GatherBuddy.상인BuyListWindow;
+            var vendorBuyListWindow = GatherBuddy.VendorBuyListWindow;
             if (vendorBuyListWindow == null)
             {
-                GatherBuddy.Log.Warning($"[VulcanWindow] Unable to open Create 상인 List popup for {entry.아이템이름}: vendor buy list window unavailable.");
+                GatherBuddy.Log.Warning($"[VulcanWindow] Unable to open Create 상인 List popup for {entry.ItemName}: vendor buy list window unavailable.");
             }
-            else if (!vendorBuyListWindow.OpenCreateListPopup(entry, vendor, target수량))
+            else if (!vendorBuyListWindow.OpenCreateListPopup(entry, vendor, targetQuantity))
             {
-                GatherBuddy.Log.Debug($"[VulcanWindow] Unable to create a new vendor buy list for {entry.아이템이름} with target {target수량:N0}.");
+                GatherBuddy.Log.Debug($"[VulcanWindow] Unable to create a new vendor buy list for {entry.ItemName} with target {targetQuantity:N0}.");
             }
         }
 
-        using var sub = M3Menu.BeginSub("##existing", "구매 목록에 추가", FontAwesomeIcon.ListUl, 상인BuyListManager.Lists.Count > 0);
+        using var sub = M3Menu.BeginSub("##existing", "구매 목록에 추가", FontAwesomeIcon.ListUl, VendorBuyListManager.Lists.Count > 0);
         if (!sub.IsOpen)
         {
             return;
         }
 
         var index = 0;
-        foreach (var list in 상인BuyListManager.GetListsByCreation(true))
+        foreach (var list in VendorBuyListManager.GetListsByCreation(true))
         {
-            if (M3Menu.아이템($"##buyList{index++}", list.이름)
-             && !buyListManager.TryAddTarget(list.Id, entry, vendor, target수량, selectList: true, openWindow: true, announce: true))
+            if (M3Menu.Item($"##buyList{index++}", list.Name)
+             && !buyListManager.TryAddTarget(list.Id, entry, vendor, targetQuantity, selectList: true, openWindow: true, announce: true))
             {
-                GatherBuddy.Log.Debug($"[VulcanWindow] Unable to add {entry.아이템이름} to vendor list '{list.이름}' with target {target수량:N0}.");
+                GatherBuddy.Log.Debug($"[VulcanWindow] Unable to add {entry.ItemName} to vendor list '{list.Name}' with target {targetQuantity:N0}.");
             }
         }
     }
 
-    private void Draw상인AddToListButton(상인DisplayRow row, 상인DisplayNpcOption? selectedNpc)
+    private void DrawVendorAddToListButton(VendorDisplayRow row, VendorDisplayNpcOption? selectedNpc)
     {
         if (selectedNpc == null)
         {
-            Draw상인IconButton($"vendor_add_disabled_{row.IdSuffix}", FontAwesomeIcon.Plus, 상인BuyListButtonColor, "No vendor available for the buy list", true);
+            DrawVendorIconButton($"vendor_add_disabled_{row.IdSuffix}", FontAwesomeIcon.Plus, VendorBuyListButtonColor, "No vendor available for the buy list", true);
             return;
         }
 
-        if (!상인PurchaseManager.IsPurchaseSupported(row.Entry, selectedNpc.Npc))
+        if (!VendorPurchaseManager.IsPurchaseSupported(row.Entry, selectedNpc.Npc))
         {
-            Draw상인IconButton($"vendor_add_disabled_{row.IdSuffix}", FontAwesomeIcon.Plus, 상인BuyListButtonColor,
+            DrawVendorIconButton($"vendor_add_disabled_{row.IdSuffix}", FontAwesomeIcon.Plus, VendorBuyListButtonColor,
                 "Automation is not available for the selected vendor route", true);
             return;
         }
 
-        var buyListManager = GatherBuddy.상인BuyListManager;
+        var buyListManager = GatherBuddy.VendorBuyListManager;
         if (buyListManager == null)
         {
-            Draw상인IconButton($"vendor_add_disabled_{row.IdSuffix}", FontAwesomeIcon.Plus, 상인BuyListButtonColor, "상인 buy list manager unavailable", true);
+            DrawVendorIconButton($"vendor_add_disabled_{row.IdSuffix}", FontAwesomeIcon.Plus, VendorBuyListButtonColor, "상인 buy list manager unavailable", true);
             return;
         }
 
-        var target수량 = (uint)System.Math.Max(1, Get상인Purchase수량(row.Entry));
-        if (Draw상인IconButton($"vendor_add_{row.IdSuffix}", FontAwesomeIcon.Plus, 상인BuyListButtonColor,
+        var targetQuantity = (uint)System.Math.Max(1, GetVendorPurchaseQuantity(row.Entry));
+        if (DrawVendorIconButton($"vendor_add_{row.IdSuffix}", FontAwesomeIcon.Plus, VendorBuyListButtonColor,
                 "Add to the active buy list. Right-click for more options.")
-         && !buyListManager.TryAddTarget(row.Entry, selectedNpc.Npc, target수량, openWindow: false, announce: false))
+         && !buyListManager.TryAddTarget(row.Entry, selectedNpc.Npc, targetQuantity, openWindow: false, announce: false))
         {
-            GatherBuddy.Log.Debug($"[VulcanWindow] Unable to add {row.Entry.아이템이름} to active vendor list '{상인BuyListManager.ActiveList이름}' with target {target수량:N0}.");
+            GatherBuddy.Log.Debug($"[VulcanWindow] Unable to add {row.Entry.ItemName} to active vendor list '{VendorBuyListManager.ActiveListName}' with target {targetQuantity:N0}.");
         }
 
         using var menu = M3Menu.BeginContext($"##vendorAddToListPopup_{row.IdSuffix}");
         if (menu.IsOpen)
         {
-            Draw상인AddToListMenu(row.Entry, selectedNpc.Npc, target수량);
+            DrawVendorAddToListMenu(row.Entry, selectedNpc.Npc, targetQuantity);
         }
     }
 
-    private void Draw상인GoButton(상인DisplayRow row, 상인DisplayNpcOption? selectedNpc)
+    private void DrawVendorGoButton(VendorDisplayRow row, VendorDisplayNpcOption? selectedNpc)
     {
-        var location = selectedNpc?.위치;
+        var location = selectedNpc?.Location;
         if (selectedNpc == null || location == null)
         {
-            Draw상인IconButton($"vendor_go_disabled_{row.IdSuffix}", FontAwesomeIcon.ShoppingCart, 상인AutomationButtonColor, "위치 정보가 없습니다.", true);
+            DrawVendorIconButton($"vendor_go_disabled_{row.IdSuffix}", FontAwesomeIcon.ShoppingCart, VendorAutomationButtonColor, "위치 정보가 없습니다.", true);
             return;
         }
 
         var entry = row.Entry;
-        var canPurchaseHere = 상인PurchaseManager.IsPurchaseSupported(entry, selectedNpc.Npc);
-        if (canPurchaseHere && !상인AutomationRequirements.IsAvailable)
+        var canPurchaseHere = VendorPurchaseManager.IsPurchaseSupported(entry, selectedNpc.Npc);
+        if (canPurchaseHere && !VendorAutomationRequirements.IsAvailable)
         {
-            Draw상인IconButton($"vendor_go_disabled_{row.IdSuffix}", FontAwesomeIcon.ShoppingCart, 상인AutomationButtonColor,
-                상인AutomationRequirements.UnavailableHelpText, true);
+            DrawVendorIconButton($"vendor_go_disabled_{row.IdSuffix}", FontAwesomeIcon.ShoppingCart, VendorAutomationButtonColor,
+                VendorAutomationRequirements.UnavailableHelpText, true);
             return;
         }
 
-        var requested수량 = canPurchaseHere ? Get상인Purchase수량(entry) : 1;
-        var navigator = GatherBuddy.상인Navigator;
-        var purchaseManager = GatherBuddy.상인PurchaseManager;
+        var requestedQuantity = canPurchaseHere ? GetVendorPurchaseQuantity(entry) : 1;
+        var navigator = GatherBuddy.VendorNavigator;
+        var purchaseManager = GatherBuddy.VendorPurchaseManager;
         var isPurchaseActive = purchaseManager.IsRunningFor(entry, selectedNpc.Npc);
         var isActive = isPurchaseActive || navigator.IsActive && navigator.CurrentTarget?.NpcId == selectedNpc.Npc.NpcId;
         if (isActive)
         {
-            if (!Draw상인IconButton($"vendor_go_active_{row.IdSuffix}", FontAwesomeIcon.Stop, M3.Scheme.Warning, isPurchaseActive
+            if (!DrawVendorIconButton($"vendor_go_active_{row.IdSuffix}", FontAwesomeIcon.Stop, M3.Scheme.Warning, isPurchaseActive
                     ? $"{purchaseManager.StatusText}. Click to cancel."
-                    : $"Going to {selectedNpc.Npc.이름}. Click to cancel."))
+                    : $"Going to {selectedNpc.Npc.Name}. Click to cancel."))
             {
                 return;
             }
@@ -1240,16 +1240,16 @@ public partial class VulcanWindow
             return;
         }
 
-        if (!Draw상인IconButton($"vendor_go_{row.IdSuffix}", FontAwesomeIcon.ShoppingCart, 상인AutomationButtonColor, canPurchaseHere
-                ? $"Go to {selectedNpc.Npc.이름} and buy {requested수량:N0}× {entry.아이템이름}"
-                : $"Go to {selectedNpc.Npc.이름}"))
+        if (!DrawVendorIconButton($"vendor_go_{row.IdSuffix}", FontAwesomeIcon.ShoppingCart, VendorAutomationButtonColor, canPurchaseHere
+                ? $"Go to {selectedNpc.Npc.Name} and buy {requestedQuantity:N0}× {entry.ItemName}"
+                : $"Go to {selectedNpc.Npc.Name}"))
         {
             return;
         }
 
         if (canPurchaseHere)
         {
-            purchaseManager.StartPurchase(entry, selectedNpc.Npc, location, (uint)requested수량);
+            purchaseManager.StartPurchase(entry, selectedNpc.Npc, location, (uint)requestedQuantity);
         }
         else
         {
@@ -1257,41 +1257,41 @@ public partial class VulcanWindow
         }
     }
 
-    private void Rebuild상인Display()
+    private void RebuildVendorDisplay()
     {
         _vendorFilterDirty = false;
-        var locationCacheReady = 상인Npc위치Cache.IsInitialized;
-        var selected화폐아이템Id = _vendorSelected화폐아이템Id;
+        var locationCacheReady = VendorNpcLocationCache.IsInitialized;
+        var selectedCurrencyItemId = _vendorSelectedCurrencyItemId;
         var search = string.IsNullOrWhiteSpace(_vendorSearch) ? null : _vendorSearch;
-        var display = new List<상인DisplayRow>();
-        foreach (var entry in Get상인BaseEntries())
+        var display = new List<VendorDisplayRow>();
+        foreach (var entry in GetVendorBaseEntries())
         {
-            if (selected화폐아이템Id.HasValue && entry.화폐아이템Id != selected화폐아이템Id.Value
-             || search != null && !entry.아이템이름.Contains(search, StringComparison.OrdinalIgnoreCase))
+            if (selectedCurrencyItemId.HasValue && entry.CurrencyItemId != selectedCurrencyItemId.Value
+             || search != null && !entry.ItemName.Contains(search, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
 
-            display.Add(Build상인DisplayRow(entry, locationCacheReady));
+            display.Add(BuildVendorDisplayRow(entry, locationCacheReady));
         }
 
         _vendorDisplay = display;
-        정렬상인DisplayRows(_vendorDisplay);
-        _vendorDisplayBuiltWithResolved위치s = locationCacheReady;
-        _vendorDisplayShopRevision = 상인ShopResolver.Revision;
-        _vendorDisplay위치Revision = 상인Npc위치Cache.Revision;
+        SortVendorDisplayRows(_vendorDisplay);
+        _vendorDisplayBuiltWithResolvedLocations = locationCacheReady;
+        _vendorDisplayShopRevision = VendorShopResolver.Revision;
+        _vendorDisplayLocationRevision = VendorNpcLocationCache.Revision;
     }
 
-    private void Invalidate상인DisplayForCacheRevisions()
+    private void InvalidateVendorDisplayForCacheRevisions()
     {
-        if (_vendorDisplayShopRevision != 상인ShopResolver.Revision)
+        if (_vendorDisplayShopRevision != VendorShopResolver.Revision)
         {
             _vendorGroupCounts = null;
-            _vendor길Counts = null;
+            _vendorGilCounts = null;
             _vendorFilterDirty = true;
         }
 
-        if (_vendorDisplay위치Revision != 상인Npc위치Cache.Revision)
+        if (_vendorDisplayLocationRevision != VendorNpcLocationCache.Revision)
         {
             _vendorFilterDirty = true;
         }
