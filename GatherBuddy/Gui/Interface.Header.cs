@@ -125,7 +125,7 @@ public partial class Interface
     private static string OceanRoutesTooltip()
     {
         var now = TimeStamp.UtcNow;
-        return "게임 내 에오르제아 시각과 일치하지 않는다면 Windows 시계가 정확한지 확인하세요.\n \n"
+        return "게임 내 에오르제아 시각과 일치하지 않는다면 윈도우 시계가 정확하게 설정되어 있는지 확인하세요.\n \n"
           + "다음 알데나드 해역 항로:\n"
           + $"• {OceanUptime.NextOceanRoute(OceanArea.Aldenard, now)}\n"
           + $"• {OceanUptime.NextOceanRoute(OceanArea.Aldenard, now.AddHours(2))}\n"
