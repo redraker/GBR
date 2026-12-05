@@ -1256,7 +1256,7 @@ public class CraftingListEditor
     {
         var count = _list.Recipes.Count;
         using var card = M3Card.Begin("##recipe_list_card", "레시피", FontAwesomeIcon.ListUl, M3.AccentFor(1),
-            subtitle: count > 1 ? "클릭해 선택합니다. Ctrl 또는 Shift를 누른 채 클릭하면 여러 항목을 선택할 수 있습니다. 레시피를 우클릭하면 설정을 변경할 수 있습니다." : null);
+            subtitle: count > 1 ? "클릭하여 선택합니다. Ctrl 또는 Shift 키를 누른 채 클릭하면 여러 항목을 선택할 수 있습니다. 레시피를 우클릭하면 설정을 변경할 수 있습니다." : null);
         if (count == 0)
         {
             M3Text.Draw("레시피가 없습니다. 위에서 추가하세요.", M3TextStyle.Muted);
