@@ -209,7 +209,7 @@ internal static class DalamudPluginToggleHelper
             var isDefaultProfileEntry = applicableProfile.GetFoP("IsDefaultProfile") is bool profileIsDefault && profileIsDefault;
             if (!isDefaultProfileEntry)
             {
-                var profileName = applicableProfile.GetFoP<string>("Name") ?? "unknown";
+                var profileName = applicableProfile.GetFoP<string>("Name") ?? "알 수 없음";
                 var isProfileEnabled = applicableProfile.GetFoP("IsEnabled") is bool profileEnabled && profileEnabled;
                 if (!isProfileEnabled)
                 {
@@ -220,7 +220,7 @@ internal static class DalamudPluginToggleHelper
                 {
                     if (!TryInvokeBoolMethod(applicableProfile, "CheckWantsActiveFromGameState", [typeof(ulong)], [Dalamud.PlayerState.ContentId], out var wantsActive))
                     {
-                        failureReason =  $"컬렉션 '{profileName}'의 활성 상태를 확인할 수 없습니다.";
+                        failureReason = $"컬렉션 '{profileName}'의 활성 상태를 확인할 수 없습니다.";
                         GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {failureReason}");
                         return false;
                     }
