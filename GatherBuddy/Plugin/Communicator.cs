@@ -58,12 +58,12 @@ internal static class SeStringBuilderExtension
     {
         if (uptime.Start > GatherBuddy.Time.ServerTime)
         {
-            return builder.AddText("will be up in ")
+            return builder.AddText(" 출현까지 ")
                 .AddColoredText(TimeInterval.DurationString(uptime.Start, GatherBuddy.Time.ServerTime, false),
                     GatherBuddy.Config.SeColorArguments);
         }
 
-        return builder.AddText("will be up for the next ")
+        return builder.AddText(" 다음 ")
             .AddColoredText(TimeInterval.DurationString(uptime.End, GatherBuddy.Time.ServerTime, false), GatherBuddy.Config.SeColorArguments);
     }
 }
@@ -118,13 +118,13 @@ public static class Communicator
     {
         if (e != null)
         {
-            name = name.Length > 0 ? name : "<Unnamed>";
-            GatherBuddy.Log.Error($"Could not save {objectType}{name} to Clipboard:\n{e}");
-            PrintError($"Could not save {objectType}", name, GatherBuddy.Config.SeColorNames, " to Clipboard.");
+            name = name.Length > 0 ? name : "<이름 없음>";
+            GatherBuddy.Log.Error($"{objectType}{name}을(를) 클립보드에 저장하지 못했습니다:\n{e}");
+            PrintError($"{objectType}을(를) 저장하지 못했습니다.", name, GatherBuddy.Config.SeColorNames, " 클립보드에 저장하지 못했습니다.");
         }
         else if (GatherBuddy.Config.PrintClipboardMessages)
         {
-            Print(objectType, name.Length > 0 ? name : "<Unnamed>", GatherBuddy.Config.SeColorNames, " saved to Clipboard.");
+            Print(objectType, name.Length > 0 ? name : "<이름 없음>", GatherBuddy.Config.SeColorNames, " 클립보드에 저장했습니다.");
         }
     }
 
@@ -140,12 +140,12 @@ public static class Communicator
 
         if (uptime.Start > GatherBuddy.Time.ServerTime)
         {
-            Print("Next up in ", TimeInterval.DurationString(uptime.Start, GatherBuddy.Time.ServerTime, false),
+            Print("다음 출현까지 ", TimeInterval.DurationString(uptime.Start, GatherBuddy.Time.ServerTime, false),
                 GatherBuddy.Config.SeColorArguments, ".");
         }
         else
         {
-            Print("Currently up for the next ", TimeInterval.DurationString(uptime.End, GatherBuddy.Time.ServerTime, false),
+            Print("현재 출현 중, 남은 시간 ", TimeInterval.DurationString(uptime.End, GatherBuddy.Time.ServerTime, false),
                 GatherBuddy.Config.SeColorArguments, ".");
         }
     }
@@ -224,19 +224,19 @@ public static class Communicator
     public static void LocationNotFound(IGatherable? item, GatheringType? type)
     {
         SeStringBuilder sb = new();
-        sb.AddText("No associated location or attuned aetheryte found for ");
+        sb.AddText("다음 아이템의 관련 장소 또는 귀속된 에테라이트를 찾을 수 없습니다: ");
         if (item != null)
         {
             sb.AddFullItemLink(item.ItemId, item.Name[GatherBuddy.Language]);
         }
         else
         {
-            sb.AddColoredText("Unknown", GatherBuddy.Config.SeColorNames);
+            sb.AddColoredText("알 수 없음", GatherBuddy.Config.SeColorNames);
         }
 
         if (type != null)
         {
-            sb.AddText(" with condition ")
+            sb.AddText(" 조건: ")
                 .AddColoredText(type.Value.ToString(), GatherBuddy.Config.SeColorArguments);
         }
 
@@ -247,31 +247,31 @@ public static class Communicator
 
     public static void NoItemName(string command, string itemType)
     {
-        PrintError(new SeStringBuilder().AddText($"Please supply a (partial) {itemType} name, ")
+        PrintError(new SeStringBuilder().AddText($"{itemType} 이름의 일부 또는 전체를 입력하세요. ")
             .AddColoredText("alarm", GatherBuddy.Config.SeColorArguments)
             .AddText(" or ")
             .AddColoredText("next", GatherBuddy.Config.SeColorArguments)
-            .AddText(" for ")
+            .AddText(" 대상: ")
             .AddColoredText(command, GatherBuddy.Config.SeColorCommands)
             .AddText(".").BuiltString);
     }
 
     public static void NoBaitFound(Bait bait)
     {
-        PrintError(new SeStringBuilder().AddText("Bait ")
+        PrintError(new SeStringBuilder().AddText("미끼 ")
             .AddFullItemLink(bait.Id, bait.Name)
-            .AddText(" could not be equipped because you do not carry it.").BuiltString);
+            .AddText("을(를) 소지하고 있지 않아 장착할 수 없습니다.").BuiltString);
     }
 
     public static void NoGatherGroup(string groupName)
-        => PrintError("The gather group ", groupName, GatherBuddy.Config.SeColorNames, " does not exist.");
+        => PrintError("채집 그룹 ", groupName, GatherBuddy.Config.SeColorNames, "이(가) 존재하지 않습니다.");
 
     public static void NoGatherGroupItem(string groupName, int minute)
     {
         SeStringBuilder sb = new();
-        sb.AddText("The gather group ")
+        sb.AddText("채집 그룹 ")
             .AddColoredText(groupName, GatherBuddy.Config.SeColorNames)
-            .AddText(" has no item corresponding to the eorzea time ")
+            .AddText("에오르제아 시간에 해당하는 아이템이 없습니다: ")
             .AddColoredText($"{minute / RealTime.MinutesPerHour:D2}:{minute % RealTime.MinutesPerHour:D2}",
                 GatherBuddy.Config.SeColorArguments)
             .AddText(".");
