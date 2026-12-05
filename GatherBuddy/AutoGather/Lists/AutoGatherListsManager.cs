@@ -233,7 +233,7 @@ public partial class AutoGatherListsManager : IDisposable
             catch (Exception e)
             {
                 GatherBuddy.Log.Error($"Error deserializing auto gather lists:\n{e}");
-                Communicator.PrintError($"[GatherBuddy Reborn] Auto gather lists failed to load and have been reset.");
+                Communicator.PrintError("[GatherBuddy Reborn] 자동 채집 목록을 불러오지 못해 초기화했습니다.");
             }
         }
 
