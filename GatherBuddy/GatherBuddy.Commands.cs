@@ -559,12 +559,12 @@ public partial class GatherBuddy
                         var npc = repairNPCs[npcIndex];
                         var territorySheet = Dalamud.GameData.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>();
                         var territory = territorySheet?.GetRow(npc.TerritoryType);
-                        var placeName = territory?.PlaceName.ValueNullable?.Name.ExtractText() ?? "Unknown";
+                        var placeName = territory?.PlaceName.ValueNullable?.Name.ExtractText() ?? "알 수 없음";
                         Communicator.Print($"  {npc.Name} - {placeName} ({npc.TerritoryType})");
                     }
                     if (repairNPCs.Count > 10)
                     {
-                        Communicator.Print($"  ... and {repairNPCs.Count - 10} more");
+                        Communicator.Print($"  ... 외 {repairNPCs.Count - 10}명");
                     }
                 }
                 break;
