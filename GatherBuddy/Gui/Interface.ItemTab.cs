@@ -149,7 +149,7 @@ public partial class Interface
         private static readonly BestNodeColumn _bestNodeColumn = new() { Label = "추천 채집 지점" };
         private static readonly BestZoneColumn _bestZoneColumn = new() { Label = "추천 지역" };
         private static readonly ItemIdColumn _itemIdColumn = new() { Label = "아이템 ID" };
-        private static readonly GatheringIdColumn _gatheringIdColumn = new() { Label = "G. Id" };
+        private static readonly GatheringIdColumn _gatheringIdColumn = new() { Label = "채집 ID" };
 
         private class ItemFilterColumn : ColumnFlags<ItemFilter, ExtendedGatherable>
         {
