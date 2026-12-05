@@ -1,51 +1,49 @@
-# [![](https://raw.githubusercontent.com/FFXIV-CombatReborn/RebornAssets/main/IconAssets/GBR_Icon.png)](https://github.com/FFXIV-CombatReborn/GatherBuddyReborn)
+# GatherBuddy Reborn
 
-**GatherBuddyReborn**
+GatherBuddy Reborn은 Final Fantasy XIV의 기존 GatherBuddy 플러그인을 기반으로 커뮤니티에서 개발한 파생 플러그인입니다. 채집과 관련된 다양한 기능을 제공하며, vnavmesh를 이용한 자동 이동 경로 기능도 지원합니다.
 
-![Github Latest Releases](https://img.shields.io/github/downloads/FFXIV-CombatReborn/GatherBuddyReborn/latest/total.svg?style=for-the-badge)
-![Github All Releases](https://img.shields.io/github/downloads/FFXIV-CombatReborn/GatherBuddyReborn/total.svg?style=for-the-badge)
-![Github License](https://img.shields.io/github/license/FFXIV-CombatReborn/GatherBuddyReborn.svg?label=License&style=for-the-badge)
-[![](https://dcbadge.limes.pink/api/server/p54TZMPnC9)](https://discord.gg/p54TZMPnC9)
+## 주요 기능
 
-GatherBuddyReborn is a community-made fork of the original GatherBuddy plugin for Final Fantasy XIV. This tool is designed to enhance your gameplay experience by assisting with all things gathering, now with automated routes via vnavmesh.
+- **자동 채집(AutoGather)**: 자원을 최대 10묶음(각 999개)까지 자동으로 채집합니다.
+- **자원 대기열**: 원하는 자원을 목록에 추가하면 각 자원을 최대 10묶음까지 채집합니다.
+- **원예가/광부 자동화**: 게임 내의 원예가(BTN) 및 광부(MIN) 채집 아이템을 찾아 자동으로 채집합니다. 최초 설정 이후에는 별도의 조작이 필요하지 않습니다.
 
-## Features
+**참고:** 완전 자동 이동 및 채집 기능을 사용하려면 vnavmesh 플러그인이 필요합니다. 자세한 내용은 아래 링크를 확인하세요.
 
-- **AutoGather**: Automated pathing for gathering up to 10 full stacks (999 each) of a resource.
-- **Resource Queueing**: Create a list of resources you want and GBR will gather up to 10 stacks of each!
-- **Full BTN/MIN Automation**: GBR can find any BTN/MIN item in the world and gather it for you fully automatically, no user input required beyond initial setup
+## 설치 방법
 
-**NOTE**: vnavmesh plugin is *required* for full automation. Please see the links section of this README for more information on vnavmesh.
-  
-## Installing
-- Enter `/xlsettings` in the chat window and go to the Experimental tab in the opening window.
-- **Skip below the DevPlugins section to the Custom Plugin Repositories section.**
-- Copy and paste the repo.json link into the first free text input field.
+1. 게임 채팅창에 `/xlsettings`를 입력합니다.
+2. 열린 설정 창에서 **Experimental(실험 기능)** 탭으로 이동합니다.
+3. 아래쪽의 **Custom Plugin Repositories(사용자 지정 플러그인 저장소)** 항목을 찾습니다.
+4. 다음 저장소 주소를 첫 번째 빈 입력란에 복사해 붙여 넣습니다.
+
 ```
 https://raw.githubusercontent.com/FFXIV-CombatReborn/CombatRebornRepo/main/pluginmaster.json
 ```
-- Click on the + button and make sure the checkmark beside the new field is set afterwards.
-- **Click on the Save-icon in the bottom right.**
 
-Following these steps, you should be able to see all contained plugins in the Available Plugins tab in the Dalamud Plugin Installer.
-No Plugins will be installed, you have just made them available. You can now select which of these plugins you actually want to install.
+5. **+** 버튼을 클릭하고 새로 추가된 항목 옆의 체크 표시가 활성화되어 있는지 확인합니다.
+6. 오른쪽 아래의 **저장 아이콘**을 클릭합니다.
 
-## Want to contribute?
+이제 Dalamud 플러그인 설치 창의 **Available Plugins(사용 가능한 플러그인)** 탭에서 저장소에 포함된 플러그인을 확인할 수 있습니다.
 
-- Create a fork
-- Make your changes
-- Test the changes
-- Create a PR and point it to main
+이 단계에서는 플러그인이 설치되는 것이 아니라 설치 가능한 목록에 추가되는 것입니다. 목록에서 실제로 사용할 플러그인을 선택해 설치하세요.
 
-## Links
+## 기여하기
 
-[vnavmesh](https://github.com/awgil/ffxiv_navmesh) Required for automated navigation
+1. 이 저장소를 포크(Fork)합니다.
+2. 변경 사항을 적용합니다.
+3. 변경 사항을 테스트합니다.
+4. `main` 브랜치를 대상으로 Pull Request(PR)를 생성합니다.
 
-## Attribution and Acknowledgements
+## 관련 링크
 
-GatherBuddyReborn and its various functions relies heavily on the original foundations of various individuals whom without their prior works GatherBuddyReborn would not be the utility it is today and in the future. These attributions are NOT implied as endorsements of GatherBuddyReborn. In alphabetical order:
+- [vnavmesh](https://github.com/awgil/ffxiv_navmesh): 자동 이동 경로 기능에 필요합니다.
 
-    - All of the contributors to Dalamud and FFXIVLauncher
-    - [Artisan](https://github.com/PunishXIV/Artisan): Taurenkey, pksage, Limiana, et al.
-    - [GatherBuddy](https://github.com/Ottermandias/GatherBuddy): Ottermandias, et al.
-    - [vnavmesh](https://github.com/awgil/ffxiv_navmesh): awgil, xanderscore, et al.
+## 출처 및 감사의 말
+
+GatherBuddy Reborn과 여러 기능은 많은 개발자와 기여자가 만든 기존 프로젝트를 기반으로 합니다. 이들의 선행 작업이 없었다면 GatherBuddy Reborn은 지금과 같은 도구로 발전할 수 없었을 것입니다. 아래에 이름을 올린 개인 및 프로젝트가 GatherBuddy Reborn을 공식적으로 보증하거나 후원한다는 의미는 아닙니다.
+
+- Dalamud 및 FFXIVLauncher의 모든 기여자
+- [Artisan](https://github.com/PunishXIV/Artisan): Taurenkey, pksage, Limiana 외 기여자
+- [GatherBuddy](https://github.com/Ottermandias/GatherBuddy): Ottermandias 외 기여자
+- [vnavmesh](https://github.com/awgil/ffxiv_navmesh): awgil, xanderscore 외 기여자
