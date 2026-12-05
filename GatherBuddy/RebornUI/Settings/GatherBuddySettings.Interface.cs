@@ -16,14 +16,14 @@ internal sealed partial class GatherBuddySettings
         => new(InterfacePageId, "인터페이스 설정", FontAwesomeIcon.Palette, "테마, 창, 오버레이 및 색상을 설정합니다",
             new M3SettingsGroup("theme", "테마", FontAwesomeIcon.Palette, "모든 GatherBuddy Reborn 및 Vulcan 창에 적용됩니다.",
                 Custom("강조 색상 색상 테마 구성", DrawAccentColor),
-                Custom("글자 크기 scale font", () => SettingRows.Slider("글자 크기", "Dalamud 자체 글꼴 크기에 추가로 적용되는 글자 크기 배율입니다.",
+                Custom("글자 크기", () => SettingRows.Slider("글자 크기", "Dalamud 자체 글꼴 크기에 추가로 적용되는 글자 크기 배율입니다.",
                     Config.UiTextScale, 0.75f, 2f, "%.2fx", v => Config.UiTextScale = MathF.Round(v, 2), 0.05f)),
-                Custom("컨트롤 크기 element scale buttons switches", () => SettingRows.Slider("컨트롤 크기",
+                Custom("컨트롤 크기", () => SettingRows.Slider("컨트롤 크기",
                     "버튼, 스위치, 입력란 및 기타 컨트롤의 크기를 조정합니다.",
                     Config.UiElementScale, 0.75f, 2f, "%.2fx", v => Config.UiElementScale = MathF.Round(v, 2), 0.05f)),
-                Custom("간격 padding scale", () => SettingRows.Slider("간격", "요소의 크기는 바꾸지 않고 주변 및 요소 사이의 간격을 조정합니다.",
+                Custom("간격", () => SettingRows.Slider("간격", "요소의 크기는 바꾸지 않고 주변 및 요소 사이의 간격을 조정합니다.",
                     Config.UiPaddingScale, 0.5f, 2f, "%.2fx", v => Config.UiPaddingScale = MathF.Round(v, 2), 0.05f)),
-                Custom("애니메이션 길이 motion", () => SettingRows.Slider("애니메이션 길이",
+                Custom("애니메이션 길이", () => SettingRows.Slider("애니메이션 길이",
                     "창 접기나 카드 열기 등의 애니메이션 시간을 조정합니다. 0%로 설정하면 애니메이션을 끕니다.",
                     Config.UiMotionScale * 100f, 0f, 200f, "%.0f%%", v => Config.UiMotionScale = MathF.Round(v) / 100f, 5f)),
                 Toggle("간결한 레이아웃", "여백과 행 높이를 줄여 한 화면에 더 많은 내용을 표시합니다.",
@@ -71,11 +71,11 @@ internal sealed partial class GatherBuddySettings
                     () => Config.HideUnavailableFish, v => Config.HideUnavailableFish = v),
                 Toggle("낚시 타이머에 출현 시간 표시", "낚시 타이머 창에 출현 조건이 있는 물고기의 출현 시간을 표시합니다.",
                     () => Config.ShowFishTimerUptimes, v => Config.ShowFishTimerUptimes = v),
-                Custom("낚시 타이머 bite time scale seconds", DrawBiteTimeScale),
-                Custom("낚시 타이머 interval separators", () => SettingRows.Slider("낚시 타이머 interval separators",
+                Custom("낚시 타이머 입질 시간 범위", DrawBiteTimeScale),
+                Custom("낚시 타이머 간격 표시", () => SettingRows.Slider("낚시 타이머 간격 표시",
                     "타이머에 표시할 간격 줄과 초 단위 수입니다. 0으로 설정하면 표시하지 않습니다.",
                     Config.ShowSecondIntervals, 0, 16, v => Config.ShowSecondIntervals = (byte)v)),
-                Custom("낚시 타이머 interval rounding digits", () => SettingRows.Slider("낚시 타이머 interval rounding",
+                Custom("낚시 타이머 간격 반올림 자릿수", () => SettingRows.Slider("낚시 타이머 간격 반올림",
                     "간격의 초 단위를 소수점 이하 지정한 자릿수로 반올림합니다. 0이면 정수로 표시합니다.",
                     Config.SecondIntervalsRounding, 0, 3, v => Config.SecondIntervalsRounding = v)),
                 Toggle("획득 알림 팝업 숨기기", "낚은 물고기의 크기, 수량 및 품질을 표시하는 팝업을 숨깁니다.",
@@ -100,7 +100,7 @@ internal sealed partial class GatherBuddySettings
                     () => Config.ShowGatherWindow, v => Config.ShowGatherWindow = v),
                 Toggle("채집 창을 왼쪽 아래에 고정", "창이 아래쪽이 아닌 위쪽을 기준으로 확장 및 축소됩니다.",
                     () => Config.GatherWindowBottomAnchor, v => Config.GatherWindowBottomAnchor = v),
-                Toggle("채집 창 표시 timers", "채집 창에 아이템의 출현 시간을 표시합니다.",
+                Toggle("채집 창 출현 시간 표시", "채집 창에 아이템의 출현 시간을 표시합니다.",
                     () => Config.ShowGatherWindowTimers, v => Config.ShowGatherWindowTimers = v),
                 Toggle("채집 창에 활성 알림 표시",
                     "채집 창의 일반 규칙에 따라 활성 알림을 마지막 프리셋으로 표시합니다.",
@@ -146,7 +146,7 @@ internal sealed partial class GatherBuddySettings
                     () => Config.ShowSpearfishListIconsAsText, v => Config.ShowSpearfishListIconsAsText = v),
                 Toggle("중앙선 표시", "작살 채집 창의 작살 중앙에서 위로 뻗는 직선을 표시합니다.",
                     () => Config.ShowSpearfishCenterLine, v => Config.ShowSpearfishCenterLine = v),
-                Custom("물고기 이름 고정 위치 표시 fish name position percentage", () =>
+                Custom("물고기 이름 고정 위치 표시", () =>
                 {
                     SettingRows.Switch("물고기 이름 고정 위치 표시",
                         "움직이는 물고기 위가 아닌 고정된 높이에 식별된 물고기의 이름을 표시합니다.",
@@ -160,7 +160,7 @@ internal sealed partial class GatherBuddySettings
                     SettingRows.Slider("물고기 이름 위치", "작살 채집 창에서 물고기 이름을 표시할 높이입니다.",
                         Config.FixNamesPercentage, 0, 100, v => Config.FixNamesPercentage = (byte)v);
                 })),
-            new M3SettingsGroup("colors", "색상", FontAwesomeIcon.PaintBrush, "색상 used in tables, the gather window and chat messages.",
+            new M3SettingsGroup("colors", "색상", FontAwesomeIcon.PaintBrush, "표, 채집 창 및 채팅 메시지에 사용하는 색상입니다.",
                 Custom($"색상 colors {string.Join(' ', Array.ConvertAll(ColorIds, c => c.Data().Name))}", DrawColors),
                 Custom("채팅 명령 이름 / 채팅 인수 / 채팅 알림 메시지 / 채팅 팔레트", DrawChatColors)));
 
@@ -193,7 +193,7 @@ internal sealed partial class GatherBuddySettings
     private static void DrawBiteTimeScale()
     {
         var seconds = Config.FishTimerScale / 1000f;
-        SettingRows.Number("낚시 타이머 bite time scale",
+        SettingRows.Number("낚시 타이머 입질 시간 범위",
             "낚시 타이머의 입질 시간은 이 값을 기준으로 조정됩니다. 이 값보다 긴 입질은 진행률 막대와 입질 창에 표시되지 않습니다. "
           + "가장 긴 입질 시간만큼 높게 설정하되 가능한 한 낮게 유지하세요. 일반적으로 약 40초면 충분합니다.",
             seconds, FishRecord.MinBiteTime * 2 / 1000f, FishRecord.MaxBiteTime / 1000f,
