@@ -696,9 +696,9 @@ public class CraftingListEditor
             var style = hardFails > 0 ? M3ButtonStyle.Danger : M3ButtonStyle.Filled;
             Vector4? accent = hardFails == 0 && warnings > 0 ? M3.Scheme.Warning : null;
             var tooltip = hardFails > 0
-                ? $"{hardFails} macro(s) will fail their craft. Click to confirm and start anyway."
+                ? $"매크로 {hardFails}개가 제작에 실패할 것으로 예상됩니다. 그래도 시작하려면 클릭해 확인하세요."
                 : warnings > 0
-                    ? $"{warnings} macro(s) have warnings."
+                    ? $"매크로 {warnings}개에 경고가 있습니다."
                     : "부족한 재료를 채집한 다음 대기열을 제작합니다.";
             if (M3Widgets.Button("##queue_start", "채집 및 제작", style, FontAwesomeIcon.Play, width, tooltip: tooltip, accent: accent))
             {
@@ -723,7 +723,7 @@ public class CraftingListEditor
             var materials = new Dictionary<uint, int>(GetCachedMaterials());
             var gatherListName = $"{_list.Name}...Auto-Generated";
             CraftingGatherBridge.CreatePersistentGatherList(gatherListName, materials);
-            M3Snackbar.Show($"Made the gather list '{gatherListName}'.");
+            M3Snackbar.Show($"채집 목록 '{gatherListName}'을 만들었습니다.");
         }
 
         ImGui.SameLine(0, gap);
@@ -779,7 +779,7 @@ public class CraftingListEditor
         }
 
         using var dialog = M3Dialog.Begin(ConfirmFailedMacrosDialogId, "그래도 시작할까요?",
-            $"{hardFails} macro(s) are predicted to fail their craft, so those items may not be finished.", FontAwesomeIcon.ExclamationTriangle, 380f);
+            $"매크로 {hardFails}개가 제작에 실패할 것으로 예상되므로 해당 아이템의 제작이 완료되지 않을 수 있습니다.", FontAwesomeIcon.ExclamationTriangle, 380f);
         if (!dialog.IsOpen)
         {
             return;
@@ -853,14 +853,14 @@ public class CraftingListEditor
         var flow = new M3Flow(M3.Space1, width);
         flow.Next(M3Widgets.ButtonWidth(FontAwesomeIcon.Copy, exportLabel));
         if (M3Widgets.Button("##export목록", exportLabel, M3ButtonStyle.Text, FontAwesomeIcon.Copy,
-                tooltip: "Copy GatherBuddy's list export string to the clipboard."))
+                tooltip: "GatherBuddy 목록 내보내기 문자열을 클립보드에 복사합니다."))
         {
             VulcanWindow.CopyListExport(_list);
         }
 
         flow.Next(M3Widgets.ButtonWidth(FontAwesomeIcon.Link, teamCraftLabel));
         if (M3Widgets.Button("##teamCraftExport", teamCraftLabel, M3ButtonStyle.Text, FontAwesomeIcon.Link,
-                tooltip: "Copy a TeamCraft import link built from this list's recipes."))
+                tooltip: "이 목록의 레시피로 TeamCraft 가져오기 링크를 만듭니다."))
         {
             VulcanWindow.CopyTeamCraftLink(_list);
         }
@@ -932,7 +932,7 @@ public class CraftingListEditor
     {
         using var card = M3Card.Begin("##queue_options_card", "대기열 옵션", FontAwesomeIcon.SlidersH, M3.AccentFor(1));
         var skipIfEnough = _list.SkipIfEnough;
-        if (M3Widgets.RowSwitch("충분히 보유한 아이템 건너뛰기##sie", ref skipIfEnough, "Leave out precrafts you already have enough of."))
+        if (M3Widgets.RowSwitch("충분히 보유한 아이템 건너뛰기##sie", ref skipIfEnough, "충분히 보유한 사전 제작 아이템은 제외합니다."))
         {
             _list.SkipIfEnough = skipIfEnough;
             InvalidateQueueCache();
@@ -948,7 +948,7 @@ public class CraftingListEditor
             using var skipOptions = M3SubGroup.Begin();
             var skipFinalIfEnough = _list.SkipFinalIfEnough;
             if (M3Widgets.RowSwitch("최종 제작 포함##sife", ref skipFinalIfEnough,
-                    "Also reduce final crafts based on how many you already have. Useful for resuming an interrupted list."))
+                    "이미 보유한 수량만큼 최종 제작 수량도 줄입니다. 중단된 목록을 재개할 때 유용합니다."))
             {
                 _list.SkipFinalIfEnough = skipFinalIfEnough;
                 InvalidateQueueCache();
@@ -959,7 +959,7 @@ public class CraftingListEditor
         }
 
         var quickSynthAll = _list.QuickSynthAll;
-        if (M3Widgets.RowSwitch("모두 간이 제작##qsa", ref quickSynthAll, "Force quick synthesis on eligible items in this list."))
+        if (M3Widgets.RowSwitch("모두 간이 제작##qsa", ref quickSynthAll, "이 목록에서 간이 제작이 가능한 아이템은 간이 제작을 강제합니다."))
         {
             _list.QuickSynthAll = quickSynthAll;
             SaveListAndRefresh(true);
@@ -970,7 +970,7 @@ public class CraftingListEditor
             using var quickSynthOptions = M3SubGroup.Begin();
             var quickSynthAllPreferNQ = _list.QuickSynthAllPreferNQ;
             if (M3Widgets.RowSwitch("일반 품질 우선##qsapnq", ref quickSynthAllPreferNQ,
-                    "Turn on quick synthesis' 'Synthesize NQ items only' option for these crafts."))
+                    "이 제작 항목에서 간이 제작의 '일반 품질 아이템만 합성' 옵션을 활성화합니다."))
             {
                 _list.QuickSynthAllPreferNQ = quickSynthAllPreferNQ;
                 SaveListAndRefresh(true);
@@ -978,7 +978,7 @@ public class CraftingListEditor
 
             var quickSynthAllPrecraftsOnly = _list.QuickSynthAllPrecraftsOnly;
             if (M3Widgets.RowSwitch("사전 제작 only##qsapo", ref quickSynthAllPrecraftsOnly,
-                    "Apply Quick synth all and Prefer NQ only to generated precrafts, leaving the final items unchanged."))
+                    "생성된 사전 제작 항목에만 '모두 간이 제작' 및 '일반 품질 우선'을 적용하고 최종 아이템은 변경하지 않습니다."))
             {
                 _list.QuickSynthAllPrecraftsOnly = quickSynthAllPrecraftsOnly;
                 SaveListAndRefresh(true);
@@ -989,7 +989,7 @@ public class CraftingListEditor
         var retainerRestock = _list.RetainerRestock;
         if (M3Widgets.RowPluginSwitch("집사에서 재료 보충##rrr", ref retainerRestock, AllaganToolsPlugin,
                 allaganEnabled
-                    ? "Withdraw needed materials from retainers before generating the gather list. Respects HQ/NQ preferences."
+                    ? "채집 목록을 생성하기 전에 집사에서 필요한 재료를 꺼냅니다. HQ/NQ 선호 설정을 반영합니다."
                     : "Allagan Tools를 설치하고 활성화해야 합니다.",
                 enabled: allaganEnabled))
         {
@@ -1072,7 +1072,7 @@ public class CraftingListEditor
         var prevSearchActiveId = ImGuiP.GetActiveID();
         M3Widgets.NumberField("##quantity", ref _searchQuantity, searchQtyWidth, 1, 1);
         Ui.TrackActiveInput(ref _activeSearchQuantityInputId, prevSearchActiveId);
-        M3Tooltip.Hovered("How many times to craft it");
+        M3Tooltip.Hovered("제작 횟수");
         ImGui.SameLine(0, M3.Space2);
 
         var canAdd = _selectedRecipe != null;
@@ -1224,7 +1224,7 @@ public class CraftingListEditor
                 if (!_recipeLabels.ContainsKey(recipe.RowId))
                 {
                     var name = recipe.ItemResult.Value.Name.ExtractText();
-                    var detail = $"{GetCraftingJobName(recipe.CraftType.RowId)} {recipe.RecipeLevelTable.Value.ClassJobLevel}";
+                    var detail = $"{GetCraftingJobName(recipe.CraftType.RowId)} {recipe.RecipeLevelTable.Value.ClassJobLevel}레벨";
                     _recipeNames[recipe.RowId] = name;
                     _recipeDetails[recipe.RowId] = detail;
                     _recipeLabels[recipe.RowId] = $"{name} ({detail})";
@@ -1256,7 +1256,7 @@ public class CraftingListEditor
     {
         var count = _list.Recipes.Count;
         using var card = M3Card.Begin("##recipe_list_card", "레시피", FontAwesomeIcon.ListUl, M3.AccentFor(1),
-            subtitle: count > 1 ? "Click to select. Hold Ctrl or Shift to select more. Right-click a recipe for its settings." : null);
+            subtitle: count > 1 ? "클릭해 선택합니다. Ctrl 또는 Shift를 누른 채 클릭하면 여러 항목을 선택할 수 있습니다. 레시피를 우클릭하면 설정을 변경할 수 있습니다." : null);
         if (count == 0)
         {
             M3Text.Draw("레시피가 없습니다. 위에서 추가하세요.", M3TextStyle.Muted);
@@ -1318,17 +1318,17 @@ public class CraftingListEditor
     private void DrawRecipeBulkActions(List<int> indicesToRemove)
     {
         var selectionCount = _selectedRecipeIndices.Count;
-        Ui.RowText($"{selectionCount} selected", M3Widgets.ButtonHeight, M3TextStyle.Muted);
+        Ui.RowText($"{selectionCount}개 선택됨", M3Widgets.ButtonHeight, M3TextStyle.Muted);
         ImGui.SameLine(0, M3.Space2);
         if (M3Widgets.Button("##skipSelected", "건너뛰기", M3ButtonStyle.Text, FontAwesomeIcon.Ban,
-                tooltip: $"Mark all {selectionCount} selected recipes as skipped."))
+                tooltip: $"선택한 레시피 {selectionCount}개를 모두 건너뛰도록 표시합니다."))
         {
             BulkSetSkipping(true);
         }
 
         ImGui.SameLine(0, M3.Space1);
         if (M3Widgets.Button("##enableSelected", "활성화", M3ButtonStyle.Text, FontAwesomeIcon.Check,
-                tooltip: $"Re-enable all {selectionCount} selected recipes."))
+                tooltip: $"선택한 레시피 {selectionCount}개를 모두 다시 활성화합니다."))
         {
             BulkSetSkipping(false);
         }
