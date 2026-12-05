@@ -93,7 +93,7 @@ public partial class Interface
                 if (!GatherGroupManager.ChangeGroupNode(@group, @group.Nodes.Count, d.Node.Item, d.Node.EorzeaStartMinute,
                         d.Node.EorzeaEndMinute, d.Node.Annotation, false))
                 {
-                    GatherBuddy.Log.Error($"Could not move node from group {d.Group.Name} to group {group.Name}.");
+                    GatherBuddy.Log.Error($"채집 지점을 '{d.Group.Name}' 그룹에서 '{group.Name}' 그룹으로 이동하지 못했습니다.");
                     return;
                 }
 
@@ -140,8 +140,8 @@ public partial class Interface
         public readonly GatherGroupSelector Selector = new(gatherGroupManager);
 
         public readonly string DefaultGroupTooltip =
-                "Restore the gather groups provided by default if they have been deleted or changed in any way.\n"
-              + "Hold Control to apply. Default Groups are:\n\t- "
+                "기본 제공 채집 그룹이 삭제되거나 변경된 경우 기본 상태로 복원합니다.\n"
+              + "Ctrl 키를 누른 채 적용하세요. 기본 그룹:\n\t- "
               + $"{string.Join("\n\t- ", GroupData.DefaultGroups.ConvertAll(g => g.이름))}";
         public int NewItemIdx = 0;
 
@@ -309,12 +309,12 @@ public partial class Interface
         var length = node.Length();
         if (minutes < length)
         {
-            Ui.Framed($"{length} minutes", ColorId.WarningBg.Value());
+            Ui.Framed($"{length}분", ColorId.WarningBg.Value());
             HoverTooltip($"{length - minutes}분은 앞선 항목과 시간이 겹쳐 덮어씌워집니다.");
         }
         else
         {
-            Ui.Framed($"{length} minutes", M3.Scheme.SurfaceContainerHighest);
+            Ui.Framed($"{length}분", M3.Scheme.SurfaceContainerHighest);
         }
 
         ImGui.TableNextColumn();
@@ -330,7 +330,7 @@ public partial class Interface
         var times = _gatherGroupCache.UpdateItemPerMinute(group);
         if (times[0] > 0)
         {
-            M3Widgets.Banner("##missingTimes", "Not all minutes have an item.", M3Severity.Warning, FontAwesomeIcon.ExclamationTriangle);
+            M3Widgets.Banner("##missingTimes", "모든 분에 해당하는 아이템이 있는 것은 아닙니다.", M3Severity.Warning, FontAwesomeIcon.ExclamationTriangle);
         }
 
         using var style = M3Table.PushStyle();
@@ -424,7 +424,7 @@ public partial class Interface
         }
         else if (newName != group.Name && _plugin.GatherGroupManager.Groups.ContainsKey(newName.ToLowerInvariant()))
         {
-            M3Snackbar.Show($"There already is a gather group named {newName}.", severity: M3Severity.Error);
+            M3Snackbar.Show($"이미 {newName}이라는 채집 그룹이 있습니다.", severity: M3Severity.Error);
         }
         else if (_plugin.GatherGroupManager.RenameGroup(group, newName))
         {
@@ -457,7 +457,7 @@ public partial class Interface
         var current = _gatherGroupCache.Selector.Current;
         var row = new Ui.Row(M3Widgets.ButtonHeight);
         row.Place(M3Widgets.IconButtonSize);
-        if (M3Widgets.IconButton("##copy", FontAwesomeIcon.Copy, "Copy this gather group to your clipboard", enabled: current != null))
+        if (M3Widgets.IconButton("##copy", FontAwesomeIcon.Copy, "이 채집 그룹을 클립보드에 복사", enabled: current != null))
         {
             try
             {
@@ -505,9 +505,9 @@ public partial class Interface
         }
 
         row.Next(ImGui.GetFrameHeight(), M3.Space2);
-        M3Widgets.HelpMarker("Use /gathergroup [name] [optional:minute offset] to call a group.\n"
-          + "This will /gather the item that is up currently (or [minute offset] eorzea minutes in the future).\n"
-          + "If times for multiple items overlap, the first item from top to bottom will be gathered.");
+        M3Widgets.HelpMarker("채집 그룹을 불러오려면 /gathergroup [이름] [선택 사항: 분 오프셋]을 사용하세요.\n"
+          + "현재 출현한 아이템(또는 [분 오프셋]만큼 에오르제아 시간으로 지난 뒤 출현할 아이템)에 /gather 명령을 실행합니다.\n"
+          + "여러 아이템의 출현 시간이 겹치면 위에서부터 가장 먼저 있는 아이템을 채집합니다.");
     }
 
     private void DrawGatherGroupPage()
