@@ -59,7 +59,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
     private uint _activeTargetInputId;
 
     public VendorBuyListWindow()
-        : base(WindowId, "상인 구매 목록s", DefaultSize, DefaultConstraints)
+        : base(WindowId, "상인 구매 목록", DefaultSize, DefaultConstraints)
     {
         RespectCloseHotkey = true;
         IsOpen = false;
@@ -344,7 +344,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         {
             ImGui.Dummy(new Vector2(0f, M3.Space3));
             if (M3Widgets.EmptyState("##vendor_list_empty", "이 목록은 비어 있습니다",
-                    "Add supported vendor items from Vulcan's 상인s page, the Materials window, or a TeamCraft 가져오기.", FontAwesomeIcon.ShoppingCart,
+                    "Vulcan의 상인 페이지, 재료 창 또는 TeamCraft 가져오기를 통해 지원되는 상인 아이템을 추가합니다.", FontAwesomeIcon.ShoppingCart,
                     "Vulcan 상인 페이지 열기"))
             {
                 GatherBuddy.VulcanWindow?.OpenToVendors();
