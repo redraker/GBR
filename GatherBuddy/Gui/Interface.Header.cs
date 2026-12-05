@@ -116,21 +116,21 @@ public partial class Interface
             M3Tooltip.Show(OceanRoutesTooltip());
         }
 
-        var nextHour = $"{nextHourM:D2}:{nextHourS:D2} to next hour";
+        var nextHour = $"{nextHourM:D2}:{nextHourS:D2} 후 다음 시각까지";
         flow.Next(M3Widgets.PillSize(nextHour, FontAwesomeIcon.HourglassHalf).X);
         M3Widgets.Pill("##gbr_next_hour", nextHour, HeaderColor(ColorId.HeaderNextHour, M3.Scheme.Secondary), FontAwesomeIcon.HourglassHalf,
-            "Real time until the next Eorzea hour.");
+            "에오르제아 시각이 다음 정각이 될 때까지의 현실 시간입니다.");
     }
 
     private static string OceanRoutesTooltip()
     {
         var now = TimeStamp.UtcNow;
-        return "If this doesn't match your in-game Eorzea time, check that your Windows clock is accurate.\n \n"
-          + "Next Aldenard ocean routes:\n"
+        return "게임 내 에오르제아 시각과 일치하지 않는다면 Windows 시계가 정확한지 확인하세요.\n \n"
+          + "다음 알데나드 해역 항로:\n"
           + $"• {OceanUptime.NextOceanRoute(OceanArea.Aldenard, now)}\n"
           + $"• {OceanUptime.NextOceanRoute(OceanArea.Aldenard, now.AddHours(2))}\n"
           + $"• {OceanUptime.NextOceanRoute(OceanArea.Aldenard, now.AddHours(4))}\n"
-          + "Next Othard ocean routes:\n"
+          + "다음 오사드 해역 항로:\n"
           + $"• {OceanUptime.NextOceanRoute(OceanArea.Othard, now)}\n"
           + $"• {OceanUptime.NextOceanRoute(OceanArea.Othard, now.AddHours(2))}\n"
           + $"• {OceanUptime.NextOceanRoute(OceanArea.Othard, now.AddHours(4))}";
@@ -143,7 +143,7 @@ public partial class Interface
         var nextWeatherM = nextWeatherS / RealTime.SecondsPerMinute;
         nextWeatherS -= nextWeatherM * RealTime.SecondsPerMinute;
 
-        var label = $"{nextWeatherM:D2}:{nextWeatherS:D2} to next weather";
+        var label = $"{nextWeatherM:D2}:{nextWeatherS:D2} 후 날씨 변경";
         var pill = M3Widgets.PillSize(label, FontAwesomeIcon.CloudSun);
         var icon = new Vector2(pill.Y);
         var gap = 2f * M3.Scale;
@@ -154,18 +154,18 @@ public partial class Interface
         using var group = ImRaii.Group();
         if (hasIcons)
         {
-            DrawWeatherIcon(_headerCache.LastWeather, _headerCache.LastWeatherIcon, icon, _headerCache.LastWeatherTint, "Last weather");
+            DrawWeatherIcon(_headerCache.LastWeather, _headerCache.LastWeatherIcon, icon, _headerCache.LastWeatherTint, "이전 날씨");
             ImGui.SameLine(0f, gap);
-            DrawWeatherIcon(_headerCache.CurrentWeather, _headerCache.CurrentWeatherIcon, icon, Vector4.One, "Current weather");
+            DrawWeatherIcon(_headerCache.CurrentWeather, _headerCache.CurrentWeatherIcon, icon, Vector4.One, "현재 날씨");
             ImGui.SameLine(0f, gap);
         }
 
         M3Widgets.Pill("##gbr_next_weather", label, HeaderColor(ColorId.HeaderWeather, M3.Scheme.Tertiary), FontAwesomeIcon.CloudSun,
-            "Real time until the weather changes.");
+            "날씨가 변경될 때까지 남은 현실 시간입니다.");
         if (hasIcons)
         {
             ImGui.SameLine(0f, gap);
-            DrawWeatherIcon(_headerCache.NextWeather, _headerCache.NextWeatherIcon, icon, Vector4.One, "Next weather");
+            DrawWeatherIcon(_headerCache.NextWeather, _headerCache.NextWeatherIcon, icon, Vector4.One, "다음 날씨");
         }
     }
 
@@ -186,11 +186,11 @@ public partial class Interface
     {
         var s = M3.Scheme;
         var enabled = GatherBuddy.Config.AlarmsEnabled;
-        var alarmsLabel = enabled ? "Alarms on" : "Alarms off";
+        var alarmsLabel = enabled ? "알림 켜짐" : "알림 꺼짐";
         var alarmsIcon = enabled ? FontAwesomeIcon.Bell : FontAwesomeIcon.BellSlash;
         flow.Next(M3Widgets.PillSize(alarmsLabel, alarmsIcon).X);
         if (M3Widgets.Pill("##gbr_alarms_toggle", alarmsLabel, enabled ? s.Primary : s.Outline, alarmsIcon,
-                enabled ? "Alarms are on. Click to turn them all off." : "Alarms are off. Click to turn them all on.", true))
+                enabled ? "알림이 켜져 있습니다. 클릭하면 모든 알림을 끕니다." : "알림이 꺼져 있습니다. 클릭하면 모든 알림을 켭니다.", true))
         {
             if (enabled)
             {
@@ -215,18 +215,18 @@ public partial class Interface
 
         if (alarmData == null)
         {
-            var empty = item ? "No item alarm yet" : "No fish alarm yet";
+            var empty = item ? "아이템 알림 기록 없음" : "물고기 알림 기록 없음";
             flow.Next(M3Widgets.PillSize(empty, icon).X);
             M3Widgets.Pill(id, empty, s.Outline, icon,
-                item ? "The last item alarm that went off shows here. Click it to /gather that item."
-                     : "The last fish alarm that went off shows here. Click it to /gather that fish.");
+                item ? "가장 최근에 울린 아이템 알림입니다. 클릭하면 해당 아이템을 /gather 명령으로 채집합니다."
+                     : "가장 최근에 울린 물고기 알림입니다. 클릭하면 해당 물고기를 /gatherfish 명령으로 낚습니다.");
             return;
         }
 
         var (alarm, loc, time) = alarmData.Value;
         var name = alarm.Name.Length != 0 ? alarm.Name : alarm.Item.Name[GatherBuddy.Language];
         var label = M3Navigation.Truncate(name, 200f * M3.Scale);
-        var tooltip = $"Click to /gather this alarm.\n{name}\n{loc.Name} - {loc.ClosestAetheryte?.Name ?? "None"}\n{time.Start.LocalTime}\n{time.End.LocalTime}";
+        var tooltip = $"클릭하면 이 알림의 대상을 채집합니다.\n{name}\n{loc.Name} - {loc.ClosestAetheryte?.Name ?? "없음"}\n{time.Start.LocalTime}\n{time.End.LocalTime}";
 
         flow.Next(M3Widgets.PillSize(label, icon).X);
         if (!M3Widgets.Pill(id, label, item ? s.Secondary : s.Tertiary, icon, tooltip, true))
