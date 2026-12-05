@@ -27,16 +27,16 @@ internal sealed partial class GatherBuddySettings
     private M3SettingsPage BuildAutoGatherPage()
         => new(AutoGatherPageId, "자동 채집 설정", FontAwesomeIcon.Robot, "자동 채집의 이동, 채집, 낚시 및 장비 관리 방식을 설정합니다",
             new M3SettingsGroup("general", "일반", FontAwesomeIcon.Leaf, null,
-                Custom("탈것 선택", Draw탈것Selector),
+                Custom("탈것 선택", DrawMountSelector),
                 Float("탈것 탑승 거리", "채집 지점으로 이동하기 위해 탈것에 탑승할 거리입니다.",
-                    () => AutoCfg.탈것UpDistance, v => AutoCfg.탈것UpDistance = v, 0.1f, 100f, 0.5f, unit: "y"),
+                    () => AutoCfg.MountUpDistance, v => AutoCfg.MountUpDistance = v, 0.1f, 100f, 0.5f, unit: "y"),
                 Float("착지 거리",
                     "The fixed distance from the node at which you will try to land. Used when random landing positions are disabled, "
                   + "or when no collected data is available. Low values make it harder to dismount; high values may produce odd paths. "
                   + "Reasonable values are between 4 and 8 yalms.",
                     () => AutoCfg.LandingDistance, v => AutoCfg.LandingDistance = v, 0f, 50f, 0.5f, unit: "y"),
                 Toggle("탈것 탑승 중 이동", "탈것을 호출하는 동안 다음 채집 지점으로 경로 탐색을 시작합니다.",
-                    () => AutoCfg.MoveWhile탈것ing, v => AutoCfg.MoveWhile탈것ing = v),
+                    () => AutoCfg.MoveWhileMounting, v => AutoCfg.MoveWhileMounting = v),
                 Custom("채집 완료 시 소리 재생 honk playback volume", () =>
                 {
                     SettingRows.Switch("채집 완료 시 소리 재생",
@@ -81,22 +81,22 @@ internal sealed partial class GatherBuddySettings
                   + "Your presets are never deleted; only GBR-generated presets are cleaned up.",
                     () => AutoCfg.UseExistingAutoHookPresets, v => AutoCfg.UseExistingAutoHookPresets = v, AutoHook),
                 IntSlider("낚시터 최대 체류 시간(분)", "The maximum number of minutes you will fish at a fishing spot.",
-                    () => AutoCfg.Max낚시SpotMinutes, v => AutoCfg.Max낚시SpotMinutes = v, 1, 40),
+                    () => AutoCfg.MaxFishingSpotMinutes, v => AutoCfg.MaxFishingSpotMinutes = v, 1, 40),
                 Toggle("낚시 데이터 수집 참여",
                     "Whenever you catch a fish, the data for that fish is uploaded to a remote server, to make a usable auto-fishing feature possible. "
                   + "No personal information about you or your character is collected, only data relevant to the caught fish. You can opt out again at any time.",
                     () => AutoCfg.FishDataCollection, v => AutoCfg.FishDataCollection = v, "share"),
                 Toggle("소장품 자동 처리", "Auto accept or decline collectable fish based on minimum collectability.",
-                    () => AutoCfg.AutoCollectables낚시, v => AutoCfg.AutoCollectables낚시 = v),
+                    () => AutoCfg.AutoCollectablesFishing, v => AutoCfg.AutoCollectablesFishing = v),
                 Toggle("낚시 버프 중 수리 연기",
                     "Prevents GBR from stopping fishing for repairs while you have active fishing buffs, like Patience, Surface Slap, Identical Cast or Prize Catch.",
-                    () => AutoCfg.DeferRepairDuring낚시Buffs, v => AutoCfg.DeferRepairDuring낚시Buffs = v),
+                    () => AutoCfg.DeferRepairDuringFishingBuffs, v => AutoCfg.DeferRepairDuringFishingBuffs = v),
                 Toggle("낚시 버프 중 정령의 분해 연기",
                     "Prevents GBR from stopping fishing for aetherial reduction while you have active fishing buffs.",
-                    () => AutoCfg.DeferReductionDuring낚시Buffs, v => AutoCfg.DeferReductionDuring낚시Buffs = v),
+                    () => AutoCfg.DeferReductionDuringFishingBuffs, v => AutoCfg.DeferReductionDuringFishingBuffs = v),
                 Toggle("낚시 버프 중 마테리아 추출 연기",
                     "Prevents GBR from stopping fishing for materia extraction while you have active fishing buffs.",
-                    () => AutoCfg.DeferMateriaExtractionDuring낚시Buffs, v => AutoCfg.DeferMateriaExtractionDuring낚시Buffs = v),
+                    () => AutoCfg.DeferMateriaExtractionDuringFishingBuffs, v => AutoCfg.DeferMateriaExtractionDuringFishingBuffs = v),
                 PluginToggle("AutoHook 프리셋에서 입질 타이머 사용", "Enable bite timer windows in generated AutoHook presets.",
                     () => AutoCfg.UseHookTimers, v => AutoCfg.UseHookTimers = v, AutoHook),
                 Custom("프리셋 수동 생성기 AutoHook preset generate fish", DrawManualPresetGenerator)),
@@ -187,16 +187,16 @@ internal sealed partial class GatherBuddySettings
                   + "Turn this on to use the fixed landing distance instead.",
                     () => AutoCfg.DisableRandomLandingPositions, v => AutoCfg.DisableRandomLandingPositions = v, "offsets")));
 
-    private unsafe void Refresh탈것s()
+    private unsafe void RefreshMounts()
     {
-        var current = AutoCfg.AutoGather탈것Id;
+        var current = AutoCfg.AutoGatherMountId;
         if (_mounts.Count > 0 && (DateTime.UtcNow - _mountsRefreshed).TotalSeconds < 5 && _mounts.Exists(m => m.Id == current))
         {
             return;
         }
 
         _mountsRefreshed = DateTime.UtcNow;
-        var sheet = Dalamud.GameData.GetExcelSheet<탈것>();
+        var sheet = Dalamud.GameData.GetExcelSheet<Mount>();
         var playerState = FFXIVClientStructs.FFXIV.Client.Game.UI.PlayerState.Instance();
         var mounts = new List<(uint Id, string Name)>();
         foreach (var mount in sheet)
@@ -212,7 +212,7 @@ internal sealed partial class GatherBuddySettings
                 continue;
             }
 
-            var unlocked = playerState != null && playerState->Is탈것Unlocked(mount.RowId);
+            var unlocked = playerState != null && playerState->IsMountUnlocked(mount.RowId);
             if (unlocked || mount.RowId == current)
             {
                 mounts.Add((mount.RowId, name.ToProperCase()));
@@ -224,15 +224,15 @@ internal sealed partial class GatherBuddySettings
         _mounts = mounts;
     }
 
-    private void Draw탈것Selector()
+    private void DrawMountSelector()
     {
-        Refresh탈것s();
-        var current = AutoCfg.AutoGather탈것Id;
+        RefreshMounts();
+        var current = AutoCfg.AutoGatherMountId;
         var index = Math.Max(0, _mounts.FindIndex(m => m.Id == current));
         if (M3Widgets.RowCombo("탈것", ref index, _mounts.Count, i => _mounts[i].Name, "The mount auto-gather summons.", search: true)
          && index >= 0 && index < _mounts.Count && _mounts[index].Id != current)
         {
-            AutoCfg.AutoGather탈것Id = _mounts[index].Id;
+            AutoCfg.AutoGatherMountId = _mounts[index].Id;
             Config.Save();
         }
     }
