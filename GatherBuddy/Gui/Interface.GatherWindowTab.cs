@@ -145,7 +145,7 @@ public partial class Interface
     private void DrawGatherWindowPreset(GatherWindowPreset preset)
     {
         using var presetId = ImRaii.PushId(RuntimeHelpers.GetHashCode(preset));
-        if (Ui.CommitField("##preset이름", "이름", preset.Name, out var newName, SetInputWidth, 64))
+        if (Ui.CommitField("##presetName"", "이름", preset.Name, out var newName, SetInputWidth, 64))
         {
             _plugin.GatherWindowManager.ChangeName(preset, newName);
         }
@@ -159,7 +159,7 @@ public partial class Interface
         ImGui.SameLine(0, M3.Space3);
         var enabled = preset.Enabled;
         Ui.CenterInRow(M3TextField.Height, M3Widgets.SwitchSize().Y);
-        if (M3Widgets.Switch("##preset활성화", ref enabled) && enabled != preset.Enabled)
+        if (M3Widgets.Switch("##presetEnabled"", ref enabled) && enabled != preset.Enabled)
         {
             _plugin.GatherWindowManager.TogglePreset(preset);
         }
