@@ -59,7 +59,7 @@ public partial class Interface
         private static readonly CastStartHeader _castStartHeader = new() { Label = "시각" };
         private static readonly BiteTypeHeader _biteTypeHeader = new() { Label = "입질" };
         private static readonly HookHeader _hookHeader = new() { Label = "챔질" };
-        private static readonly DurationHeader _durationHeader = new() { Label = "Bite" };
+        private static readonly DurationHeader _durationHeader = new() { Label = "입질" };
         private static readonly GatheringHeader _gatheringHeader = new() { Label = "채집력" };
         private static readonly PerceptionHeader _perceptionHeader = new() { Label = "감별력" };
         private static readonly AmountHeader _amountHeader = new() { Label = "수량" };
@@ -196,7 +196,7 @@ public partial class Interface
                     _deleteIdx = idx;
                 }
 
-                M3Tooltip.Hovered("Hold Control and right-click to delete...");
+                M3Tooltip.Hovered("Ctrl 키를 누른 채 우클릭하여 삭제...");
             }
         }
 
@@ -227,7 +227,7 @@ public partial class Interface
                     using var tt = ImRaii.Tooltip();
                     ImGui.TextUnformatted($"{record.TimeStamp}");
                     var et = record.TimeStamp.ConvertToEorzea().RoundToSecond();
-                    ImGui.TextUnformatted($"{et.CurrentHour:D2}:{et.CurrentMinute:D2}:{et.CurrentSecond:D2} ET");
+                    ImGui.TextUnformatted($"{et.CurrentHour:D2}:{et.CurrentMinute:D2}:{et.CurrentSecond:D2} 에오르제아 시간");
                 }
             }
         }
@@ -704,8 +704,8 @@ public partial class Interface
         var total = _recordTable.TotalItems;
         var row = new Ui.Row(M3Widgets.ButtonHeight);
         row.Place(ImGui.GetFrameHeight());
-        M3Badge.Draw(shown == total ? $"{total} records" : $"{shown} of {total} records", shown == total ? M3.Scheme.Secondary : M3.Scheme.Primary,
-            shown == total ? null : "Some records are hidden by the column filters.");
+        M3Badge.Draw(shown == total ? $"기록 {total}개" : $"전체 기록 {total}개 중 {shown}개 표시", shown == total ? M3.Scheme.Secondary : M3.Scheme.Primary,
+            shown == total ? null : "일부 기록은 열 필터로 인해 숨겨져 있습니다.");
 
         void NextButton()
             => row.Next(M3Widgets.ButtonHeight, M3.Space2);
@@ -726,11 +726,11 @@ public partial class Interface
             try
             {
                 ImGui.SetClipboardText(_plugin.FishRecorder.ExportBase64());
-                M3Snackbar.Show($"Copied {total} fish records.");
+                M3Snackbar.Show($"낚시 기록 {total}개를 복사했습니다.");
             }
             catch (Exception e)
             {
-                GatherBuddy.Log.Warning($"Could not copy fish records:\n{e}");
+                GatherBuddy.Log.Warning($"낚시 기록을 복사하지 못했습니다:\n{e}");
             }
         }
 
@@ -744,7 +744,7 @@ public partial class Interface
             }
             catch (Exception e)
             {
-                GatherBuddy.Log.Warning($"Could not import fish records:\n{e}");
+                GatherBuddy.Log.Warning($"낚시 기록을 가져오지 못했습니다:\n{e}");
             }
         }
 
@@ -788,12 +788,12 @@ public partial class Interface
                     }
                 }
 
-                Communicator.PrintClipboardMessage("List of ", $"{ids.Count}/{logFishCount} caught fish ");
+                Communicator.PrintClipboardMessage("목록: ", $"낚은 물고기 {ids.Count}/{logFishCount}마리 ");
                 ImGui.SetClipboardText(JsonConvert.SerializeObject(ids, Formatting.Indented));
             }
             catch (Exception e)
             {
-                GatherBuddy.Log.Warning($"Could not copy the caught fish:\n{e}");
+                GatherBuddy.Log.Warning($"낚은 물고기를 복사하지 못했습니다:\n{e}");
             }
         }
 
@@ -803,7 +803,7 @@ public partial class Interface
     private void DrawRecordExportDialog()
     {
         using var dialog = M3Dialog.Begin(RecordExportDialogId, WriteTsv ? "낚시 기록을 TSV로 내보내기" : "낚시 기록을 JSON으로 내보내기",
-            "The full path of the file to write. An existing file is overwritten.", FontAwesomeIcon.FileExport, 420f);
+            "저장할 파일의 전체 경로입니다. 기존 파일이 있으면 덮어씁니다.", FontAwesomeIcon.FileExport, 420f);
         if (!dialog.IsOpen)
         {
             return;
@@ -830,8 +830,8 @@ public partial class Interface
             }
             catch (Exception e)
             {
-                GatherBuddy.Log.Warning($"Could not export the json file to {name}:\n{e}");
-                M3Snackbar.Show("Could not export the fish records.", severity: M3Severity.Error);
+                GatherBuddy.Log.Warning($"JSON 파일을 {name}에 내보내지 못했습니다:\n{e}");
+                M3Snackbar.Show("낚시 기록을 내보내지 못했습니다.", severity: M3Severity.Error);
             }
         }
         else if (WriteTsv)
@@ -844,8 +844,8 @@ public partial class Interface
             }
             catch (Exception e)
             {
-                GatherBuddy.Log.Warning($"Could not export tsv file to {name}:\n{e}");
-                M3Snackbar.Show("Could not export the fish records.", severity: M3Severity.Error);
+                GatherBuddy.Log.Warning($"TSV 파일을 {name}에 내보내지 못했습니다:\n{e}");
+                M3Snackbar.Show("낚시 기록을 내보내지 못했습니다.", severity: M3Severity.Error);
             }
         }
 
