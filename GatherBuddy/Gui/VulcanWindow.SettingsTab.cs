@@ -106,7 +106,7 @@ public partial class VulcanWindow
 
         var supporting = npcs.Count == 0
             ? "수리 NPC 목록을 불러오는 중입니다."
-            : "The mender to travel to when repairs are needed. 현재 지역의 NPC uses any mender nearby.";
+            : "수리가 필요할 때 이동할 수리 NPC입니다. 현재 지역에서 가까운 수리 NPC를 사용합니다.";
         if (!M3Widgets.RowCombo("선호 수리 NPC", ref index, npcs.Count + 1,
                 i => i == 0 ? "현재 지역의 NPC" : $"{npcs[i - 1].Name} - {GetTerritoryName(npcs[i - 1].TerritoryType)}",
                 supporting, search: true))
