@@ -234,7 +234,7 @@ public partial class Interface
     {
         var current = _autoGatherListsCache.Selector.Selected;
         if (!M3Menu.Item("##addAutoGather", "자동 채집 목록에 추가", FontAwesomeIcon.Robot,
-                tooltip: $"Add {item.Name[GatherBuddy.Language]} to {(current == null ? "새 자동 채집 목록" : CheckUnnamed(current.Name))}"))
+                tooltip: $"{item.Name[GatherBuddy.Language]}을(를) {(current == null ? "새 자동 채집 목록" : CheckUnnamed(current.Name))}에 추가"))
         {
             return;
         }
