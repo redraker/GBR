@@ -1,6 +1,6 @@
 ﻿using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using GatherBuddy.제작;
+using GatherBuddy.Crafting;
 using GatherBuddy.RebornUI.Settings;
 using RebornMaterial;
 using System;
@@ -39,7 +39,7 @@ public partial class VulcanWindow
 
         using (M3Card.Begin("vulcan_settings_repair", "수리", FontAwesomeIcon.Wrench, M3.AccentFor(1)))
         {
-            DrawVulcan수리Config();
+            DrawVulcanRepairConfig();
         }
 
         using (M3Card.Begin("vulcan_settings_between", "제작 사이", FontAwesomeIcon.Gem, M3.AccentFor(2)))
@@ -77,26 +77,26 @@ public partial class VulcanWindow
 
         raphaelConfig.SolverMode = SolverModes[index];
         GatherBuddy.Config.Save();
-        제작GameInterop.ReloadSolvers();
+        CraftingGameInterop.ReloadSolvers();
     }
 
-    private static void DrawVulcan수리Config()
+    private static void DrawVulcanRepairConfig()
     {
-        var config = GatherBuddy.Config.Vulcan수리Config;
+        var config = GatherBuddy.Config.VulcanRepairConfig;
         SettingRows.Switch("자동 수리 활성화", "수리 your gear between crafts when needed.", config.Enabled, v => config.Enabled = v);
         SettingRows.Slider("수리 threshold", "수리 when the lowest gear condition drops below this percentage.",
-            config.수리Threshold, 0, 99, v => config.수리Threshold = v);
+            config.RepairThreshold, 0, 99, v => config.RepairThreshold = v);
         SettingRows.Switch("NPC 수리 우선", "NPC 수리 상인이 있고 길이 충분하면 NPC에게 수리합니다. 그렇지 않으면 직접 수리합니다.",
-            config.PrioritizeNPC수리, v => config.PrioritizeNPC수리 = v);
+            config.PrioritizeNPCRepair, v => config.PrioritizeNPCRepair = v);
 
-        if (!config.PrioritizeNPC수리)
+        if (!config.PrioritizeNPCRepair)
         {
             return;
         }
 
         using var sub = M3SubGroup.Begin();
-        var npcs = 수리NPCHelper.수리NPCs;
-        var current = config.Preferred수리NPC;
+        var npcs = RepairNPCHelper.RepairNPCs;
+        var current = config.PreferredRepairNPC;
         var index = 0;
         if (current != null)
         {
@@ -116,14 +116,14 @@ public partial class VulcanWindow
 
         if (index <= 0 || index > npcs.Count)
         {
-            config.Preferred수리NPC = null;
-            config.Preferred수리NPCDataId = 0;
+            config.PreferredRepairNPC = null;
+            config.PreferredRepairNPCDataId = 0;
         }
         else
         {
             var npc = npcs[index - 1];
-            config.Preferred수리NPC = npc;
-            config.Preferred수리NPCDataId = npc.DataId;
+            config.PreferredRepairNPC = npc;
+            config.PreferredRepairNPCDataId = npc.DataId;
         }
 
         GatherBuddy.Config.Save();
