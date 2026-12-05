@@ -382,10 +382,10 @@ public partial class AlarmManager : IDisposable
             {
                 Dalamud.Notifications.AddNotification(new Notification()
                 {
-                    Title = "GatherBuddy Error",
+                    Title = "GatherBuddy 오류",
                     Content =
-                        "Failed to load some Alarm groups. See the plugin log for more details. This is not saved, if it keeps happening you need to manually change an Alarm Group to cause a save.",
-                    MinimizedText = "Failed to load Alarm groups.",
+                        "일부 알림 그룹을 불러오지 못했습니다. 자세한 내용은 플러그인 로그를 확인하세요. 변경 사항은 저장되지 않았습니다. 문제가 반복되면 알림 그룹을 직접 수정하여 저장을 실행하세요.",
+                    MinimizedText = "알림 그룹을 불러오지 못했습니다.",
                     Type = NotificationType.Error,
                 });
             }
