@@ -1344,14 +1344,14 @@ public class CraftingMaterialsWindow : M3PanelWindow
             var mobDisplayName = NormalizeMobDisplayName(mob.MobName);
             var zoneSummary = mob.ZoneCount == 1
                 ? mob.Zones[0].ZoneName
-                : $"{mob.ZoneCount} {Pluralize("zone", mob.ZoneCount)}";
+                : $"{mob.ZoneCount} {Pluralize("지역", mob.ZoneCount)}";
             lines.Add($"{mobDisplayName} — {zoneSummary} · {mob.ClusterCount} {Pluralize("area", mob.ClusterCount)}");
         }
 
         if (dropInfo.MobCount > MaxMobsShown)
         {
             var remainingMobCount = dropInfo.MobCount - MaxMobsShown;
-            lines.Add($"...and {remainingMobCount} more {Pluralize("mob", remainingMobCount)}");
+            lines.Add($"...and {remainingMobCount} more {Pluralize("몬스터", remainingMobCount)}");
         }
 
         lines.Add("클릭하면 지도 표식 및 순간이동 메뉴가 표시됩니다.");
@@ -1450,7 +1450,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
             using var zoneId = ImRaii.PushId(i);
             var buttonsWidth = buttonSize * 2f;
             var headerWidth = MathF.Max(1f, ImGui.GetContentRegionAvail().X - buttonsWidth - M3.Space1);
-            var mobCount = $"{zoneEntries.Count} {Pluralize("mob", zoneEntries.Count)}";
+            var mobCount = $"{zoneEntries.Count} {Pluralize("몬스터", zoneEntries.Count)}";
             if (DrawZoneHeader("##zone", zoneGroup.ZoneName, mobCount, zoneOpen, zoneTint, new Vector2(headerWidth, buttonSize)))
             {
                 zoneOpen = !zoneOpen;
@@ -1463,19 +1463,19 @@ public class CraftingMaterialsWindow : M3PanelWindow
             if (zonePrimaryCluster.HasValue)
             {
                 DrawMobDropFlagButton(zonePrimaryCluster.Value.Cluster, zonePrimaryCluster.Value.MobName, "##flag_zone",
-                    "Place a map marker near the center of this zone's mob locations.",
-                    "No zone-level coordinates are available for this zone.", flagTint, buttonSize);
+                    "이 지역의 몬스터 출현 장소 중심 부근에 지도 표식을 배치합니다.",
+                    "이 지역의 구역 단위 좌표를 사용할 수 없습니다.", flagTint, buttonSize);
                 ImGui.SameLine(0, 0);
                 DrawMobDropTeleportButton(zonePrimaryCluster.Value.Cluster, zonePrimaryCluster.Value.MobName, "##teleport_zone",
-                    "Teleport to the nearest aetheryte for this zone and place a map marker there.",
-                    "No teleport target available for this zone.", teleportTint, buttonSize);
+                    "이 지역에서 가장 가까운 에테라이트로 순간이동하고 해당 위치에 지도 표식을 배치합니다.",
+                    "이 지역에 이용할 수 있는 순간이동 대상이 없습니다.", teleportTint, buttonSize);
             }
             else
             {
-                M3Widgets.IconButton("##flag_zone", FontAwesomeIcon.MapMarkerAlt, "No zone-level coordinates are available for this zone.",
+                M3Widgets.IconButton("##flag_zone", FontAwesomeIcon.MapMarkerAlt, "이 지역의 구역 단위 좌표를 사용할 수 없습니다.",
                     diameter: buttonSize, enabled: false);
                 ImGui.SameLine(0, 0);
-                M3Widgets.IconButton("##teleport_zone", FontAwesomeIcon.Running, "No teleport target available for this zone.",
+                M3Widgets.IconButton("##teleport_zone", FontAwesomeIcon.Running, "이 지역에 이용할 수 있는 순간이동 대상이 없습니다.",
                     diameter: buttonSize, enabled: false);
             }
 
@@ -1497,12 +1497,12 @@ public class CraftingMaterialsWindow : M3PanelWindow
                         using var clusterId = ImRaii.PushId(clusterIndex);
 
                         DrawMobDropFlagButton(cluster, mobDisplayName, "##flag",
-                            "Place a map marker for this location.",
-                            "No coordinates available for this location.", flagTint, buttonSize);
+                            "이 장소에 지도 표식을 배치합니다.",
+                            "이 장소의 좌표를 사용할 수 없습니다.", flagTint, buttonSize);
                         ImGui.SameLine(0, 0);
                         DrawMobDropTeleportButton(cluster, mobDisplayName, "##teleport",
-                            "Teleport to the nearest aetheryte for this location and place a map marker there.",
-                            "No teleport target available for this location.", teleportTint, buttonSize);
+                            "이 장소에서 가장 가까운 에테라이트로 순간이동하고 해당 위치에 지도 표식을 배치합니다.",
+                            "이 장소에 이용할 수 있는 순간이동 대상이 없습니다.", teleportTint, buttonSize);
                         ImGui.SameLine(0, M3.Space2);
                         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + (buttonSize - ImGui.GetTextLineHeight()) * 0.5f);
                         M3Text.Draw(BuildMobDropClusterText(cluster), cluster.HasCoordinates ? M3TextStyle.Muted : M3TextStyle.Faint);
@@ -1561,12 +1561,12 @@ public class CraftingMaterialsWindow : M3PanelWindow
     }
 
     private static string BuildMobDropSummaryText(MobDropItemInfo dropInfo)
-        => $"{dropInfo.MobCount} {Pluralize("mob", dropInfo.MobCount)} · {dropInfo.ZoneCount} {Pluralize("zone", dropInfo.ZoneCount)} · {dropInfo.ClusterCount} {Pluralize("area", dropInfo.ClusterCount)}";
+        => $"{dropInfo.MobCount} {Pluralize("몬스터", dropInfo.MobCount)} · {dropInfo.ZoneCount} {Pluralize("지역", dropInfo.ZoneCount)} · {dropInfo.ClusterCount} {Pluralize("area", dropInfo.ClusterCount)}";
 
     private static string BuildMobDropClusterText(MobDropClusterInfo cluster)
         => cluster.HasCoordinates
             ? $"{cluster.MapX:F1}, {cluster.MapY:F1}"
-            : "No coordinates";
+            : "좌표 없음";
 
     private static (MobDropClusterInfo Cluster, string MobName)? GetZonePrimaryCluster(
         IReadOnlyList<(MobDropMobInfo Mob, MobDropZoneInfo Zone)> zoneEntries)
