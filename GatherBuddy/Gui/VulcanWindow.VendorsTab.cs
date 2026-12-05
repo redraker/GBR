@@ -659,7 +659,7 @@ public partial class VulcanWindow
 
         var flow = new M3Flow(M3.Space1);
         var isAllSelected = _vendorSelectedCurrencyItemId == null;
-        if (DrawVendorFilterButton(ref flow, "vendorCurrency_all", "전체", 0, isAllSelected, "전체 currencies") && !isAllSelected)
+        if (DrawVendorFilterButton(ref flow, "vendorCurrency_all", "전체", 0, isAllSelected, "모든 화폐") && !isAllSelected)
         {
             _vendorSelectedCurrencyItemId = null;
             _vendorFilterDirty = true;
@@ -855,7 +855,7 @@ public partial class VulcanWindow
     private void DrawVendorSortControl()
     {
         var label = GetVendorSortLabel();
-        if (M3Widgets.Button("##vendorSortBtn", label, M3ButtonStyle.Text, FontAwesomeIcon.Sort, tooltip: "정렬 by"))
+        if (M3Widgets.Button("##vendorSortBtn", label, M3ButtonStyle.Text, FontAwesomeIcon.Sort, tooltip: "정렬 기준"))
         {
             M3Menu.Open("##vendorSortMenu");
         }
