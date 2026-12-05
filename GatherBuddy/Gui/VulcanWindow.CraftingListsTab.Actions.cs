@@ -152,7 +152,7 @@ public partial class VulcanWindow
             }
         }
 
-        return "Unknown";
+        return "알 수 없음";
     }
 
     private unsafe int GetInventoryCount(uint itemId)
