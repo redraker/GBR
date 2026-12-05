@@ -525,7 +525,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Error($"[제작ing재료Window] Failed to rebuild materials view for list '{_editor.ListName}': {ex.Message}");
+            GatherBuddy.Log.Error($"[CraftingMaterialsWindow] Failed to rebuild materials view for list '{_editor.ListName}': {ex.Message}");
             InvalidateMaterialView();
         }
     }
@@ -1066,7 +1066,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var addedCount = buyListManager.TrySetTargets(listId, targets, selectList: true, openWindow: true, announce: true);
         if (addedCount == 0)
         {
-            GatherBuddy.Log.Debug($"[제작ing재료Window] Unable to add {targets.Count:N0} vendor target(s) to vendor buy list '{listName}'.");
+            GatherBuddy.Log.Debug($"[CraftingMaterialsWindow] Unable to add {targets.Count:N0} vendor target(s) to vendor buy list '{listName}'.");
         }
     }
 
@@ -1075,13 +1075,13 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var vendorBuyListWindow = GatherBuddy.VendorBuyListWindow;
         if (vendorBuyListWindow == null)
         {
-            GatherBuddy.Log.Warning("[제작ing재료Window] Unable to open Create 상인 List popup: vendor buy list window unavailable.");
+            GatherBuddy.Log.Warning("[CraftingMaterialsWindow] Unable to open Create Vendor List popup: vendor buy list window unavailable.");
             return;
         }
 
         if (!vendorBuyListWindow.OpenCreateListPopup(targets))
         {
-            GatherBuddy.Log.Debug($"[제작ing재료Window] Unable to create a new vendor buy list for {targets.Count:N0} vendor target(s).");
+            GatherBuddy.Log.Debug($"[CraftingMaterialsWindow] Unable to create a new vendor buy list for {targets.Count:N0} vendor target(s).");
         }
     }
 
@@ -1742,7 +1742,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Warning($"[제작ing재료Window] Failed to teleport for {mobName} area {cluster.AreaIndex}: {ex.Message}");
+            GatherBuddy.Log.Warning($"[CraftingMaterialsWindow] Failed to teleport for {mobName} area {cluster.AreaIndex}: {ex.Message}");
         }
     }
 
@@ -1755,7 +1755,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Warning($"[제작ing재료Window] Failed to place map flag for {mobName} area {cluster.AreaIndex}: {ex.Message}");
+            GatherBuddy.Log.Warning($"[CraftingMaterialsWindow] Failed to place map flag for {mobName} area {cluster.AreaIndex}: {ex.Message}");
         }
     }
 
