@@ -31,13 +31,13 @@ public partial class Interface
             { }
 
             protected override bool Filtered(int idx)
-                => Filter.Length != 0 && !Items[idx].이름.Contains(Filter, StringComparison.InvariantCultureIgnoreCase);
+                => Filter.Length != 0 && !Items[idx].Name.Contains(Filter, StringComparison.InvariantCultureIgnoreCase);
 
             protected override bool OnDraw(int idx)
-                => ListRow(CheckUnnamed(Items[idx].이름), idx == CurrentIdx, !Items[idx].활성화);
+                => ListRow(CheckUnnamed(Items[idx].Name), idx == CurrentIdx, !Items[idx].Enabled);
 
-            protected override string 이름Of(GatherWindowPreset item)
-                => item.이름;
+            protected override string NameOf(GatherWindowPreset item)
+                => item.Name;
 
             protected override bool OnDelete(int idx)
             {
@@ -49,7 +49,7 @@ public partial class Interface
             {
                 _plugin.GatherWindowManager.AddPreset(new GatherWindowPreset()
                 {
-                    이름 = name,
+                    Name = name,
                 });
                 return true;
             }
@@ -62,7 +62,7 @@ public partial class Interface
                 }
 
                 GatherWindowPreset.FromConfig(cfg, out var preset);
-                preset.이름 = name;
+                preset.Name = name;
                 _plugin.GatherWindowManager.AddPreset(preset);
                 return true;
             }
@@ -75,7 +75,7 @@ public partial class Interface
                 }
 
                 var preset = _plugin.GatherWindowManager.Presets[idx].Clone();
-                preset.이름 = name;
+                preset.Name = name;
                 _plugin.GatherWindowManager.AddPreset(preset);
                 return true;
             }
@@ -117,11 +117,11 @@ public partial class Interface
             {
                 var s = new GatherWindowPreset.Config(current!).ToBase64();
                 ImGui.SetClipboardText(s);
-                Communicator.PrintClipboardMessage("Gather window preset ", current!.이름);
+                Communicator.PrintClipboardMessage("Gather window preset ", current!.Name);
             }
             catch (Exception e)
             {
-                Communicator.PrintClipboardMessage("Gather window preset ", current!.이름, e);
+                Communicator.PrintClipboardMessage("Gather window preset ", current!.Name, e);
             }
         }
 
@@ -145,21 +145,21 @@ public partial class Interface
     private void DrawGatherWindowPreset(GatherWindowPreset preset)
     {
         using var presetId = ImRaii.PushId(RuntimeHelpers.GetHashCode(preset));
-        if (Ui.CommitField("##preset이름", "이름", preset.이름, out var new이름, SetInputWidth, 64))
+        if (Ui.CommitField("##preset이름", "이름", preset.Name, out var newName, SetInputWidth, 64))
         {
-            _plugin.GatherWindowManager.Change이름(preset, new이름);
+            _plugin.GatherWindowManager.ChangeName(preset, newName);
         }
 
         ImGui.SameLine(0, M3.Space2);
-        if (Ui.CommitField("##presetDesc", "설명", preset.설명, out var newDesc, 2 * SetInputWidth, 128))
+        if (Ui.CommitField("##presetDesc", "설명", preset.Description, out var newDesc, 2 * SetInputWidth, 128))
         {
-            _plugin.GatherWindowManager.Change설명(preset, newDesc);
+            _plugin.GatherWindowManager.ChangeDescription(preset, newDesc);
         }
 
         ImGui.SameLine(0, M3.Space3);
-        var enabled = preset.활성화;
+        var enabled = preset.Enabled;
         Ui.CenterInRow(M3TextField.Height, M3Widgets.SwitchSize().Y);
-        if (M3Widgets.Switch("##preset활성화", ref enabled) && enabled != preset.활성화)
+        if (M3Widgets.Switch("##preset활성화", ref enabled) && enabled != preset.Enabled)
         {
             _plugin.GatherWindowManager.TogglePreset(preset);
         }
@@ -191,7 +191,7 @@ public partial class Interface
                 }
             }
 
-            _gatherWindowCache.Selector.CreateDropSource(new GatherWindowDragDropData(preset, item, i), item.이름[GatherBuddy.Language]);
+            _gatherWindowCache.Selector.CreateDropSource(new GatherWindowDragDropData(preset, item, i), item.Name[GatherBuddy.Language]);
 
             var localIdx = i;
             _gatherWindowCache.Selector.CreateDropTarget<GatherWindowDragDropData>(d
