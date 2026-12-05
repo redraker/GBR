@@ -82,7 +82,7 @@ public partial class Interface
         DebugCell(n.NodeType.ToString());
         DebugCell($"{n.Territory.Name} ({n.Territory.Id})");
         DebugCell($"{n.IntegralXCoord}-{n.IntegralYCoord}");
-        DebugCell(n.ClosestAetheryte?.Name ?? "Unknown");
+        DebugCell(n.ClosestAetheryte?.Name ?? "알 수 없음");
         DebugCell(n.Folklore);
         DebugCell(n.Times.PrintHours(true));
         DebugCell(n.PrintItems());
@@ -190,7 +190,7 @@ public partial class Interface
         var dataCount = _fishingSpotDataCounts.GetValueOrDefault((ushort)s.Id, 0);
         DebugCell(dataCount.ToString());
         DebugCell($"{s.Territory.Name} ({s.Territory.Id})");
-        DebugCell(s.ClosestAetheryte?.Name ?? "Unknown");
+        DebugCell(s.ClosestAetheryte?.Name ?? "알 수 없음");
         DebugCell($"{s.IntegralXCoord / 100f:00.00}-{s.IntegralYCoord / 100f:00.00}");
         DebugCell($"{s.SpearfishingSpotData?.IsShadowNode ?? false}");
         DebugCell(JoinCell("|", s.Items, static fish => fish.Name.ToString()));
@@ -417,7 +417,7 @@ public partial class Interface
             return;
         }
 
-        ImGui.Text($"Remote Task State (Upload): {_plugin.FishRecorder.RemoteRecordsUploadTask.Status}");
+        ImGui.Text($"원격 작업 상태(업로드): {_plugin.FishRecorder.RemoteRecordsUploadTask.Status}");
         if (ImGui.Button("강제 취소"))
         {
             _plugin.FishRecorder.StopRemoteRecordsRequests();
@@ -468,7 +468,7 @@ public partial class Interface
         DebugCell("시작 시간");
         DebugCell((record.TimeStamp / 1000).ToString());
         DebugCell("현재 낚시터");
-        DebugCell($"{record.FishingSpot?.Name ?? "Unknown"} ({record.FishingSpot?.Id ?? 0})");
+        DebugCell($"{record.FishingSpot?.Name ?? "알 수 없음"} ({record.FishingSpot?.Id ?? 0})");
         if (CosmicMissionRegex().Match(record.FishingSpot?.Name ?? string.Empty).Groups["Id"] is { Success: true, Value: { } mission })
         {
             var id = uint.Parse(mission);
@@ -541,7 +541,7 @@ public partial class Interface
 
     private static void DrawUptimeManagerTable()
     {
-        if (!ImGui.CollapsingHeader($"Uptimes ({GatherBuddy.GameData.TimedGatherables})"))
+        if (!ImGui.CollapsingHeader($"출현 시간 ({GatherBuddy.GameData.TimedGatherables})"))
         {
             return;
         }
@@ -682,10 +682,10 @@ public partial class Interface
             return;
         }
 
-        ImGui.TextUnformatted($"Waymark Manager: 0x{GatherBuddy.WaymarkManager.Address:X}");
+        ImGui.TextUnformatted($"지면 표식 관리자: 0x{GatherBuddy.WaymarkManager.Address:X}");
         var baseAddr = System.Diagnostics.Process.GetCurrentProcess().MainModule?.BaseAddress ?? IntPtr.Zero;
         ImGui.TextUnformatted(
-            $"Waymark Manager Offset: +0x{(ulong)GatherBuddy.WaymarkManager.Address - (ulong)baseAddr:X}");
+            $"지면 표식 관리자 오프셋: +0x{(ulong)GatherBuddy.WaymarkManager.Address - (ulong)baseAddr:X}");
         using var table = ImRaii.Table("##Waymarks", 9, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingFixedFit);
         if (!table)
         {
@@ -959,7 +959,7 @@ public partial class Interface
         {
             var fish = fishBait[_debugFishBaitIdx];
             ImGui.SameLine(0, M3.Space2);
-            M3Widgets.CopyButton("##fishId", fish.Id.ToString(), fish.Mooch ? $"{fish.Id} (mooch)" : fish.Id.ToString(), "복사했습니다", M3ButtonStyle.Text,
+            M3Widgets.CopyButton("##fishId", fish.Id.ToString(), fish.Mooch ? $"{fish.Id} (생미끼 낚시)" : fish.Id.ToString(), "복사했습니다", M3ButtonStyle.Text,
                 tooltip: "아이템 ID 복사");
         }
     }
@@ -991,23 +991,23 @@ public partial class Interface
         DrawAlarmDebug();
         DrawAutoGatherDebug();
         DrawReflectionDebug();
-        DrawTabbedTable($"Aetherytes ({GatherBuddy.GameData.Aetherytes.Count})", GatherBuddy.GameData.Aetherytes.Values,
+        DrawTabbedTable($"에테라이트 ({GatherBuddy.GameData.Aetherytes.Count})", GatherBuddy.GameData.Aetherytes.Values,
             DrawDebugAetheryte, flags, "Id", "이름", "지역", "좌표", "풍맥");
-        DrawTabbedTable($"Territories ({GatherBuddy.GameData.WeatherTerritories.Length})", GatherBuddy.GameData.WeatherTerritories,
+        DrawTabbedTable($"지역 ({GatherBuddy.GameData.WeatherTerritories.Length})", GatherBuddy.GameData.WeatherTerritories,
             DrawDebugTerritory, flags, "Id", "이름", "크기 배율", "날씨 수", "날씨");
-        DrawTabbedTable($"Bait ({GatherBuddy.GameData.Bait.Count})", GatherBuddy.GameData.Bait.Values,
+        DrawTabbedTable($"미끼 ({GatherBuddy.GameData.Bait.Count})", GatherBuddy.GameData.Bait.Values,
             DrawDebugBait, flags, "Id", "이름");
         var sortedGatherables = new List<Gatherable>(GatherBuddy.GameData.Gatherables.Values);
         sortedGatherables.Sort(static (lhs, rhs) => lhs.ItemId.CompareTo(rhs.ItemId));
-        DrawTabbedTable($"Gatherables ({GatherBuddy.GameData.Gatherables.Count})",
+        DrawTabbedTable($"채집 아이템 ({GatherBuddy.GameData.Gatherables.Count})",
             sortedGatherables,
             DrawGatherableDebug, flags, "아이템 ID", "채집 ID", "이름", "레벨", "채집 지점 수");
-        DrawTabbedTable($"Gathering Nodes ({GatherBuddy.GameData.GatheringNodes.Count})", GatherBuddy.GameData.GatheringNodes.Values,
+        DrawTabbedTable($"채집 지점 ({GatherBuddy.GameData.GatheringNodes.Count})", GatherBuddy.GameData.GatheringNodes.Values,
             DrawGatheringNodeDebug, flags, "Id", "이름", "직업", "레벨", "유형", "지역", "좌표", "에테라이트", "전승록", "출현 시간",
             "아이템", "월드 좌표");
-        DrawTabbedTable($"Fish ({GatherBuddy.GameData.Fishes.Count})", GatherBuddy.GameData.Fishes.Values,
+        DrawTabbedTable($"물고기 ({GatherBuddy.GameData.Fishes.Count})", GatherBuddy.GameData.Fishes.Values,
             DrawFishDebug, flags, "아이템 ID", "물고기 ID", "이름", "제한 조건", "전승록", "도감 등록", "대물", "낚시터");
-        DrawTabbedTable($"Fishing Spots ({GatherBuddy.GameData.FishingSpots.Count})", GatherBuddy.GameData.FishingSpots.Values,
+        DrawTabbedTable($"낚시터 ({GatherBuddy.GameData.FishingSpots.Count})", GatherBuddy.GameData.FishingSpots.Values,
             DrawFishingSpotDebug, flags, "Id", "이름", "데이터", "지역", "에테라이트", "좌표", "그림자", "물고기");
         DrawUptimeManagerTable();
         DrawOceanTab();
@@ -1161,7 +1161,7 @@ public partial class Interface
 
                 ImGui.PushID(obj.GameObjectId.ToString());
                 var node = GatherBuddy.GameData.GatheringNodes.TryGetValue((uint)obj.GameObjectId, out var n) ? n : null;
-                ImGui.Text($"{obj.GameObjectId}: {obj.Name ?? "Unknown"} - BaseId: {obj.BaseId}");
+                ImGui.Text($"{obj.GameObjectId}: {obj.Name ?? "알 수 없음"} - BaseId: {obj.BaseId}");
                 ImGui.SameLine();
                 if (ImGui.SmallButton("이동"))
                 {
@@ -1228,7 +1228,7 @@ public partial class Interface
 
         unsafe
         {
-            var addon = (AddonGatheringMasterpiece*)(nint)Dalamud.GameGui.GetAddonByName("GatheringMasterpiece");
+            var addon = (AddonGatheringMasterpiece*)(nint)Dalamud.GameGui.GetAddonByName("채집의 걸작");
             if (addon != null && addon->IsFullyLoaded() && addon->IsReady)
             {
                 ImGui.Text($"Min collectability: {addon->GetComponentByNodeId(13)->GetTextNodeById(3)->GetAsAtkTextNode()->NodeText} {addon->AtkUnitBase.GetNodeById(13)->IsVisible()}");
@@ -1272,7 +1272,7 @@ public partial class Interface
                 }
 
                 ImGui.SameLine();
-                if (ImGui.Button($"Mark Visited##{x.Item.ItemId}"))
+                if (ImGui.Button($"방문 완료 표시##{x.Item.ItemId}"))
                 {
                     GatherBuddy.AutoGather.DebugMarkVisited(x);
                 }
@@ -1287,8 +1287,8 @@ public partial class Interface
             {
                 text.AppendLine($"Touched: {tr.Touched}");
                 text.AppendLine($"HasUnhidden: {tr.HasUnhidden}");
-                text.AppendLine($"Integrty: {tr.IntegrityRemaining}/{tr.IntegrityMax}");
-                text.Append($"Quick gathering: {(!tr.QuickGatheringAllowed ? "not" : "")} allowed");
+                text.AppendLine($"내구도: {tr.IntegrityRemaining}/{tr.IntegrityMax}");
+                text.Append($"간이 채집: {(!tr.QuickGatheringAllowed ? "not" : "")} allowed");
                 if (tr.QuickGatheringAllowed)
                 {
                     text.Append($", {(!tr.QuickGatheringEnabled ? "not" : "")} checked");
@@ -1355,10 +1355,10 @@ public partial class Interface
         }
 
         var exporter = GatherBuddy.AutoGather.ArtisanExporter;
-        ImGui.Text($"Artisan Assembly Enabled: {AutoGather.Helpers.Reflection.ArtisanExporter.ArtisanAssemblyEnabled}");
+        ImGui.Text($"Artisan 어셈블리 활성화: {AutoGather.Helpers.Reflection.ArtisanExporter.ArtisanAssemblyEnabled}");
         if (exporter.TouchArtisanAssembly)
         {
-            ImGui.Text($"Artisan Instance: {exporter.ArtisanAssemblyInstance}");
+            ImGui.Text($"Artisan 인스턴스: {exporter.ArtisanAssemblyInstance}");
         }
 
         DrawCosmicFishDataButton();
@@ -1408,7 +1408,7 @@ public partial class Interface
                 missionId = uint.Parse(match.Groups[2].Value);
                 name = spotName
                   + " "
-                  + (Dalamud.GameData.GetExcelSheet<WKSMissionUnit>().GetRowOrDefault(missionId)?.Name.ExtractText() ?? "Unknown");
+                  + (Dalamud.GameData.GetExcelSheet<WKSMissionUnit>().GetRowOrDefault(missionId)?.Name.ExtractText() ?? "알 수 없음");
             }
 
             text += $"\n        // {name}\n";
