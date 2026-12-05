@@ -161,8 +161,8 @@ internal sealed partial class GatherBuddySettings
                         Config.FixNamesPercentage, 0, 100, v => Config.FixNamesPercentage = (byte)v);
                 })),
             new M3SettingsGroup("colors", "색상", FontAwesomeIcon.PaintBrush, "색상 used in tables, the gather window and chat messages.",
-                Custom($"색상 colors {string.Join(' ', Array.ConvertAll(ColorIds, c => c.Data().Name))}", Draw색상),
-                Custom("Names in chat commands in chat arguments in chat alarm message in chat palette", DrawChat색상)));
+                Custom($"색상 colors {string.Join(' ', Array.ConvertAll(ColorIds, c => c.Data().Name))}", DrawColors),
+                Custom("Names in chat commands in chat arguments in chat alarm message in chat palette", DrawChatColors)));
 
     private static void DrawAccentColor()
     {
@@ -211,18 +211,18 @@ internal sealed partial class GatherBuddySettings
 
     private static readonly string[] ColorLabels = Array.ConvertAll(ColorIds, c => $"{c.Data().Name}##color_{c}");
 
-    private static void Draw색상()
+    private static void DrawColors()
     {
         for (var i = 0; i < ColorIds.Length; ++i)
         {
             var color = ColorIds[i];
             var (defaultColor, _, description) = color.Data();
-            var current = Config.색상.TryGetValue(color, out var value) ? value : defaultColor;
-            SettingRows.Color(ColorLabels[i], description, current, defaultColor, c => Config.색상[color] = c);
+            var current = Config.Colors.TryGetValue(color, out var value) ? value : defaultColor;
+            SettingRows.Color(ColorLabels[i], description, current, defaultColor, c => Config.Colors[color] = c);
         }
     }
 
-    private static void DrawChat색상()
+    private static void DrawChatColors()
     {
         M3Widgets.SectionLabel("Chat colors");
         DrawPaletteColor("Names in chat", Config.SeColorNames, Configuration.DefaultSeColorNames, i => Config.SeColorNames = i);
@@ -233,7 +233,7 @@ internal sealed partial class GatherBuddySettings
 
     private static void DrawPaletteColor(string label, int current, int defaultIndex, Action<int> setter)
     {
-        var colors = Configuration.Foreground색상;
+        var colors = Configuration.ForegroundColors;
         var scale = M3.Scale;
         var swatch = M3Widgets.ColorSwatchSize;
         var resetSize = 32f * scale;
