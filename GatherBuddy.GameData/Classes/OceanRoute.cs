@@ -22,7 +22,15 @@ public class OceanRoute
     public (FishingSpot Normal, FishingSpot Spectral) SpotNight { get; internal init; }
 
     public override string ToString()
-        => $"{Name} ({StartTime})";
+        => $"{Name} ({StartTime switch
+        {
+            OceanTime.Sunset => "해질녘",
+            OceanTime.Night => "밤",
+            OceanTime.Day => "낮",
+            OceanTime.Always => "항상",
+            OceanTime.Never => "없음",
+            _ => "알 수 없음",
+        }})";
 
     public (FishingSpot Normal, FishingSpot Spectral) GetSpots(OceanTime time)
         => time switch
