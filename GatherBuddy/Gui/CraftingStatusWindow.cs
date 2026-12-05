@@ -145,7 +145,7 @@ public class CraftingStatusWindow : M3Window
         if (ShouldShowRemainingEstimate(currentState))
         {
             var remainingMs = GetRemainingEstimate(currentIndex);
-            M3Text.Draw($"About {CraftingTimeEstimator.FormatDuration(remainingMs)} left", M3TextStyle.Muted);
+            M3Text.Draw($"약 {CraftingTimeEstimator.FormatDuration(remainingMs)} 남음", M3TextStyle.Muted);
             M3Tooltip.Hovered("Estimate based on the active craft path for each queue item. Macros, Standard Solver, and Progress Only are simulated, "
               + "while Raphael uses cached solution length when available and falls back to a provisional default until ready. "
               + "Excludes time spent gathering, repairing, or switching jobs.");
@@ -192,7 +192,7 @@ public class CraftingStatusWindow : M3Window
         M3Text.Draw("기술 사용 간격", M3TextStyle.Label);
         var delay = GatherBuddy.Config.VulcanExecutionDelayMs;
         var gutter = M3Widgets.SliderValueGutter("1000 ms");
-        if (M3Widgets.SliderInt("##craft_action_delay", ref delay, 0, 1000, $"{delay} ms", width - gutter))
+        if (M3Widgets.SliderInt("##craft_action_delay", ref delay, 0, 1000, $"{delay}밀리초", width - gutter))
         {
             GatherBuddy.Config.VulcanExecutionDelayMs = Math.Clamp(delay, 0, 1000);
             GatherBuddy.Config.Save();
