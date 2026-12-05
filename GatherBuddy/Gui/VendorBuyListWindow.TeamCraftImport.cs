@@ -54,7 +54,7 @@ public sealed partial class VendorBuyListWindow
         ImGui.Dummy(new Vector2(0f, M3.Space1));
         NormalizeTeamCraftImportTargetListId(manager);
         var footerHeight = M3Widgets.ButtonHeight + M3.Space3 + ImGui.GetStyle().ItemSpacing.Y;
-        using (var content = ImRaii.Child("##vendorTeamCraft가져오기Content", new Vector2(0, -footerHeight), false))
+        using (var content = ImRaii.Child("##vendorTeamCraftImportContent"", new Vector2(0, -footerHeight), false))
         {
             if (content)
             {
@@ -67,7 +67,7 @@ public sealed partial class VendorBuyListWindow
             ? GetTeamCraftImportTargetList(manager)
             : null;
         var canImport = !string.IsNullOrWhiteSpace(_teamCraftImportText) && !(_teamCraftImportIntoExistingList && selectedTargetList == null);
-        if (M3Widgets.Button("##vendorTeamCraft가져오기", "가져오기", M3ButtonStyle.Filled, FontAwesomeIcon.FileImport, enabled: canImport))
+        if (M3Widgets.Button("##vendorTeamCraftImport"", "가져오기", M3ButtonStyle.Filled, FontAwesomeIcon.FileImport, enabled: canImport))
         {
             var result = manager.ImportTeamCraftList(
                 _teamCraftImportText,
@@ -84,7 +84,7 @@ public sealed partial class VendorBuyListWindow
         }
 
         ImGui.SameLine();
-        if (M3Widgets.Button("##vendorTeamCraft취소", "취소", M3ButtonStyle.Text))
+        if (M3Widgets.Button("##vendorTeamCraftCancel"", "취소", M3ButtonStyle.Text))
         {
             ResetTeamCraftImportWindowState();
         }
@@ -103,7 +103,7 @@ public sealed partial class VendorBuyListWindow
         {
             M3Text.Draw("대상", M3TextStyle.Label);
             var destination = _teamCraftImportIntoExistingList ? 1 : 0;
-            var clicked = M3Widgets.SegmentedButtons("##vendorTeamCraft대상", TeamCraftDestinationSegments, destination);
+            var clicked = M3Widgets.SegmentedButtons("##vendorTeamCraftDestination"", TeamCraftDestinationSegments, destination);
             if (clicked >= 0 && clicked != destination)
             {
                 _teamCraftImportIntoExistingList = clicked == 1;
@@ -129,7 +129,7 @@ public sealed partial class VendorBuyListWindow
             }
 
             M3Text.Draw("대상 목록", M3TextStyle.Label);
-            if (M3Widgets.Combo("##vendorTeamCraft가져오기TargetList", ref index, lists.Count, i => lists[i].Name, width, "목록 선택",
+            if (M3Widgets.Combo("##vendorTeamCraftImportTargetList"", ref index, lists.Count, i => lists[i].Name, width, "목록 선택",
                     lists.Count > 8)
              && index >= 0 && index < lists.Count)
             {
@@ -146,19 +146,19 @@ public sealed partial class VendorBuyListWindow
                 _focusTeamCraftImportListName = false;
             }
 
-            M3TextField.Draw("##vendorTeamCraft가져오기ListName", "가져오기ed from TeamCraft", ref _teamCraftImportListName, width, 128);
+            M3TextField.Draw("##vendorTeamCraftImportListName"", "가져오기ed from TeamCraft", ref _teamCraftImportListName, width, 128);
         }
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
         M3Text.Draw("상인 아이템", M3TextStyle.Label);
         var errorHeight = _teamCraftImportError != null ? ImGui.GetTextLineHeight() * 2f + 32f * M3.Scale : 0f;
         var vendorItemsHeight = Math.Max(VulcanUiScaling.Scaled(150f), ImGui.GetContentRegionAvail().Y - errorHeight);
-        ImGui.InputTextMultiline("##vendorTeamCraft가져오기Text", ref _teamCraftImportText, 500000, new Vector2(-1, vendorItemsHeight));
+        ImGui.InputTextMultiline("##vendorTeamCraftImportText"", ref _teamCraftImportText, 500000, new Vector2(-1, vendorItemsHeight));
 
         if (_teamCraftImportError != null)
         {
             ImGui.Dummy(new Vector2(0f, M3.Space1));
-            M3Widgets.Banner("##vendorTeamCraft가져오기Error", _teamCraftImportError, M3Severity.Error, FontAwesomeIcon.ExclamationCircle);
+            M3Widgets.Banner("##vendorTeamCraftImportError"", _teamCraftImportError, M3Severity.Error, FontAwesomeIcon.ExclamationCircle);
         }
     }
 
