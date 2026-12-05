@@ -16,7 +16,7 @@ namespace GatherBuddy.Gui;
 
 public partial class VulcanWindow
 {
-    private const string WorkshopAddToListPopupId = "WorkshopAddToExistingListPopup";
+    private const string WorkshopAddToListPopupId = "공방 납품을 기존 목록에 추가";
     private string _workshop프로젝트Search = string.Empty;
     private Workshop프로젝트Node? _selectedWorkshop프로젝트;
     private Workshop범위Node? _selectedWorkshop범위;
@@ -143,7 +143,7 @@ public partial class VulcanWindow
             filtered프로젝트s = matches;
         }
 
-        M3Text.Draw(filtered프로젝트s.Count == 1 ? "프로젝트 1개" : $"{filtered프로젝트s.Count} projects", M3TextStyle.Faint);
+        M3Text.Draw(filtered프로젝트s.Count == 1 ? "프로젝트 1개" : $"프로젝트 {filteredProjects.Count}개", M3TextStyle.Faint);
         using var list = ImRaii.Child("##Workshop프로젝트sList", new Vector2(-1, -1), false);
         if (!list)
         {
@@ -166,7 +166,7 @@ public partial class VulcanWindow
                 _selectedWorkshop범위 = project;
             }
 
-            M3Tooltip.Hovered($"{project.프로젝트Name}\n{project.구성 요소s.Count} parts, {project.단계Count} phases");
+            M3Tooltip.Hovered($"{project.ProjectName}\n구성 요소 {project.Components.Count}개, 단계 {project.PhaseCount}개");
         }
     }
 
@@ -197,7 +197,7 @@ public partial class VulcanWindow
         {
             var isSelected = _selectedWorkshop범위 is Workshop구성 요소Node selected구성 요소 && selected구성 요소.구성 요소Id == part.구성 요소Id;
             using var node = M3Tree.Node($"##workshop구성 요소_{part.구성 요소Id}", part.DisplayName, isSelected, part.단계s.Count == 0, FontAwesomeIcon.Cube,
-                defaultOpen: true, tooltip: $"{part.단계s.Count} phases, {part.CraftableRequirementCount} supply items with recipes",
+                defaultOpen: true, tooltip: $"단계 {part.Phases.Count}개, 레시피가 있는 납품 아이템 {part.CraftableRequirementCount}개",
                 trailing: part.단계s.Count > 0 ? part.단계s.Count.ToString() : null);
             if (node.Clicked || node.DoubleClicked)
             {
@@ -213,7 +213,7 @@ public partial class VulcanWindow
             {
                 var phaseSelected = _selectedWorkshop범위 is Workshop단계Node selected단계 && selected단계.단계Id == phase.단계Id;
                 using var phaseNode = M3Tree.Node($"##workshop단계_{phase.단계Id}", $"단계 {phase.단계Index}", phaseSelected, true,
-                    tooltip: $"{phase.CraftableRequirementCount} supply items with recipes");
+                    tooltip: $"레시피가 있는 납품 아이템 {phase.CraftableRequirementCount}개");
                 if (phaseNode.Clicked)
                 {
                     _selectedWorkshop범위 = phase;
@@ -281,7 +281,7 @@ public partial class VulcanWindow
                 ImGui.TextUnformatted(scope.DisplayName);
             }
 
-            M3Text.Draw(scope.Kind == Workshop범위Kind.프로젝트 ? scopeLabel : $"{scopeLabel} of {scope.프로젝트Name}", M3TextStyle.Muted);
+            M3Text.Draw(scope.Kind == Workshop범위Kind.프로젝트 ? scopeLabel : $"{scopeLabel} - {scope.ProjectName}", M3TextStyle.Muted);
         }
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
@@ -302,7 +302,7 @@ public partial class VulcanWindow
                 _workshopLoopCount = Math.Max(1, _workshopLoopCount);
             }
 
-            M3Widgets.RowSwitch("Ephemeral##workshopEphemeral", ref _workshopEphemeral,
+            M3Widgets.RowSwitch("임시##workshopEphemeral", ref _workshopEphemeral,
                 "제작 완료 후 목록을 삭제합니다. 나중에 목록 편집기에서 변경할 수 있습니다.");
 
             if (_workshopListName범위 != scope || _workshopListNameLoopCount != _workshopLoopCount)
@@ -328,7 +328,7 @@ public partial class VulcanWindow
                     tooltip: canAddToExistingList
                         ? "이 레시피를 기존 제작 목록에 추가합니다."
                         : scope.CraftableRequirementCount <= 0
-                            ? "This selection has no workshop supplies with recipes to add."
+                            ? "선택한 항목에는 Vulcan 제작 목록에 추가할 수 있는 레시피가 있는 공방 납품 아이템이 없습니다."
                             : "먼저 제작 목록을 만드세요. 그런 다음 공방 선택 항목을 추가할 수 있습니다."))
             {
                 QueueWorkshopAddToListPopup();
@@ -388,7 +388,7 @@ public partial class VulcanWindow
             ImGui.SameLine(0, M3.Space2);
             Ui.RowText(requirement.ItemName, iconSize);
             ImGui.SameLine(0, M3.Space2);
-            Ui.RowText(craftCount == 1 ? "1회 제작" : $"{craftCount} crafts", iconSize, M3TextStyle.Muted);
+            Ui.RowText(craftCount == 1 ? "1회 제작" : $"제작 {craftCount}회", iconSize, M3TextStyle.Muted);
         }
     }
     private void CreateWorkshopCraftingList(Workshop범위Node scope, string listName)
@@ -396,7 +396,7 @@ public partial class VulcanWindow
         var draft = WorkshopDataService.CreateListDraft(scope, _workshopLoopCount);
         if (draft == null)
         {
-            GatherBuddy.Log.Warning($"[WorkshopsTab] Failed to create workshop draft for {scope.Kind} '{scope.DisplayName}'");
+            GatherBuddy.Log.Warning($"[WorkshopsTab] {scope.Kind} '{scope.DisplayName}'의 공방 초안을 만들지 못했습니다");
             return;
         }
 
@@ -412,13 +412,13 @@ public partial class VulcanWindow
 
         if (!GatherBuddy.CraftingListManager.SaveList(list))
         {
-            GatherBuddy.Log.Warning($"[WorkshopsTab] Failed to save workshop list '{list.Name}'");
+            GatherBuddy.Log.Warning($"[WorkshopsTab] 공방 목록 '{list.Name}'을 저장하지 못했습니다");
             return;
         }
 
         GatherBuddy.Log.Information(
-            $"[WorkshopsTab] Created workshop list '{list.Name}' from {scope.Kind} '{scope.DisplayName}' with {draft.Recipes.Count} recipe(s)");
-        Communicator.Print($"Created workshop list '{list.Name}' with {draft.Recipes.Count} recipe(s).");
+            $"[WorkshopsTab] {scope.Kind} '{scope.DisplayName}'에서 레시피 {draft.Recipes.Count}개가 포함된 공방 목록 '{list.Name}'을 만들었습니다");
+        Communicator.Print($"레시피 {draft.Recipes.Count}개가 포함된 공방 목록 '{list.Name}'을 만들었습니다.");
         OpenCraftingList(list);
         _craftingListsRequestFocus = true;
         _previewList = list;
@@ -485,7 +485,7 @@ public partial class VulcanWindow
         var draft = WorkshopDataService.CreateListDraft(scope, _workshopLoopCount);
         if (draft == null)
         {
-            GatherBuddy.Log.Warning($"[WorkshopsTab] Failed to create workshop draft for existing list append from {scope.Kind} '{scope.DisplayName}'");
+            GatherBuddy.Log.Warning($"[WorkshopsTab] 기존 목록에 추가할 {scope.Kind} '{scope.DisplayName}'의 공방 초안을 만들지 못했습니다");
             return;
         }
 
@@ -500,7 +500,7 @@ public partial class VulcanWindow
 
         if (!GatherBuddy.CraftingListManager.SaveList(list))
         {
-            GatherBuddy.Log.Warning($"[WorkshopsTab] Failed to append workshop recipes to existing list '{list.Name}'");
+            GatherBuddy.Log.Warning($"[WorkshopsTab] 공방 레시피를 기존 목록 '{list.Name}'에 추가하지 못했습니다");
             return;
         }
 
@@ -508,7 +508,7 @@ public partial class VulcanWindow
         _previewList = list;
         _previewFolderPath = null;
         GatherBuddy.Log.Information(
-            $"[WorkshopsTab] Added {draft.Recipes.Count} workshop recipe(s) from {scope.Kind} '{scope.DisplayName}' to existing list '{list.Name}'");
-        Communicator.Print($"Added {draft.Recipes.Count} recipe(s) from '{scope.DisplayName}' to '{list.Name}'.");
+            $"[WorkshopsTab] {scope.Kind} '{scope.DisplayName}'의 공방 레시피 {draft.Recipes.Count}개를 기존 목록 '{list.Name}'에 추가했습니다");
+        Communicator.Print($"'{scope.DisplayName}'에서 레시피 {draft.Recipes.Count}개를 '{list.Name}'에 추가했습니다.");
     }
 }
