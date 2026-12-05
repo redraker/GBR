@@ -611,12 +611,12 @@ public partial class VulcanWindow
         }
 
         var tone = GetRaphaelAssessmentColor(raphaelAssessment);
-        using (M3Card.Begin("##recipeRaphael", "Raphael validation", FontAwesomeIcon.Lightbulb, tone))
+        using (M3Card.Begin("##recipeRaphael", "Raphael 검증", FontAwesomeIcon.Lightbulb, tone))
         {
             M3Badge.Draw(raphaelAssessment.Summary, tone, raphaelAssessment.Details);
             M3Text.Draw(raphaelAssessment.Details, M3TextStyle.Muted, true);
             if (raphaelAssessment.State == RaphaelAssessmentState.NotGenerated
-             && M3Widgets.Button("##queueRaphael", "Validate now", M3ButtonStyle.Tonal, FontAwesomeIcon.Play))
+             && M3Widgets.Button("##queueRaphael", "지금 검증", M3ButtonStyle.Tonal, FontAwesomeIcon.Play))
             {
                 RaphaelAssessmentService.TryQueueWarmupForRecipe(r.RowId, settings);
             }
@@ -657,20 +657,20 @@ public partial class VulcanWindow
 
     private void DrawRecipeActions(ExtendedRecipe recipe, RecipeCraftSettings? settings)
     {
-        using var card = M3Card.Begin("##recipeActions", "Craft", FontAwesomeIcon.Hammer, M3.AccentFor(0));
+        using var card = M3Card.Begin("##recipeActions", "제작", FontAwesomeIcon.Hammer, M3.AccentFor(0));
         M3Widgets.RowNumber("수량##browserQty", ref _browserCraftQuantity, 1, 1, 9999);
         if (!M3Plugins.AllLoaded(RecipeAllaganToolsPlugin))
         {
             _browserRetainerRestock = false;
         }
 
-        M3Widgets.RowPluginSwitch("Restock from retainers##browserRestock", ref _browserRetainerRestock, RecipeAllaganToolsPlugin,
-            "Withdraw missing materials from your retainers before crafting.");
+        M3Widgets.RowPluginSwitch("집사에서 재료 보충##browserRestock", ref _browserRetainerRestock, RecipeAllaganToolsPlugin,
+            "제작 전에 집사에서 부족한 재료를 꺼냅니다.");
 
         var artisanLoaded = IPCSubscriber.IsReady("Artisan");
-        const string artisanTooltip = "The Artisan plugin is loaded. Unload Artisan to use Vulcan's crafting.";
-        if (M3Widgets.Button("##startCraft", "Start craft", M3ButtonStyle.Filled, FontAwesomeIcon.Play, enabled: !artisanLoaded,
-                tooltip: artisanLoaded ? artisanTooltip : $"Craft {recipe.Name} ×{_browserCraftQuantity}"))
+        const string artisanTooltip = "Artisan 플러그인이 실행 중입니다. Vulcan 제작 기능을 사용하려면 Artisan을 종료하세요.";
+        if (M3Widgets.Button("##startCraft", "제작 시작", M3ButtonStyle.Filled, FontAwesomeIcon.Play, enabled: !artisanLoaded,
+                tooltip: artisanLoaded ? artisanTooltip : $"{recipe.Name} ×{_browserCraftQuantity}개 제작"))
         {
             StartBrowserCraft(recipe.Recipe, _browserCraftQuantity);
             MinimizeWindow();
@@ -678,20 +678,20 @@ public partial class VulcanWindow
 
         ImGui.SameLine(0, M3.Space2);
         var canQuickSynth = recipe.Recipe.CanQuickSynth;
-        if (M3Widgets.Button("##quickSynth", "Quick synth", M3ButtonStyle.Tonal, FontAwesomeIcon.Forward, enabled: canQuickSynth && !artisanLoaded,
+        if (M3Widgets.Button("##quickSynth", "간이 제작", M3ButtonStyle.Tonal, FontAwesomeIcon.Forward, enabled: canQuickSynth && !artisanLoaded,
                 tooltip: artisanLoaded
                     ? artisanTooltip
                     : canQuickSynth
-                        ? $"Quick synthesize {recipe.Name} ×{_browserCraftQuantity}"
-                        : "This recipe cannot be quick synthesized."))
+                        ? $"{recipe.Name} ×{_browserCraftQuantity}개 간이 제작"
+                        : "이 레시피는 간이 제작할 수 없습니다."))
         {
             StartBrowserQuickSynth(recipe.Recipe, _browserCraftQuantity);
             MinimizeWindow();
         }
 
         ImGui.SameLine(0, M3.Space2);
-        if (M3Widgets.Button("##recipeSettingsBtn", "Settings", M3ButtonStyle.Text, FontAwesomeIcon.Cog,
-                tooltip: settings != null && settings.HasAnySettings() ? "Edit this recipe's craft settings" : "Set food, medicine and more for this recipe"))
+        if (M3Widgets.Button("##recipeSettingsBtn", "설정", M3ButtonStyle.Text, FontAwesomeIcon.Cog,
+                tooltip: settings != null && settings.HasAnySettings() ? "이 레시피의 제작 설정 편집" : "이 레시피에 사용할 음식, 약품 등을 설정합니다."))
         {
             _craftSettingsPopup.Open(recipe.Recipe.RowId, recipe.Name);
         }
@@ -737,7 +737,7 @@ public partial class VulcanWindow
             Column("HQ", 1);
             if (showRetainer)
             {
-                Column("Ret", 2);
+                Column("집사", 2);
             }
         }
 
