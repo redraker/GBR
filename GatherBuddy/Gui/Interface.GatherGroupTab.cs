@@ -496,7 +496,7 @@ public partial class Interface
 
         row.Next(M3Widgets.ButtonHeight, M3.Space1);
         if (M3Widgets.HoldButton("##restore", "기본 그룹 복원", 1f, M3ButtonStyle.Tonal, FontAwesomeIcon.Undo,
-                tooltip: $"{_gatherGroupCache.DefaultGroupTooltip.Replace("Hold Control to apply.", "Press and hold to apply.")}")
+                tooltip: $"{_gatherGroupCache.DefaultGroupTooltip.Replace("Hold Control to apply.", "Ctrl 키를 누른 채 적용하세요.")}")
          && _plugin.GatherGroupManager.SetDefaults(true))
         {
             _gatherGroupCache.Selector.TryRestoreCurrent();
