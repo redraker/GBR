@@ -15,8 +15,8 @@ namespace GatherBuddy.Gui;
 
 public sealed class CollectablesWindow : M3PanelWindow
 {
-    public const string WindowId = "소장품###GatherBuddyCollectablesWindow"";
-    private const string SetupGuideDialogId = "소장품 Setup Guide###GatherBuddyCollectablesSetupGuide"";
+    public const string WindowId = "소장품###GatherBuddyCollectablesWindow";
+    private const string SetupGuideDialogId = "소장품 Setup Guide###GatherBuddyCollectablesSetupGuide";
 
     private static readonly M3PluginRequirement[] RequiredCollectablePlugins =
     [
