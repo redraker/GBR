@@ -157,7 +157,7 @@ public partial class VulcanWindow
                 ? ("...", M3.Scheme.Warning)
                 : svc.HasError(itemId, dcScope) || data == null
                     ? ("N/A", M3Text.ColorOf(M3TextStyle.Faint))
-                    : ($"{data.MinPrice:N0}g", M3.Scheme.Success);
+                    : ($"{data.MinPrice:N0}길", M3.Scheme.Success);
 
             if (Ui.IconListRow($"##mb_{itemId}", svc.GetItemIcon(itemId), name, _mbSelectedItemId == itemId, iconSize, status, statusColor))
             {
@@ -222,8 +222,8 @@ public partial class VulcanWindow
         var scopeIndex = _mbDetailScopeIndex;
         var row = new Ui.Row(M3Widgets.ComboHeight);
         if (M3Widgets.Combo("##mbdetailscope", ref scopeIndex, _mbScopeOptions.Count,
-                i => i < _mbScopeIsDc.Count && _mbScopeIsDc[i] ? $"Data center: {_mbScopeOptions[i]}" : _mbScopeOptions[i], VulcanUiScaling.Scaled(220f),
-                (isDcScope ? "Data center: " : string.Empty) + scope)
+                i => i < _mbScopeIsDc.Count && _mbScopeIsDc[i] ? $"데이터 센터: {_mbScopeOptions[i]}" : _mbScopeOptions[i], VulcanUiScaling.Scaled(220f),
+                (isDcScope ? "데이터 센터: " : string.Empty) + scope)
          && scopeIndex != _mbDetailScopeIndex)
         {
             _mbDetailScopeIndex = scopeIndex;
@@ -237,7 +237,7 @@ public partial class VulcanWindow
         }
 
         row.Next(M3Widgets.IconButtonSize, M3.Space1);
-        if (M3Widgets.IconButton("##mbweb", FontAwesomeIcon.ExternalLinkAlt, $"Open https://universalis.app/market/{itemId}"))
+        if (M3Widgets.IconButton("##mbweb", FontAwesomeIcon.ExternalLinkAlt, $"https://universalis.app/market/{itemId} 열기"))
         {
             try
             {
@@ -245,7 +245,7 @@ public partial class VulcanWindow
             }
             catch (Exception ex)
             {
-                GatherBuddy.Log.Warning($"[Marketboard] Failed to open Universalis URL: {ex.Message}");
+                GatherBuddy.Log.Warning($"[Marketboard] Universalis URL을 열지 못했습니다: {ex.Message}");
             }
         }
 
