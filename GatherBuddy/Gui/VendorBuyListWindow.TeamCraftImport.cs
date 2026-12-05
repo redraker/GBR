@@ -18,7 +18,7 @@ public sealed partial class VendorBuyListWindow
     private bool _focusTeamCraftImportListName;
 
     internal static RebornUI.HostedPanelWindow CreateTeamCraftImportWindow()
-        => new("GatherBuddyVendorTeamCraft가져오기", "상인 TeamCraft 가져오기", new Vector2(540f, 480f), new Vector2(420f, 380f), bodyScrolls: false);
+        => new("GatherBuddyVendorTeamCraftImport", "상인 TeamCraft 가져오기", new Vector2(540f, 480f), new Vector2(420f, 380f), bodyScrolls: false);
 
     private void OpenTeamCraftImportWindow(VendorBuyListManager manager)
     {
