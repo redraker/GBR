@@ -90,7 +90,7 @@ public partial class VulcanWindow : M3ShellWindow, IDisposable
 
     private void BuildPages()
     {
-        AddPage(new M3Page(CraftingListsPageId, "제작ing Lists", FontAwesomeIcon.ClipboardList, SectionCraft,
+        AddPage(new M3Page(CraftingListsPageId, "제작 목록", FontAwesomeIcon.ClipboardList, SectionCraft,
             "제작할 아이템과 재료 및 사전 제작 아이템 목록", DrawCraftingListsPage, false));
         AddPage(new M3Page(RecipesPageId, "레시피", FontAwesomeIcon.BookOpen, SectionCraft,
             "모든 레시피를 검색하고 바로 제작하거나 목록에 추가합니다", Panels(DrawRecipesPage), false));
