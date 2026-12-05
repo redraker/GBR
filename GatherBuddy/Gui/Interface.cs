@@ -140,7 +140,7 @@ public partial class Interface : M3ShellWindow, IDisposable
         }
 
         AddPage(new M3Page(ConfigPresetsPageId, "설정 프리셋", FontAwesomeIcon.SlidersH, SectionSettings,
-            "Which actions and consumables auto-gather uses, for which items", DrawConfigPresetsPage, false));
+            "자동 채집에서 아이템별로 사용할 기술과 소모품을 설정합니다.", DrawConfigPresetsPage, false));
 
         AddPage(new M3Page("debug", "디버그", FontAwesomeIcon.Bug, SectionTools,
             "문제 해결을 위한 내부 데이터", Panels(DrawDebugPage), false, tool: true,
