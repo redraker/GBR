@@ -485,7 +485,7 @@ public sealed partial class VendorBuyListManager : IDisposable
         {
             _isRunning = true;
             _runningListId = activeList.Id;
-            _statusText = "'{activeList.Name}' 구매를 시작하기 위해 이전 상인 상호작용을 종료하는 중입니다.";
+            _statusText = $"'{activeList.Name}' 구매를 시작하기 위해 이전 상인 상호작용을 종료하는 중입니다.";
             return StartResult.WaitingForPreviousInteraction;
         }
 
@@ -849,7 +849,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
         if (!IsBusy)
         {
-            _statusText = $"{entry.ItemName} target set to {targetQuantity:N0} in '{list.Name}'.";
+            _statusText = $"'{list.Name}'에서 {entry.ItemName}의 목표 수량을 {targetQuantity:N0}(으)로 설정했습니다.";
         }
 
         if (announce)
@@ -992,7 +992,7 @@ public sealed partial class VendorBuyListManager : IDisposable
         {
             _statusText = addedTargets.Count == 1
                 ? $"'{list.Name}'에서 {addedTargets[0].Entry.ItemName} 목표 수량을 {addedTargets[0].TargetQuantity:N0}(으)로 설정했습니다."
-                : $"{addedTargets.Count:N0} vendor targets updated in '{list.Name}'.";
+                : $"'{list.Name}'에서 상인 구매 목표 {addedTargets.Count:N0}개를 업데이트했습니다.";
         }
 
         if (announce)
@@ -1558,7 +1558,7 @@ public sealed partial class VendorBuyListManager : IDisposable
             liveEntry = null!;
             vendor = null!;
             location = null!;
-            errorMessage = $"No vendor location data is available for {resolvedVendor.Name}.";
+            errorMessage = $"{resolvedVendor.Name}의 상인 위치 정보를 사용할 수 없습니다.";
             return PurchaseContextResolutionResult.SkippableFailure;
         }
 
@@ -1679,7 +1679,7 @@ public sealed partial class VendorBuyListManager : IDisposable
                     }
                 }
 
-                BeginShopCloseTransition($"Skipping {result.ItemName} and continuing the vendor list.");
+                BeginShopCloseTransition($"{result.ItemName}을(를) 건너뛰고 상인 구매 목록을 계속 진행합니다.");
                 break;
         }
     }
