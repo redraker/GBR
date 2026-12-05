@@ -151,9 +151,9 @@ public sealed partial class VendorBuyListManager : IDisposable
         LastRunHitScripReserveLimit = _runHitScripReserveLimit;
         ResetShopCloseWaitState();
         ResetExecutionState();
-        _statusText = "Timed out leaving the previous vendor interaction.";
+        _statusText = "이전 상인 상호작용을 종료하는 중 시간 초과가 발생했습니다.";
         GatherBuddy.Log.Error($"[VendorBuyListManager] Timed out leaving the previous vendor interaction. Last blocker: {blocker}");
-        Communicator.PrintError("[GatherBuddyReborn] Timed out leaving the previous vendor interaction.");
+        Communicator.PrintError("[GatherBuddyReborn] 이전 상인 상호작용을 종료하는 중 시간 초과가 발생했습니다.");
     }
 
     public static void OpenWindow()
@@ -184,7 +184,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
         if (!IsBusy)
         {
-            _statusText = $"Created vendor list '{list.Name}'.";
+            _statusText = $"상인 구매 목록 '{list.Name}'을(를) 만들었습니다.";
         }
 
         GatherBuddy.Log.Information($"[VendorBuyListManager] Created vendor list '{list.Name}'");
@@ -211,7 +211,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
         GatherBuddy.Config.ActiveVendorBuyListId = listId;
         GatherBuddy.Config.Save();
-        _statusText = $"Selected vendor list '{ActiveListName}'.";
+        _statusText = $"상인 구매 목록 '{ActiveListName}'을(를) 선택했습니다.";
         return true;
     }
 
@@ -237,7 +237,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
         list.Name = updatedName;
         GatherBuddy.Config.Save();
-        _statusText = $"Renamed vendor list to '{updatedName}'.";
+        _statusText = $"상인 구매 목록 이름을 '{updatedName}'(으)로 변경했습니다.";
         GatherBuddy.Log.Information($"[VendorBuyListManager] Renamed vendor list {listId} to '{updatedName}'");
         return true;
     }
@@ -264,7 +264,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
         GatherBuddy.Config.Save();
 
-        _statusText = $"Deleted vendor list '{list.Name}'.";
+        _statusText = $"상인 구매 목록 '{list.Name}'을(를) 삭제했습니다.";
         GatherBuddy.Log.Information($"[VendorBuyListManager] Deleted vendor list '{list.Name}'");
         return true;
     }
@@ -334,7 +334,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
         if (!IsBusy)
         {
-            _statusText = $"{entry.ItemName} target set to {entry.TargetQuantity:N0} in '{list.Name}'.";
+            _statusText = $"'{list.Name}'에서 {entry.ItemName} 목표 수량을 {entry.TargetQuantity:N0}(으)로 설정했습니다.";
         }
     }
 
@@ -359,7 +359,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
         entry.Enabled = enabled;
         GatherBuddy.Config.Save();
-        _statusText = $"{(enabled ? "Enabled" : "Disabled")} {entry.ItemName} in '{list.Name}'.";
+        _statusText = $"'{list.Name}'에서 {entry.ItemName}을(를) {(enabled ? "활성화" : "비활성화")}했습니다.";
         return true;
     }
 
@@ -400,13 +400,13 @@ public sealed partial class VendorBuyListManager : IDisposable
             existing.Enabled |= entry.Enabled;
             list.Entries.Remove(entry);
             GatherBuddy.Config.Save();
-            _statusText = $"Merged {entry.ItemName} onto vendor '{selectedVendor.Name}' in '{list.Name}'.";
+            _statusText = $"'{list.Name}'의 {entry.ItemName} 구매처를 '{selectedVendor.Name}'(으)로 병합했습니다.";
             return true;
         }
 
         UpdateEntry(entry, liveEntry, selectedVendor, entry.TargetQuantity);
         GatherBuddy.Config.Save();
-        _statusText = $"Changed {entry.ItemName} to vendor '{selectedVendor.Name}' in '{list.Name}'.";
+        _statusText = $"'{list.Name}'의 {entry.ItemName} 구매처를 '{selectedVendor.Name}'(으)로 변경했습니다.";
         return true;
     }
 
@@ -431,7 +431,7 @@ public sealed partial class VendorBuyListManager : IDisposable
         GatherBuddy.Config.Save();
         if (!IsBusy)
         {
-            _statusText = $"Removed {entry.ItemName} from '{list.Name}'.";
+            _statusText = $"'{list.Name}'에서 {entry.ItemName}을(를) 제거했습니다.";
         }
     }
 
@@ -451,7 +451,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
         list.Entries.Clear();
         GatherBuddy.Config.Save();
-        _statusText = $"Cleared vendor list '{list.Name}'.";
+        _statusText = $"상인 구매 목록 '{list.Name}'을(를) 비웠습니다.";
     }
 
     public StartResult Start(Guid? listId = null, VendorPurchaseConstraints? purchaseConstraints = null)
@@ -477,7 +477,7 @@ public sealed partial class VendorBuyListManager : IDisposable
             : ActiveList;
         if (activeList == null)
         {
-            _statusText = "No vendor list is available.";
+            _statusText = "사용 가능한 상인 구매 목록이 없습니다.";
             return StartResult.NoList;
         }
 
@@ -485,26 +485,26 @@ public sealed partial class VendorBuyListManager : IDisposable
         {
             _isRunning = true;
             _runningListId = activeList.Id;
-            _statusText = $"Leaving the previous vendor interaction for '{activeList.Name}'.";
+            _statusText = "'{activeList.Name}' 구매를 시작하기 위해 이전 상인 상호작용을 종료하는 중입니다.";
             return StartResult.WaitingForPreviousInteraction;
         }
 
         if (activeList.Entries.Count == 0)
         {
-            _statusText = $"Vendor list '{activeList.Name}' is empty.";
+            _statusText = $"상인 구매 목록 '{activeList.Name}'이(가) 비어 있습니다.";
             return StartResult.Empty;
         }
 
         if (GetPendingEntryCount(activeList) == 0)
         {
-            _statusText = $"Vendor list '{activeList.Name}' has no enabled pending entries.";
+            _statusText = $"상인 구매 목록 '{activeList.Name}'에 활성화된 미완료 항목이 없습니다.";
             return StartResult.NoPendingEntries;
         }
 
         if (!VendorShopResolver.IsInitialized)
         {
             EnsureVendorCachesAvailable();
-            _statusText = "Vendor data is still loading.";
+            _statusText = "상인 데이터를 불러오는 중입니다.";
             return StartResult.VendorDataLoading;
         }
 
@@ -512,14 +512,14 @@ public sealed partial class VendorBuyListManager : IDisposable
         {
             EnsureVendorCachesAvailable();
             _statusText = VendorNpcLocationCache.IsInitializing
-                ? "Vendor location data is still loading."
+                ? "상인 위치 데이터를 불러오는 중입니다."
                 : "Vendor location data is not ready yet.";
             return StartResult.LocationDataLoading;
         }
 
         if (GatherBuddy.VendorPurchaseManager.IsRunning)
         {
-            _statusText = "Another vendor purchase is already running.";
+            _statusText = "다른 상인 구매 작업이 이미 실행 중입니다.";
             return StartResult.AnotherPurchaseRunning;
         }
         _currentExecutionVendor = null;
@@ -527,7 +527,7 @@ public sealed partial class VendorBuyListManager : IDisposable
         _isRunning = true;
         _runningListId = activeList.Id;
         _waitingForCancelledPurchase = false;
-        _statusText = $"Starting vendor list '{activeList.Name}'...";
+        _statusText = $"상인 구매 목록 '{activeList.Name}' 실행을 시작합니다...";
         TryStartNextEntry();
         return StartResult.Started;
     }
@@ -541,7 +541,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
         var shouldStopPurchase = _activeEntryId.HasValue && GatherBuddy.VendorPurchaseManager.IsRunning;
         ResetExecutionState();
-        _statusText = "Vendor list stopped.";
+        _statusText = "상인 구매 목록 실행을 중지했습니다.";
         _activeEntryId = null;
         _waitingForCancelledPurchase = shouldStopPurchase;
 
@@ -733,26 +733,26 @@ public sealed partial class VendorBuyListManager : IDisposable
         ResetExecutionState();
         if (skippedCount == 0 && partiallyFulfilledCount == 0)
         {
-            _statusText = $"Vendor list '{list.Name}' complete.";
+            _statusText = $"상인 구매 목록 '{list.Name}' 완료.";
             GatherBuddy.Log.Information($"[VendorBuyListManager] Vendor list '{list.Name}' complete.");
-            Communicator.Print($"[GatherBuddyReborn] Vendor list '{list.Name}' complete.");
+            Communicator.Print($"[GatherBuddyReborn] 상인 구매 목록 '{list.Name}' 완료.");
             return;
         }
         var resultParts = new List<string>();
         if (partiallyFulfilledCount > 0)
         {
-            resultParts.Add($"{partiallyFulfilledCount} partially fulfilled entr{(partiallyFulfilledCount == 1 ? "y" : "ies")}");
+            resultParts.Add($"일부만 구매한 항목 {partiallyFulfilledCount}개");
         }
 
         if (skippedCount > 0)
         {
-            resultParts.Add($"{skippedCount} skipped entr{(skippedCount == 1 ? "y" : "ies")}");
+            resultParts.Add($"건너뛴 항목 {skippedCount}개");
         }
 
-        var detail = string.Join(" and ", resultParts);
-        _statusText = $"Vendor list '{list.Name}' completed with {detail}.";
+        var detail = string.Join(", ", resultParts);
+        _statusText = $"상인 구매 목록 '{list.Name}' 처리 완료: {detail}.";
         GatherBuddy.Log.Warning($"[VendorBuyListManager] Vendor list '{list.Name}' completed with {detail}.");
-        Communicator.PrintError($"[GatherBuddyReborn] Vendor list '{list.Name}' completed with {detail}.");
+        Communicator.PrintError($"[GatherBuddyReborn] 상인 구매 목록 '{list.Name}' 처리 완료: {detail}.");
     }
 
     private static void EnsureListState()
@@ -854,7 +854,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
         if (announce)
         {
-            Communicator.Print($"[GatherBuddyReborn] Added {entry.ItemName} to '{list.Name}' with target {targetQuantity:N0}.");
+            Communicator.Print($"[GatherBuddyReborn] '{list.Name}'에 {entry.ItemName}을(를) 목표 수량 {targetQuantity:N0}(으)로 추가했습니다.");
         }
 
         return true;
@@ -905,12 +905,12 @@ public sealed partial class VendorBuyListManager : IDisposable
 
             if (!IsBusy)
             {
-                _statusText = $"{existing.ItemName} target set to {existing.TargetQuantity:N0} in '{list.Name}'.";
+                _statusText = $"'{list.Name}'에서 {existing.ItemName} 목표 수량을 {existing.TargetQuantity:N0}(으)로 설정했습니다.";
             }
 
             if (announce)
             {
-                Communicator.Print($"[GatherBuddyReborn] Added {existing.ItemName} to '{list.Name}' with target {existing.TargetQuantity:N0}.");
+                Communicator.Print($"[GatherBuddyReborn] '{list.Name}'에 {existing.ItemName}을(를) 목표 수량 {existing.TargetQuantity:N0}(으)로 추가했습니다.");
             }
 
             return true;
@@ -991,7 +991,7 @@ public sealed partial class VendorBuyListManager : IDisposable
         if (!IsBusy)
         {
             _statusText = addedTargets.Count == 1
-                ? $"{addedTargets[0].Entry.ItemName} target set to {addedTargets[0].TargetQuantity:N0} in '{list.Name}'."
+                ? $"'{list.Name}'에서 {addedTargets[0].Entry.ItemName} 목표 수량을 {addedTargets[0].TargetQuantity:N0}(으)로 설정했습니다."
                 : $"{addedTargets.Count:N0} vendor targets updated in '{list.Name}'.";
         }
 
@@ -999,11 +999,11 @@ public sealed partial class VendorBuyListManager : IDisposable
         {
             if (addedTargets.Count == 1)
             {
-                Communicator.Print($"[GatherBuddyReborn] Added {addedTargets[0].Entry.ItemName} to '{list.Name}' with target {addedTargets[0].TargetQuantity:N0}.");
+                Communicator.Print($"[GatherBuddyReborn] '{list.Name}'에 {addedTargets[0].Entry.ItemName}을(를) 목표 수량 {addedTargets[0].TargetQuantity:N0}(으)로 추가했습니다.");
             }
             else
             {
-                Communicator.Print($"[GatherBuddyReborn] Added {addedTargets.Count:N0} items to '{list.Name}'.");
+                Communicator.Print($"[GatherBuddyReborn] '{list.Name}'에 아이템 {addedTargets.Count:N0}개를 추가했습니다.");
             }
         }
 
@@ -1407,7 +1407,7 @@ public sealed partial class VendorBuyListManager : IDisposable
     {
         _currentExecutionVendor = new VendorExecutionGroup(vendor.NpcId, vendor.MenuShopType, vendor.ShopId);
         _activeEntryId = entry.Id;
-        _statusText = $"Buying {remainingQuantity:N0}x {entry.ItemName} from {vendor.Name} in '{list.Name}'.";
+        _statusText = $"'{list.Name}'에서 {vendor.Name}에게 {entry.ItemName} {remainingQuantity:N0}개를 구매하는 중입니다.";
         GatherBuddy.VendorPurchaseManager.StartPurchase(liveEntry, vendor, location, remainingQuantity, continueCurrentVendorInteraction,
             _purchaseConstraints);
         if (GatherBuddy.VendorPurchaseManager.IsRunning)
