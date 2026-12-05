@@ -81,7 +81,7 @@ internal sealed class WorkshopPartNode : WorkshopScopeNode
     public int PartIndex { get; }
     public List<WorkshopPhaseNode> Phases { get; } = [];
     public override WorkshopScopeKind Kind => WorkshopScopeKind.Part;
-    public override string DisplayName => $"Part {PartIndex}: {PartName}";
+    public override string DisplayName => $"파트 {PartIndex}: {PartName}";
 }
 
 internal sealed class WorkshopPhaseNode : WorkshopScopeNode
@@ -111,7 +111,7 @@ internal sealed class WorkshopPhaseNode : WorkshopScopeNode
     public uint PhaseId { get; }
     public int PhaseIndex { get; }
     public override WorkshopScopeKind Kind => WorkshopScopeKind.Phase;
-    public override string DisplayName => $"{PartName} - Phase {PhaseIndex}";
+    public override string DisplayName => $"{PartName} - {PhaseIndex}단계";
 }
 
 internal sealed record WorkshopListDraft(string Name, string Description, IReadOnlyList<(uint RecipeId, int Quantity)> Recipes);
@@ -349,7 +349,7 @@ internal static class WorkshopDataService
         var item = sequence.ResultItem.Value;
         return item.RowId > 0
             ? item.Name.ExtractText()
-            : $"Project {sequence.RowId}";
+            : $"프로젝트 {sequence.RowId}";
     }
 
     private static uint GetProjectIconId(CompanyCraftSequence sequence)
@@ -364,7 +364,7 @@ internal static class WorkshopDataService
             ? part.CompanyCraftType.Value.Name.ExtractText()
             : string.Empty;
         return string.IsNullOrWhiteSpace(partName)
-            ? $"Part {partIndex}"
+            ? $"파트 {partIndex}"
             : partName;
     }
 
@@ -377,7 +377,7 @@ internal static class WorkshopDataService
         }
 
         GatherBuddy.Log.Debug($"[WorkshopDataService] Missing item metadata for workshop supply item {itemId}");
-        return ($"Item {itemId}", 0);
+        return ($"아이템 {itemId}", 0);
     }
 
     internal static string GetDefaultListName(WorkshopScopeNode scope, int loopCount)
@@ -388,7 +388,7 @@ internal static class WorkshopDataService
         {
             WorkshopProjectNode project => $"{project.ProjectName} x{loopCount}",
             WorkshopPartNode part => $"{part.ProjectName} - {part.PartName} x{loopCount}",
-            WorkshopPhaseNode phase => $"{phase.ProjectName} - {phase.PartName}, Phase {phase.PhaseIndex} x{loopCount}",
+            WorkshopPhaseNode phase => $"{phase.ProjectName} - {phase.PartName}, {phase.PhaseIndex}단계 x{loopCount}",
             _ => $"{scope.ProjectName} x{loopCount}",
         };
 
