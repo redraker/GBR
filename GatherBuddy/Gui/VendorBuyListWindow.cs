@@ -79,7 +79,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         var list = manager.CreateList("상인 목록", false);
         if (!manager.TryIncrementTarget(list.Id, itemId, 1, selectList: true, openWindow: false, announce: false))
         {
-            GatherBuddy.Log.Warning($"[상인BuyListWindow] Failed to add item {itemId} to newly created vendor list '{list.Name}'.");
+            GatherBuddy.Log.Warning($"[VendorBuyListWindow] Failed to add item {itemId} to newly created vendor list '{list.Name}'.");
             return false;
         }
 
@@ -108,7 +108,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         if (addedCount == 0)
         {
             GatherBuddy.Log.Warning(
-                $"[상인BuyListWindow] Failed to add {requests.Count:N0} vendor targets to newly created vendor list '{list.Name}'.");
+                $"[VendorBuyListWindow] Failed to add {requests.Count:N0} vendor targets to newly created vendor list '{list.Name}'.");
             return false;
         }
 
@@ -132,7 +132,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         var list = manager.CreateList("상인 목록", false);
         if (!manager.TryAddTarget(list.Id, entry, vendor, targetQuantity, selectList: true, openWindow: false, announce: false))
         {
-            GatherBuddy.Log.Warning($"[상인BuyListWindow] Failed to add {entry.ItemName} to newly created vendor list '{list.Name}'.");
+            GatherBuddy.Log.Warning($"[VendorBuyListWindow] Failed to add {entry.ItemName} to newly created vendor list '{list.Name}'.");
             return false;
         }
 
