@@ -171,11 +171,11 @@ public partial class Interface
             try
             {
                 ImGui.SetClipboardText(new AutoGatherList.Config(current!).ToBase64());
-                Communicator.PrintClipboardMessage("Auto-gather list ", current!.Name);
+                Communicator.PrintClipboardMessage("자동 채집 목록 ", current!.Name);
             }
             catch (Exception e)
             {
-                Communicator.PrintClipboardMessage("Auto-gather list ", current!.Name, e);
+                Communicator.PrintClipboardMessage("자동 채집 목록 ", current!.Name, e);
             }
         }
 
