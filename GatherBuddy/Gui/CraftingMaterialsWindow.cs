@@ -810,13 +810,13 @@ public class CraftingMaterialsWindow : M3PanelWindow
         {
             case RetainerColumnMode.Total:
                 ImGui.TableNextColumn();
-                M3Table.Header("집사", "집사 총 보유량(Allagan Tools)");
+                M3Table.Header("집사", "Allagan Tools 기준 집사 총 보유량");
                 break;
             case RetainerColumnMode.Split:
                 ImGui.TableNextColumn();
-                M3Table.Header("RNQ", "집사 일반 품질 보유량(Allagan Tools)");
+                M3Table.Header("NQ", "Allagan Tools 기준 집사 일반 품질 보유량");
                 ImGui.TableNextColumn();
-                M3Table.Header("RHQ", "집사 고품질 보유량(Allagan Tools)");
+                M3Table.Header("HQ", "Allagan Tools 기준 집사 고품질 보유량");
                 break;
         }
 
