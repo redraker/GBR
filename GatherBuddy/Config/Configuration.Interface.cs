@@ -1,4 +1,3 @@
-using Dalamud.Game;
 using GatherBuddy.RebornUI;
 using Newtonsoft.Json;
 using RebornMaterial;
@@ -19,7 +18,7 @@ public partial class Configuration : IM3Settings
 
     [JsonIgnore]
     public bool UiDescriptionTooltips
-        // RebornMaterial's small Axis game font does not contain Korean glyphs.
-        // Keep descriptions readable by displaying them in the default-font tooltip instead.
-        => !UiInlineDescriptions || global::GatherBuddy.GatherBuddy.Language == ClientLanguage.Korean;
+        // The embedded Axis game font lacks Korean glyphs. Always use the default-font tooltip
+        // for setting descriptions so Korean translations remain readable.
+        => true;
 }
