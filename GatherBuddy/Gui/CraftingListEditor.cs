@@ -18,27 +18,27 @@ using ImRaii = Dalamud.Interface.Utility.Raii.ImRaii;
 
 namespace GatherBuddy.Gui;
 
-public class CraftingListEditor
+public class Crafting목록Editor
 {
     private sealed class QueueCacheSnapshot
     {
         public string Hash { get; init; } = string.Empty;
-        public List<CraftingListItem> SortedQueue { get; init; } = [];
+        public 목록<Crafting목록Item> SortedQueue { get; init; } = [];
     }
 
     private sealed class MaterialCacheSnapshot
     {
         public string Hash { get; init; } = string.Empty;
-        public Dictionary<uint, int> Materials { get; init; } = [];
-        public Dictionary<uint, int> PrecraftMaterials { get; init; } = [];
+        public Dictionary<uint, int> 재료 { get; init; } = [];
+        public Dictionary<uint, int> Precraft재료 { get; init; } = [];
         public Dictionary<uint, IngredientQualityDemand> IngredientDemands { get; init; } = [];
         public Dictionary<uint, IngredientQualityDemand> CraftMaterialDemands { get; init; } = [];
-        public Dictionary<uint, int> DisplayMaterials { get; init; } = [];
-        public Dictionary<uint, int> DisplayPrecraftMaterials { get; init; } = [];
+        public Dictionary<uint, int> Display재료 { get; init; } = [];
+        public Dictionary<uint, int> DisplayPrecraft재료 { get; init; } = [];
         public Dictionary<uint, IngredientQualityDemand> DisplayIngredientDemands { get; init; } = [];
         public Dictionary<uint, IngredientQualityDemand> DisplayCraftMaterialDemands { get; init; } = [];
     }
-    private readonly CraftingListDefinition _list;
+    private readonly Crafting목록Definition _list;
     private int _searchQuantity = 1;
     private uint _activeSearchQuantityInputId;
     private uint _activeRecipeQuantityInputId;
@@ -49,24 +49,24 @@ public class CraftingListEditor
     private bool _recipesLoaded;
     private string? _appliedRecipeFilter;
     private float _queueIndexWidth;
-    private readonly List<Recipe> _allRecipes = [];
-    private readonly List<Recipe> _keywordFilteredRecipes = [];
+    private readonly 목록<Recipe> _all레시피 = [];
+    private readonly 목록<Recipe> _keywordFiltered레시피 = [];
     private string _lastComboFilter = string.Empty;
 
     private QueueCacheSnapshot? _queueCache = null;
     private int _queueGenerationVersion = 0;
     private int _selectedQueueIndex = -1;
-    private bool _showPrecrafts = true;
+    private bool _show사전 제작 = true;
 
     private MaterialCacheSnapshot? _materialCache = null;
 
     private Task? _queueGenerationTask = null;
-    private CancellationTokenSource? _queueCancellationSource = null;
+    private 취소lationTokenSource? _queue취소lationSource = null;
     private volatile bool _isGeneratingQueue = false;
 
     private Task? _materialsGenerationTask = null;
-    private CancellationTokenSource? _materialsCancellationSource = null;
-    private volatile bool _isGeneratingMaterials = false;
+    private 취소lationTokenSource? _materials취소lationSource = null;
+    private volatile bool _isGenerating재료 = false;
     private int _materialGenerationVersion = 0;
 
     private readonly Dictionary<uint, (int NQ, int HQ)> _cachedInventorySplitCounts = [];
@@ -81,13 +81,13 @@ public class CraftingListEditor
     private DateTime _lastGraphAffectingInventoryChange = DateTime.MinValue;
     private string _watchedInventoryHash = string.Empty;
     private bool _pendingQueueRefreshFromInventory;
-    private bool _pendingMaterialsRefreshFromInventory;
+    private bool _pending재료RefreshFromInventory;
     private const double InventoryRefreshIntervalSeconds = 0.5;
     private const double RetainerSnapshotRetryIntervalSeconds = 1.0;
     private const double InventoryChangeDebounceSeconds = 0.2;
 
-    private readonly RecipeCraftSettingsPopup _craftSettingsPopup = new();
-    private readonly CraftingListConsumablesPopup _consumablesPopup = new();
+    private readonly RecipeCraft설정Popup _craft설정Popup = new();
+    private readonly Crafting목록ConsumablesPopup _consumablesPopup = new();
 
     private readonly HashSet<int> _selectedRecipeIndices = [];
     private int _lastClickedRecipeIndex = -1;
@@ -112,22 +112,22 @@ public class CraftingListEditor
 
     private sealed class RecipeDisplayRow
     {
-        public int ListIndex { get; init; }
+        public int 목록Index { get; init; }
         public Recipe Recipe { get; init; }
         public string ItemName { get; init; } = string.Empty;
         public bool EffectiveQuickSynth { get; init; }
         public bool ForcePreferNQ { get; init; }
-        public bool HasCustomSettings { get; init; }
+        public bool HasCustom설정 { get; init; }
         public bool HasIngredientPreferences { get; init; }
         public MacroValidationResult? Validation { get; init; }
         public RaphaelAssessment? RaphaelAssessment { get; init; }
     }
 
-    private List<QueueDisplayRow>? _cachedQueueDisplayRows = null;
-    private List<QueueDisplayRow>? _cachedOriginalQueueDisplayRows = null;
+    private 목록<QueueDisplayRow>? _cachedQueueDisplayRows = null;
+    private 목록<QueueDisplayRow>? _cachedOriginalQueueDisplayRows = null;
     private string _cachedQueueDisplayRowsHash = string.Empty;
     private bool _cachedQueueDisplayRowsValid = false;
-    private List<RecipeDisplayRow>? _cachedRecipeDisplayRows = null;
+    private 목록<RecipeDisplayRow>? _cachedRecipeDisplayRows = null;
     private bool _cachedRecipeDisplayRowsValid = false;
     private (int HardFails, int Warnings) _cachedValidationIssueCounts;
     private string _cachedValidationIssueCountsHash = string.Empty;
@@ -140,24 +140,24 @@ public class CraftingListEditor
     private bool _focusDescNext = false;
     private long _materialCacheVersion;
 
-    internal bool HasCachedMaterials => GetMaterialCache() != null;
-    internal bool HasCachedDisplayMaterials => GetMaterialCache() != null;
-    internal bool IsGeneratingMaterials => _isGeneratingMaterials;
-    internal string ListName => GetPlanningList().Name;
-    internal bool SkipIfEnoughEnabled => GetPlanningList().SkipIfEnough;
-    internal bool RetainerRestockEnabled => GetPlanningList().RetainerRestock;
-    internal CraftingListDefinition PlanningList => GetPlanningList();
+    internal bool HasCached재료 => GetMaterialCache() != null;
+    internal bool HasCachedDisplay재료 => GetMaterialCache() != null;
+    internal bool IsGenerating재료 => _isGenerating재료;
+    internal string 목록Name => GetPlanning목록().Name;
+    internal bool 건너뛰기IfEnough활성화d => GetPlanning목록().건너뛰기IfEnough;
+    internal bool RetainerRestock활성화d => GetPlanning목록().RetainerRestock;
+    internal Crafting목록Definition Planning목록 => GetPlanning목록();
     internal long MaterialCacheVersion => Interlocked.Read(ref _materialCacheVersion);
 
-    public Action<CraftingListDefinition>? OnStartCrafting { get; set; }
+    public Action<Crafting목록Definition>? OnStartCrafting { get; set; }
 
-    public CraftingListEditor(CraftingListDefinition list)
+    public Crafting목록Editor(Crafting목록Definition list)
     {
         _list = list;
         _editingName = list.Name;
         _editingDescription = list.Description;
-        _craftSettingsPopup.OnSaved = HandleEditorSettingsSaved;
-        _consumablesPopup.OnSaved = HandleEditorSettingsSaved;
+        _craft설정Popup.OnSaved = HandleEditor설정Saved;
+        _consumablesPopup.OnSaved = HandleEditor설정Saved;
         RefreshInventoryCounts();
         Dalamud.GameInventory.InventoryChanged += OnInventoryChanged;
         TriggerQueueRegeneration();
@@ -166,11 +166,11 @@ public class CraftingListEditor
     private CraftingExecutionPlan? GetActiveExecutionPlan()
         => CraftingGatherBridge.GetActiveExecutionPlan(_list.ID);
 
-    private CraftingListDefinition GetPlanningList()
+    private Crafting목록Definition GetPlanning목록()
         => GetActiveExecutionPlan()?.PlanningSnapshot ?? _list;
 
-    private CraftingListDefinition CreatePlanningSnapshot()
-        => GetPlanningList().CreateRetainerPlanningSnapshot();
+    private Crafting목록Definition CreatePlanningSnapshot()
+        => GetPlanning목록().CreateRetainerPlanningSnapshot();
 
     private QueueCacheSnapshot? GetQueueCache()
         => Volatile.Read(ref _queueCache);
@@ -181,11 +181,11 @@ public class CraftingListEditor
     private void PublishQueueCache(QueueCacheSnapshot snapshot)
         => Volatile.Write(ref _queueCache, snapshot);
 
-    private bool TryPublishQueueCache(QueueCacheSnapshot snapshot, int generation, CancellationToken token)
+    private bool TryPublishQueueCache(QueueCacheSnapshot snapshot, int generation, 취소lationToken token)
     {
-        if (token.IsCancellationRequested || generation != Volatile.Read(ref _queueGenerationVersion))
+        if (token.Is취소lationRequested || generation != Volatile.Read(ref _queueGenerationVersion))
         {
-            GatherBuddy.Log.Debug($"[CraftingListEditor] Discarded stale queue cache for list '{_list.Name}'");
+            GatherBuddy.Log.Debug($"[Crafting목록Editor] Discarded stale queue cache for list '{_list.Name}'");
             return false;
         }
 
@@ -202,11 +202,11 @@ public class CraftingListEditor
     private void PublishMaterialCache(MaterialCacheSnapshot snapshot)
         => Volatile.Write(ref _materialCache, snapshot);
 
-    private bool TryPublishMaterialCache(MaterialCacheSnapshot snapshot, int generation, CancellationToken token)
+    private bool TryPublishMaterialCache(MaterialCacheSnapshot snapshot, int generation, 취소lationToken token)
     {
-        if (token.IsCancellationRequested || generation != Volatile.Read(ref _materialGenerationVersion))
+        if (token.Is취소lationRequested || generation != Volatile.Read(ref _materialGenerationVersion))
         {
-            GatherBuddy.Log.Debug($"[CraftingListEditor] Discarded stale material cache for list '{_list.Name}'");
+            GatherBuddy.Log.Debug($"[Crafting목록Editor] Discarded stale material cache for list '{_list.Name}'");
             return false;
         }
 
@@ -239,13 +239,13 @@ public class CraftingListEditor
 
     public void Dispose()
     {
-        _craftSettingsPopup.Close();
+        _craft설정Popup.Close();
         _consumablesPopup.Close();
         Dalamud.GameInventory.InventoryChanged -= OnInventoryChanged;
-        _queueCancellationSource?.Cancel();
-        _queueCancellationSource?.Dispose();
-        _materialsCancellationSource?.Cancel();
-        _materialsCancellationSource?.Dispose();
+        _queue취소lationSource?.취소();
+        _queue취소lationSource?.Dispose();
+        _materials취소lationSource?.취소();
+        _materials취소lationSource?.Dispose();
     }
 
     public void RefreshInventoryCounts()
@@ -255,30 +255,30 @@ public class CraftingListEditor
         InvalidateRetainerSnapshot();
     }
 
-    internal void RefreshFromExternalListChange()
+    internal void RefreshFromExternal목록Change()
     {
-        GatherBuddy.Log.Debug($"[CraftingListEditor] Refreshing cached queue/materials for externally modified list '{_list.Name}'");
+        GatherBuddy.Log.Debug($"[Crafting목록Editor] Refreshing cached queue/materials for externally modified list '{_list.Name}'");
         _selectedRecipeIndices.Clear();
         _lastClickedRecipeIndex = -1;
         InvalidateQueueCache();
         InvalidateMaterialCaches();
         InvalidatePresentationCaches();
         TriggerQueueRegeneration();
-        TriggerMaterialsRegeneration();
+        Trigger재료Regeneration();
         if (!_editingDescActive)
         {
             _editingDescription = _list.Description;
         }
     }
 
-    private void HandleEditorSettingsSaved()
+    private void HandleEditor설정Saved()
     {
-        GatherBuddy.Log.Debug($"[CraftingListEditor] Refreshing presentation caches after settings change for list '{_list.Name}'");
+        GatherBuddy.Log.Debug($"[Crafting목록Editor] Refreshing presentation caches after settings change for list '{_list.Name}'");
         InvalidatePresentationCaches();
         InvalidateQueueCache();
         InvalidateMaterialCaches();
         TriggerQueueRegeneration();
-        TriggerMaterialsRegeneration();
+        Trigger재료Regeneration();
     }
     private void InvalidateQueuePresentationCaches()
     {
@@ -342,7 +342,7 @@ public class CraftingListEditor
     {
         EnsureWatchedInventoryItems();
         var changedItemIds = new HashSet<uint>();
-        var planningList = GetPlanningList();
+        var planning목록 = GetPlanning목록();
 
         var graphAffected = false;
         foreach (var inventoryEvent in events)
@@ -356,8 +356,8 @@ public class CraftingListEditor
 
                 changedItemIds.Add(itemId);
 
-                if (planningList.SkipIfEnough && _watchedPrecraftResultItemIds.Contains(itemId)
-                 || planningList.SkipIfEnough && planningList.SkipFinalIfEnough && _watchedOriginalResultItemIds.Contains(itemId))
+                if (planning목록.건너뛰기IfEnough && _watchedPrecraftResultItemIds.Contains(itemId)
+                 || planning목록.건너뛰기IfEnough && planning목록.건너뛰기FinalIfEnough && _watchedOriginalResultItemIds.Contains(itemId))
                 {
                     graphAffected = true;
                 }
@@ -371,8 +371,8 @@ public class CraftingListEditor
 
         foreach (var itemId in changedItemIds)
         {
-            _cachedInventorySplitCounts.Remove(itemId);
-            _inventoryRefreshTimes.Remove(itemId);
+            _cachedInventorySplitCounts.제거(itemId);
+            _inventoryRefreshTimes.제거(itemId);
         }
 
         Interlocked.Increment(ref _materialCacheVersion);
@@ -385,7 +385,7 @@ public class CraftingListEditor
         lock (_inventoryChangeLock)
         {
             _pendingQueueRefreshFromInventory = true;
-            _pendingMaterialsRefreshFromInventory = true;
+            _pending재료RefreshFromInventory = true;
             _lastGraphAffectingInventoryChange = DateTime.Now;
         }
     }
@@ -426,7 +426,7 @@ public class CraftingListEditor
 
                     yield break;
                 }
-            case InventoryItemRemovedArgs removedEvent when IsTrackedInventoryContainer(removedEvent.Inventory):
+            case InventoryItem제거dArgs removedEvent when IsTrackedInventoryContainer(removedEvent.Inventory):
                 {
                     var itemId = removedEvent.Item.BaseItemId;
                     if (itemId > 0)
@@ -473,10 +473,10 @@ public class CraftingListEditor
     private void ProcessPendingInventoryChanges()
     {
         bool refreshQueue;
-        bool refreshMaterials;
+        bool refresh재료;
         lock (_inventoryChangeLock)
         {
-            if (!_pendingQueueRefreshFromInventory && !_pendingMaterialsRefreshFromInventory)
+            if (!_pendingQueueRefreshFromInventory && !_pending재료RefreshFromInventory)
             {
                 return;
             }
@@ -487,9 +487,9 @@ public class CraftingListEditor
             }
 
             refreshQueue = _pendingQueueRefreshFromInventory;
-            refreshMaterials = _pendingMaterialsRefreshFromInventory;
+            refresh재료 = _pending재료RefreshFromInventory;
             _pendingQueueRefreshFromInventory = false;
-            _pendingMaterialsRefreshFromInventory = false;
+            _pending재료RefreshFromInventory = false;
         }
 
         if (refreshQueue)
@@ -499,16 +499,16 @@ public class CraftingListEditor
             TriggerQueueRegeneration();
         }
 
-        if (refreshMaterials)
+        if (refresh재료)
         {
             InvalidateMaterialCaches();
-            TriggerMaterialsRegeneration();
+            Trigger재료Regeneration();
         }
     }
 
     private void EnsureWatchedInventoryItems()
     {
-        var currentHash = ComputeListHash();
+        var currentHash = Compute목록Hash();
         if (currentHash == _watchedInventoryHash)
         {
             return;
@@ -518,10 +518,10 @@ public class CraftingListEditor
         _watchedOriginalResultItemIds.Clear();
         _watchedPrecraftResultItemIds.Clear();
 
-        var visitedRecipes = new HashSet<uint>();
-        foreach (var item in GetPlanningList().Recipes)
+        var visited레시피 = new HashSet<uint>();
+        foreach (var item in GetPlanning목록().레시피)
         {
-            if (item.Options.Skipping || item.Quantity <= 0)
+            if (item.Options.건너뛰기ping || item.Quantity <= 0)
             {
                 continue;
             }
@@ -532,13 +532,13 @@ public class CraftingListEditor
                 continue;
             }
 
-            CollectWatchedInventoryItems(recipe.Value, true, visitedRecipes);
+            CollectWatchedInventoryItems(recipe.Value, true, visited레시피);
         }
 
         _watchedInventoryHash = currentHash;
     }
 
-    private void CollectWatchedInventoryItems(Recipe recipe, bool isOriginalRecipe, HashSet<uint> visitedRecipes)
+    private void CollectWatchedInventoryItems(Recipe recipe, bool isOriginalRecipe, HashSet<uint> visited레시피)
     {
         var resultItemId = recipe.ItemResult.RowId;
         if (resultItemId > 0)
@@ -554,7 +554,7 @@ public class CraftingListEditor
             }
         }
 
-        if (!visitedRecipes.Add(recipe.RowId))
+        if (!visited레시피.Add(recipe.RowId))
         {
             return;
         }
@@ -569,7 +569,7 @@ public class CraftingListEditor
             var subRecipe = RecipeManager.GetRecipeForItem(itemId);
             if (subRecipe.HasValue)
             {
-                CollectWatchedInventoryItems(subRecipe.Value, false, visitedRecipes);
+                CollectWatchedInventoryItems(subRecipe.Value, false, visited레시피);
             }
         }
     }
@@ -581,9 +581,9 @@ public class CraftingListEditor
             or GameInventoryType.Inventory4
             or GameInventoryType.Crystals;
 
-    private const string ConfirmFailedMacrosDialogId = "Start crafting anyway###gbr_confirm_failed_macros";
+    private const string ConfirmFailedMacrosDialogId = "그래도 제작 시작###gbr_confirm_failed_macros";
     private const string RecipePickerPopupId = "##recipe_picker_menu";
-    private const string ArtisanLoadedTooltip = "Artisan plugin is loaded. Please unload Artisan to use Vulcan's crafting system.";
+    private const string ArtisanLoadedTooltip = "Artisan 플러그인이 실행 중입니다. Vulcan 제작 시스템을 사용하려면 Artisan을 종료하세요.";
     private static readonly M3PluginRequirement[] AllaganToolsPlugin = [new("InventoryTools", "Allagan Tools")];
     private static readonly Vector4 HueQuickSynth = new(0.30f, 0.90f, 0.90f, 1f);
 
@@ -592,34 +592,34 @@ public class CraftingListEditor
 
     private void DrawQueuePane()
     {
-        var planningList = GetPlanningList();
+        var planning목록 = GetPlanning목록();
         var activeExecutionPlan = GetActiveExecutionPlan();
-        var hasRecipes = planningList.Recipes.Count > 0;
-        DrawQueueHeader(hasRecipes);
-        if (!hasRecipes)
+        var has레시피 = planning목록.레시피.Count > 0;
+        DrawQueueHeader(has레시피);
+        if (!has레시피)
         {
-            M3Widgets.EmptyState("##queue_empty", "Nothing to craft yet", "Add recipes on the right to build the queue.", FontAwesomeIcon.Hammer);
+            M3Widgets.EmptyState("##queue_empty", "제작할 항목이 없습니다", "오른쪽에서 레시피를 추가해 대기열을 구성하세요.", FontAwesomeIcon.Hammer);
             return;
         }
 
         var spacing = ImGui.GetStyle().ItemSpacing.Y;
         var footerHeight = M3Widgets.ButtonHeight * 2f + 8f * M3.Scale + spacing * 4f;
         var queueHeight = MathF.Max(ImGui.GetContentRegionAvail().Y - footerHeight, ImGui.GetTextLineHeightWithSpacing() * 3f);
-        using (var queue = ImRaii.Child("QueueList", new Vector2(-1f, queueHeight), false))
+        using (var queue = ImRaii.Child("Queue목록", new Vector2(-1f, queueHeight), false))
         {
             if (queue)
             {
-                DrawQueueRows(planningList, activeExecutionPlan);
+                DrawQueueRows(planning목록, activeExecutionPlan);
             }
         }
 
         DrawQueueFooter();
     }
 
-    private void DrawQueueHeader(bool hasRecipes)
+    private void DrawQueueHeader(bool has레시피)
     {
-        const string title = "Craft queue";
-        const string precraftsLabel = "Precrafts";
+        const string title = "제작 대기열";
+        const string precraftsLabel = "사전 제작";
         var start = ImGui.GetCursorPos();
         var width = ImGui.GetContentRegionAvail().X;
         float titleHeight;
@@ -628,21 +628,21 @@ public class CraftingListEditor
             titleHeight = ImGui.CalcTextSize(title).Y;
         }
 
-        var rowHeight = hasRecipes ? MathF.Max(titleHeight, M3Widgets.ChipHeight) : titleHeight;
+        var rowHeight = has레시피 ? MathF.Max(titleHeight, M3Widgets.ChipHeight) : titleHeight;
         ImGui.SetCursorPos(new Vector2(start.X, start.Y + (rowHeight - titleHeight) * 0.5f));
         using (ImRaii.PushFont(M3.TitleMedium))
         {
             ImGui.TextUnformatted(title);
         }
 
-        if (hasRecipes)
+        if (has레시피)
         {
             var chipWidth = M3Widgets.ChipWidth(precraftsLabel, FontAwesomeIcon.LayerGroup);
             ImGui.SetCursorPos(new Vector2(start.X + MathF.Max(0f, width - chipWidth), start.Y + (rowHeight - M3Widgets.ChipHeight) * 0.5f));
-            if (M3Widgets.Chip("##queue_show_precrafts", precraftsLabel, _showPrecrafts, FontAwesomeIcon.LayerGroup,
-                    "Show the precrafts that get made before the final items"))
+            if (M3Widgets.Chip("##queue_show_precrafts", precraftsLabel, _show사전 제작, FontAwesomeIcon.LayerGroup,
+                    "최종 아이템 전에 제작할 사전 제작 아이템 표시"))
             {
-                _showPrecrafts = !_showPrecrafts;
+                _show사전 제작 = !_show사전 제작;
             }
         }
 
@@ -650,31 +650,31 @@ public class CraftingListEditor
         ImGui.Dummy(new Vector2(0f, M3.Space1));
     }
 
-    private void DrawQueueRows(CraftingListDefinition planningList, CraftingExecutionPlan? activeExecutionPlan)
+    private void DrawQueueRows(Crafting목록Definition planning목록, CraftingExecutionPlan? activeExecutionPlan)
     {
         if (_isGeneratingQueue)
         {
             M3Widgets.LinearProgressIndeterminate(new Vector2(0f, 4f * M3.Scale));
-            M3Text.Draw("Working out the craft queue...", M3TextStyle.Muted);
+            M3Text.Draw("제작 대기열 계산 중...", M3TextStyle.Muted);
             return;
         }
 
-        var displayRows = GetDisplayQueueRows(planningList, activeExecutionPlan);
+        var displayRows = GetDisplayQueueRows(planning목록, activeExecutionPlan);
         if (displayRows.Count == 0)
         {
-            M3Text.Draw("The queue is empty.", M3TextStyle.Muted);
+            M3Text.Draw("대기열이 비어 있습니다.", M3TextStyle.Muted);
             return;
         }
 
         _queueIndexWidth = ImGui.CalcTextSize($"{displayRows.Count}.").X;
         var rowHeight = QueueRowHeight;
-        var clipper = ImGui.ImGuiListClipper();
+        var clipper = ImGui.ImGui목록Clipper();
         clipper.Begin(displayRows.Count);
         while (clipper.Step())
         {
             for (var i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
             {
-                DrawQueueRow(displayRows[i], planningList, rowHeight);
+                DrawQueueRow(displayRows[i], planning목록, rowHeight);
             }
         }
 
@@ -688,7 +688,7 @@ public class CraftingListEditor
         M3Widgets.Divider(4f);
         if (IPCSubscriber.IsReady("Artisan"))
         {
-            M3Widgets.Button("##queue_start", "Artisan detected", M3ButtonStyle.Filled, FontAwesomeIcon.Ban, width, false, ArtisanLoadedTooltip);
+            M3Widgets.Button("##queue_start", "Artisan 감지됨", M3ButtonStyle.Filled, FontAwesomeIcon.Ban, width, false, ArtisanLoadedTooltip);
         }
         else
         {
@@ -699,8 +699,8 @@ public class CraftingListEditor
                 ? $"{hardFails} macro(s) will fail their craft. Click to confirm and start anyway."
                 : warnings > 0
                     ? $"{warnings} macro(s) have warnings."
-                    : "Gather anything that's missing, then craft the queue.";
-            if (M3Widgets.Button("##queue_start", "Gather & craft", style, FontAwesomeIcon.Play, width, tooltip: tooltip, accent: accent))
+                    : "부족한 재료를 채집한 다음 대기열을 제작합니다.";
+            if (M3Widgets.Button("##queue_start", "채집 및 제작", style, FontAwesomeIcon.Play, width, tooltip: tooltip, accent: accent))
             {
                 if (hardFails > 0)
                 {
@@ -717,21 +717,21 @@ public class CraftingListEditor
 
         var gap = M3.Space1;
         var third = MathF.Floor((width - gap * 2f) / 3f);
-        if (ToolButton("##queue_gather_list", "Gather list", FontAwesomeIcon.Leaf, third, M3ButtonStyle.Outlined,
-                "Make a gather list from this list's materials"))
+        if (ToolButton("##queue_gather_list", "채집 목록", FontAwesomeIcon.Leaf, third, M3ButtonStyle.Outlined,
+                "이 목록의 재료로 채집 목록 만들기"))
         {
-            var materials = new Dictionary<uint, int>(GetCachedMaterials());
-            var gatherListName = $"{_list.Name}...Auto-Generated";
-            CraftingGatherBridge.CreatePersistentGatherList(gatherListName, materials);
-            M3Snackbar.Show($"Made the gather list '{gatherListName}'.");
+            var materials = new Dictionary<uint, int>(GetCached재료());
+            var gather목록Name = $"{_list.Name}...Auto-Generated";
+            CraftingGatherBridge.CreatePersistentGather목록(gather목록Name, materials);
+            M3Snackbar.Show($"Made the gather list '{gather목록Name}'.");
         }
 
         ImGui.SameLine(0, gap);
-        var materialsWindow = GatherBuddy.CraftingMaterialsWindow;
+        var materialsWindow = GatherBuddy.Crafting재료Window;
         var materialsShown = materialsWindow is { IsOpen: true, IsMinimized: false };
-        if (ToolButton("##queue_materials", "Materials", FontAwesomeIcon.Boxes, third,
+        if (ToolButton("##queue_materials", "재료", FontAwesomeIcon.Boxes, third,
                 materialsShown ? M3ButtonStyle.Tonal : M3ButtonStyle.Outlined,
-                materialsShown ? "Hide the materials window" : "Show what this list needs")
+                materialsShown ? "재료 창 숨기기" : "이 목록에 필요한 재료 표시")
          && materialsWindow != null)
         {
             if (materialsShown)
@@ -746,11 +746,11 @@ public class CraftingListEditor
         }
 
         ImGui.SameLine(0, gap);
-        var treeWindow = GatherBuddy.CraftingTreeWindow;
+        var treeWindow = GatherBuddy.Crafting트리Window;
         var treeShown = treeWindow is { IsOpen: true, IsMinimized: false };
-        if (ToolButton("##queue_tree", "Tree", FontAwesomeIcon.Sitemap, MathF.Max(1f, width - third * 2f - gap * 2f),
+        if (ToolButton("##queue_tree", "트리", FontAwesomeIcon.Sitemap, MathF.Max(1f, width - third * 2f - gap * 2f),
                 treeShown ? M3ButtonStyle.Tonal : M3ButtonStyle.Outlined,
-                treeShown ? "Hide the crafting tree" : "Show how the recipes break down")
+                treeShown ? "제작 트리 숨기기" : "레시피의 재료 구성 표시")
          && treeWindow != null)
         {
             if (treeShown)
@@ -778,7 +778,7 @@ public class CraftingListEditor
             return;
         }
 
-        using var dialog = M3Dialog.Begin(ConfirmFailedMacrosDialogId, "Start anyway?",
+        using var dialog = M3Dialog.Begin(ConfirmFailedMacrosDialogId, "그래도 시작할까요?",
             $"{hardFails} macro(s) are predicted to fail their craft, so those items may not be finished.", FontAwesomeIcon.ExclamationTriangle, 380f);
         if (!dialog.IsOpen)
         {
@@ -787,8 +787,8 @@ public class CraftingListEditor
 
         if (M3Dialog.Actions(
             [
-                new M3DialogAction("Cancel"),
-                new M3DialogAction("Start anyway", M3ButtonStyle.Danger, FontAwesomeIcon.Play),
+                new M3DialogAction("취소"),
+                new M3DialogAction("그래도 시작", M3ButtonStyle.Danger, FontAwesomeIcon.Play),
             ]) == 1)
         {
             OnStartCrafting?.Invoke(_list);
@@ -797,22 +797,22 @@ public class CraftingListEditor
 
     private void DrawDetailsPane()
     {
-        DrawListInfoCard();
+        Draw목록InfoCard();
         DrawQueueOptionsCard();
         DrawConsumablesCard();
         DrawAddRecipeCard();
-        DrawRecipeListCard();
+        DrawRecipe목록Card();
     }
 
     private static float CardContentWidth()
         => MathF.Max(1f, ImGui.GetContentRegionAvail().X - M3Card.RightInset);
 
-    private void DrawListInfoCard()
+    private void Draw목록InfoCard()
     {
-        using var card = M3Card.Begin("##list_info_card", "List", FontAwesomeIcon.ClipboardList, M3.AccentFor(0));
+        using var card = M3Card.Begin("##list_info_card", "목록", FontAwesomeIcon.Clipboard목록, M3.AccentFor(0));
         var width = CardContentWidth();
         using var listId = ImRaii.PushId(_list.ID);
-        var nameField = Ui.TextField("##listName", "List name", ref _editingName, width, 128);
+        var nameField = Ui.TextField("##listName", "목록 name", ref _editingName, width, 128);
         if (nameField.Changed)
         {
             _nameConflict = false;
@@ -825,12 +825,12 @@ public class CraftingListEditor
             {
                 _editingName = _list.Name;
             }
-            else if (GatherBuddy.CraftingListManager.IsNameUnique(trimmed, _list.ID))
+            else if (GatherBuddy.Crafting목록Manager.IsNameUnique(trimmed, _list.ID))
             {
                 _list.Name = trimmed;
                 _editingName = trimmed;
-                GatherBuddy.CraftingListManager.SaveList(_list);
-                GatherBuddy.Log.Debug($"[CraftingListEditor] Renamed list to '{trimmed}'");
+                GatherBuddy.Crafting목록Manager.Save목록(_list);
+                GatherBuddy.Log.Debug($"[Crafting목록Editor] Renamed list to '{trimmed}'");
             }
             else
             {
@@ -840,22 +840,22 @@ public class CraftingListEditor
 
         if (_nameConflict)
         {
-            M3Text.Draw("A list with that name already exists.", M3TextStyle.Error);
+            M3Text.Draw("같은 이름의 목록이 이미 있습니다.", M3TextStyle.Error);
         }
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
-        M3Text.Draw("Notes", M3TextStyle.Label);
-        DrawNotes(width);
+        M3Text.Draw("메모", M3TextStyle.Label);
+        Draw메모(width);
         ImGui.Dummy(new Vector2(0f, M3.Space1));
 
-        const string exportLabel = "Copy export string";
-        const string teamCraftLabel = "Copy TeamCraft link";
+        const string exportLabel = "내보내기 문자열 복사";
+        const string teamCraftLabel = "TeamCraft 링크 복사";
         var flow = new M3Flow(M3.Space1, width);
         flow.Next(M3Widgets.ButtonWidth(FontAwesomeIcon.Copy, exportLabel));
-        if (M3Widgets.Button("##exportList", exportLabel, M3ButtonStyle.Text, FontAwesomeIcon.Copy,
+        if (M3Widgets.Button("##export목록", exportLabel, M3ButtonStyle.Text, FontAwesomeIcon.Copy,
                 tooltip: "Copy GatherBuddy's list export string to the clipboard."))
         {
-            VulcanWindow.CopyListExport(_list);
+            VulcanWindow.Copy목록Export(_list);
         }
 
         flow.Next(M3Widgets.ButtonWidth(FontAwesomeIcon.Link, teamCraftLabel));
@@ -866,7 +866,7 @@ public class CraftingListEditor
         }
     }
 
-    private void DrawNotes(float width)
+    private void Draw메모(float width)
     {
         var s = M3.Scheme;
         var minHeight = VulcanUiScaling.Scaled(60f);
@@ -882,17 +882,17 @@ public class CraftingListEditor
             if (ImGui.IsItemDeactivated())
             {
                 _list.Description = _editingDescription;
-                GatherBuddy.CraftingListManager.SaveList(_list);
+                GatherBuddy.Crafting목록Manager.Save목록(_list);
                 _editingDescActive = false;
-                GatherBuddy.Log.Debug($"[CraftingListEditor] Updated description for list '{_list.Name}'");
+                GatherBuddy.Log.Debug($"[Crafting목록Editor] Updated description for list '{_list.Name}'");
             }
 
             return;
         }
 
         var style = ImGui.GetStyle();
-        var hasNotes = !string.IsNullOrEmpty(_editingDescription);
-        var textHeight = hasNotes
+        var has메모 = !string.IsNullOrEmpty(_editingDescription);
+        var textHeight = has메모
             ? ImGui.CalcTextSize(_editingDescription, false, MathF.Max(1f, width - style.WindowPadding.X * 2f - style.ScrollbarSize)).Y
             : ImGui.GetTextLineHeight();
         var height = Math.Clamp(textHeight + style.WindowPadding.Y * 2f, minHeight, VulcanUiScaling.Scaled(150f));
@@ -907,13 +907,13 @@ public class CraftingListEditor
                 return;
             }
 
-            if (hasNotes)
+            if (has메모)
             {
                 M3Text.Draw(_editingDescription, M3TextStyle.Muted, true);
             }
             else
             {
-                M3Text.Draw("Click to add notes...", M3TextStyle.Faint);
+                M3Text.Draw("클릭하여 메모 추가...", M3TextStyle.Faint);
             }
 
             if (ImGui.IsWindowHovered())
@@ -930,138 +930,138 @@ public class CraftingListEditor
 
     private void DrawQueueOptionsCard()
     {
-        using var card = M3Card.Begin("##queue_options_card", "Queue options", FontAwesomeIcon.SlidersH, M3.AccentFor(1));
-        var skipIfEnough = _list.SkipIfEnough;
-        if (M3Widgets.RowSwitch("Skip if already have enough##sie", ref skipIfEnough, "Leave out precrafts you already have enough of."))
+        using var card = M3Card.Begin("##queue_options_card", "대기열 옵션", FontAwesomeIcon.SlidersH, M3.AccentFor(1));
+        var skipIfEnough = _list.건너뛰기IfEnough;
+        if (M3Widgets.RowSwitch("충분히 보유한 아이템 건너뛰기##sie", ref skipIfEnough, "Leave out precrafts you already have enough of."))
         {
-            _list.SkipIfEnough = skipIfEnough;
+            _list.건너뛰기IfEnough = skipIfEnough;
             InvalidateQueueCache();
             InvalidateMaterialCaches();
             InvalidatePresentationCaches();
-            GatherBuddy.CraftingListManager.SaveList(_list);
+            GatherBuddy.Crafting목록Manager.Save목록(_list);
             TriggerQueueRegeneration();
             RefreshInventoryCounts();
         }
 
-        if (_list.SkipIfEnough)
+        if (_list.건너뛰기IfEnough)
         {
             using var skipOptions = M3SubGroup.Begin();
-            var skipFinalIfEnough = _list.SkipFinalIfEnough;
-            if (M3Widgets.RowSwitch("Include final crafts##sife", ref skipFinalIfEnough,
+            var skipFinalIfEnough = _list.건너뛰기FinalIfEnough;
+            if (M3Widgets.RowSwitch("최종 제작 포함##sife", ref skipFinalIfEnough,
                     "Also reduce final crafts based on how many you already have. Useful for resuming an interrupted list."))
             {
-                _list.SkipFinalIfEnough = skipFinalIfEnough;
+                _list.건너뛰기FinalIfEnough = skipFinalIfEnough;
                 InvalidateQueueCache();
                 InvalidatePresentationCaches();
-                GatherBuddy.CraftingListManager.SaveList(_list);
+                GatherBuddy.Crafting목록Manager.Save목록(_list);
                 TriggerQueueRegeneration();
             }
         }
 
         var quickSynthAll = _list.QuickSynthAll;
-        if (M3Widgets.RowSwitch("Quick synth all##qsa", ref quickSynthAll, "Force quick synthesis on eligible items in this list."))
+        if (M3Widgets.RowSwitch("모두 간이 제작##qsa", ref quickSynthAll, "Force quick synthesis on eligible items in this list."))
         {
             _list.QuickSynthAll = quickSynthAll;
-            SaveListAndRefresh(true);
+            Save목록AndRefresh(true);
         }
 
         if (_list.QuickSynthAll)
         {
             using var quickSynthOptions = M3SubGroup.Begin();
             var quickSynthAllPreferNQ = _list.QuickSynthAllPreferNQ;
-            if (M3Widgets.RowSwitch("Prefer NQ##qsapnq", ref quickSynthAllPreferNQ,
+            if (M3Widgets.RowSwitch("일반 품질 우선##qsapnq", ref quickSynthAllPreferNQ,
                     "Turn on quick synthesis' 'Synthesize NQ items only' option for these crafts."))
             {
                 _list.QuickSynthAllPreferNQ = quickSynthAllPreferNQ;
-                SaveListAndRefresh(true);
+                Save목록AndRefresh(true);
             }
 
-            var quickSynthAllPrecraftsOnly = _list.QuickSynthAllPrecraftsOnly;
-            if (M3Widgets.RowSwitch("Precrafts only##qsapo", ref quickSynthAllPrecraftsOnly,
+            var quickSynthAll사전 제작Only = _list.QuickSynthAll사전 제작Only;
+            if (M3Widgets.RowSwitch("사전 제작 only##qsapo", ref quickSynthAll사전 제작Only,
                     "Apply Quick synth all and Prefer NQ only to generated precrafts, leaving the final items unchanged."))
             {
-                _list.QuickSynthAllPrecraftsOnly = quickSynthAllPrecraftsOnly;
-                SaveListAndRefresh(true);
+                _list.QuickSynthAll사전 제작Only = quickSynthAll사전 제작Only;
+                Save목록AndRefresh(true);
             }
         }
 
-        var allaganEnabled = AllaganTools.Enabled;
+        var allagan활성화d = AllaganTools.활성화d;
         var retainerRestock = _list.RetainerRestock;
-        if (M3Widgets.RowPluginSwitch("Restock from retainers##rrr", ref retainerRestock, AllaganToolsPlugin,
-                allaganEnabled
+        if (M3Widgets.RowPluginSwitch("집사에서 재료 보충##rrr", ref retainerRestock, AllaganToolsPlugin,
+                allagan활성화d
                     ? "Withdraw needed materials from retainers before generating the gather list. Respects HQ/NQ preferences."
-                    : "Requires Allagan Tools to be installed and enabled.",
-                enabled: allaganEnabled))
+                    : "Allagan Tools를 설치하고 활성화해야 합니다.",
+                enabled: allagan활성화d))
         {
             _list.RetainerRestock = retainerRestock;
-            SaveListAndRefresh(true);
+            Save목록AndRefresh(true);
         }
     }
 
-    private void SaveListAndRefresh(bool regenerateMaterials)
+    private void Save목록AndRefresh(bool regenerate재료)
     {
-        GatherBuddy.CraftingListManager.SaveList(_list);
+        GatherBuddy.Crafting목록Manager.Save목록(_list);
         InvalidateQueueCache();
         InvalidateMaterialCaches();
         InvalidatePresentationCaches();
         TriggerQueueRegeneration();
-        if (regenerateMaterials)
+        if (regenerate재료)
         {
-            TriggerMaterialsRegeneration();
+            Trigger재료Regeneration();
         }
     }
 
     private void DrawConsumablesCard()
     {
-        using var card = M3Card.Begin("##consumables_card", "Consumables & macros", FontAwesomeIcon.Flask, M3.AccentFor(2));
+        using var card = M3Card.Begin("##consumables_card", "소모품 및 매크로", FontAwesomeIcon.Flask, M3.AccentFor(2));
         var consumables = _list.Consumables;
         var hasAny = false;
-        if (consumables.FoodItemId.HasValue)
+        if (consumables.음식ItemId.HasValue)
         {
-            M3Widgets.RowValue("Food", GetItemLabel(consumables.FoodItemId.Value, consumables.FoodHQ));
+            M3Widgets.RowValue("음식", GetItemLabel(consumables.음식ItemId.Value, consumables.음식HQ));
             hasAny = true;
         }
 
-        if (consumables.MedicineItemId.HasValue)
+        if (consumables.약품ItemId.HasValue)
         {
-            M3Widgets.RowValue("Medicine", GetItemLabel(consumables.MedicineItemId.Value, consumables.MedicineHQ));
+            M3Widgets.RowValue("약품", GetItemLabel(consumables.약품ItemId.Value, consumables.약품HQ));
             hasAny = true;
         }
 
-        if (consumables.ManualItemId.HasValue)
+        if (consumables.수첩ItemId.HasValue)
         {
-            M3Widgets.RowValue("Manual", GetItemLabel(consumables.ManualItemId.Value, false));
+            M3Widgets.RowValue("수첩", GetItemLabel(consumables.수첩ItemId.Value, false));
             hasAny = true;
         }
 
-        if (consumables.SquadronManualItemId.HasValue)
+        if (consumables.Squadron수첩ItemId.HasValue)
         {
-            M3Widgets.RowValue("Squadron manual", GetItemLabel(consumables.SquadronManualItemId.Value, false));
+            M3Widgets.RowValue("소대 수첩", GetItemLabel(consumables.Squadron수첩ItemId.Value, false));
             hasAny = true;
         }
 
         if (_list.UseAllHQ)
         {
-            M3Widgets.RowValue("HQ materials", "All HQ");
+            M3Widgets.RowValue("고품질 재료", "모두 고품질");
             hasAny = true;
         }
 
         if (!hasAny)
         {
-            M3Text.Draw("None set.", M3TextStyle.Muted);
+            M3Text.Draw("설정되지 않음", M3TextStyle.Muted);
         }
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
-        if (M3Widgets.Button("##editConsumables", "Edit consumables & macros", M3ButtonStyle.Tonal, FontAwesomeIcon.Pen))
+        if (M3Widgets.Button("##editConsumables", "소모품 및 매크로 편집", M3ButtonStyle.Tonal, FontAwesomeIcon.Pen))
         {
-            _consumablesPopup.OpenListDefaults(_list);
+            _consumablesPopup.Open목록Defaults(_list);
         }
     }
 
     private void DrawAddRecipeCard()
     {
-        using var card = M3Card.Begin("##add_recipe_card", "Add recipe", FontAwesomeIcon.Plus, M3.AccentFor(0));
-        EnsureRecipesLoaded();
+        using var card = M3Card.Begin("##add_recipe_card", "레시피 추가", FontAwesomeIcon.Plus, M3.AccentFor(0));
+        Ensure레시피Loaded();
         DrawRecipePicker(CardContentWidth());
         ImGui.Dummy(new Vector2(0f, M3.Space1));
 
@@ -1078,8 +1078,8 @@ public class CraftingListEditor
         var canAdd = _selectedRecipe != null;
         var tooltip = canAdd
             ? $"Add {_recipeLabels.GetValueOrDefault(_selectedRecipe!.Value.RowId, "it")} x{_searchQuantity} to the list"
-            : "Pick a recipe first";
-        var clicked = M3Widgets.Button("##addRecipeBtn", "Add to list", M3ButtonStyle.Filled, FontAwesomeIcon.Plus, enabled: canAdd, tooltip: tooltip);
+            : "먼저 레시피를 선택하세요";
+        var clicked = M3Widgets.Button("##addRecipeBtn", "목록에 추가", M3ButtonStyle.Filled, FontAwesomeIcon.Plus, enabled: canAdd, tooltip: tooltip);
         if (!clicked && canAdd && ImGui.IsItemHovered() && ImGui.IsMouseReleased(ImGuiMouseButton.Left))
         {
             clicked = true;
@@ -1091,8 +1091,8 @@ public class CraftingListEditor
         }
 
         _list.AddRecipe(_selectedRecipe.Value.RowId, _searchQuantity);
-        GatherBuddy.CraftingListManager.SaveList(_list);
-        RaphaelAssessmentService.QueueWarmupForAddedListRecipe(_selectedRecipe.Value.RowId, _list);
+        GatherBuddy.Crafting목록Manager.Save목록(_list);
+        RaphaelAssessmentService.QueueWarmupForAdded목록Recipe(_selectedRecipe.Value.RowId, _list);
         InvalidateQueueCache();
         InvalidateMaterialCaches();
         InvalidatePresentationCaches();
@@ -1107,8 +1107,8 @@ public class CraftingListEditor
         var open = ImGui.IsPopupOpen(RecipePickerPopupId);
         var selected = _selectedRecipe;
         var label = selected.HasValue
-            ? _recipeLabels.GetValueOrDefault(selected.Value.RowId, "Pick a recipe")
-            : "Search for a recipe to add";
+            ? _recipeLabels.GetValueOrDefault(selected.Value.RowId, "레시피 선택")
+            : "추가할 레시피 검색";
         var icon = selected.HasValue ? M3ActionIcon.GameIcon(selected.Value.ItemResult.Value.Icon) : null;
         if (M3Widgets.PickerField("##recipe_picker_field", label, width, open, !selected.HasValue, icon))
         {
@@ -1130,30 +1130,30 @@ public class CraftingListEditor
             ImGui.SetKeyboardFocusHere();
         }
 
-        M3Widgets.SearchField("##recipe_search", "Search by name, job or level", ref _lastComboFilter, ImGui.GetContentRegionAvail().X);
+        M3Widgets.SearchField("##recipe_search", "이름, 직업 또는 레벨로 검색", ref _lastComboFilter, ImGui.GetContentRegionAvail().X);
         UpdateRecipeFilter();
         ImGui.Dummy(new Vector2(0f, M3.Space1));
-        if (_keywordFilteredRecipes.Count == 0)
+        if (_keywordFiltered레시피.Count == 0)
         {
-            M3Text.Draw("No recipes match.", M3TextStyle.Muted);
+            M3Text.Draw("일치하는 레시피가 없습니다.", M3TextStyle.Muted);
             return;
         }
 
         var rowHeight = M3Widgets.MenuItemHeight;
-        var listHeight = MathF.Min(_keywordFilteredRecipes.Count * rowHeight, 360f * scale);
+        var listHeight = MathF.Min(_keywordFiltered레시피.Count * rowHeight, 360f * scale);
         using var list = ImRaii.Child("##recipe_results", new Vector2(0f, listHeight), false);
         if (!list)
         {
             return;
         }
 
-        var clipper = ImGui.ImGuiListClipper();
-        clipper.Begin(_keywordFilteredRecipes.Count, rowHeight);
+        var clipper = ImGui.ImGui목록Clipper();
+        clipper.Begin(_keywordFiltered레시피.Count, rowHeight);
         while (clipper.Step())
         {
             for (var row = clipper.DisplayStart; row < clipper.DisplayEnd; row++)
             {
-                var recipe = _keywordFilteredRecipes[row];
+                var recipe = _keywordFiltered레시피[row];
                 var rowId = recipe.RowId;
                 if (M3Widgets.MenuItem($"##recipe_{rowId}", _recipeNames.GetValueOrDefault(rowId, string.Empty), selected?.RowId == rowId,
                         shortcut: _recipeDetails.GetValueOrDefault(rowId), texture: M3ActionIcon.GameIcon(recipe.ItemResult.Value.Icon)))
@@ -1176,9 +1176,9 @@ public class CraftingListEditor
         }
 
         _appliedRecipeFilter = _lastComboFilter;
-        _keywordFilteredRecipes.Clear();
-        var keywords = _lastComboFilter.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        foreach (var recipe in _allRecipes)
+        _keywordFiltered레시피.Clear();
+        var keywords = _lastComboFilter.Split(' ', StringSplitOptions.제거EmptyEntries);
+        foreach (var recipe in _all레시피)
         {
             var label = _recipeLabels.GetValueOrDefault(recipe.RowId, string.Empty);
             var matches = true;
@@ -1193,12 +1193,12 @@ public class CraftingListEditor
 
             if (matches)
             {
-                _keywordFilteredRecipes.Add(recipe);
+                _keywordFiltered레시피.Add(recipe);
             }
         }
     }
 
-    private void EnsureRecipesLoaded()
+    private void Ensure레시피Loaded()
     {
         if (_recipesLoaded)
         {
@@ -1211,7 +1211,7 @@ public class CraftingListEditor
             return;
         }
 
-        _allRecipes.Clear();
+        _all레시피.Clear();
         foreach (var recipe in recipeSheet)
         {
             try
@@ -1230,14 +1230,14 @@ public class CraftingListEditor
                     _recipeLabels[recipe.RowId] = $"{name} ({detail})";
                 }
 
-                _allRecipes.Add(recipe);
+                _all레시피.Add(recipe);
             }
             catch
             {
             }
         }
 
-        _allRecipes.Sort((a, b) =>
+        _all레시피.Sort((a, b) =>
         {
             var levelCmp = b.RecipeLevelTable.Value.ClassJobLevel.CompareTo(a.RecipeLevelTable.Value.ClassJobLevel);
             if (levelCmp != 0)
@@ -1252,106 +1252,106 @@ public class CraftingListEditor
         _appliedRecipeFilter = null;
     }
 
-    private void DrawRecipeListCard()
+    private void DrawRecipe목록Card()
     {
-        var count = _list.Recipes.Count;
-        using var card = M3Card.Begin("##recipe_list_card", "Recipes", FontAwesomeIcon.ListUl, M3.AccentFor(1),
+        var count = _list.레시피.Count;
+        using var card = M3Card.Begin("##recipe_list_card", "레시피", FontAwesomeIcon.목록Ul, M3.AccentFor(1),
             subtitle: count > 1 ? "Click to select. Hold Ctrl or Shift to select more. Right-click a recipe for its settings." : null);
         if (count == 0)
         {
-            M3Text.Draw("No recipes yet. Add one above.", M3TextStyle.Muted);
+            M3Text.Draw("레시피가 없습니다. 위에서 추가하세요.", M3TextStyle.Muted);
             return;
         }
 
-        var indicesToRemove = new List<int>();
+        var indicesTo제거 = new 목록<int>();
         if (_selectedRecipeIndices.Count > 1)
         {
-            DrawRecipeBulkActions(indicesToRemove);
+            DrawRecipeBulkActions(indicesTo제거);
         }
 
         var recipeRows = GetRecipeDisplayRows();
         var quantityWidth = M3Widgets.NumberFieldWidth(true);
-        for (var i = 0; i < _list.Recipes.Count; ++i)
+        for (var i = 0; i < _list.레시피.Count; ++i)
         {
-            quantityWidth = MathF.Max(quantityWidth, M3Widgets.NumberFieldWidth(_list.Recipes[i].Quantity.ToString(CultureInfo.InvariantCulture), true));
+            quantityWidth = MathF.Max(quantityWidth, M3Widgets.NumberFieldWidth(_list.레시피[i].Quantity.ToString(CultureInfo.InvariantCulture), true));
         }
 
         quantityWidth = MathF.Ceiling(Ui.ActiveNumberFieldWidth(ref _activeRecipeQuantityInputId, quantityWidth, true));
 
-        var clipper = ImGui.ImGuiListClipper();
+        var clipper = ImGui.ImGui목록Clipper();
         clipper.Begin(recipeRows.Count);
         while (clipper.Step())
         {
             for (var i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
             {
-                DrawRecipeListRow(recipeRows[i], indicesToRemove, quantityWidth);
+                DrawRecipe목록Row(recipeRows[i], indicesTo제거, quantityWidth);
             }
         }
 
         clipper.End();
         clipper.Destroy();
 
-        if (indicesToRemove.Count == 0)
+        if (indicesTo제거.Count == 0)
         {
             return;
         }
 
-        indicesToRemove.Sort();
-        var lastRemoved = -1;
-        for (var i = indicesToRemove.Count - 1; i >= 0; --i)
+        indicesTo제거.Sort();
+        var last제거d = -1;
+        for (var i = indicesTo제거.Count - 1; i >= 0; --i)
         {
-            var idx = indicesToRemove[i];
-            if (idx == lastRemoved || idx < 0 || idx >= _list.Recipes.Count)
+            var idx = indicesTo제거[i];
+            if (idx == last제거d || idx < 0 || idx >= _list.레시피.Count)
             {
                 continue;
             }
 
-            _list.Recipes.RemoveAt(idx);
-            lastRemoved = idx;
+            _list.레시피.제거At(idx);
+            last제거d = idx;
         }
 
         _selectedRecipeIndices.Clear();
         _lastClickedRecipeIndex = -1;
-        SaveListAndRefresh(false);
+        Save목록AndRefresh(false);
     }
 
-    private void DrawRecipeBulkActions(List<int> indicesToRemove)
+    private void DrawRecipeBulkActions(목록<int> indicesTo제거)
     {
         var selectionCount = _selectedRecipeIndices.Count;
         Ui.RowText($"{selectionCount} selected", M3Widgets.ButtonHeight, M3TextStyle.Muted);
         ImGui.SameLine(0, M3.Space2);
-        if (M3Widgets.Button("##skipSelected", "Skip", M3ButtonStyle.Text, FontAwesomeIcon.Ban,
+        if (M3Widgets.Button("##skipSelected", "건너뛰기", M3ButtonStyle.Text, FontAwesomeIcon.Ban,
                 tooltip: $"Mark all {selectionCount} selected recipes as skipped."))
         {
-            BulkSetSkipping(true);
+            BulkSet건너뛰기ping(true);
         }
 
         ImGui.SameLine(0, M3.Space1);
-        if (M3Widgets.Button("##enableSelected", "Enable", M3ButtonStyle.Text, FontAwesomeIcon.Check,
+        if (M3Widgets.Button("##enableSelected", "활성화", M3ButtonStyle.Text, FontAwesomeIcon.Check,
                 tooltip: $"Re-enable all {selectionCount} selected recipes."))
         {
-            BulkSetSkipping(false);
+            BulkSet건너뛰기ping(false);
         }
 
         ImGui.SameLine(0, M3.Space1);
-        if (M3Widgets.Button("##removeSelected", "Remove", M3ButtonStyle.Text, FontAwesomeIcon.Trash,
-                tooltip: $"Remove the {selectionCount} selected recipes from this list.", accent: M3.Scheme.Error))
+        if (M3Widgets.Button("##removeSelected", "제거", M3ButtonStyle.Text, FontAwesomeIcon.Trash,
+                tooltip: $"제거 the {selectionCount} selected recipes from this list.", accent: M3.Scheme.Error))
         {
-            indicesToRemove.AddRange(_selectedRecipeIndices);
+            indicesTo제거.AddRange(_selectedRecipeIndices);
         }
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
     }
 
-    private List<QueueDisplayRow> GetDisplayQueueRows(CraftingListDefinition planningList, CraftingExecutionPlan? activeExecutionPlan)
+    private 목록<QueueDisplayRow> GetDisplayQueueRows(Crafting목록Definition planning목록, CraftingExecutionPlan? activeExecutionPlan)
     {
-        EnsureQueueDisplayRows(planningList, activeExecutionPlan);
-        return _showPrecrafts
+        EnsureQueueDisplayRows(planning목록, activeExecutionPlan);
+        return _show사전 제작
             ? (_cachedQueueDisplayRows ?? [])
             : (_cachedOriginalQueueDisplayRows ?? []);
     }
 
-    private void EnsureQueueDisplayRows(CraftingListDefinition planningList, CraftingExecutionPlan? activeExecutionPlan)
+    private void EnsureQueueDisplayRows(Crafting목록Definition planning목록, CraftingExecutionPlan? activeExecutionPlan)
     {
         var queueCache = GetQueueCache();
         if (queueCache == null)
@@ -1359,7 +1359,7 @@ public class CraftingListEditor
             return;
         }
 
-        var currentHash = ComputeListHash();
+        var currentHash = Compute목록Hash();
         if (_cachedQueueDisplayRowsValid && _cachedQueueDisplayRowsHash == currentHash
          && _cachedQueueDisplayRows != null && _cachedOriginalQueueDisplayRows != null)
         {
@@ -1369,11 +1369,11 @@ public class CraftingListEditor
         try
         {
             var sortedQueue = queueCache.SortedQueue;
-            _cachedQueueDisplayRows = BuildQueueDisplayRows(sortedQueue, planningList);
+            _cachedQueueDisplayRows = BuildQueueDisplayRows(sortedQueue, planning목록);
             var originalQueue = activeExecutionPlan != null
-                ? activeExecutionPlan.OriginalRecipesView
+                ? activeExecutionPlan.Original레시피View
                 : BuildOriginalQueue(sortedQueue);
-            _cachedOriginalQueueDisplayRows = BuildQueueDisplayRows(originalQueue, planningList);
+            _cachedOriginalQueueDisplayRows = BuildQueueDisplayRows(originalQueue, planning목록);
             _cachedQueueDisplayRowsHash = currentHash;
             _cachedQueueDisplayRowsValid = true;
             _cachedValidationIssueCountsHash = string.Empty;
@@ -1381,7 +1381,7 @@ public class CraftingListEditor
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Error($"[CraftingListEditor] Failed to rebuild queue display cache for list '{_list.Name}': {ex.Message}");
+            GatherBuddy.Log.Error($"[Crafting목록Editor] Failed to rebuild queue display cache for list '{_list.Name}': {ex.Message}");
             _cachedQueueDisplayRows = [];
             _cachedOriginalQueueDisplayRows = [];
             _cachedQueueDisplayRowsHash = currentHash;
@@ -1391,14 +1391,14 @@ public class CraftingListEditor
         }
     }
 
-    private static List<CraftingListItem> BuildOriginalQueue(List<CraftingListItem> sortedQueue)
+    private static 목록<Crafting목록Item> BuildOriginalQueue(목록<Crafting목록Item> sortedQueue)
     {
-        var originalQueue = new List<CraftingListItem>();
+        var originalQueue = new 목록<Crafting목록Item>();
         foreach (var queueItem in sortedQueue)
         {
             if (queueItem.IsOriginalRecipe)
             {
-                originalQueue.Add(new CraftingListItem(queueItem.RecipeId, queueItem.Quantity)
+                originalQueue.Add(new Crafting목록Item(queueItem.RecipeId, queueItem.Quantity)
                 {
                     IsOriginalRecipe = true,
                 });
@@ -1408,9 +1408,9 @@ public class CraftingListEditor
         return originalQueue;
     }
 
-    private CraftingListItem? FindListItem(uint recipeId)
+    private Crafting목록Item? Find목록Item(uint recipeId)
     {
-        foreach (var recipeItem in _list.Recipes)
+        foreach (var recipeItem in _list.레시피)
         {
             if (recipeItem.RecipeId == recipeId)
             {
@@ -1421,9 +1421,9 @@ public class CraftingListEditor
         return null;
     }
 
-    private List<QueueDisplayRow> BuildQueueDisplayRows(IReadOnlyList<CraftingListItem> sourceQueue, CraftingListDefinition planningList)
+    private 목록<QueueDisplayRow> BuildQueueDisplayRows(IReadOnly목록<Crafting목록Item> sourceQueue, Crafting목록Definition planning목록)
     {
-        var rows = new List<QueueDisplayRow>(sourceQueue.Count);
+        var rows = new 목록<QueueDisplayRow>(sourceQueue.Count);
         for (var i = 0; i < sourceQueue.Count; i++)
         {
             var queueItem = sourceQueue[i];
@@ -1434,13 +1434,13 @@ public class CraftingListEditor
             }
 
             var itemName = recipeData.Value.ItemResult.Value.Name.ExtractText();
-            var recipeOptions = planningList.GetRecipeOptions(queueItem.RecipeId, queueItem.IsOriginalRecipe);
-            var effectiveQuickSynth = recipeOptions.NQOnly || planningList.ShouldForceQuickSynth(recipeData.Value, queueItem.IsOriginalRecipe);
-            var forceQuickSynth = planningList.ShouldForceQuickSynth(recipeData.Value, queueItem.IsOriginalRecipe);
-            var forcePreferNQNoQuickSynth = !recipeData.Value.CanQuickSynth && planningList.ShouldForcePreferNQ(queueItem.IsOriginalRecipe);
-            var queueItemCraftSettings = GetEffectiveCraftSettings(queueItem.RecipeId, queueItem.IsOriginalRecipe);
-            var hasExecutionContext = CraftingContextResolver.TryResolveListExecutionContext(
-                planningList,
+            var recipeOptions = planning목록.GetRecipeOptions(queueItem.RecipeId, queueItem.IsOriginalRecipe);
+            var effectiveQuickSynth = recipeOptions.NQOnly || planning목록.ShouldForceQuickSynth(recipeData.Value, queueItem.IsOriginalRecipe);
+            var forceQuickSynth = planning목록.ShouldForceQuickSynth(recipeData.Value, queueItem.IsOriginalRecipe);
+            var forcePreferNQNoQuickSynth = !recipeData.Value.CanQuickSynth && planning목록.ShouldForcePreferNQ(queueItem.IsOriginalRecipe);
+            var queueItemCraft설정 = GetEffectiveCraft설정(queueItem.RecipeId, queueItem.IsOriginalRecipe);
+            var hasExecutionContext = CraftingContextResolver.TryResolve목록ExecutionContext(
+                planning목록,
                 queueItem.RecipeId,
                 queueItem.IsOriginalRecipe,
                 out var executionContext);
@@ -1450,14 +1450,14 @@ public class CraftingListEditor
             var validation = usesQuickSynth
                 ? null
                 : MacroValidator.GetOrCompute(queueItem.RecipeId,
-                    ResolveEffectiveMacroId(queueItemCraftSettings, !queueItem.IsOriginalRecipe),
-                    queueItemCraftSettings,
-                    planningList.Consumables);
+                    ResolveEffectiveMacroId(queueItemCraft설정, !queueItem.IsOriginalRecipe),
+                    queueItemCraft설정,
+                    planning목록.Consumables);
             RaphaelAssessment? raphaelAssessment = null;
             if (hasExecutionContext
              && CraftingContextResolver.UsesRaphaelSolver(executionContext))
             {
-                RaphaelAssessmentService.TryAssessListQueueItem(queueItem.RecipeId, queueItem.IsOriginalRecipe, planningList, out var resolvedAssessment);
+                RaphaelAssessmentService.TryAssess목록QueueItem(queueItem.RecipeId, queueItem.IsOriginalRecipe, planning목록, out var resolvedAssessment);
                 raphaelAssessment = resolvedAssessment;
             }
             rows.Add(new QueueDisplayRow
@@ -1480,13 +1480,13 @@ public class CraftingListEditor
         return rows;
     }
 
-    private void DrawQueueRow(QueueDisplayRow row, CraftingListDefinition planningList, float rowHeight)
+    private void DrawQueueRow(QueueDisplayRow row, Crafting목록Definition planning목록, float rowHeight)
     {
         var s = M3.Scheme;
-        var willBeSkipped = planningList.SkipIfEnough
+        var willBe건너뛰기ped = planning목록.건너뛰기IfEnough
             && (!row.IsOriginalRecipe
-                ? WillBeSkippedDueToInventory(row.Recipe)
-                : planningList.SkipFinalIfEnough && row.Quantity == 0);
+                ? WillBe건너뛰기pedDueToInventory(row.Recipe)
+                : planning목록.건너뛰기FinalIfEnough && row.Quantity == 0);
 
         using var id = ImRaii.PushId(row.QueueIndex);
         var width = MathF.Max(1f, ImGui.GetContentRegionAvail().X);
@@ -1499,36 +1499,36 @@ public class CraftingListEditor
         var held = ImGui.IsItemActive();
         var min = ImGui.GetItemRectMin();
         var max = ImGui.GetItemRectMax();
-        var drawList = ImGui.GetWindowDrawList();
-        DrawQueueRowMenu(row, planningList);
+        var draw목록 = ImGui.GetWindowDraw목록();
+        DrawQueueRowMenu(row, planning목록);
 
         if (_selectedQueueIndex == row.QueueIndex)
         {
-            drawList.AddRectFilled(min, max, M3.U32(s.SecondaryContainer, 0.9f), M3.ShapeSmall);
+            draw목록.AddRectFilled(min, max, M3.U32(s.SecondaryContainer, 0.9f), M3.ShapeSmall);
         }
 
         if (hovered || held)
         {
-            drawList.AddRectFilled(min, max, M3.U32(s.OnSurface, held ? M3.StatePressed : M3.StateHover), M3.ShapeSmall);
+            draw목록.AddRectFilled(min, max, M3.U32(s.OnSurface, held ? M3.StatePressed : M3.StateHover), M3.ShapeSmall);
         }
 
         _rowTags.Clear();
         if (row.EffectiveQuickSynth)
         {
-            _rowTags.Add(new RowTag("QS", M3.CustomColor(HueQuickSynth).Color, "Quick synthesis"));
+            _rowTags.Add(new RowTag("QS", M3.CustomColor(HueQuickSynth).Color, "간이 제작"));
         }
         else if (row.ForcePreferNQ)
         {
             _rowTags.Add(new RowTag("NQ", s.OnSurfaceVariant, "Prefer NQ: crafted from NQ ingredients"));
         }
 
-        if (willBeSkipped)
+        if (willBe건너뛰기ped)
         {
-            _rowTags.Add(new RowTag("Skipped", s.Error, "Skipped: you already have enough"));
+            _rowTags.Add(new RowTag("건너뛰기ped", s.Error, "건너뛰기ped: you already have enough"));
         }
 
-        var nameColor = willBeSkipped ? s.Error : row.IsOriginalRecipe ? s.OnSurface : s.OnSurfaceVariant;
-        var tooltip = DrawRowContent(drawList, min, max, hovered, row.RaphaelAssessment, row.Validation, row.IndexText, _queueIndexWidth,
+        var nameColor = willBe건너뛰기ped ? s.Error : row.IsOriginalRecipe ? s.OnSurface : s.OnSurfaceVariant;
+        var tooltip = DrawRowContent(draw목록, min, max, hovered, row.RaphaelAssessment, row.Validation, row.IndexText, _queueIndexWidth,
             row.ItemName, row.QuantityText, nameColor, false, row.Recipe);
         if (tooltip != null)
         {
@@ -1536,7 +1536,7 @@ public class CraftingListEditor
         }
     }
 
-    private void DrawQueueRowMenu(QueueDisplayRow row, CraftingListDefinition planningList)
+    private void DrawQueueRowMenu(QueueDisplayRow row, Crafting목록Definition planning목록)
     {
         using var menu = M3Menu.BeginContext("##queue_menu");
         if (!menu.IsOpen)
@@ -1544,34 +1544,34 @@ public class CraftingListEditor
             return;
         }
 
-        if (M3Menu.Item("##queue_settings", "Craft settings...", FontAwesomeIcon.Cog))
+        if (M3Menu.Item("##queue_settings", "제작 설정...", FontAwesomeIcon.Cog))
         {
             if (row.IsOriginalRecipe)
             {
-                var listItem = FindListItem(row.Recipe.RowId);
+                var listItem = Find목록Item(row.Recipe.RowId);
                 if (listItem != null)
                 {
-                    _craftSettingsPopup.OpenForListItem(listItem, _list, row.ItemName);
+                    _craft설정Popup.OpenFor목록Item(listItem, _list, row.ItemName);
                 }
             }
             else
             {
-                _craftSettingsPopup.OpenForPrecraft(row.Recipe.RowId, row.ItemName, _list);
+                _craft설정Popup.OpenForPrecraft(row.Recipe.RowId, row.ItemName, _list);
             }
         }
 
         var resultItemId = row.Recipe.ItemResult.RowId;
-        var altRecipes = RecipeManager.GetRecipesForItem(resultItemId);
-        if (altRecipes.Count > 1)
+        var alt레시피 = RecipeManager.Get레시피ForItem(resultItemId);
+        if (alt레시피.Count > 1)
         {
             var picked = false;
-            using (var jobs = M3Menu.BeginSub("##queue_change_job", "Change job", FontAwesomeIcon.ExchangeAlt))
+            using (var jobs = M3Menu.BeginSub("##queue_change_job", "직업 변경", FontAwesomeIcon.ExchangeAlt))
             {
                 if (jobs.IsOpen)
                 {
                     picked = row.IsOriginalRecipe
-                        ? DrawFinalJobChoices(row.Recipe.RowId, altRecipes)
-                        : DrawPrecraftJobChoices(resultItemId, altRecipes);
+                        ? DrawFinalJobChoices(row.Recipe.RowId, alt레시피)
+                        : DrawPrecraftJobChoices(resultItemId, alt레시피);
                 }
             }
 
@@ -1584,27 +1584,27 @@ public class CraftingListEditor
         M3Menu.Divider();
         if (row.Recipe.CanQuickSynth)
         {
-            var recipeOptions = planningList.GetRecipeOptions(row.Recipe.RowId, row.IsOriginalRecipe);
-            if (M3Menu.Item("##queue_quick_synth", "Quick synthesis", FontAwesomeIcon.FastForward, !row.ForceQuickSynth, row.EffectiveQuickSynth,
+            var recipeOptions = planning목록.GetRecipeOptions(row.Recipe.RowId, row.IsOriginalRecipe);
+            if (M3Menu.Item("##queue_quick_synth", "간이 제작", FontAwesomeIcon.FastForward, !row.ForceQuickSynth, row.EffectiveQuickSynth,
                     tooltip: row.ForceQuickSynth
                         ? "Forced on by Quick Synth All for this recipe. Disable the list-level override to edit the per-item quick synth setting."
                         : "Use quick synthesis for this recipe (NQ only)"))
             {
                 _list.SetRecipeQuickSynth(row.Recipe.RowId, !recipeOptions.NQOnly, row.IsOriginalRecipe);
-                SaveListAndRefresh(true);
+                Save목록AndRefresh(true);
             }
         }
         else
         {
-            M3Menu.Item("##queue_quick_synth", "Quick synthesis unavailable", FontAwesomeIcon.FastForward, false,
+            M3Menu.Item("##queue_quick_synth", "간이 제작 unavailable", FontAwesomeIcon.FastForward, false,
                 tooltip: "Recipe must be unlocked and previously crafted to use Quick Synthesis");
         }
     }
 
-    private bool DrawFinalJobChoices(uint currentRecipeId, IReadOnlyList<Recipe> altRecipes)
+    private bool DrawFinalJobChoices(uint currentRecipeId, IReadOnly목록<Recipe> alt레시피)
     {
         var picked = false;
-        foreach (var alt in altRecipes)
+        foreach (var alt in alt레시피)
         {
             var isCurrent = alt.RowId == currentRecipeId;
             if (!M3Menu.Item($"##job_{alt.RowId}", GetCraftingJobName(alt.CraftType.RowId), selected: isCurrent))
@@ -1618,24 +1618,24 @@ public class CraftingListEditor
                 continue;
             }
 
-            var listItem = FindListItem(currentRecipeId);
+            var listItem = Find목록Item(currentRecipeId);
             if (listItem != null)
             {
                 listItem.RecipeId = alt.RowId;
-                SaveListAndRefresh(true);
+                Save목록AndRefresh(true);
             }
         }
 
         return picked;
     }
 
-    private bool DrawPrecraftJobChoices(uint resultItemId, IReadOnlyList<Recipe> altRecipes)
+    private bool DrawPrecraftJobChoices(uint resultItemId, IReadOnly목록<Recipe> alt레시피)
     {
         var picked = false;
         var activeRecipeId = _list.PrecraftRecipeOverrides.TryGetValue(resultItemId, out var overrideRecipeId)
             ? overrideRecipeId
-            : altRecipes[0].RowId;
-        foreach (var alt in altRecipes)
+            : alt레시피[0].RowId;
+        foreach (var alt in alt레시피)
         {
             var isCurrent = alt.RowId == activeRecipeId;
             if (!M3Menu.Item($"##job_{alt.RowId}", GetCraftingJobName(alt.CraftType.RowId), selected: isCurrent))
@@ -1647,25 +1647,25 @@ public class CraftingListEditor
             if (!isCurrent)
             {
                 _list.PrecraftRecipeOverrides[resultItemId] = alt.RowId;
-                SaveListAndRefresh(true);
+                Save목록AndRefresh(true);
             }
         }
 
         if (_list.PrecraftRecipeOverrides.ContainsKey(resultItemId))
         {
             M3Menu.Divider();
-            if (M3Menu.Item("##job_reset", "Reset to default", FontAwesomeIcon.Undo))
+            if (M3Menu.Item("##job_reset", "기본값으로 초기화", FontAwesomeIcon.Undo))
             {
                 picked = true;
-                _list.PrecraftRecipeOverrides.Remove(resultItemId);
-                SaveListAndRefresh(true);
+                _list.PrecraftRecipeOverrides.제거(resultItemId);
+                Save목록AndRefresh(true);
             }
         }
 
         return picked;
     }
 
-    private List<RecipeDisplayRow> GetRecipeDisplayRows()
+    private 목록<RecipeDisplayRow> GetRecipeDisplayRows()
     {
         if (_cachedRecipeDisplayRowsValid && _cachedRecipeDisplayRows != null)
         {
@@ -1679,7 +1679,7 @@ public class CraftingListEditor
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Error($"[CraftingListEditor] Failed to rebuild recipe display cache for list '{_list.Name}': {ex.Message}");
+            GatherBuddy.Log.Error($"[Crafting목록Editor] Failed to rebuild recipe display cache for list '{_list.Name}': {ex.Message}");
             _cachedRecipeDisplayRows = [];
             _cachedRecipeDisplayRowsValid = true;
         }
@@ -1687,13 +1687,13 @@ public class CraftingListEditor
         return _cachedRecipeDisplayRows;
     }
 
-    private List<RecipeDisplayRow> BuildRecipeDisplayRows()
+    private 목록<RecipeDisplayRow> BuildRecipeDisplayRows()
     {
-        var planningList = GetPlanningList();
-        var rows = new List<RecipeDisplayRow>(_list.Recipes.Count);
-        for (var i = 0; i < _list.Recipes.Count; i++)
+        var planning목록 = GetPlanning목록();
+        var rows = new 목록<RecipeDisplayRow>(_list.레시피.Count);
+        for (var i = 0; i < _list.레시피.Count; i++)
         {
-            var item = _list.Recipes[i];
+            var item = _list.레시피[i];
             var recipe = RecipeManager.GetRecipe(item.RecipeId);
             if (recipe == null)
             {
@@ -1701,11 +1701,11 @@ public class CraftingListEditor
             }
 
             var itemName = recipe.Value.ItemResult.Value.Name.ExtractText();
-            var effectiveCraftSettings = GetEffectiveCraftSettings(item.RecipeId, true);
+            var effectiveCraft설정 = GetEffectiveCraft설정(item.RecipeId, true);
             var effectiveQuickSynth = IsEffectivelyQuickSynth(recipe.Value, item.RecipeId, true);
-            var forcePreferNQNoQuickSynth = !recipe.Value.CanQuickSynth && planningList.ShouldForcePreferNQ(true);
-            var hasExecutionContext = CraftingContextResolver.TryResolveListExecutionContext(
-                planningList,
+            var forcePreferNQNoQuickSynth = !recipe.Value.CanQuickSynth && planning목록.ShouldForcePreferNQ(true);
+            var hasExecutionContext = CraftingContextResolver.TryResolve목록ExecutionContext(
+                planning목록,
                 item,
                 out var executionContext);
             var usesQuickSynth = hasExecutionContext
@@ -1714,26 +1714,26 @@ public class CraftingListEditor
             var validation = usesQuickSynth
                 ? null
                 : MacroValidator.GetOrCompute(item.RecipeId,
-                    ResolveEffectiveMacroId(effectiveCraftSettings, false),
-                    effectiveCraftSettings,
-                    planningList.Consumables);
+                    ResolveEffectiveMacroId(effectiveCraft설정, false),
+                    effectiveCraft설정,
+                    planning목록.Consumables);
             RaphaelAssessment? raphaelAssessment = null;
             if (hasExecutionContext
              && CraftingContextResolver.UsesRaphaelSolver(executionContext)
-             && RaphaelAssessmentService.TryAssessListRecipe(item.RecipeId, planningList, effectiveCraftSettings, out var resolvedAssessment))
+             && RaphaelAssessmentService.TryAssess목록Recipe(item.RecipeId, planning목록, effectiveCraft설정, out var resolvedAssessment))
             {
                 raphaelAssessment = resolvedAssessment;
             }
 
             rows.Add(new RecipeDisplayRow
             {
-                ListIndex = i,
+                목록Index = i,
                 Recipe = recipe.Value,
                 ItemName = itemName,
                 EffectiveQuickSynth = effectiveQuickSynth,
                 ForcePreferNQ = forcePreferNQNoQuickSynth,
-                HasCustomSettings = item.CraftSettings?.HasAnySettings() == true,
-                HasIngredientPreferences = effectiveCraftSettings?.IngredientPreferences.Count > 0,
+                HasCustom설정 = item.Craft설정?.HasAny설정() == true,
+                HasIngredientPreferences = effectiveCraft설정?.IngredientPreferences.Count > 0,
                 Validation = validation,
                 RaphaelAssessment = raphaelAssessment,
             });
@@ -1742,17 +1742,17 @@ public class CraftingListEditor
         return rows;
     }
 
-    private void DrawRecipeListRow(RecipeDisplayRow row, List<int> indicesToRemove, float quantityWidth)
+    private void DrawRecipe목록Row(RecipeDisplayRow row, 목록<int> indicesTo제거, float quantityWidth)
     {
-        if (row.ListIndex >= _list.Recipes.Count)
+        if (row.목록Index >= _list.레시피.Count)
         {
             return;
         }
 
         var s = M3.Scheme;
         var scale = M3.Scale;
-        var item = _list.Recipes[row.ListIndex];
-        using var id = ImRaii.PushId(row.ListIndex);
+        var item = _list.레시피[row.목록Index];
+        using var id = ImRaii.PushId(row.목록Index);
 
         var rowHeight = M3Widgets.NumberFieldHeight;
         var buttonSize = MathF.Min(M3Widgets.IconButtonSize, rowHeight);
@@ -1763,40 +1763,40 @@ public class CraftingListEditor
 
         if (ImGui.InvisibleButton("##recipe_row", new Vector2(labelWidth, rowHeight)))
         {
-            SelectRecipeRow(row.ListIndex);
+            SelectRecipeRow(row.목록Index);
         }
 
         var hovered = ImGui.IsItemHovered();
         var held = ImGui.IsItemActive();
         var min = ImGui.GetItemRectMin();
         var max = ImGui.GetItemRectMax();
-        var drawList = ImGui.GetWindowDrawList();
+        var draw목록 = ImGui.GetWindowDraw목록();
         DrawRecipeRowMenu(row, item);
 
-        if (_selectedRecipeIndices.Contains(row.ListIndex))
+        if (_selectedRecipeIndices.Contains(row.목록Index))
         {
-            drawList.AddRectFilled(min, max, M3.U32(s.SecondaryContainer, 0.9f), M3.ShapeSmall);
+            draw목록.AddRectFilled(min, max, M3.U32(s.SecondaryContainer, 0.9f), M3.ShapeSmall);
         }
 
         if (hovered || held)
         {
-            drawList.AddRectFilled(min, max, M3.U32(s.OnSurface, held ? M3.StatePressed : M3.StateHover), M3.ShapeSmall);
+            draw목록.AddRectFilled(min, max, M3.U32(s.OnSurface, held ? M3.StatePressed : M3.StateHover), M3.ShapeSmall);
         }
 
-        var skipping = item.Options.Skipping;
+        var skipping = item.Options.건너뛰기ping;
         _rowTags.Clear();
         if (row.EffectiveQuickSynth)
         {
-            _rowTags.Add(new RowTag("QS", M3.CustomColor(HueQuickSynth).Color, "Quick synthesis"));
+            _rowTags.Add(new RowTag("QS", M3.CustomColor(HueQuickSynth).Color, "간이 제작"));
         }
         else if (row.ForcePreferNQ)
         {
             _rowTags.Add(new RowTag("NQ", s.OnSurfaceVariant, "Prefer NQ: crafted from NQ ingredients"));
         }
 
-        if (row.HasCustomSettings)
+        if (row.HasCustom설정)
         {
-            _rowTags.Add(new RowTag("Settings", s.Primary, "Has its own craft settings. Right-click for Craft settings."));
+            _rowTags.Add(new RowTag("설정", s.Primary, "Has its own craft settings. Right-click for Craft settings."));
         }
 
         if (row.HasIngredientPreferences)
@@ -1806,11 +1806,11 @@ public class CraftingListEditor
 
         if (skipping)
         {
-            _rowTags.Add(new RowTag("Skipped", s.Error, "Skipped in the queue"));
+            _rowTags.Add(new RowTag("건너뛰기ped", s.Error, "건너뛰기ped in the queue"));
         }
 
         var nameColor = skipping ? M3.Alpha(s.OnSurfaceVariant, 0.7f) : s.OnSurface;
-        var tooltip = DrawRowContent(drawList, min, max, hovered, row.RaphaelAssessment, row.Validation, null, 0f, row.ItemName, null, nameColor,
+        var tooltip = DrawRowContent(draw목록, min, max, hovered, row.RaphaelAssessment, row.Validation, null, 0f, row.ItemName, null, nameColor,
             skipping, row.Recipe);
         if (tooltip != null)
         {
@@ -1828,7 +1828,7 @@ public class CraftingListEditor
             if (quantity != item.Quantity)
             {
                 _list.UpdateRecipeQuantity(item.RecipeId, quantity);
-                SaveListAndRefresh(false);
+                Save목록AndRefresh(false);
             }
         }
 
@@ -1839,18 +1839,18 @@ public class CraftingListEditor
         ImGui.SameLine(0, gap);
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, top.Y + (rowHeight - buttonSize) * 0.5f));
         if (M3Widgets.IconButton("##skip", skipping ? FontAwesomeIcon.Check : FontAwesomeIcon.Ban,
-                skipping ? "Re-enable this recipe in the queue." : "Skip this recipe in the queue.", tint: skipping ? s.Primary : null,
+                skipping ? "Re-enable this recipe in the queue." : "건너뛰기 this recipe in the queue.", tint: skipping ? s.Primary : null,
                 diameter: buttonSize))
         {
-            item.Options.Skipping = !skipping;
-            SaveListAndRefresh(false);
+            item.Options.건너뛰기ping = !skipping;
+            Save목록AndRefresh(false);
         }
 
         ImGui.SameLine(0, 0);
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, top.Y + (rowHeight - buttonSize) * 0.5f));
-        if (M3Widgets.IconButton("##remove", FontAwesomeIcon.Trash, "Remove this recipe from the list.", diameter: buttonSize))
+        if (M3Widgets.IconButton("##remove", FontAwesomeIcon.Trash, "제거 this recipe from the list.", diameter: buttonSize))
         {
-            indicesToRemove.Add(row.ListIndex);
+            indicesTo제거.Add(row.목록Index);
         }
     }
 
@@ -1873,7 +1873,7 @@ public class CraftingListEditor
         }
         else if (io.KeyCtrl)
         {
-            if (!_selectedRecipeIndices.Remove(index))
+            if (!_selectedRecipeIndices.제거(index))
             {
                 _selectedRecipeIndices.Add(index);
             }
@@ -1888,7 +1888,7 @@ public class CraftingListEditor
         }
     }
 
-    private void DrawRecipeRowMenu(RecipeDisplayRow row, CraftingListItem item)
+    private void DrawRecipeRowMenu(RecipeDisplayRow row, Crafting목록Item item)
     {
         using var menu = M3Menu.BeginContext("##recipe_menu");
         if (!menu.IsOpen)
@@ -1896,23 +1896,23 @@ public class CraftingListEditor
             return;
         }
 
-        if (M3Menu.Item("##recipe_settings", "Craft settings...", FontAwesomeIcon.Cog))
+        if (M3Menu.Item("##recipe_settings", "제작 설정...", FontAwesomeIcon.Cog))
         {
-            _craftSettingsPopup.OpenForListItem(item, _list, row.ItemName);
+            _craft설정Popup.OpenFor목록Item(item, _list, row.ItemName);
         }
 
-        var altRecipes = RecipeManager.GetRecipesForItem(row.Recipe.ItemResult.RowId);
-        if (altRecipes.Count <= 1)
+        var alt레시피 = RecipeManager.Get레시피ForItem(row.Recipe.ItemResult.RowId);
+        if (alt레시피.Count <= 1)
         {
             return;
         }
 
         var picked = false;
-        using (var jobs = M3Menu.BeginSub("##recipe_change_job", "Change job", FontAwesomeIcon.ExchangeAlt))
+        using (var jobs = M3Menu.BeginSub("##recipe_change_job", "직업 변경", FontAwesomeIcon.ExchangeAlt))
         {
             if (jobs.IsOpen)
             {
-                foreach (var alt in altRecipes)
+                foreach (var alt in alt레시피)
                 {
                     var isCurrent = alt.RowId == item.RecipeId;
                     if (!M3Menu.Item($"##job_{alt.RowId}", GetCraftingJobName(alt.CraftType.RowId), selected: isCurrent))
@@ -1924,7 +1924,7 @@ public class CraftingListEditor
                     if (!isCurrent)
                     {
                         item.RecipeId = alt.RowId;
-                        SaveListAndRefresh(true);
+                        Save목록AndRefresh(true);
                     }
                 }
             }
@@ -1936,23 +1936,23 @@ public class CraftingListEditor
         }
     }
 
-    private void BulkSetSkipping(bool skipping)
+    private void BulkSet건너뛰기ping(bool skipping)
     {
         var changed = false;
         foreach (var idx in _selectedRecipeIndices)
         {
-            if (idx < 0 || idx >= _list.Recipes.Count)
+            if (idx < 0 || idx >= _list.레시피.Count)
             {
                 continue;
             }
 
-            var recipe = _list.Recipes[idx];
-            if (recipe.Options.Skipping == skipping)
+            var recipe = _list.레시피[idx];
+            if (recipe.Options.건너뛰기ping == skipping)
             {
                 continue;
             }
 
-            recipe.Options.Skipping = skipping;
+            recipe.Options.건너뛰기ping = skipping;
             changed = true;
         }
         if (!changed)
@@ -1960,7 +1960,7 @@ public class CraftingListEditor
             return;
         }
 
-        GatherBuddy.CraftingListManager.SaveList(_list);
+        GatherBuddy.Crafting목록Manager.Save목록(_list);
         InvalidateQueueCache();
         InvalidateMaterialCaches();
         InvalidatePresentationCaches();
@@ -1969,7 +1969,7 @@ public class CraftingListEditor
 
     private readonly record struct RowTag(string Label, Vector4 Tone, string Tooltip);
 
-    private readonly List<RowTag> _rowTags = [];
+    private readonly 목록<RowTag> _rowTags = [];
 
     private static Vector4 ValidationColor(MacroValidationResult validation)
     {
@@ -2010,7 +2010,7 @@ public class CraftingListEditor
     private static string RaphaelTooltip(RaphaelAssessment assessment)
         => $"Raphael: {assessment.Summary}\n{assessment.Details}";
 
-    private string? DrawRowContent(ImDrawListPtr drawList, Vector2 min, Vector2 max, bool hovered, RaphaelAssessment? raphael,
+    private string? DrawRowContent(ImDraw목록Ptr draw목록, Vector2 min, Vector2 max, bool hovered, RaphaelAssessment? raphael,
         MacroValidationResult? validation, string? prefix, float prefixWidth, string name, string? quantity, Vector4 nameColor, bool strike, Recipe recipe)
     {
         var s = M3.Scheme;
@@ -2023,7 +2023,7 @@ public class CraftingListEditor
 
         if (raphael != null)
         {
-            if (M3Draw.StatusDot(drawList, new Vector2(x + 4f * scale, centerY), RaphaelColor(raphael)) && hovered)
+            if (M3Draw.StatusDot(draw목록, new Vector2(x + 4f * scale, centerY), RaphaelColor(raphael)) && hovered)
             {
                 tooltip = RaphaelTooltip(raphael);
             }
@@ -2033,7 +2033,7 @@ public class CraftingListEditor
 
         if (validation != null)
         {
-            if (M3Draw.StatusDot(drawList, new Vector2(x + 4f * scale, centerY), ValidationColor(validation)) && hovered)
+            if (M3Draw.StatusDot(draw목록, new Vector2(x + 4f * scale, centerY), ValidationColor(validation)) && hovered)
             {
                 tooltip ??= ValidationTooltip(validation);
             }
@@ -2043,7 +2043,7 @@ public class CraftingListEditor
 
         if (prefix != null)
         {
-            drawList.AddText(new Vector2(x, textY), M3.U32(s.OnSurfaceVariant, 0.75f), prefix);
+            draw목록.AddText(new Vector2(x, textY), M3.U32(s.OnSurfaceVariant, 0.75f), prefix);
             x += MathF.Max(prefixWidth, ImGui.CalcTextSize(prefix).X) + 6f * scale;
         }
 
@@ -2053,7 +2053,7 @@ public class CraftingListEditor
         var icon = M3ActionIcon.GameIcon(crafter.IconId);
         if (icon != null)
         {
-            M3Draw.Texture(drawList, icon, iconMin, iconSize);
+            M3Draw.Texture(draw목록, icon, iconMin, iconSize);
         }
 
         if (hovered && tooltip == null && !string.IsNullOrEmpty(crafter.Tooltip) && ImGui.IsMouseHoveringRect(iconMin, iconMin + new Vector2(iconSize)))
@@ -2072,7 +2072,7 @@ public class CraftingListEditor
                 break;
             }
 
-            M3Badge.Paint(drawList, tagMin, tag.Label, tag.Tone);
+            M3Badge.Paint(draw목록, tagMin, tag.Label, tag.Tone);
             if (hovered && tooltip == null && ImGui.IsMouseHoveringRect(tagMin, tagMin + size))
             {
                 tooltip = tag.Tooltip;
@@ -2084,15 +2084,15 @@ public class CraftingListEditor
         var quantityWidth = string.IsNullOrEmpty(quantity) ? 0f : ImGui.CalcTextSize(quantity).X;
         var shown = M3Navigation.Truncate(name, MathF.Max(8f * scale, right - 4f * scale - x - quantityWidth));
         var nameWidth = ImGui.CalcTextSize(shown).X;
-        drawList.AddText(new Vector2(x, textY), M3.U32(nameColor), shown);
+        draw목록.AddText(new Vector2(x, textY), M3.U32(nameColor), shown);
         if (strike)
         {
-            drawList.AddLine(new Vector2(x, centerY), new Vector2(x + nameWidth, centerY), M3.U32(nameColor), MathF.Max(1f, scale));
+            draw목록.AddLine(new Vector2(x, centerY), new Vector2(x + nameWidth, centerY), M3.U32(nameColor), MathF.Max(1f, scale));
         }
 
         if (quantityWidth > 0f)
         {
-            drawList.AddText(new Vector2(x + nameWidth, textY), M3.U32(s.OnSurfaceVariant), quantity);
+            draw목록.AddText(new Vector2(x + nameWidth, textY), M3.U32(s.OnSurfaceVariant), quantity);
         }
 
         if (hovered && tooltip == null && shown != name && ImGui.IsMouseHoveringRect(new Vector2(x, min.Y), new Vector2(x + nameWidth, max.Y)))
@@ -2103,19 +2103,19 @@ public class CraftingListEditor
         return tooltip;
     }
 
-    private string ComputeListHash()
+    private string Compute목록Hash()
     {
         var activeExecutionPlan = GetActiveExecutionPlan();
-        var planningList = activeExecutionPlan?.PlanningSnapshot ?? _list;
-        var hashParts = new List<string>
+        var planning목록 = activeExecutionPlan?.PlanningSnapshot ?? _list;
+        var hashParts = new 목록<string>
         {
-            $"SkipIfEnough:{planningList.SkipIfEnough}",
-            $"SkipFinalIfEnough:{planningList.SkipFinalIfEnough}",
-            $"RetainerRestock:{planningList.RetainerRestock}"
+            $"건너뛰기IfEnough:{planning목록.건너뛰기IfEnough}",
+            $"건너뛰기FinalIfEnough:{planning목록.건너뛰기FinalIfEnough}",
+            $"RetainerRestock:{planning목록.RetainerRestock}"
         };
-        foreach (var item in planningList.Recipes)
+        foreach (var item in planning목록.레시피)
         {
-            hashParts.Add($"{item.RecipeId}:{item.Quantity}:{item.Options.Skipping}");
+            hashParts.Add($"{item.RecipeId}:{item.Quantity}:{item.Options.건너뛰기ping}");
         }
         if (activeExecutionPlan != null)
         {
@@ -2131,47 +2131,47 @@ public class CraftingListEditor
         Interlocked.Increment(ref _materialGenerationVersion);
         Interlocked.Increment(ref _materialCacheVersion);
     }
-    private static QueueCacheSnapshot BuildQueueCacheSnapshot(CraftingListPlan plan, string hash)
+    private static QueueCacheSnapshot BuildQueueCacheSnapshot(Crafting목록Plan plan, string hash)
         => new()
         {
             Hash = hash,
             SortedQueue = BuildDisplayQueue(plan),
         };
 
-    private static MaterialCacheSnapshot BuildMaterialCacheSnapshot(CraftingListDefinition planningList, string hash)
+    private static MaterialCacheSnapshot BuildMaterialCacheSnapshot(Crafting목록Definition planning목록, string hash)
         => BuildMaterialCacheSnapshot(
-            planningList.CreatePlan(ShouldUseRetainerCraftablePlanning(planningList)),
-            planningList,
+            planning목록.CreatePlan(ShouldUseRetainerCraftablePlanning(planning목록)),
+            planning목록,
             hash);
 
-    private static MaterialCacheSnapshot BuildMaterialCacheSnapshot(CraftingListPlan plan, CraftingListDefinition planningList, string hash)
+    private static MaterialCacheSnapshot BuildMaterialCacheSnapshot(Crafting목록Plan plan, Crafting목록Definition planning목록, string hash)
     {
-        var precraftMaterials = BuildCraftPanelMaterials(plan);
-        var displayPlan = BuildDisplayMaterialPlan(planningList);
-        var displayPrecraftMaterials = BuildCraftPanelMaterials(displayPlan, planningList.Recipes);
+        var precraft재료 = BuildCraftPanel재료(plan);
+        var displayPlan = BuildDisplayMaterialPlan(planning목록);
+        var displayPrecraft재료 = BuildCraftPanel재료(displayPlan, planning목록.레시피);
         return new MaterialCacheSnapshot
         {
             Hash = hash,
-            Materials = [with(plan.Materials)],
-            PrecraftMaterials = precraftMaterials,
+            재료 = [with(plan.재료)],
+            Precraft재료 = precraft재료,
             IngredientDemands = [with(plan.IngredientDemands)],
-            CraftMaterialDemands = BuildCraftPanelDemands(plan, precraftMaterials),
-            DisplayMaterials = [with(displayPlan.Materials)],
-            DisplayPrecraftMaterials = displayPrecraftMaterials,
+            CraftMaterialDemands = BuildCraftPanelDemands(plan, precraft재료),
+            Display재료 = [with(displayPlan.재료)],
+            DisplayPrecraft재료 = displayPrecraft재료,
             DisplayIngredientDemands = [with(displayPlan.IngredientDemands)],
-            DisplayCraftMaterialDemands = BuildCraftPanelDemands(displayPlan, displayPrecraftMaterials, planningList.Recipes),
+            DisplayCraftMaterialDemands = BuildCraftPanelDemands(displayPlan, displayPrecraft재료, planning목록.레시피),
         };
     }
 
 
-    private static CraftingListPlan BuildDisplayMaterialPlan(CraftingListDefinition planningList)
-        => CraftingListPlanner.Build(planningList, new CraftingListPlannerOptions(
-            UseRetainerCraftableAvailability: ShouldUseRetainerCraftablePlanning(planningList),
+    private static Crafting목록Plan BuildDisplayMaterialPlan(Crafting목록Definition planning목록)
+        => Crafting목록Planner.Build(planning목록, new Crafting목록PlannerOptions(
+            UseRetainerCraftableAvailability: ShouldUseRetainerCraftablePlanning(planning목록),
             ConsumeIntermediateAvailability: true,
             ConsumeFinalAvailability: true));
 
-    private static bool ShouldUseRetainerCraftablePlanning(CraftingListDefinition planningList)
-        => planningList.SkipIfEnough && planningList.RetainerRestock && AllaganTools.Enabled;
+    private static bool ShouldUseRetainerCraftablePlanning(Crafting목록Definition planning목록)
+        => planning목록.건너뛰기IfEnough && planning목록.RetainerRestock && AllaganTools.활성화d;
 
     private MaterialCacheSnapshot EnsureMaterialCache(string hash)
     {
@@ -2192,12 +2192,12 @@ public class CraftingListEditor
         return materialCache;
     }
 
-    private static Dictionary<uint, int> BuildCraftPanelMaterials(CraftingListPlan plan, IEnumerable<CraftingListItem>? finalSourceRecipes = null)
+    private static Dictionary<uint, int> BuildCraftPanel재료(Crafting목록Plan plan, IEnumerable<Crafting목록Item>? finalSource레시피 = null)
     {
         var itemSheet = Dalamud.GameData.GetExcelSheet<Item>();
-        var craftPanelMaterials = new Dictionary<uint, int>();
+        var craftPanel재료 = new Dictionary<uint, int>();
 
-        foreach (var (itemId, quantity) in plan.Precrafts)
+        foreach (var (itemId, quantity) in plan.사전 제작)
         {
             if (quantity <= 0)
             {
@@ -2209,12 +2209,12 @@ public class CraftingListEditor
                 continue;
             }
 
-            craftPanelMaterials[itemId] = quantity;
+            craftPanel재료[itemId] = quantity;
         }
 
-        foreach (var originalRecipe in finalSourceRecipes ?? plan.OriginalRecipes)
+        foreach (var originalRecipe in finalSource레시피 ?? plan.Original레시피)
         {
-            if (originalRecipe.Options.Skipping || originalRecipe.Quantity <= 0)
+            if (originalRecipe.Options.건너뛰기ping || originalRecipe.Quantity <= 0)
             {
                 continue;
             }
@@ -2233,36 +2233,36 @@ public class CraftingListEditor
 
             var resultItemId = resultItem.RowId;
             var finalItemCount = originalRecipe.Quantity * (int)recipe.Value.AmountResult;
-            if (craftPanelMaterials.TryGetValue(resultItemId, out var existingCount))
+            if (craftPanel재료.TryGetValue(resultItemId, out var existingCount))
             {
-                craftPanelMaterials[resultItemId] = existingCount + finalItemCount;
+                craftPanel재료[resultItemId] = existingCount + finalItemCount;
             }
             else
             {
-                craftPanelMaterials[resultItemId] = finalItemCount;
+                craftPanel재료[resultItemId] = finalItemCount;
             }
         }
 
-        return craftPanelMaterials;
+        return craftPanel재료;
     }
 
     private static bool IsEquippableCraftPanelItem(Item item)
         => item.RowId > 0 && item.EquipSlotCategory.RowId > 0;
 
-    private static Dictionary<uint, IngredientQualityDemand> BuildCraftPanelDemands(CraftingListPlan plan, Dictionary<uint, int> craftPanelMaterials, IEnumerable<CraftingListItem>? finalSourceRecipes = null)
+    private static Dictionary<uint, IngredientQualityDemand> BuildCraftPanelDemands(Crafting목록Plan plan, Dictionary<uint, int> craftPanel재료, IEnumerable<Crafting목록Item>? finalSource레시피 = null)
     {
         var demands = new Dictionary<uint, IngredientQualityDemand>();
         foreach (var (itemId, demand) in plan.IngredientDemands)
         {
-            if (craftPanelMaterials.ContainsKey(itemId))
+            if (craftPanel재료.ContainsKey(itemId))
             {
                 demands.Add(itemId, demand);
             }
         }
 
-        foreach (var originalRecipe in finalSourceRecipes ?? plan.OriginalRecipes)
+        foreach (var originalRecipe in finalSource레시피 ?? plan.Original레시피)
         {
-            if (originalRecipe.Options.Skipping || originalRecipe.Quantity <= 0)
+            if (originalRecipe.Options.건너뛰기ping || originalRecipe.Quantity <= 0)
             {
                 continue;
             }
@@ -2274,7 +2274,7 @@ public class CraftingListEditor
             }
 
             var resultItemId = recipe.Value.ItemResult.RowId;
-            if (!craftPanelMaterials.ContainsKey(resultItemId))
+            if (!craftPanel재료.ContainsKey(resultItemId))
             {
                 continue;
             }
@@ -2291,7 +2291,7 @@ public class CraftingListEditor
 
     private void TriggerQueueRegeneration()
     {
-        var currentHash = ComputeListHash();
+        var currentHash = Compute목록Hash();
         var queueCache = GetQueueCache();
         if (queueCache != null && queueCache.Hash == currentHash)
         {
@@ -2302,9 +2302,9 @@ public class CraftingListEditor
 
         if (TryCacheActiveExecutionPlan(currentHash))
         {
-            _queueCancellationSource?.Cancel();
-            _queueCancellationSource?.Dispose();
-            _queueCancellationSource = null;
+            _queue취소lationSource?.취소();
+            _queue취소lationSource?.Dispose();
+            _queue취소lationSource = null;
             _queueGenerationTask = null;
             _isGeneratingQueue = false;
             return;
@@ -2312,19 +2312,19 @@ public class CraftingListEditor
 
         var planningSnapshot = CreatePlanningSnapshot();
 
-        _queueCancellationSource?.Cancel();
-        _queueCancellationSource?.Dispose();
-        _queueCancellationSource = new CancellationTokenSource();
+        _queue취소lationSource?.취소();
+        _queue취소lationSource?.Dispose();
+        _queue취소lationSource = new 취소lationTokenSource();
 
         _isGeneratingQueue = true;
-        var token = _queueCancellationSource.Token;
+        var token = _queue취소lationSource.Token;
         var hash = currentHash;
 
         _queueGenerationTask = Task.Run(() =>
         {
             try
             {
-                if (token.IsCancellationRequested)
+                if (token.Is취소lationRequested)
                 {
                     return;
                 }
@@ -2348,10 +2348,10 @@ public class CraftingListEditor
         }, token);
     }
 
-    internal void TriggerMaterialsRegeneration()
+    internal void Trigger재료Regeneration()
     {
         ProcessPendingInventoryChanges();
-        var currentHash = ComputeListHash();
+        var currentHash = Compute목록Hash();
         var materialCache = GetMaterialCache();
         if (materialCache != null && materialCache.Hash == currentHash)
         {
@@ -2362,29 +2362,29 @@ public class CraftingListEditor
 
         if (TryCacheActiveExecutionPlan(currentHash))
         {
-            _materialsCancellationSource?.Cancel();
-            _materialsCancellationSource?.Dispose();
-            _materialsCancellationSource = null;
+            _materials취소lationSource?.취소();
+            _materials취소lationSource?.Dispose();
+            _materials취소lationSource = null;
             _materialsGenerationTask = null;
-            _isGeneratingMaterials = false;
+            _isGenerating재료 = false;
             return;
         }
 
         var planningSnapshot = CreatePlanningSnapshot();
 
-        _materialsCancellationSource?.Cancel();
-        _materialsCancellationSource?.Dispose();
-        _materialsCancellationSource = new CancellationTokenSource();
+        _materials취소lationSource?.취소();
+        _materials취소lationSource?.Dispose();
+        _materials취소lationSource = new 취소lationTokenSource();
 
-        _isGeneratingMaterials = true;
-        var token = _materialsCancellationSource.Token;
+        _isGenerating재료 = true;
+        var token = _materials취소lationSource.Token;
         var hash = currentHash;
 
         _materialsGenerationTask = Task.Run(() =>
         {
             try
             {
-                if (token.IsCancellationRequested)
+                if (token.Is취소lationRequested)
                 {
                     return;
                 }
@@ -2400,13 +2400,13 @@ public class CraftingListEditor
             {
                 if (generation == Volatile.Read(ref _materialGenerationVersion))
                 {
-                    _isGeneratingMaterials = false;
+                    _isGenerating재료 = false;
                 }
             }
         }, token);
     }
 
-    private List<CraftingListItem> GetSortedQueue()
+    private 목록<Crafting목록Item> GetSortedQueue()
     {
         ProcessPendingInventoryChanges();
         var queueCache = GetQueueCache();
@@ -2419,30 +2419,30 @@ public class CraftingListEditor
     }
 
 
-    private static List<CraftingListItem> BuildDisplayQueue(CraftingListPlan plan)
-        => CraftingListQueueBuilder.CreateGroupedQueue(plan);
+    private static 목록<Crafting목록Item> BuildDisplayQueue(Crafting목록Plan plan)
+        => Crafting목록QueueBuilder.CreateGroupedQueue(plan);
 
-    private RecipeCraftSettings? GetEffectiveCraftSettings(uint recipeId, bool isOriginalRecipe)
+    private RecipeCraft설정? GetEffectiveCraft설정(uint recipeId, bool isOriginalRecipe)
     {
-        var planningList = GetPlanningList();
-        var sourceSettings = isOriginalRecipe
-            ? planningList.Recipes.Find(r => r.RecipeId == recipeId)?.CraftSettings
-            : planningList.PrecraftCraftSettings.GetValueOrDefault(recipeId);
+        var planning목록 = GetPlanning목록();
+        var source설정 = isOriginalRecipe
+            ? planning목록.레시피.Find(r => r.RecipeId == recipeId)?.Craft설정
+            : planning목록.PrecraftCraft설정.GetValueOrDefault(recipeId);
         var recipe = RecipeManager.GetRecipe(recipeId);
         if (!recipe.HasValue)
         {
-            return sourceSettings?.Clone();
+            return source설정?.Clone();
         }
 
-        var forcePreferNQ = !recipe.Value.CanQuickSynth && planningList.ShouldForcePreferNQ(isOriginalRecipe);
-        return CraftingQualityPolicyResolver.BuildEffectiveSettings(recipe.Value, sourceSettings, planningList.UseAllHQ, forcePreferNQ);
+        var forcePreferNQ = !recipe.Value.CanQuickSynth && planning목록.ShouldForcePreferNQ(isOriginalRecipe);
+        return CraftingQualityPolicyResolver.BuildEffective설정(recipe.Value, source설정, planning목록.UseAllHQ, forcePreferNQ);
     }
 
     private bool IsEffectivelyQuickSynth(Recipe recipe, uint recipeId, bool isOriginalRecipe)
     {
-        var planningList = GetPlanningList();
-        var recipeOptions = planningList.GetRecipeOptions(recipeId, isOriginalRecipe);
-        return recipeOptions.NQOnly || planningList.ShouldForceQuickSynth(recipe, isOriginalRecipe);
+        var planning목록 = GetPlanning목록();
+        var recipeOptions = planning목록.GetRecipeOptions(recipeId, isOriginalRecipe);
+        return recipeOptions.NQOnly || planning목록.ShouldForceQuickSynth(recipe, isOriginalRecipe);
     }
 
     private bool WillUseQuickSynth(Recipe recipe, uint recipeId, bool isOriginalRecipe)
@@ -2458,70 +2458,70 @@ public class CraftingListEditor
         return FFXIVClientStructs.FFXIV.Client.Game.QuestManager.IsRecipeComplete(recipe.RowId);
     }
 
-    internal Dictionary<uint, int> GetCachedMaterials()
+    internal Dictionary<uint, int> GetCached재료()
     {
         ProcessPendingInventoryChanges();
-        var materialCache = EnsureMaterialCache(ComputeListHash());
-        return materialCache.Materials;
+        var materialCache = EnsureMaterialCache(Compute목록Hash());
+        return materialCache.재료;
     }
 
-    internal Dictionary<uint, int> GetCachedPrecraftMaterials()
+    internal Dictionary<uint, int> GetCachedPrecraft재료()
     {
         ProcessPendingInventoryChanges();
-        var materialCache = EnsureMaterialCache(ComputeListHash());
-        return materialCache.PrecraftMaterials;
+        var materialCache = EnsureMaterialCache(Compute목록Hash());
+        return materialCache.Precraft재료;
     }
 
-    internal Dictionary<uint, int> GetDisplayMaterials()
+    internal Dictionary<uint, int> GetDisplay재료()
     {
         ProcessPendingInventoryChanges();
-        var materialCache = EnsureMaterialCache(ComputeListHash());
-        return materialCache.DisplayMaterials;
+        var materialCache = EnsureMaterialCache(Compute목록Hash());
+        return materialCache.Display재료;
     }
 
-    internal Dictionary<uint, int> GetDisplayPrecraftMaterials()
+    internal Dictionary<uint, int> GetDisplayPrecraft재료()
     {
         ProcessPendingInventoryChanges();
-        var materialCache = EnsureMaterialCache(ComputeListHash());
-        return materialCache.DisplayPrecraftMaterials;
+        var materialCache = EnsureMaterialCache(Compute목록Hash());
+        return materialCache.DisplayPrecraft재료;
     }
 
     internal IReadOnlyDictionary<uint, IngredientQualityDemand> GetCachedIngredientDemands()
     {
         ProcessPendingInventoryChanges();
-        var materialCache = EnsureMaterialCache(ComputeListHash());
+        var materialCache = EnsureMaterialCache(Compute목록Hash());
         return materialCache.IngredientDemands;
     }
 
     internal IReadOnlyDictionary<uint, IngredientQualityDemand> GetDisplayIngredientDemands()
     {
         ProcessPendingInventoryChanges();
-        var materialCache = EnsureMaterialCache(ComputeListHash());
+        var materialCache = EnsureMaterialCache(Compute목록Hash());
         return materialCache.DisplayIngredientDemands;
     }
 
-    private static string GetConsumableSummary(CraftingListConsumableSettings settings)
+    private static string GetConsumableSummary(Crafting목록Consumable설정 settings)
     {
-        var parts = new List<string>();
+        var parts = new 목록<string>();
 
-        if (settings.FoodItemId.HasValue)
+        if (settings.음식ItemId.HasValue)
         {
-            parts.Add($"Food: {GetItemLabel(settings.FoodItemId.Value, settings.FoodHQ)}");
+            parts.Add($"음식: {GetItemLabel(settings.음식ItemId.Value, settings.음식HQ)}");
         }
 
-        if (settings.MedicineItemId.HasValue)
+        if (settings.약품ItemId.HasValue)
         {
-            parts.Add($"Medicine: {GetItemLabel(settings.MedicineItemId.Value, settings.MedicineHQ)}");
+            parts.Add($"약품: {GetItemLabel(settings.약품ItemId.Value, settings.약품HQ)}");
         }
 
-        if (settings.ManualItemId.HasValue)
+        if (settings.수첩ItemId.HasValue)
         {
-            parts.Add($"Manual: {GetItemLabel(settings.ManualItemId.Value, false)}");
+            parts.Add($"수첩: {GetItemLabel(settings.수첩ItemId.Value, false)}");
         }
 
-        if (settings.SquadronManualItemId.HasValue)
+        if (settings.Squadron수첩ItemId.HasValue)
         {
-            parts.Add($"Squadron: {GetItemLabel(settings.SquadronManualItemId.Value, false)}");
+            parts.Add($"Squadron: {GetItemLabel(settings.Squadron수첩ItemId.Value, false)}");
         }
 
         return parts.Count > 0 ? string.Join(" | ", parts) : "None";
@@ -2590,7 +2590,7 @@ public class CraftingListEditor
 
     internal RetainerItemSnapshot GetRetainerSnapshot(IEnumerable<uint> itemIds, bool forceRefresh = false)
     {
-        if (!AllaganTools.Enabled)
+        if (!AllaganTools.활성화d)
         {
             return RetainerItemSnapshot.Empty;
         }
@@ -2687,7 +2687,7 @@ public class CraftingListEditor
     }
 
 
-    private bool WillBeSkippedDueToInventory(Recipe recipe)
+    private bool WillBe건너뛰기pedDueToInventory(Recipe recipe)
     {
         var demand = GetIngredientDemand(recipe.ItemResult.RowId);
         if (demand.Total <= 0)
@@ -2699,7 +2699,7 @@ public class CraftingListEditor
         return demand.ConsumeSplit(nqCount, hqCount, out _, out _).Total == 0;
     }
 
-    private static void ProcessPrecraftWithDependencies(CraftingListItem recipeItem, List<CraftingListItem> allRecipes, HashSet<uint> processed, List<CraftingListItem> result)
+    private static void ProcessPrecraftWithDependencies(Crafting목록Item recipeItem, 목록<Crafting목록Item> all레시피, HashSet<uint> processed, 목록<Crafting목록Item> result)
     {
         if (processed.Contains(recipeItem.RecipeId))
         {
@@ -2718,10 +2718,10 @@ public class CraftingListEditor
             var depRecipe = RecipeManager.GetRecipeForItem(itemId);
             if (depRecipe.HasValue)
             {
-                var depItem = allRecipes.Find(r => r.RecipeId == depRecipe.Value.RowId && !r.IsOriginalRecipe);
+                var depItem = all레시피.Find(r => r.RecipeId == depRecipe.Value.RowId && !r.IsOriginalRecipe);
                 if (depItem != null)
                 {
-                    ProcessPrecraftWithDependencies(depItem, allRecipes, processed, result);
+                    ProcessPrecraftWithDependencies(depItem, all레시피, processed, result);
                 }
             }
         }
@@ -2730,9 +2730,9 @@ public class CraftingListEditor
         result.Add(recipeItem);
     }
 
-    private string? ResolveEffectiveMacroId(RecipeCraftSettings? settings, bool isPrecraft)
+    private string? ResolveEffectiveMacroId(RecipeCraft설정? settings, bool isPrecraft)
     {
-        var planningList = GetPlanningList();
+        var planning목록 = GetPlanning목록();
         var isSpecific = settings != null
             && (settings.MacroMode == MacroOverrideMode.Specific
                 || settings.MacroMode == MacroOverrideMode.Inherit
@@ -2742,20 +2742,20 @@ public class CraftingListEditor
             return settings?.SolverOverride == SolverOverrideMode.Default ? settings?.SelectedMacroId : null;
         }
 
-        var defaultSolverOverride = isPrecraft ? planningList.DefaultPrecraftSolverOverride : planningList.DefaultFinalSolverOverride;
+        var defaultSolverOverride = isPrecraft ? planning목록.DefaultPrecraftSolverOverride : planning목록.DefaultFinalSolverOverride;
         if (defaultSolverOverride != SolverOverrideMode.Default)
         {
             return null;
         }
 
-        return isPrecraft ? planningList.DefaultPrecraftMacroId : planningList.DefaultFinalMacroId;
+        return isPrecraft ? planning목록.DefaultPrecraftMacroId : planning목록.DefaultFinalMacroId;
     }
 
     private (int hardFails, int warnings) CountValidationIssues()
     {
         ProcessPendingInventoryChanges();
 
-        var currentHash = ComputeListHash();
+        var currentHash = Compute목록Hash();
         if (_cachedValidationIssueCountsValid && _cachedValidationIssueCountsHash == currentHash)
         {
             return _cachedValidationIssueCounts;
@@ -2771,7 +2771,7 @@ public class CraftingListEditor
 
         if (GetQueueCache() != null)
         {
-            EnsureQueueDisplayRows(GetPlanningList(), GetActiveExecutionPlan());
+            EnsureQueueDisplayRows(GetPlanning목록(), GetActiveExecutionPlan());
             if (_cachedQueueDisplayRows != null)
             {
                 foreach (var row in _cachedQueueDisplayRows)
