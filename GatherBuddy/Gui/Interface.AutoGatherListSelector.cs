@@ -192,8 +192,8 @@ public partial class Interface
             using var node = M3Tree.Node($"##list_{leaf.Name}", CheckUnnamed(list.Name), ReferenceEquals(list, _selected), true,
                 list.Enabled ? FontAwesomeIcon.CheckCircle : FontAwesomeIcon.Circle,
                 color: list.Enabled ? null : M3Text.ColorOf(M3TextStyle.Faint),
-                tooltip: $"{CheckUnnamed(list.Name)}\n{(list.활성화d ? "활성화" : "비활성화")}{(list.Fallback ? ", fallback" : string.Empty)}\n"
-                  + $"{list.Items.Count} items\nDouble-click to {(list.활성화d ? "disable" : "enable")} it.",
+                tooltip: $"{CheckUnnamed(list.Name)}\n{(list.Enabled ? "활성화" : "비활성화")}{(list.Fallback ? ", 대체 목록" : string.Empty)}\n"
+                  + $"{list.Items.Count} 개\n더블 클릭하면 {(list.Enabled ? "비활성화" : "활성화")}합니다.",
                 trailing: list.Items.Count.ToString());
             _rows[leaf] = _row++;
             if (node.Clicked)
@@ -317,7 +317,7 @@ public partial class Interface
 
             if (!Manager.MoveToFolder(path, folder))
             {
-                M3Snackbar.Show($"{(folder.IsRoot ? "The top level" : folder.이름)} already holds something named {path.Name}.", severity: M3Severity.Error);
+                M3Snackbar.Show($"{(folder.IsRoot ? "최상위 폴더" : folder.Name)} 에 이미 {path.Name}이라는 이름의 항목이 있습니다.", severity: M3Severity.Error);
             }
         }
 
@@ -472,7 +472,7 @@ public partial class Interface
                 _selected = list;
             });
             DrawNameDialog(NewFolderDialogId, "새 폴더", FontAwesomeIcon.FolderPlus, "만들기", name => Manager.CreateFolder(name, Attached(_dialogFolder)));
-            DrawNameDialog(RenameFolderDialogId, "이름 변경 folder", FontAwesomeIcon.Pen, "이름 변경", name =>
+            DrawNameDialog(RenameFolderDialogId, "폴더 이름 변경", FontAwesomeIcon.Pen, "이름 변경", name =>
             {
                 if (_dialogFolder != null && FileSystem.Root.Contains(_dialogFolder))
                 {
@@ -548,7 +548,7 @@ public partial class Interface
         {
             var folder = _dialogFolder;
             var lists = folder?.CountLeaves() ?? 0;
-            using var dialog = M3Dialog.Begin(DeleteFolderDialogId, $"삭제 {folder?.이름 ?? "folder"}?",
+            using var dialog = M3Dialog.Begin(DeleteFolderDialogId, $"삭제 {folder?.Name ?? "폴더"} 삭제?",
                 lists == 0 ? "폴더가 비어 있습니다." : lists == 1 ? "폴더 안의 목록도 함께 삭제됩니다." : $"폴더 안의 목록 {lists}개도 함께 삭제됩니다.",
                 FontAwesomeIcon.Trash, 380f);
             if (!dialog.IsOpen)
