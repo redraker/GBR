@@ -23,7 +23,7 @@ public partial class Interface
 {
     internal static bool DrawLocationInput(IGatherable item, ILocation? current, out ILocation? ret)
     {
-        const string noPreferred = "No preferred location";
+        const string noPreferred = "선호 장소 없음";
         var width = SetInputWidth * 0.85f;
         ret = current;
         if (item.Locations.Count == 1)
@@ -294,7 +294,7 @@ public partial class Interface
     private static void DrawClippy()
     {
         const string popupName = "GatherClippy###ClippyPopup";
-        const string text = "Can't find something?";
+        const string text = "도움이 필요하신가요?";
         if (GatherBuddy.Config.HideClippy)
         {
             return;
@@ -312,7 +312,7 @@ public partial class Interface
         }
 
         if (M3Widgets.Pill("##clippy", text, M3.Scheme.Tertiary, icon,
-                "Click for some help navigating this table.\nControl + Shift + Right-Click to permanently hide this button.", true))
+                "표 사용 방법을 확인하려면 클릭하세요.\nCtrl + Shift + 우클릭하면 이 버튼을 영구적으로 숨깁니다.", true))
         {
             ImGui.OpenPopup(popupName);
         }
