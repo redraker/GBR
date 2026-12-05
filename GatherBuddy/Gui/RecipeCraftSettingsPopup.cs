@@ -204,7 +204,7 @@ public class RecipeCraftSettingsPopup
                     DrawRaphaelValidationStatus();
                 }
 
-                using (M3Card.Begin("##craft소모품", "소모품", FontAwesomeIcon.Utensils, M3.AccentFor(1)))
+                using (M3Card.Begin("##craftConsumables"", "소모품", FontAwesomeIcon.Utensils, M3.AccentFor(1)))
                 {
                     DrawFoodSelector();
                     DrawMedicineSelector();
@@ -635,7 +635,7 @@ public class RecipeCraftSettingsPopup
             var inheritedSolverOverride = _isPrecraftMode
                 ? _editingList?.DefaultPrecraftSolverOverride ?? SolverOverrideMode.Default
                 : _editingList?.DefaultFinalSolverOverride ?? SolverOverrideMode.Default;
-            var specific = DrawModeChoice("##매크로Mode", ref mode, MacroModeSegments, GetMacroSelectionName(inheritedId, inheritedSolverOverride, allMacros), 1);
+            var specific = DrawModeChoice("##MacroMode"", ref mode, MacroModeSegments, GetMacroSelectionName(inheritedId, inheritedSolverOverride, allMacros), 1);
             _editingSettings.MacroMode = (MacroOverrideMode)mode;
             if (!specific)
             {
@@ -680,7 +680,7 @@ public class RecipeCraftSettingsPopup
                 : macro.Name;
         }
 
-        if (!M3Widgets.Combo("##매크로Selector", ref index, SolverChoices.Length + allMacros.Count, Label, ImGui.GetContentRegionAvail().X - M3Card.RightInset,
+        if (!M3Widgets.Combo("##MacroSelector"", ref index, SolverChoices.Length + allMacros.Count, Label, ImGui.GetContentRegionAvail().X - M3Card.RightInset,
                 GetMacroSelectionName(_editingSettings.SelectedMacroId, _editingSettings.SolverOverride, allMacros), allMacros.Count > 6,
                 itemTooltip: i => i < SolverChoices.Length ? SolverChoices[i].Tooltip : null))
         {
@@ -756,7 +756,7 @@ public class RecipeCraftSettingsPopup
         if (InListContext)
         {
             var mode = (int)_editingSettings.FoodMode;
-            var specific = DrawModeChoice("##음식Mode", ref mode, OverrideModeSegments,
+            var specific = DrawModeChoice("##FoodMode"", ref mode, OverrideModeSegments,
                 GetConsumableDisplayName(_editingList?.Consumables.FoodItemId, _editingList?.Consumables.FoodHQ ?? false), 2);
             _editingSettings.FoodMode = (ConsumableOverrideMode)mode;
             if (!specific)
@@ -767,7 +767,7 @@ public class RecipeCraftSettingsPopup
 
         var foodId = _editingSettings.FoodItemId;
         var foodHq = _editingSettings.FoodHQ;
-        if (DrawConsumableCombo("##음식Selector", _foodItems, ref foodId, ref foodHq))
+        if (DrawConsumableCombo("##FoodSelector"", _foodItems, ref foodId, ref foodHq))
         {
             _editingSettings.FoodItemId = foodId;
             _editingSettings.FoodHQ = foodHq;
@@ -780,7 +780,7 @@ public class RecipeCraftSettingsPopup
         if (InListContext)
         {
             var mode = (int)_editingSettings.MedicineMode;
-            var specific = DrawModeChoice("##약품Mode", ref mode, OverrideModeSegments,
+            var specific = DrawModeChoice("##MedicineMode"", ref mode, OverrideModeSegments,
                 GetConsumableDisplayName(_editingList?.Consumables.MedicineItemId, _editingList?.Consumables.MedicineHQ ?? false), 2);
             _editingSettings.MedicineMode = (ConsumableOverrideMode)mode;
             if (!specific)
@@ -791,7 +791,7 @@ public class RecipeCraftSettingsPopup
 
         var medicineId = _editingSettings.MedicineItemId;
         var medicineHq = _editingSettings.MedicineHQ;
-        if (DrawConsumableCombo("##약품Selector", _medicineItems, ref medicineId, ref medicineHq))
+        if (DrawConsumableCombo("##MedicineSelector"", _medicineItems, ref medicineId, ref medicineHq))
         {
             _editingSettings.MedicineItemId = medicineId;
             _editingSettings.MedicineHQ = medicineHq;
@@ -805,7 +805,7 @@ public class RecipeCraftSettingsPopup
         {
             var mode = (int)_editingSettings.ManualMode;
             var listManualId = _editingList?.Consumables.ManualItemId;
-            var specific = DrawModeChoice("##수첩Mode", ref mode, OverrideModeSegments, listManualId.HasValue ? GetItemName(listManualId.Value) : "없음", 2);
+            var specific = DrawModeChoice("##ManualMode"", ref mode, OverrideModeSegments, listManualId.HasValue ? GetItemName(listManualId.Value) : "없음", 2);
             _editingSettings.ManualMode = (ConsumableOverrideMode)mode;
             if (!specific)
             {
@@ -814,7 +814,7 @@ public class RecipeCraftSettingsPopup
         }
 
         var manualId = _editingSettings.ManualItemId;
-        if (DrawManualCombo("##수첩Selector", _manualItems, ref manualId))
+        if (DrawManualCombo("##ManualSelector"", _manualItems, ref manualId))
         {
             _editingSettings.ManualItemId = manualId;
         }
@@ -836,7 +836,7 @@ public class RecipeCraftSettingsPopup
         }
 
         var squadronId = _editingSettings.SquadronManualItemId;
-        if (DrawManualCombo("##Squadron수첩Selector", _squadronManualItems, ref squadronId))
+        if (DrawManualCombo("##SquadronManualSelector"", _squadronManualItems, ref squadronId))
         {
             _editingSettings.SquadronManualItemId = squadronId;
         }
@@ -1147,7 +1147,7 @@ public class RecipeCraftSettingsPopup
 
         var recipe = RecipeManager.GetRecipe(_recipeId);
         var subtitle = recipe.HasValue ? $"시작 품질 {CalculateCurrentQuality(recipe.Value)} / {CalculateMaxQuality(recipe.Value)}" : null;
-        using var card = M3Card.Begin("##craft재료s", "재료 품질", FontAwesomeIcon.Gem, M3.AccentFor(2), subtitle: subtitle);
+        using var card = M3Card.Begin("##craftIngredients"", "재료 품질", FontAwesomeIcon.Gem, M3.AccentFor(2), subtitle: subtitle);
         M3Widgets.LabeledCheckbox("일반 품질 우선##ingredientNQ", ref _useAllNQ,
             tooltip: "기본적으로 일반 품질(NQ) 재료를 사용하고, 수량이 부족할 때만 고품질(HQ) 재료를 사용합니다.\n아래의 HQ 수량 설정은 계속 적용됩니다.");
         if (_editingList is { UseAllHQ: true })
