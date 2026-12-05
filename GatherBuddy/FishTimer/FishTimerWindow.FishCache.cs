@@ -268,7 +268,7 @@ public partial class FishTimerWindow
                 : NextUptime.Start > GatherBuddy.Time.ServerTime
                     ? TimeInterval.DurationString(NextUptime.Start, GatherBuddy.Time.ServerTime, true)
                     : NextUptime.End < GatherBuddy.Time.ServerTime
-                        ? "(ended)"
+                        ? "(종료됨)"
                         : TimeInterval.DurationString(NextUptime.End, GatherBuddy.Time.ServerTime, true);
             var textWidth = timeString is null ? 0 : ImGui.CalcTextSize(timeString).X;
 
@@ -351,15 +351,15 @@ public partial class FishTimerWindow
 
                         if (_fish.MutliHookUpper == _fish.MultiHookLower)
                         {
-                            ImGui.TextUnformatted($"Double Hook for {_fish.MultiHookLower} fish{(_fish.Points > 0 ? $" worth {_fish.Points * _fish.MultiHookLower} points" : "")}");
-                            ImGui.TextUnformatted($"Triple Hook for {TripleHookCount(_fish.MultiHookLower)} fish{(_fish.Points > 0 ? $" worth {_fish.Points * TripleHookCount(_fish.MultiHookLower)} points" : "")}");
+                            ImGui.TextUnformatted($"더블 훅: {_fish.MultiHookLower}마리{(_fish.Points > 0 ? $", {_fish.Points * _fish.MultiHookLower}점" : "")}");
+                            ImGui.TextUnformatted($"트리플 훅: {TripleHookCount(_fish.MultiHookLower)}마리{(_fish.Points > 0 ? $", {_fish.Points * TripleHookCount(_fish.MultiHookLower)}점" : "")}");
                         }
                         else
                         {
-                            ImGui.TextUnformatted($"Double Hook for {_fish.MultiHookLower}-{_fish.MutliHookUpper} fish" +
-                                $"{(_fish.Points > 0 ? $" worth between {_fish.Points * _fish.MultiHookLower} and {_fish.Points * _fish.MutliHookUpper} points" : "")}");
-                            ImGui.TextUnformatted($"Triple Hook for {TripleHookCount(_fish.MultiHookLower)}-{TripleHookCount(_fish.MutliHookUpper)} fish" +
-                                $"{(_fish.Points > 0 ? $" worth between {_fish.Points * TripleHookCount(_fish.MultiHookLower)} and {_fish.Points * TripleHookCount(_fish.MutliHookUpper)} points" : "")}");
+                            ImGui.TextUnformatted($"더블 훅: {_fish.MultiHookLower}~{_fish.MutliHookUpper}마리" +
+                                $"{(_fish.Points > 0 ? $" (예상 점수: {_fish.Points * _fish.MultiHookLower}~{_fish.Points * _fish.MutliHookUpper}점)" : "")}");
+                            ImGui.TextUnformatted($"트리플 훅: {TripleHookCount(_fish.MultiHookLower)}~{TripleHookCount(_fish.MutliHookUpper)}마리" +
+                                $"{(_fish.Points > 0 ? $" (예상 점수: {_fish.Points * TripleHookCount(_fish.MultiHookLower)}~{_fish.Points * TripleHookCount(_fish.MutliHookUpper)}점)" : "")}");
                         }
 
                         window._style.Pop();
