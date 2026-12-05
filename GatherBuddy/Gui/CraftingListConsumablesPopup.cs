@@ -96,7 +96,7 @@ public class CraftingListConsumablesPopup
             DrawMacroSelector("최종 제작", "##FinalMacro", ref _workingDefaultFinalMacroId, ref _workingDefaultFinalSolverOverride, allMacros);
         }
 
-        using (M3Card.Begin("##listConsumables"", "소모품", FontAwesomeIcon.Utensils, M3.AccentFor(1)))
+        using (M3Card.Begin("##listConsumables", "소모품", FontAwesomeIcon.Utensils, M3.AccentFor(1)))
         {
             M3Widgets.LabeledCheckbox("모든 재료를 고품질로 간주##ListUseAllHQ", ref _workingUseAllHQ,
                 tooltip: "계획 및 Raphael 사전 계산에서 HQ 제작이 가능한 모든 재료를 기본적으로 HQ로 간주합니다.\n아이템 및 사전 제작 설정에서 이 값을 재정의할 수 있습니다.");
@@ -108,9 +108,9 @@ public class CraftingListConsumablesPopup
             var manualItemId = _workingDefaults.ManualItemId;
             var squadronManualItemId = _workingDefaults.SquadronManualItemId;
 
-            DrawConsumableSelector("음식", "##ListFood"", _foodItems, ref foodItemId, ref foodHq);
-            DrawConsumableSelector("약품", "##ListMedicine"", _medicineItems, ref medicineItemId, ref medicineHq);
-            DrawManualSelector("수첩", "##ListManual"", _manualItems, ref manualItemId);
+            DrawConsumableSelector("음식", "##ListFood", _foodItems, ref foodItemId, ref foodHq);
+            DrawConsumableSelector("약품", "##ListMedicine", _medicineItems, ref medicineItemId, ref medicineHq);
+            DrawManualSelector("수첩", "##ListManual", _manualItems, ref manualItemId);
             DrawManualSelector("소대 수첩", "##ListSquadron", _squadronManualItems, ref squadronManualItemId);
 
             _workingDefaults.FoodItemId = foodItemId;
