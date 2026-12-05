@@ -83,7 +83,7 @@ public static class RaphaelAssessmentService
 
     public static bool TryAssessCachedSolution(CachedRaphaelSolution solution, out RaphaelAssessment assessment)
     {
-        assessment = CreateUnavailableAssessment(solution.Request.RecipeId, solution.Request, "Recipe data unavailable for cached Raphael solution.");
+        assessment = CreateUnavailableAssessment(solution.Request.RecipeId, solution.Request, "캐시된 Raphael 해법의 레시피 데이터를 사용할 수 없습니다.");
         if (!TryGetRecipe(solution.Request.RecipeId, out var recipe, out _))
         {
             return false;
@@ -236,7 +236,7 @@ public static class RaphaelAssessmentService
             : CraftingContextResolver.TryResolveListExecutionContext(list, recipeId, isOriginalRecipe, settings, out executionContext);
         if (!hasExecutionContext)
         {
-            assessment = CreateUnavailableAssessment(recipeId, null, "List crafting settings could not be resolved.");
+            assessment = CreateUnavailableAssessment(recipeId, null, "목록의 제작 설정을 확인할 수 없습니다.");
             return false;
         }
 
@@ -250,7 +250,7 @@ public static class RaphaelAssessmentService
     {
         if (!TryBuildSimulationContext(recipe, executionContext, out var context))
         {
-            assessment = CreateUnavailableAssessment(recipe.RowId, null, "No current or gearset stats available for this recipe.");
+            assessment = CreateUnavailableAssessment(recipe.RowId, null, "이 레시피에 사용할 현재 능력치 또는 장비 세트 능력치가 없습니다.");
             return false;
         }
 
@@ -393,8 +393,8 @@ public static class RaphaelAssessmentService
             return new RaphaelAssessment(
                 RaphaelAssessmentState.Failed,
                 RaphaelAssessmentOutcome.None,
-                "Raphael validation failed.",
-                string.IsNullOrWhiteSpace(failureReason) ? "Raphael could not generate a solution for this configuration." : failureReason!,
+                "Raphael 검증에 실패했습니다.",
+                string.IsNullOrWhiteSpace(failureReason) ? "Raphael이 이 설정에 대한 해법을 생성하지 못했습니다." : failureReason!,
                 request,
                 failureReason);
         }
@@ -404,16 +404,16 @@ public static class RaphaelAssessmentService
             return new RaphaelAssessment(
                 RaphaelAssessmentState.Generating,
                 RaphaelAssessmentOutcome.None,
-                "Raphael validation generating...",
-                "A solve request exists for this exact recipe, stat, and quality configuration.",
+                "Raphael 검증 진행 중...",
+                "현재 레시피, 능력치 및 품질 설정에 대한 해법 생성 요청이 진행 중입니다.",
                 request);
         }
 
         return new RaphaelAssessment(
             RaphaelAssessmentState.NotGenerated,
             RaphaelAssessmentOutcome.None,
-            "No Raphael validation generated yet.",
-            "Save this configuration or queue Raphael validation to test this exact recipe setup.",
+            "아직 Raphael 검증 결과가 없습니다.",
+            "이 레시피 설정을 검증하려면 설정을 저장하거나 Raphael 검증을 대기열에 추가하세요.",
             request);
     }
 
@@ -426,8 +426,8 @@ public static class RaphaelAssessmentService
             return new RaphaelAssessment(
                 RaphaelAssessmentState.Ready,
                 RaphaelAssessmentOutcome.SimulationFailed,
-                "Raphael generated a solve, but simulation could not validate it.",
-                $"Generated solution with {solution.ActionIds.Count} step(s), but the simulator could not confirm completion.",
+                "Raphael이 해법을 생성했지만 시뮬레이션으로 검증하지 못했습니다.",
+                $"{solution.ActionIds.Count}단계 해법을 생성했지만 시뮬레이터가 제작 완료를 확인하지 못했습니다.",
                 request,
                 StepCount: solution.ActionIds.Count);
         }
@@ -439,8 +439,8 @@ public static class RaphaelAssessmentService
         var hqChance = Calculations.GetHQChance(qualityPercent);
         var summary = BuildReadySummary(outcome, hqChance);
         var details = outcome == RaphaelAssessmentOutcome.PartialQuality
-            ? $"Progress {finalStep.Progress}/{craft.CraftProgress} ({progressPercent:F0}%), Quality {finalStep.Quality}/{craft.CraftQualityMax}, HQ Chance {hqChance}%, Steps {solution.ActionIds.Count}."
-            : $"Progress {finalStep.Progress}/{craft.CraftProgress} ({progressPercent:F0}%), Quality {finalStep.Quality}/{craft.CraftQualityMax} ({qualityPercent:F0}%), Steps {solution.ActionIds.Count}.";
+            ? $"진행도 {finalStep.Progress}/{craft.CraftProgress} ({progressPercent:F0}%), 품질 {finalStep.Quality}/{craft.CraftQualityMax}, HQ 확률 {hqChance}%, 단계 {solution.ActionIds.Count}."
+            : $"진행도 {finalStep.Progress}/{craft.CraftProgress} ({progressPercent:F0}%), 품질 {finalStep.Quality}/{craft.CraftQualityMax} ({qualityPercent:F0}%), 단계 {solution.ActionIds.Count}.";
 
         return new RaphaelAssessment(
             RaphaelAssessmentState.Ready,
@@ -515,22 +515,22 @@ public static class RaphaelAssessmentService
     private static string BuildReadySummary(RaphaelAssessmentOutcome outcome, int hqChance)
         => outcome switch
         {
-            RaphaelAssessmentOutcome.FullQuality => "Validated — completes with full quality and progress.",
-            RaphaelAssessmentOutcome.CollectibleTier3 => "Validated — reaches collectible tier 3.",
-            RaphaelAssessmentOutcome.CollectibleTier2 => "Validated — reaches collectible tier 2.",
-            RaphaelAssessmentOutcome.CollectibleTier1 => "Validated — reaches collectible tier 1.",
-            RaphaelAssessmentOutcome.MinimumQualityMet => "Validated — meets the required quality target.",
-            RaphaelAssessmentOutcome.NoQualityRequired => "Validated — completes progress. No quality target is required.",
-            RaphaelAssessmentOutcome.PartialQuality => $"Validated — completes progress at {hqChance}% HQ chance.",
-            RaphaelAssessmentOutcome.FailedDurability => "Raphael generated a solve, but simulation fails on durability.",
-            RaphaelAssessmentOutcome.FailedQualityRequirement => "Raphael generated a solve, but simulation misses the quality target.",
-            RaphaelAssessmentOutcome.Incomplete => "Raphael generated a solve, but simulation does not finish the craft.",
-            _ => "Raphael validation is ready.",
+            RaphaelAssessmentOutcome.FullQuality => "검증 완료 — 품질과 진행도를 모두 최대로 달성합니다.",
+            RaphaelAssessmentOutcome.CollectibleTier3 => "검증 완료 — 소장품 가치 3단계를 달성합니다.",
+            RaphaelAssessmentOutcome.CollectibleTier2 => "검증 완료 — 소장품 가치 2단계를 달성합니다.",
+            RaphaelAssessmentOutcome.CollectibleTier1 => "검증 완료 — 소장품 가치 1단계를 달성합니다.",
+            RaphaelAssessmentOutcome.MinimumQualityMet => "검증 완료 — 요구 품질을 충족합니다.",
+            RaphaelAssessmentOutcome.NoQualityRequired => "검증 완료 — 제작 진행도를 완료합니다. 별도의 품질 목표는 없습니다.",
+            RaphaelAssessmentOutcome.PartialQuality => $"검증 완료 — 진행도를 완료하며 HQ 확률은 {hqChance}%입니다.",
+            RaphaelAssessmentOutcome.FailedDurability => "Raphael이 해법을 생성했지만 내구도 부족으로 시뮬레이션에 실패했습니다.",
+            RaphaelAssessmentOutcome.FailedQualityRequirement => "Raphael이 해법을 생성했지만 시뮬레이션에서 품질 목표를 달성하지 못했습니다.",
+            RaphaelAssessmentOutcome.Incomplete => "Raphael이 해법을 생성했지만 시뮬레이션에서 제작을 완료하지 못했습니다.",
+            _ => "Raphael 검증을 완료했습니다.",
         };
 
     private static bool TryGetRecipe(uint recipeId, out Recipe recipe, out RaphaelAssessment assessment)
     {
-        assessment = CreateUnavailableAssessment(recipeId, null, "Recipe data could not be resolved.");
+        assessment = CreateUnavailableAssessment(recipeId, null, "레시피 데이터를 확인할 수 없습니다.");
         var resolved = RecipeManager.GetRecipe(recipeId);
         if (!resolved.HasValue)
         {
@@ -566,15 +566,15 @@ public static class RaphaelAssessmentService
         => new(
             RaphaelAssessmentState.NotApplicable,
             RaphaelAssessmentOutcome.None,
-            "Raphael validation is not needed for this recipe.",
-            "This recipe has no quality breakpoint to validate.",
+            "이 레시피에는 Raphael 검증이 필요하지 않습니다.",
+            "이 레시피에는 검증할 품질 기준점이 없습니다.",
             request ?? new RaphaelSolveRequest(recipeId, 0, 0, 0, 0, false, false, 0));
 
     private static RaphaelAssessment CreateUnavailableAssessment(uint recipeId, RaphaelSolveRequest? request, string details)
         => new(
             RaphaelAssessmentState.Unavailable,
             RaphaelAssessmentOutcome.None,
-            "Raphael validation is unavailable.",
+            "Raphael 검증을 사용할 수 없습니다.",
             details,
             request ?? new RaphaelSolveRequest(recipeId, 0, 0, 0, 0, false, false, 0));
 }
