@@ -1,8 +1,8 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Windowing;
-using 채집Buddy.제작ing;
-using 채집Buddy.Vulcan.상인s;
+using GatherBuddy.Crafting;
+using GatherBuddy.Vulcan.Vendors;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
 using RebornMaterial;
@@ -11,13 +11,13 @@ using System.Collections.Generic;
 using System.Numerics;
 using ImRaii = Dalamud.Interface.Utility.Raii.ImRaii;
 
-namespace 채집Buddy.Gui;
+namespace GatherBuddy.Gui;
 
-public class 제작ingTreeWindow : M3PanelWindow
+public class CraftingTreeWindow : M3PanelWindow
 {
     public const string WindowId = "제작 트리###제작ingTree";
     private const int MaxRecursionDepth = 24;
-    private const int Max상인sShown = 6;
+    private const int MaxVendorsShown = 6;
 
     private static readonly Vector2 DefaultSize = new(600f, 620f);
 
@@ -34,12 +34,12 @@ public class 제작ingTreeWindow : M3PanelWindow
     ];
 
     private static readonly Vector4 HueRoot = new(0.95f, 0.85f, 0.45f, 1f);
-    private static readonly Vector4 HueSub제작 = new(0.45f, 0.90f, 0.95f, 1f);
-    private static readonly Vector4 Hue채집 = new(0.55f, 1.00f, 0.55f, 1f);
-    private static readonly Vector4 Hue낚시 = new(0.55f, 0.85f, 1.00f, 1f);
-    private static readonly Vector4 Hue상인 = new(1.00f, 0.85f, 0.30f, 1f);
-    private static readonly Vector4 Hue화폐 = new(0.85f, 0.55f, 1.00f, 1f);
-    private static readonly Vector4 Hue드롭 = new(1.00f, 0.55f, 0.55f, 1f);
+    private static readonly Vector4 HueSubCraft = new(0.45f, 0.90f, 0.95f, 1f);
+    private static readonly Vector4 HueGather = new(0.55f, 1.00f, 0.55f, 1f);
+    private static readonly Vector4 HueFish = new(0.55f, 0.85f, 1.00f, 1f);
+    private static readonly Vector4 HueVendor = new(1.00f, 0.85f, 0.30f, 1f);
+    private static readonly Vector4 HueScrip = new(0.85f, 0.55f, 1.00f, 1f);
+    private static readonly Vector4 HueDrop = new(1.00f, 0.55f, 0.55f, 1f);
 
     private static readonly string[] TagLabels = ["최종 아이템", "제작", "채집", "낚시", "상인", "화폐", "화폐", "드롭", "기타"];
 
@@ -52,13 +52,13 @@ public class 제작ingTreeWindow : M3PanelWindow
     private static float IconOverflowGap
         => VulcanUiScaling.Scaled(6f);
 
-    private 제작ingListEditor? _editor;
+    private CraftingListEditor? _editor;
     private string? _windowNameListName;
 
     private List<TreeNode> _cachedTree = [];
     private long _cachedVersion = -1;
-    private 제작ingListEditor? _cachedEditor;
-    private bool _cachedMob드롭InfoInitialized;
+    private CraftingListEditor? _cachedEditor;
+    private bool _cachedMobDropInfoInitialized;
     private string _cachedSummary = string.Empty;
 
     private readonly List<bool> _ancestorHasMoreSiblings = [];
@@ -71,13 +71,13 @@ public class 제작ingTreeWindow : M3PanelWindow
     private float _iconColumnScreenX;
     private Vector2 _itemSpacing;
 
-    public 제작ingTreeWindow()
+    public CraftingTreeWindow()
         : base(WindowId, "제작ing Tree", DefaultSize, DefaultConstraints)
     {
         BlocksGameInput = false;
     }
 
-    public void SetEditor(제작ingListEditor? editor)
+    public void SetEditor(CraftingListEditor? editor)
     {
         if (!ReferenceEquals(_editor, editor))
         {
@@ -99,7 +99,7 @@ public class 제작ingTreeWindow : M3PanelWindow
         {
             case 0:
                 {
-                    var materials = 채집Buddy.제작ingMaterialsWindow;
+                    var materials = GatherBuddy.CraftingMaterialsWindow;
                     if (materials != null)
                     {
                         materials.SetEditor(_editor);
@@ -109,7 +109,7 @@ public class 제작ingTreeWindow : M3PanelWindow
                     break;
                 }
             case 1:
-                채집Buddy.VulcanWindow?.OpenTo제작ingLists();
+                GatherBuddy.VulcanWindow?.OpenToCraftingLists();
                 break;
         }
     }
@@ -148,13 +148,13 @@ public class 제작ingTreeWindow : M3PanelWindow
             if (M3Widgets.EmptyState("##tree_no_list", "열린 목록이 없습니다", "Vulcan에서 제작 목록을 열면 레시피의 재료 구성을 확인할 수 있습니다.",
                     FontAwesomeIcon.Sitemap, "Vulcan 열기"))
             {
-                채집Buddy.VulcanWindow?.OpenTo제작ingLists();
+                GatherBuddy.VulcanWindow?.OpenToCraftingLists();
             }
 
             return;
         }
 
-        Mob드롭InfoCache.EnsureInitializeStarted();
+        MobDropInfoCache.EnsureInitializeStarted();
 
         if (ShouldRebuild())
         {
@@ -271,17 +271,17 @@ public class 제작ingTreeWindow : M3PanelWindow
         }
     }
 
-    private static int Sum제작s(IEnumerable<TreeNode> nodes)
+    private static int SumCrafts(IEnumerable<TreeNode> nodes)
     {
         var total = 0;
         foreach (var node in nodes)
         {
-            if (node.Is제작 && !node.IsRoot)
+            if (node.IsCraft && !node.IsRoot)
             {
                 total++;
             }
 
-            total += Sum제작s(node.Children);
+            total += SumCrafts(node.Children);
         }
         return total;
     }
@@ -291,7 +291,7 @@ public class 제작ingTreeWindow : M3PanelWindow
         var total = 0;
         foreach (var node in nodes)
         {
-            if (!node.Is제작 && node.MaterialSource is { } src && Array.IndexOf(sources, src) >= 0)
+            if (!node.IsCraft && node.MaterialSource is { } src && Array.IndexOf(sources, src) >= 0)
             {
                 total++;
             }
@@ -303,9 +303,9 @@ public class 제작ingTreeWindow : M3PanelWindow
 
     private static string BuildSummary(List<TreeNode> tree)
     {
-        var crafts = Sum제작s(tree);
-        var gather = SumLeaves(tree, MaterialSource.채집able, MaterialSource.낚시);
-        var vendor = SumLeaves(tree, MaterialSource.Gil상인, MaterialSource.Special화폐, MaterialSource.화폐);
+        var crafts = SumCrafts(tree);
+        var gather = SumLeaves(tree, MaterialSource.Gatherable, MaterialSource.Fish);
+        var vendor = SumLeaves(tree, MaterialSource.GilVendor, MaterialSource.SpecialCurrency, MaterialSource.Scrip);
         return $"{tree.Count} final · {crafts} {(crafts == 1 ? "sub-craft" : "sub-crafts")} · {gather} gather · {vendor} vendor/scrip";
     }
 
@@ -354,7 +354,7 @@ public class 제작ingTreeWindow : M3PanelWindow
         var labelWidth = LabelWidth(node);
         var rowWidth = MathF.Max(_visibleWidth - depth * indent, LabelOffset + labelWidth + 8f * scale);
         var (tag, tone) = NodeTag(node);
-        var accessoryIcons = 제작ingRowIcons.GetMaterialIcons(node.ItemId, node.Is제작);
+        var accessoryIcons = CraftingRowIcons.GetMaterialIcons(node.ItemId, node.IsCraft);
 
         using (ImRaii.PushId(node.NodeId))
         {
@@ -414,7 +414,7 @@ public class 제작ingTreeWindow : M3PanelWindow
                 var accessorySize = MathF.Min(_iconSize, VulcanUiScaling.Scaled(16f));
                 ImGui.SetCursorScreenPos(new Vector2(MathF.Max(_iconColumnScreenX, labelEnd + IconOverflowGap),
                     rowTop + (_rowHeight - accessorySize) * 0.5f));
-                제작ingRowIcons.DrawIconsRightAligned(accessoryIcons, accessorySize);
+                CraftingRowIcons.DrawIconsRightAligned(accessoryIcons, accessorySize);
             }
 
             ImGui.EndGroup();
@@ -458,19 +458,19 @@ public class 제작ingTreeWindow : M3PanelWindow
             return ("최종 아이템", Tone(HueRoot));
         }
 
-        if (node.Is제작)
+        if (node.IsCraft)
         {
-            return ("제작", Tone(HueSub제작));
+            return ("제작", Tone(HueSubCraft));
         }
 
         return node.MaterialSource switch
         {
-            MaterialSource.채집able => ("채집", Tone(Hue채집)),
-            MaterialSource.낚시 => ("낚시", Tone(Hue낚시)),
-            MaterialSource.Gil상인 => ("상인", Tone(Hue상인)),
-            MaterialSource.Special화폐 => ("화폐", Tone(Hue화폐)),
-            MaterialSource.화폐 => ("화폐", Tone(Hue화폐)),
-            MaterialSource.드롭 => ("드롭", Tone(Hue드롭)),
+            MaterialSource.Gatherable => ("채집", Tone(HueGather)),
+            MaterialSource.Fish => ("낚시", Tone(HueFish)),
+            MaterialSource.GilVendor => ("상인", Tone(HueVendor)),
+            MaterialSource.SpecialCurrency => ("화폐", Tone(HueScrip)),
+            MaterialSource.Scrip => ("화폐", Tone(HueScrip)),
+            MaterialSource.Drop => ("드롭", Tone(HueDrop)),
             _ => ("기타", M3.Scheme.OnSurfaceVariant),
         };
     }
@@ -484,35 +484,35 @@ public class 제작ingTreeWindow : M3PanelWindow
         }
 
         M3Text.Draw($"필요 수량: {node.Quantity:N0}", M3TextStyle.Muted);
-        if (node.Is제작 && node.RecipeYield > 1 && node.제작Count > 0)
+        if (node.IsCraft && node.RecipeYield > 1 && node.CraftCount > 0)
         {
-            M3Text.Draw($"제작s: {node.제작Count:N0} (yields {node.RecipeYield} each)", M3TextStyle.Muted);
+            M3Text.Draw($"제작s: {node.CraftCount:N0} (yields {node.RecipeYield} each)", M3TextStyle.Muted);
         }
 
-        if (node.Is제작 && node.제작erClassName is { Length: > 0 })
+        if (node.IsCraft && node.CrafterClassName is { Length: > 0 })
         {
-            TextColored($"제작er: {node.제작erClassName}", tone);
+            TextColored($"제작er: {node.CrafterClassName}", tone);
         }
 
-        if (node.채집Territory is { Length: > 0 })
+        if (node.GatherTerritory is { Length: > 0 })
         {
-            TextColored($"Best location: {node.채집Territory}", tone);
+            TextColored($"Best location: {node.GatherTerritory}", tone);
         }
 
-        if (node.상인Options is { Count: > 0 })
+        if (node.VendorOptions is { Count: > 0 })
         {
             ImGui.Dummy(new Vector2(0f, 2f * M3.Scale));
             TextColored("상인s", tone);
-            var shown = Math.Min(node.상인Options.Count, Max상인sShown);
+            var shown = Math.Min(node.VendorOptions.Count, MaxVendorsShown);
             for (var i = 0; i < shown; ++i)
             {
-                var option = node.상인Options[i];
-                M3Text.Bullet($"{option.NpcName}: {option.Cost:N0} {option.화폐Name}", wrap: false, dot: tone);
+                var option = node.VendorOptions[i];
+                M3Text.Bullet($"{option.NpcName}: {option.Cost:N0} {option.CurrencyName}", wrap: false, dot: tone);
             }
 
-            if (node.상인Options.Count > Max상인sShown)
+            if (node.VendorOptions.Count > MaxVendorsShown)
             {
-                M3Text.Draw($"and {node.상인Options.Count - Max상인sShown} more", M3TextStyle.Faint);
+                M3Text.Draw($"and {node.VendorOptions.Count - MaxVendorsShown} more", M3TextStyle.Faint);
             }
         }
 
@@ -542,7 +542,7 @@ public class 제작ingTreeWindow : M3PanelWindow
             return true;
         }
 
-        return _cachedMob드롭InfoInitialized != Mob드롭InfoCache.IsInitialized;
+        return _cachedMobDropInfoInitialized != MobDropInfoCache.IsInitialized;
     }
 
     private void InvalidateTree()
@@ -550,7 +550,7 @@ public class 제작ingTreeWindow : M3PanelWindow
         _cachedTree = [];
         _cachedVersion = -1;
         _cachedEditor = null;
-        _cachedMob드롭InfoInitialized = false;
+        _cachedMobDropInfoInitialized = false;
         _cachedSummary = string.Empty;
     }
 
@@ -604,12 +604,12 @@ public class 제작ingTreeWindow : M3PanelWindow
                     ItemName = resultItem.Name.ExtractText(),
                     Quantity = totalItems,
                     QuantityText = FormatQuantity(totalItems),
-                    제작Count = craftCount,
+                    CraftCount = craftCount,
                     RecipeYield = (int)recipe.Value.AmountResult,
-                    Is제작 = true,
+                    IsCraft = true,
                     IsRoot = true,
                     Expanded = true,
-                    제작erClassName = Resolve제작erName(recipe.Value),
+                    CrafterClassName = ResolveCrafterName(recipe.Value),
                 };
                 BuildChildren(rootNode, recipe.Value, craftCount, list, itemSheet, ref nextId, depth: 0);
                 _cachedTree.Add(rootNode);
@@ -617,13 +617,13 @@ public class 제작ingTreeWindow : M3PanelWindow
         }
         catch (Exception ex)
         {
-            채집Buddy.Log.Error($"[제작ingTreeWindow] Failed to rebuild tree for list '{_editor?.ListName}': {ex.Message}");
+            GatherBuddy.Log.Error($"[제작ingTreeWindow] Failed to rebuild tree for list '{_editor?.ListName}': {ex.Message}");
             _cachedTree = [];
         }
 
         _cachedEditor = _editor;
         _cachedVersion = _editor?.MaterialCacheVersion ?? -1;
-        _cachedMob드롭InfoInitialized = Mob드롭InfoCache.IsInitialized;
+        _cachedMobDropInfoInitialized = MobDropInfoCache.IsInitialized;
         _cachedSummary = _cachedTree.Count > 0 ? BuildSummary(_cachedTree) : string.Empty;
     }
 
@@ -634,7 +634,7 @@ public class 제작ingTreeWindow : M3PanelWindow
         TreeNode parent,
         Recipe recipe,
         int craftCount,
-        제작ingListDefinition list,
+        CraftingListDefinition list,
         ExcelSheet<Item> itemSheet,
         ref int nextId,
         int depth)
@@ -644,19 +644,19 @@ public class 제작ingTreeWindow : M3PanelWindow
             return;
         }
 
-        foreach (var (ingredientItemId, ingredientPer제작) in RecipeManager.GetIngredients(recipe))
+        foreach (var (ingredientItemId, ingredientPerCraft) in RecipeManager.GetIngredients(recipe))
         {
             if (!itemSheet.TryGetRow(ingredientItemId, out var ingItem))
             {
                 continue;
             }
 
-            var totalNeeded = ingredientPer제작 * craftCount;
+            var totalNeeded = ingredientPerCraft * craftCount;
             var subRecipe = ResolveSubRecipe(list, ingredientItemId);
             if (subRecipe.HasValue)
             {
                 var subRecipeYield = (int)subRecipe.Value.AmountResult;
-                var sub제작Count = subRecipeYield > 0
+                var subCraftCount = subRecipeYield > 0
                     ? (int)Math.Ceiling((double)totalNeeded / subRecipeYield)
                     : totalNeeded;
                 var child = new TreeNode
@@ -667,13 +667,13 @@ public class 제작ingTreeWindow : M3PanelWindow
                     ItemName = ingItem.Name.ExtractText(),
                     Quantity = totalNeeded,
                     QuantityText = FormatQuantity(totalNeeded),
-                    제작Count = sub제작Count,
+                    CraftCount = subCraftCount,
                     RecipeYield = subRecipeYield,
-                    Is제작 = true,
+                    IsCraft = true,
                     Expanded = depth < 1,
-                    제작erClassName = Resolve제작erName(subRecipe.Value),
+                    CrafterClassName = ResolveCrafterName(subRecipe.Value),
                 };
-                BuildChildren(child, subRecipe.Value, sub제작Count, list, itemSheet, ref nextId, depth + 1);
+                BuildChildren(child, subRecipe.Value, subCraftCount, list, itemSheet, ref nextId, depth + 1);
                 parent.Children.Add(child);
             }
             else
@@ -687,18 +687,18 @@ public class 제작ingTreeWindow : M3PanelWindow
                     ItemName = ingItem.Name.ExtractText(),
                     Quantity = totalNeeded,
                     QuantityText = FormatQuantity(totalNeeded),
-                    Is제작 = false,
+                    IsCraft = false,
                     Expanded = false,
                     MaterialSource = classification,
-                    채집Territory = Resolve채집Territory(ingredientItemId, classification),
-                    상인Options = Resolve상인Options(ingredientItemId, classification),
+                    GatherTerritory = ResolveGatherTerritory(ingredientItemId, classification),
+                    VendorOptions = ResolveVendorOptions(ingredientItemId, classification),
                 };
                 parent.Children.Add(leaf);
             }
         }
     }
 
-    private static Recipe? ResolveSubRecipe(제작ingListDefinition list, uint itemId)
+    private static Recipe? ResolveSubRecipe(CraftingListDefinition list, uint itemId)
     {
         if (list.PrecraftRecipeOverrides.TryGetValue(itemId, out var overrideId))
         {
@@ -711,7 +711,7 @@ public class 제작ingTreeWindow : M3PanelWindow
         return RecipeManager.GetRecipeForItem(itemId);
     }
 
-    private static string Resolve제작erName(Recipe recipe)
+    private static string ResolveCrafterName(Recipe recipe)
     {
         var sheet = Dalamud.GameData.GetExcelSheet<ClassJob>();
         if (sheet == null)
@@ -719,98 +719,98 @@ public class 제작ingTreeWindow : M3PanelWindow
             return string.Empty;
         }
 
-        var jobId = recipe.제작Type.RowId + 8;
+        var jobId = recipe.CraftType.RowId + 8;
         return sheet.TryGetRow(jobId, out var job) ? job.Name.ExtractText() : string.Empty;
     }
 
-    private static string Resolve채집Territory(uint itemId, MaterialSource source)
+    private static string ResolveGatherTerritory(uint itemId, MaterialSource source)
     {
-        if (source != MaterialSource.채집able && source != MaterialSource.낚시)
+        if (source != MaterialSource.Gatherable && source != MaterialSource.Fish)
         {
             return string.Empty;
         }
 
         try
         {
-            if (채집Buddy.GameData.채집ables.TryGetValue(itemId, out var gatherable))
+            if (GatherBuddy.GameData.Gatherables.TryGetValue(itemId, out var gatherable))
             {
                 if (gatherable.NodeList.Count > 0)
                 {
                     return gatherable.NodeList[0].Territory.Name;
                 }
             }
-            if (채집Buddy.GameData.낚시es.TryGetValue(itemId, out var fish))
+            if (GatherBuddy.GameData.Fishes.TryGetValue(itemId, out var fish))
             {
-                if (fish.낚시ingSpots.Count > 0)
+                if (fish.FishingSpots.Count > 0)
                 {
-                    return fish.낚시ingSpots[0].Territory.Name;
+                    return fish.FishingSpots[0].Territory.Name;
                 }
             }
         }
         catch (Exception ex)
         {
-            채집Buddy.Log.Verbose($"[제작ingTreeWindow] Could not resolve gather territory for {itemId}: {ex.Message}");
+            GatherBuddy.Log.Verbose($"[제작ingTreeWindow] Could not resolve gather territory for {itemId}: {ex.Message}");
         }
         return string.Empty;
     }
 
-    private static List<상인Option> Resolve상인Options(uint itemId, MaterialSource source)
+    private static List<VendorOption> ResolveVendorOptions(uint itemId, MaterialSource source)
     {
-        if (source != MaterialSource.Gil상인
-         && source != MaterialSource.Special화폐
-         && source != MaterialSource.화폐)
+        if (source != MaterialSource.GilVendor
+         && source != MaterialSource.SpecialCurrency
+         && source != MaterialSource.Scrip)
         {
             return [];
         }
 
-        var options = new List<상인Option>();
+        var options = new List<VendorOption>();
         try
         {
-            foreach (var entry in 상인ShopResolver.GilShopEntries)
+            foreach (var entry in VendorShopResolver.GilShopEntries)
             {
                 if (entry.ItemId != itemId)
                 {
                     continue;
                 }
 
-                Add상인Entry(options, entry);
+                AddVendorEntry(options, entry);
             }
-            foreach (var entry in 상인ShopResolver.GcShopEntries)
+            foreach (var entry in VendorShopResolver.GcShopEntries)
             {
                 if (entry.ItemId != itemId)
                 {
                     continue;
                 }
 
-                Add상인Entry(options, entry);
+                AddVendorEntry(options, entry);
             }
-            foreach (var entry in 상인ShopResolver.SpecialShopEntries)
+            foreach (var entry in VendorShopResolver.SpecialShopEntries)
             {
                 if (entry.ItemId != itemId)
                 {
                     continue;
                 }
 
-                Add상인Entry(options, entry);
+                AddVendorEntry(options, entry);
             }
         }
         catch (Exception ex)
         {
-            채집Buddy.Log.Verbose($"[제작ingTreeWindow] Could not resolve vendor options for {itemId}: {ex.Message}");
+            GatherBuddy.Log.Verbose($"[제작ingTreeWindow] Could not resolve vendor options for {itemId}: {ex.Message}");
         }
         return options;
     }
 
-    private static void Add상인Entry(List<상인Option> options, 상인ShopEntry entry)
+    private static void AddVendorEntry(List<VendorOption> options, VendorShopEntry entry)
     {
         if (entry.Npcs == null || entry.Npcs.Count == 0)
         {
-            options.Add(new 상인Option("(Unknown vendor)", entry.Cost, entry.화폐Name));
+            options.Add(new VendorOption("(Unknown vendor)", entry.Cost, entry.CurrencyName));
             return;
         }
         foreach (var npc in entry.Npcs)
         {
-            options.Add(new 상인Option(npc.Name, entry.Cost, entry.화폐Name));
+            options.Add(new VendorOption(npc.Name, entry.Cost, entry.CurrencyName));
         }
     }
 
@@ -822,17 +822,17 @@ public class 제작ingTreeWindow : M3PanelWindow
         public string ItemName = string.Empty;
         public string QuantityText = string.Empty;
         public int Quantity;
-        public int 제작Count;
+        public int CraftCount;
         public int RecipeYield;
-        public bool Is제작;
+        public bool IsCraft;
         public bool IsRoot;
         public bool Expanded;
         public MaterialSource? MaterialSource;
-        public string? 제작erClassName;
-        public string? 채집Territory;
-        public List<상인Option>? 상인Options;
+        public string? CrafterClassName;
+        public string? GatherTerritory;
+        public List<VendorOption>? VendorOptions;
         public List<TreeNode> Children { get; } = [];
     }
 
-    private readonly record struct 상인Option(string NpcName, uint Cost, string 화폐Name);
+    private readonly record struct VendorOption(string NpcName, uint Cost, string CurrencyName);
 }
