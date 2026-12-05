@@ -318,7 +318,7 @@ namespace GatherBuddy.Gui
                 }
             }
 
-            if (M3Widgets.RowButton("이 프리셋 공유", "복사", "Copies the preset to your clipboard, ready to import with the list's import button.",
+            if (M3Widgets.RowButton("이 프리셋 공유", "복사", "프리셋을 클립보드에 복사합니다. 목록의 가져오기 버튼으로 불러올 수 있습니다.",
                     M3ButtonStyle.Tonal, FontAwesomeIcon.Copy))
             {
                 ImGui.SetClipboardText(preset.ToBase64String());
@@ -481,8 +481,8 @@ namespace GatherBuddy.Gui
 
                 var solidAge = ConcatNames(Actions.SolidAge);
                 var alwaysSolidAge = preset.CollectableAlwaysUseSolidAge;
-                if (M3Widgets.RowSwitch($"Always use {solidAge}", ref alwaysSolidAge,
-                        $"Use {solidAge} regardless of starting GP once the target collectability is reached."))
+                if (M3Widgets.RowSwitch($"항상 {solidAge} 사용", ref alwaysSolidAge,
+                        $"목표 소장 가치에 도달하면 시작 GP와 관계없이 {solidAge}를 사용합니다."))
                 {
                     preset.CollectableAlwaysUseSolidAge = alwaysSolidAge;
                     MarkPresetsDirty();
@@ -509,7 +509,7 @@ namespace GatherBuddy.Gui
 
                     score = preset.CollectableMinScore;
                     if (M3Widgets.RowNumber("내구도 마지막 1회 시점의 최소 소장 가치", ref score, 10, 0, ConfigPreset.MaxCollectability, null,
-                            $"Collect anyway at the last integrity point if the item has at least this much. {ConfigPreset.MaxCollectability} turns it off."))
+                            $"채집 지점의 내구도가 마지막 1회 남았을 때 아이템의 소장 가치가 이 값 이상이면 계속 채집합니다. {ConfigPreset.MaxCollectability}로 설정하면 비활성화됩니다."))
                     {
                         preset.CollectableMinScore = score;
                         MarkPresetsDirty();
@@ -533,7 +533,7 @@ namespace GatherBuddy.Gui
             if (!types.Fish && preset.ChooseBestActionsAutomatically && preset.NodeType.Regular)
             {
                 var bestOnly = preset.SpendGPOnBestNodesOnly;
-                if (M3Widgets.RowSwitch("Hold off spending GP until a node with the best bonuses", ref bestOnly,
+                if (M3Widgets.RowSwitch("가장 좋은 보너스가 있는 채집 지점까지 GP 사용 보류", ref bestOnly,
                         "Regular nodes only. Keeps GP for nodes whose bonuses give the best yield per GP: make sure nodes with +2 integrity, "
                       + "+3 yield and +100% boon chance hidden bonuses exist and that you meet their requirements. "
                       + $"Ignored when {ConcatNames(Actions.Bountiful)} gives +3, since nothing beats that. Not recommended with the Revisit trait (level 91+)."))
@@ -584,7 +584,7 @@ namespace GatherBuddy.Gui
                 using var card = M3Card.Begin("preset_fishing_actions", "낚시 기술", FontAwesomeIcon.Fish, M3.AccentFor(2),
                     M3CardStyle.Filled, "기술을 활성화하면 사용 조건을 설정할 수 있습니다.");
                 var actions = preset.FishingActions;
-                DrawToggleRow("Patience / Patience II", actions.Patience);
+                DrawToggleRow("인내 / 인내 II", actions.Patience);
                 DrawFishingActionRow(Actions.DoubleHook.Name, actions.DoubleHook, actions.TripleHook);
                 DrawFishingActionRow(Actions.TripleHook.Name, actions.TripleHook, actions.DoubleHook);
                 DrawFishingActionRow(Actions.PrizeCatch.Name, actions.PrizeCatch);
@@ -639,7 +639,7 @@ namespace GatherBuddy.Gui
             {
                 var low = action.MinGP;
                 var high = action.MaxGP;
-                if (M3Widgets.RowIntRange("GP", ref low, ref high, 0, ConfigPreset.MaxGP, supporting: "Use it while your GP is in this range."))
+                if (M3Widgets.RowIntRange("GP", ref low, ref high, 0, ConfigPreset.MaxGP, supporting: "GP가 이 범위에 있을 때 사용합니다."))
                 {
                     action.MinGP = low;
                     action.MaxGP = high;
@@ -651,7 +651,7 @@ namespace GatherBuddy.Gui
             {
                 var low = boon.MinBoonChance;
                 var high = boon.MaxBoonChance;
-                if (M3Widgets.RowIntRange("추가 획득 확률", ref low, ref high, 0, 100, "%", "Use it while the boon chance is in this range."))
+                if (M3Widgets.RowIntRange("추가 획득 확률", ref low, ref high, 0, 100, "%", "추가 획득 확률이 이 범위에 있을 때 사용합니다."))
                 {
                     boon.MinBoonChance = low;
                     boon.MaxBoonChance = high;
@@ -717,7 +717,7 @@ namespace GatherBuddy.Gui
         {
             using var id = ImRaii.PushId(name);
             var enabled = action.Enabled;
-            var supporting = oppositeAction != null ? "Double Hook and Triple Hook can't both be on; turning one on turns the other off." : null;
+            var supporting = oppositeAction != null ? "이중 갈고리 낚기와 삼중 갈고리 낚기는 동시에 활성화할 수 없습니다. 하나를 켜면 다른 하나는 꺼집니다." : null;
             if (M3Widgets.RowSwitch(name, ref enabled, supporting))
             {
                 action.Enabled = enabled;
@@ -736,7 +736,7 @@ namespace GatherBuddy.Gui
 
             using var sub = M3SubGroup.Begin();
             var above = action.GpThresholdAbove ? 0 : 1;
-            if (M3Widgets.RowSegmented("Use when GP is", ref above, SettingRows.AboveBelowSegments))
+            if (M3Widgets.RowSegmented("GP가 다음 조건일 때 사용", ref above, SettingRows.AboveBelowSegments))
             {
                 action.GpThresholdAbove = above == 0;
                 MarkPresetsDirty();
