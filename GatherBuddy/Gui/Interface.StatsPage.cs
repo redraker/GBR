@@ -423,7 +423,7 @@ public partial class Interface
             foreach (var (baitId, entries) in baitGroups)
             {
                 var bait = GatherBuddy.GameData.Bait.GetValueOrDefault(baitId);
-                M3Text.Bullet($"Bait: {bait?.Name ?? "Unknown"}");
+                M3Text.Bullet($"미끼: {bait?.Name ?? "알 수 없음"}");
 
                 DrawAmountCaught(entries.Count);
                 DrawCatchPercentage(entries, CountRecords(recordsAtSpot, r => r.BaitId == baitId));
