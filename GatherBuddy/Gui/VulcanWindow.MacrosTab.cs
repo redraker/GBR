@@ -34,20 +34,20 @@ public partial class VulcanWindow
     private void DrawMacrosPage()
     {
         var skipUnusable = GatherBuddy.Config.SkipMacroStepIfUnable;
-        if (M3Widgets.LabeledCheckbox("Skip a step that can't be used##skipUnusable", ref skipUnusable,
-                tooltip: "When a macro step can't be used right now, go on with the next one instead of stopping."))
+        if (M3Widgets.LabeledCheckbox("사용할 수 없는 단계 건너뛰기##skipUnusable", ref skipUnusable,
+                tooltip: "매크로 단계를 현재 사용할 수 없으면 중단하지 않고 다음 단계로 진행합니다."))
         {
             GatherBuddy.Config.SkipMacroStepIfUnable = skipUnusable;
-            GatherBuddy.Config.Save();
+            GatherBuddy.Config.저장();
         }
 
         ImGui.SameLine(0, M3.Space3 * 2);
         var fallbackEnabled = GatherBuddy.Config.MacroFallbackEnabled;
-        if (M3Widgets.LabeledCheckbox("Use the solver once a macro runs out##fallbackEnabled", ref fallbackEnabled,
-                tooltip: "When a macro ends before the craft is finished, let the solver finish it."))
+        if (M3Widgets.LabeledCheckbox("매크로 종료 후 계산기 사용##fallbackEnabled", ref fallbackEnabled,
+                tooltip: "제작이 끝나기 전에 매크로가 종료되면 계산기가 나머지 제작을 완료합니다."))
         {
             GatherBuddy.Config.MacroFallbackEnabled = fallbackEnabled;
-            GatherBuddy.Config.Save();
+            GatherBuddy.Config.저장();
         }
 
         ImGui.Dummy(new Vector2(0, M3.Space1));
@@ -74,7 +74,7 @@ public partial class VulcanWindow
                 }
                 else
                 {
-                    DrawImportPanel();
+                    Draw가져오기Panel();
                 }
             }
         }
@@ -82,32 +82,32 @@ public partial class VulcanWindow
         DrawBrowsingwayErrorDialog();
     }
 
-    private void DrawImportPanel()
+    private void Draw가져오기Panel()
     {
         using (ImRaii.PushFont(M3.TitleMedium))
         {
-            ImGui.TextUnformatted("Import a macro");
+            ImGui.TextUnformatted("매크로 가져오기");
         }
 
-        M3Text.Draw("Paste a crafting macro from Teamcraft or Artisan. /ac lines, plain one-action-per-line imports, and Artisan JSON exports are supported.",
+        M3Text.Draw("TeamCraft 또는 Artisan의 제작 매크로를 붙여 넣으세요. /ac 명령 줄, 한 줄에 기술 하나씩 작성한 형식, Artisan JSON 내보내기를 지원합니다.",
             M3TextStyle.Muted, true);
         ImGui.Dummy(new Vector2(0, M3.Space2));
 
-        if (M3Widgets.Button("##browseTC", "Browse Teamcraft", M3ButtonStyle.Tonal, FontAwesomeIcon.Globe,
-                tooltip: "Opens Teamcraft community rotations in a Browsingway overlay.\n\n"
-                  + "Setup:\n"
-                  + "1. Install the Browsingway plugin\n"
-                  + "2. Run /bw config\n"
-                  + "3. Create a new overlay (+ button)\n"
-                  + "4. Set its Command Name to 'teamcraft'\n"
-                  + "5. Close the config and click this button\n\n"
-                  + "You can also browse https://ffxivteamcraft.com/community-rotations in your web browser."))
+        if (M3Widgets.Button("##browseTC", "TeamCraft 둘러보기", M3ButtonStyle.Tonal, FontAwesomeIcon.Globe,
+                tooltip: "Browsingway 오버레이에서 TeamCraft 커뮤니티 제작 순서를 엽니다.\n\n"
+                  + "설정 방법:\n"
+                  + "1. Browsingway 플러그인을 설치합니다\n"
+                  + "2. /bw config 명령을 실행합니다\n"
+                  + "3. 새 오버레이를 만듭니다(+ 버튼)\n"
+                  + "4. Command Name을 'teamcraft'로 설정합니다\n"
+                  + "5. 설정을 닫고 이 버튼을 클릭합니다\n\n"
+                  + "웹 브라우저에서 https://ffxivteamcraft.com/community-rotations를 열어도 됩니다."))
         {
             try
             {
                 Dalamud.Commands.ProcessCommand("/bw overlay teamcraft disabled off");
                 Dalamud.Commands.ProcessCommand("/bw overlay teamcraft url https://ffxivteamcraft.com/community-rotations");
-                GatherBuddy.Log.Information("Opening Teamcraft in Browsingway overlay");
+                GatherBuddy.Log.Information("Browsingway 오버레이에서 TeamCraft를 여는 중");
             }
             catch (Exception ex)
             {
@@ -117,12 +117,12 @@ public partial class VulcanWindow
         }
 
         ImGui.SameLine(0, M3.Space2);
-        if (M3Widgets.Button("##hideTC", "Hide overlay", M3ButtonStyle.Text, FontAwesomeIcon.EyeSlash))
+        if (M3Widgets.Button("##hideTC", "오버레이 숨기기", M3ButtonStyle.Text, FontAwesomeIcon.EyeSlash))
         {
             try
             {
                 Dalamud.Commands.ProcessCommand("/bw overlay teamcraft disabled on");
-                GatherBuddy.Log.Information("Hiding Teamcraft overlay");
+                GatherBuddy.Log.Information("TeamCraft 오버레이 숨기는 중");
             }
             catch (Exception ex)
             {
@@ -132,9 +132,9 @@ public partial class VulcanWindow
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
         var width = ImGui.GetContentRegionAvail().X;
-        M3Widgets.TextField("##macroName", "Macro name", ref _inGameMacroName, width, 100);
+        M3Widgets.TextField("##macroName", "매크로 이름", ref _inGameMacroName, width, 100);
         ImGui.Dummy(new Vector2(0, M3.Space1));
-        M3Widgets.SectionLabel("Macro text");
+        M3Widgets.SectionLabel("매크로 내용");
         using (ImRaii.PushStyle(ImGuiStyleVar.FrameRounding, M3.ShapeExtraSmall)
                    .Push(ImGuiStyleVar.FramePadding, new Vector2(M3.Space3, M3.Space2)))
         using (ImRaii.PushColor(ImGuiCol.FrameBg, M3.Scheme.SurfaceContainerHighest))
@@ -143,7 +143,7 @@ public partial class VulcanWindow
         }
 
         ImGui.Dummy(new Vector2(0, M3.Space1));
-        if (M3Widgets.Button("##parseBtn", "Parse and preview", M3ButtonStyle.Filled, FontAwesomeIcon.Eye,
+        if (M3Widgets.Button("##parseBtn", "분석 및 미리보기", M3ButtonStyle.Filled, FontAwesomeIcon.Eye,
                 enabled: !string.IsNullOrWhiteSpace(_inGameMacroText)))
         {
             ParseInGameMacro();
@@ -158,14 +158,14 @@ public partial class VulcanWindow
         if (_previewInGameMacro != null)
         {
             ImGui.Dummy(new Vector2(0, M3.Space2));
-            DrawInGameMacroPreview(_previewInGameMacro);
+            DrawInGameMacro미리보기(_previewInGameMacro);
         }
     }
 
     private static void DrawBrowsingwayErrorDialog()
     {
-        using var dialog = M3Dialog.Begin(BrowsingwayErrorDialogId, "Browsingway isn't available",
-            "The Browsingway plugin was not found or is not loaded. You can browse Teamcraft in your web browser and paste macros here.",
+        using var dialog = M3Dialog.Begin(BrowsingwayErrorDialogId, "Browsingway를 사용할 수 없습니다",
+            "Browsingway 플러그인이 없거나 로드되지 않았습니다. 웹 브라우저에서 TeamCraft를 열고 매크로를 여기에 붙여 넣을 수 있습니다.",
             FontAwesomeIcon.ExclamationTriangle);
         if (dialog.IsOpen)
         {
@@ -173,27 +173,27 @@ public partial class VulcanWindow
         }
     }
 
-    private void DrawInGameMacroPreview(UserMacro macro)
+    private void DrawInGameMacro미리보기(UserMacro macro)
     {
-        using var card = M3Card.Begin("##macroPreview", "Preview", FontAwesomeIcon.Eye, M3.AccentFor(2), subtitle: $"{macro.Name}, {macro.Actions.Count} actions");
-        M3Text.Draw("Minimum stats, optional", M3TextStyle.Label);
-        M3Widgets.RowNumber("Craftsmanship##previewMinCraft", ref _previewMinCraft, 10, 0);
-        M3Widgets.RowNumber("Control##previewMinCtrl", ref _previewMinCtrl, 10, 0);
+        using var card = M3Card.Begin("##macro미리보기", "미리보기", FontAwesomeIcon.Eye, M3.AccentFor(2), subtitle: $"{macro.Name}, {macro.Actions.Count} actions");
+        M3Text.Draw("최소 능력치(선택 사항)", M3TextStyle.Label);
+        M3Widgets.RowNumber("작업 숙련도##previewMinCraft", ref _previewMinCraft, 10, 0);
+        M3Widgets.RowNumber("가공 숙련도##previewMinCtrl", ref _previewMinCtrl, 10, 0);
         M3Widgets.RowNumber("CP##previewMinCP", ref _previewMinCP, 5, 0);
         _previewMinCraft = Math.Max(0, _previewMinCraft);
         _previewMinCtrl = Math.Max(0, _previewMinCtrl);
         _previewMinCP = Math.Max(0, _previewMinCP);
 
-        if (M3Widgets.Button("##importInGameBtn", "Import", M3ButtonStyle.Filled, FontAwesomeIcon.FileImport))
+        if (M3Widgets.Button("##importInGameBtn", "가져오기", M3ButtonStyle.Filled, FontAwesomeIcon.File가져오기))
         {
             macro.MinCraftsmanship = _previewMinCraft;
             macro.MinControl = _previewMinCtrl;
             macro.MinCP = _previewMinCP;
-            ImportInGameMacro(macro);
+            가져오기InGameMacro(macro);
         }
 
         ImGui.SameLine(0, M3.Space2);
-        if (M3Widgets.Button("##cancelInGameBtn", "Cancel", M3ButtonStyle.Text))
+        if (M3Widgets.Button("##cancelInGameBtn", "취소", M3ButtonStyle.Text))
         {
             _previewInGameMacro = null;
             _inGameMacroError = null;
@@ -211,7 +211,7 @@ public partial class VulcanWindow
 
             if (macro == null || macro.Actions.Count == 0)
             {
-                _inGameMacroError = "Failed to parse macro. Ensure it contains recognizable crafting action names or a supported Artisan JSON export.";
+                _inGameMacroError = "매크로를 분석하지 못했습니다. 인식 가능한 제작 기술 이름이 포함되어 있는지 또는 지원되는 Artisan JSON 내보내기 형식인지 확인하세요.";
             }
             else
             {
@@ -228,14 +228,14 @@ public partial class VulcanWindow
         }
     }
 
-    private void ImportInGameMacro(UserMacro macro)
+    private void 가져오기InGameMacro(UserMacro macro)
     {
         try
         {
             var macroLibrary = CraftingGameInterop.UserMacroLibrary;
             macroLibrary.AddMacro(macro, 0);
 
-            GatherBuddy.Log.Information($"Imported in-game macro: {macro.Name}");
+            GatherBuddy.Log.Information($"가져오기ed in-game macro: {macro.Name}");
 
             _selectedMacroId = macro.Id;
             _previewInGameMacro = null;
@@ -253,10 +253,10 @@ public partial class VulcanWindow
 
     private void DrawMacroListPanel()
     {
-        M3Widgets.SearchField("##macroSearch", "Search macros", ref _macroSearch, ImGui.GetContentRegionAvail().X - M3Widgets.IconButtonSize - M3.Space1);
+        M3Widgets.SearchField("##macroSearch", "매크로 검색", ref _macroSearch, ImGui.GetContentRegionAvail().X - M3Widgets.IconButtonSize - M3.Space1);
         ImGui.SameLine(0, M3.Space1);
         Ui.CenterInRow(ImGui.GetItemRectSize().Y, M3Widgets.IconButtonSize);
-        if (M3Widgets.IconButton("##newImport", FontAwesomeIcon.Plus, "Import a macro", M3ButtonStyle.Tonal))
+        if (M3Widgets.IconButton("##new가져오기", FontAwesomeIcon.Plus, "매크로 가져오기", M3ButtonStyle.Tonal))
         {
             _selectedMacroId = null;
         }
@@ -266,7 +266,7 @@ public partial class VulcanWindow
         var allMacros = macroLibrary.GetAllMacros();
         if (allMacros.Count == 0)
         {
-            M3Widgets.EmptyState("##noMacros", "No macros yet", "Import one with the panel on the right.", FontAwesomeIcon.Scroll);
+            M3Widgets.EmptyState("##noMacros", "매크로가 없습니다", "가져오기 one with the panel on the right.", FontAwesomeIcon.Scroll);
             return;
         }
 
@@ -277,7 +277,7 @@ public partial class VulcanWindow
 
         if (filtered.Count == 0)
         {
-            M3Text.Draw("No macros match your search.", M3TextStyle.Faint);
+            M3Text.Draw("검색 결과가 없습니다.", M3TextStyle.Faint);
             return;
         }
 
@@ -327,7 +327,7 @@ public partial class VulcanWindow
         }
 
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetWindowPos().X + ImGui.GetWindowContentRegionMax().X - M3Widgets.IconButtonSize, start.Y));
-        if (M3Widgets.IconButton("##closeDetail", FontAwesomeIcon.Times, "Close"))
+        if (M3Widgets.IconButton("##closeDetail", FontAwesomeIcon.Times, "닫기"))
         {
             _selectedMacroId = null;
         }
@@ -341,30 +341,30 @@ public partial class VulcanWindow
             _editingMacroMinCP = macro.MinCP;
         }
 
-        using (M3Card.Begin("##macroStats", "Minimum stats", FontAwesomeIcon.ChartBar, M3.AccentFor(0),
-                   subtitle: $"Created {macro.CreatedAt.ToLocalTime():yyyy-MM-dd HH:mm}"))
+        using (M3Card.Begin("##macroStats", "최소 능력치", FontAwesomeIcon.ChartBar, M3.AccentFor(0),
+                   subtitle: $"생성일: {macro.CreatedAt.ToLocalTime():yyyy-MM-dd HH:mm}"))
         {
-            M3Widgets.RowNumber("Craftsmanship##editMinCraft", ref _editingMacroMinCraft, 10, 0);
-            M3Widgets.RowNumber("Control##editMinCtrl", ref _editingMacroMinCtrl, 10, 0);
+            M3Widgets.RowNumber("작업 숙련도##editMinCraft", ref _editingMacroMinCraft, 10, 0);
+            M3Widgets.RowNumber("가공 숙련도##editMinCtrl", ref _editingMacroMinCtrl, 10, 0);
             M3Widgets.RowNumber("CP##editMinCP", ref _editingMacroMinCP, 5, 0);
             _editingMacroMinCraft = Math.Max(0, _editingMacroMinCraft);
             _editingMacroMinCtrl = Math.Max(0, _editingMacroMinCtrl);
             _editingMacroMinCP = Math.Max(0, _editingMacroMinCP);
             var changed = _editingMacroMinCraft != macro.MinCraftsmanship || _editingMacroMinCtrl != macro.MinControl || _editingMacroMinCP != macro.MinCP;
-            if (M3Widgets.Button("##saveStats", "Save", M3ButtonStyle.Filled, FontAwesomeIcon.Save, enabled: changed))
+            if (M3Widgets.Button("##saveStats", "저장", M3ButtonStyle.Filled, FontAwesomeIcon.저장, enabled: changed))
             {
                 macro.MinCraftsmanship = _editingMacroMinCraft;
                 macro.MinControl = _editingMacroMinCtrl;
                 macro.MinCP = _editingMacroMinCP;
                 MacroValidator.InvalidateByMacroId(macro.Id);
-                macroLibrary.Save();
-                GatherBuddy.Log.Debug($"[MacrosTab] Saved min stats for macro '{macro.Name}'");
-                M3Snackbar.Show("Saved the minimum stats.");
+                macroLibrary.저장();
+                GatherBuddy.Log.Debug($"[MacrosTab] 저장d min stats for macro '{macro.Name}'");
+                M3Snackbar.Show("저장d the minimum stats.");
             }
 
             if (!string.IsNullOrEmpty(macro.TeamcraftUrl))
             {
-                M3Widgets.RowCopy("Teamcraft link", macro.TeamcraftUrl, iconOnly: true);
+                M3Widgets.RowCopy("TeamCraft 링크", macro.TeamcraftUrl, iconOnly: true);
             }
         }
 
@@ -395,13 +395,13 @@ public partial class VulcanWindow
             }
         }
 
-        if (M3Widgets.HoldButton($"##deleteMacro_{macro.Id}", "Delete macro", 1f, M3ButtonStyle.Danger, FontAwesomeIcon.Trash,
-                tooltip: "Press and hold to delete this macro."))
+        if (M3Widgets.HoldButton($"##deleteMacro_{macro.Id}", "매크로 삭제", 1f, M3ButtonStyle.Danger, FontAwesomeIcon.Trash,
+                tooltip: "길게 눌러 이 매크로를 삭제합니다."))
         {
             macroLibrary.RemoveMacro(macro.Id);
             _selectedMacroId = null;
             GatherBuddy.Log.Debug($"[MacrosTab] Deleted macro '{macro.Name}'");
-            M3Snackbar.Show($"Deleted {macro.Name}.");
+            M3Snackbar.Show($"{macro.Name} 매크로를 삭제했습니다.");
         }
     }
     private uint GetSkillIconId(uint skillId)
