@@ -559,8 +559,33 @@ public partial class Interface
             public override ColumnEffects FilterValue
                 => _filter;
 
+            private static string GetEffectLabel(Effects flag)
+                => flag switch
+                {
+                    Effects.Snagging => "갈고리 걸기",
+                    Effects.Chum => "밑밥",
+                    Effects.Intuition => "직감",
+                    Effects.FishEyes => "어안",
+                    Effects.IdenticalCast => "동일한 미끼",
+                    Effects.SurfaceSlap => "수면 장악",
+                    Effects.PrizeCatch => "대물 낚시",
+                    Effects.Patience => "인내",
+                    Effects.Patience2 => "인내 II",
+                    Effects.Collectible => "소장품",
+                    Effects.Large => "대물",
+                    Effects.Valid => "유효",
+                    Effects.Legacy => "이전 버전",
+                    Effects.BigGameFishing => "대물 낚시",
+                    Effects.AmbitiousLure1 => "강렬한 루어 I",
+                    Effects.AmbitiousLure2 => "강렬한 루어 II",
+                    Effects.ModestLure1 => "평범한 루어 I",
+                    Effects.ModestLure2 => "평범한 루어 II",
+                    Effects.ValidLure => "유효한 루어",
+                    _ => "없음",
+                };
+
             private void DrawIcon(FishRecord item, ISharedImmediateTexture icon, Effects flag)
-                => DrawIcon(icon, item.Flags.HasFlag(flag), flag.ToString());
+                => DrawIcon(icon, item.Flags.HasFlag(flag), GetEffectLabel(flag));
 
             private void DrawIcon(ISharedImmediateTexture icon, bool enabled, string tooltip)
             {
