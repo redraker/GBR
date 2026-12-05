@@ -55,7 +55,7 @@ public partial class VulcanWindow
 
                 ResetTeamCraftImportState();
                 OpenToCraftingLists();
-                M3Snackbar.Show($"가져오기ed {importedList.Name} from TeamCraft.", severity: M3Severity.Success);
+                M3Snackbar.Show($"TeamCraft에서 {importedList.Name} 목록을 가져왔습니다.", severity: M3Severity.Success);
                 GatherBuddy.Log.Information($"[VulcanWindow] Successfully imported TeamCraft list: {importedList.Name}");
             }
             else
