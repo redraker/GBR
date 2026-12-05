@@ -1345,13 +1345,13 @@ public class CraftingMaterialsWindow : M3PanelWindow
             var zoneSummary = mob.ZoneCount == 1
                 ? mob.Zones[0].ZoneName
                 : $"{mob.ZoneCount} {Pluralize("지역", mob.ZoneCount)}";
-            lines.Add($"{mobDisplayName} — {zoneSummary} · {mob.ClusterCount} {Pluralize("area", mob.ClusterCount)}");
+            lines.Add($"{mobDisplayName} — {zoneSummary} · {mob.ClusterCount} {Pluralize("구역", mob.ClusterCount)}");
         }
 
         if (dropInfo.MobCount > MaxMobsShown)
         {
             var remainingMobCount = dropInfo.MobCount - MaxMobsShown;
-            lines.Add($"...and {remainingMobCount} more {Pluralize("몬스터", remainingMobCount)}");
+            lines.Add($"외 몬스터 {remainingMobCount}마리");
         }
 
         lines.Add("클릭하면 지도 표식 및 순간이동 메뉴가 표시됩니다.");
@@ -1561,7 +1561,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
     }
 
     private static string BuildMobDropSummaryText(MobDropItemInfo dropInfo)
-        => $"{dropInfo.MobCount} {Pluralize("몬스터", dropInfo.MobCount)} · {dropInfo.ZoneCount} {Pluralize("지역", dropInfo.ZoneCount)} · {dropInfo.ClusterCount} {Pluralize("area", dropInfo.ClusterCount)}";
+        => $"{dropInfo.MobCount} {Pluralize("몬스터", dropInfo.MobCount)} · {dropInfo.ZoneCount} {Pluralize("지역", dropInfo.ZoneCount)} · {dropInfo.ClusterCount} {Pluralize("구역", dropInfo.ClusterCount)}";
 
     private static string BuildMobDropClusterText(MobDropClusterInfo cluster)
         => cluster.HasCoordinates
@@ -1660,7 +1660,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
     }
 
     private static string Pluralize(string singular, int count)
-        => count == 1 ? singular : $"{singular}s";
+        => singular;
 
     private static void DrawMobDropFlagButton(MobDropClusterInfo cluster, string mobName, string id, string tooltip, string unavailableTooltip,
         Vector4 tint, float size)
