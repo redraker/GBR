@@ -257,7 +257,7 @@ public class ContextMenu : IDisposable
         {
             new()
             {
-                Name = "Create New List...",
+                Name = "새 목록 만들기...",
                 PrefixChar = 'V',
                 PrefixColor = 42,
                 OnClicked = _ => OpenCreateVendorBuyListPopup(itemId),
