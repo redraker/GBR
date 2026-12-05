@@ -38,7 +38,7 @@ public partial class VulcanWindow : M3ShellWindow, IDisposable
     private static readonly M3WindowAction[] VulcanWindowActions =
     [
         new("##vulcan_open_collectables", FontAwesomeIcon.BoxOpen, "채집품 납품 및 교환 창 열기"),
-        new("##vulcan_open_craft_status", FontAwesomeIcon.Tasks, "Reopen the 제작 Status window for the active crafting queue"),
+        new("##vulcan_open_craft_status", FontAwesomeIcon.Tasks, "현재 제작 대기열의 제작 상태 창 다시 열기"),
     ];
 
     // Shared state
