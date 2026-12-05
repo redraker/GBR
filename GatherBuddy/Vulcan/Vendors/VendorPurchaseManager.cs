@@ -914,7 +914,7 @@ public sealed class VendorPurchaseManager : IDisposable
         _state = State.ConfirmingPurchase;
         _stateStartTime = DateTime.UtcNow;
         _lastActionTime = DateTime.UtcNow;
-        _statusText = $"Confirming purchase of {_currentBatchQuantity:N0}x {_request.ItemName} ({_completedQuantity:N0}/{_request.Quantity:N0})";
+        _statusText = $"{_request.ItemName} {_currentBatchQuantity:N0}개 구매를 확인하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
     }
 
     private unsafe void UpdatePurchasingGrandCompanyItem()
@@ -1035,7 +1035,7 @@ public sealed class VendorPurchaseManager : IDisposable
         _lastActionTime = DateTime.UtcNow;
         _statusText = opensCurrencyExchange
             ? $"{_request.ItemName} {_currentBatchQuantity:N0}개 수량을 설정하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})"
-            : $"Confirming purchase of {_currentBatchQuantity:N0}x {_request.ItemName} ({_completedQuantity:N0}/{_request.Quantity:N0})";
+            : $"{_request.ItemName} {_currentBatchQuantity:N0}개 구매를 확인하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
     }
 
     private void UpdateConfirmingPurchase()
@@ -1056,7 +1056,7 @@ public sealed class VendorPurchaseManager : IDisposable
             {
                 _grandCompanyQuantityPrepared = true;
                 _lastActionTime = DateTime.UtcNow;
-                _statusText = $"Confirming purchase of {_currentBatchQuantity:N0}x {_request.ItemName} ({_completedQuantity:N0}/{_request.Quantity:N0})";
+                _statusText = $"{_request.ItemName} {_currentBatchQuantity:N0}개 구매를 확인하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
                 return;
             }
 
