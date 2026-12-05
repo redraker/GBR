@@ -240,7 +240,7 @@ public sealed class VendorPurchaseManager : IDisposable
             _request.Quantity,
             _completedQuantity,
             _request.Vendor,
-            $"Cancelled purchase of {_request.ItemName} from {_request.Vendor.Name}.",
+            $"{_request.Vendor.Name}에서 {_request.ItemName} 구매가 취소되었습니다.",
             false);
         ResetState();
         PurchaseFinished?.Invoke(result);
@@ -322,11 +322,11 @@ public sealed class VendorPurchaseManager : IDisposable
         var remainingQuantity = GetRemainingQuantity();
         var message = wasLimitedByScripReserve
             ? _completedQuantity > 0
-                ? $"Purchased {_completedQuantity:N0}/{_request.Quantity:N0}x {_request.ItemName} from {_request.Vendor.Name}. Stopped to keep {reserveAmount:N0} {availability.CurrencyName} in reserve with {availability.AvailableAmount:N0} remaining and {spendableAmount:N0} spendable (cost {_request.Cost:N0} each)."
-                : $"Skipping {_request.ItemName} from {_request.Vendor.Name}. Keeping {reserveAmount:N0} {availability.CurrencyName} in reserve leaves {spendableAmount:N0} spendable, but {_request.Cost:N0} are needed for 1x."
+                ? $"{_request.Vendor.Name}에서 {_request.ItemName}을(를) {_completedQuantity:N0}/{_request.Quantity:N0}개 구매했습니다. 화폐 {reserveAmount:N0}{availability.CurrencyName}을(를) 남기기 위해 중단했습니다. 남은 화폐는 {availability.AvailableAmount:N0}, 사용 가능 화폐는 {spendableAmount:N0}이며 개당 비용은 {_request.Cost:N0}입니다."
+                : $"{_request.Vendor.Name}에서 {_request.ItemName} 구매를 건너뜁니다. {availability.CurrencyName} {reserveAmount:N0}개를 남기면 사용 가능한 화폐는 {spendableAmount:N0}개이며, 1개 구매에 {_request.Cost:N0}개가 필요합니다."
             : _completedQuantity > 0
-                ? $"Purchased {_completedQuantity:N0}/{_request.Quantity:N0}x {_request.ItemName} from {_request.Vendor.Name}. Could not afford the remaining {remainingQuantity:N0}x with {availability.AvailableAmount:N0} {availability.CurrencyName} remaining (cost {_request.Cost:N0} each)."
-                : $"Not enough {availability.CurrencyName} to buy {_request.ItemName} from {_request.Vendor.Name}. Need {_request.Cost:N0} for 1x and only {availability.AvailableAmount:N0} are available.";
+                ? $"{_request.Vendor.Name}에서 {_request.ItemName}을(를) {_completedQuantity:N0}/{_request.Quantity:N0}개 구매했습니다. 남은 화폐 {availability.AvailableAmount:N0}{availability.CurrencyName}로는 잔여 {remainingQuantity:N0}개를 구매할 수 없습니다(개당 비용 {_request.Cost:N0})."
+                : $"{_request.Vendor.Name}에서 {_request.ItemName}을(를) 구매하기 위한 {availability.CurrencyName}이 부족합니다. 1개 구매에 {_request.Cost:N0}개가 필요하지만 현재 {availability.AvailableAmount:N0}개만 보유하고 있습니다.";
 
         if (_completedQuantity > 0)
         {
@@ -400,7 +400,7 @@ public sealed class VendorPurchaseManager : IDisposable
 
         if (_completedQuantity >= _request.Quantity)
         {
-            Complete($"Purchased {_completedQuantity:N0}x {_request.ItemName} from {_request.Vendor.Name}.");
+            Complete($"{_request.Vendor.Name}에서 {_request.ItemName}을(를) {_completedQuantity:N0}개 구매했습니다.");
             return true;
         }
 
@@ -418,7 +418,7 @@ public sealed class VendorPurchaseManager : IDisposable
         var navigator = GatherBuddy.VendorNavigator;
         if (navigator.IsFailed)
         {
-            Fail($"Failed to navigate to {_request.Vendor.Name} for {_request.ItemName}.");
+            Fail($"{_request.ItemName}을(를) 구매하기 위해 {_request.Vendor.Name}(으)로 이동하지 못했습니다.");
             return;
         }
 
@@ -532,7 +532,7 @@ public sealed class VendorPurchaseManager : IDisposable
         {
             if (_interactionAttempts >= MaxInteractionTries)
             {
-                Fail($"{_request.Vendor.Name} 상점 열기 시간이 초과되었습니다's {DescribeShopLabel(_request)} for {_request.ItemName}.");
+                Fail($"{_request.Vendor.Name}의 {DescribeShopLabel(_request)}에서 {_request.ItemName}을(를) 구매하려 했으나 상점을 여는 시간이 초과되었습니다.");
                 return;
             }
 
@@ -586,7 +586,7 @@ public sealed class VendorPurchaseManager : IDisposable
         var targetItem = reader.Items.FirstOrDefault(item => item.ItemId == _request.ItemId);
         if (targetItem == null)
         {
-            Fail($"{_request.Vendor.Name}의 백화 교환 상점에서 {_request.ItemName}을(를) 찾지 못했습니다.'s gil shop.");
+            Fail($"{_request.Vendor.Name}의 길 상점에서 {_request.ItemName}을(를) 찾지 못했습니다.");
             return;
         }
         if (!TryPrepareBatchQuantity(remainingQuantity))
@@ -695,7 +695,7 @@ public sealed class VendorPurchaseManager : IDisposable
         var scannedSubPages = 1 + _inclusionRecoverySubPageCandidateIndex;
         var visibleRows = VendorInteractionHelper.DescribeVisibleInclusionShopItems();
         GatherBuddy.Log.Error($"[VendorPurchaseManager] Failed to find requested item {_request.ItemId} after scanning {scannedSubPages} InclusionShop subpages on page={GetDisplayInclusionPageIndex()}. Last checked subpage={DescribeInclusionSubPageIndex(_activeInclusionSubPageIndex)}. Visible rows: {visibleRows}");
-        return $"Could not find {_request.ItemName} in {_request.Vendor.Name}'s inclusion shop after scanning {scannedSubPages} subpages on page {GetDisplayInclusionPageIndex()}.";
+        return $"{_request.Vendor.Name}의 백화 교환 상점 {GetDisplayInclusionPageIndex()}페이지에서 하위 페이지 {scannedSubPages}개를 검색했지만 {_request.ItemName}을(를) 찾지 못했습니다.";
     }
 
     private int GetDisplayInclusionPageIndex()
@@ -1262,15 +1262,15 @@ public sealed class VendorPurchaseManager : IDisposable
     private static string DescribeShopLabel(VendorPurchaseRequest request)
         => request.ShopType switch
         {
-            VendorShopType.GilShop => "gil shop",
-            VendorShopType.GrandCompanySeals => "grand-company shop",
+            VendorShopType.GilShop => "길 상점",
+            VendorShopType.GrandCompanySeals => "총사령부 상점",
             VendorShopType.SpecialCurrency => request.Vendor.MenuShopType switch
             {
-                VendorMenuShopType.InclusionShop => "inclusion shop",
-                VendorMenuShopType.SpecialShop => "special shop",
-                _ => "special-currency shop",
+                VendorMenuShopType.InclusionShop => "백화 교환 상점",
+                VendorMenuShopType.SpecialShop => "특수 상점",
+                _ => "특수 화폐 상점",
             },
-            _ => "shop",
+            _ => "상점",
         };
 
     private static unsafe byte GetCurrentGrandCompanyId()
