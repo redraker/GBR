@@ -834,7 +834,7 @@ public partial class Interface
 
         private static string GetFolkloreFilterLabel(Gatherable gatherable)
             => GetFolkloreFilterKey(gatherable) == 0
-                ? "No 전승록"
+                ? "전승록 없음"
                 : gatherable.NodeList.Find(node => node.Folklore.Length > 0)?.Folklore ?? "No 전승록";
 
         private static List<ExtendedGatherable> CreateRows()
