@@ -132,7 +132,7 @@ public partial class VulcanWindow
         var gamepad = Dalamud.GamepadState;
         M3Widgets.RowValue("왼쪽 스틱", $"X {gamepad.LeftStick.X:F3}, Y {gamepad.LeftStick.Y:F3}");
         M3Widgets.RowValue("오른쪽 스틱", $"X {gamepad.RightStick.X:F3}, Y {gamepad.RightStick.Y:F3}");
-        M3Widgets.RowValue("방향 패드", PressedButtons((GamepadButtons.DpadUp, "Up"), (GamepadButtons.DpadDown, "아래"), (GamepadButtons.DpadLeft, "왼쪽"),
+        M3Widgets.RowValue("방향 패드", PressedButtons((GamepadButtons.DpadUp, "위"), (GamepadButtons.DpadDown, "아래"), (GamepadButtons.DpadLeft, "왼쪽"),
             (GamepadButtons.DpadRight, "오른쪽")));
         M3Widgets.RowValue("전면 버튼", PressedButtons((GamepadButtons.South, "A/Cross"), (GamepadButtons.East, "B/Circle"),
             (GamepadButtons.West, "X/Square"), (GamepadButtons.North, "Y/Triangle")));
