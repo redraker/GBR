@@ -32,14 +32,14 @@ internal sealed partial class GatherBuddySettings
                 Toggle("순간이동 활성화", "선택한 채집 지점으로 자동 순간이동합니다.",
                     () => Config.UseTeleport, v => Config.UseTeleport = v),
                 Toggle("위치가 표시된 지도 열기",
-                    "Automatically open the map of the node's territory with its gathering location highlighted.",
+                    "채집 위치가 강조 표시된 해당 지역 지도를 자동으로 엽니다.",
                     () => Config.UseCoordinates, v => Config.UseCoordinates = v),
                 Toggle("지도에 깃발 표식 표시",
                     "지도를 열지 않고 선택한 채집 지점의 대략적인 위치에 빨간 깃발 표식을 자동으로 설정합니다.",
                     () => Config.UseFlag, v => Config.UseFlag = v),
                 Toggle("사용자 지정 지면 표식 배치", "특정 장소에 설정한 사용자 지정 지면 표식을 배치합니다.",
                     () => Config.PlaceCustomWaymarks, v => Config.PlaceCustomWaymarks = v),
-                Custom("Prefer cheaper aetherytes prefer less travel time aetheryte preference", DrawAetherytePreference),
+                Custom("저렴한 에테라이트 우선 / 이동 시간 단축 에테라이트 우선", DrawAetherytePreference),
                 Toggle("가까운 순간이동 건너뛰기",
                     "같은 맵에 있고 선택한 에테라이트보다 목표 지점에 더 가까우면 순간이동을 건너뜁니다.",
                     () => Config.SkipTeleportIfClose, v => Config.SkipTeleportIfClose = v),
@@ -81,7 +81,7 @@ internal sealed partial class GatherBuddySettings
                   + "{DurationString} says how long it will be up or is up for, and {Location} is the map flag link and location name.",
                     Config.AlarmFormat, Configuration.DefaultAlarmFormat, v => Config.AlarmFormat = v)),
                 Custom("검색된 채집 아이템 채팅 형식 Input Item", () => SettingRows.FormatText("검색된 채집 아이템 채팅 형식",
-                    "Leave empty for no chat message. {Input} is the text you searched for and {Item} the item link.",
+                    "채팅 메시지를 표시하지 않으려면 비워 두세요. {Input}은 검색한 텍스트, {Item}은 아이템 링크입니다.",
                     Config.IdentifiedGatherableFormat, Configuration.DefaultIdentifiedGatherableFormat, v => Config.IdentifiedGatherableFormat = v))));
 
     private static void DrawPreferredJob()
@@ -89,7 +89,7 @@ internal sealed partial class GatherBuddySettings
         var current = Config.PreferredGatheringType;
         var index = Math.Max(0, Array.IndexOf(PreferredJobs, current));
         SettingRows.Combo("선호 직업",
-            "For items both miners and botanists can gather, turn /gather into /gathermin or /gatherbtn. The other job is ignored even on later tries.",
+            "광부와 원예가 모두 채집할 수 있는 아이템은 /gather를 /gathermin 또는 /gatherbtn으로 변경합니다. 이후 다시 시도하더라도 다른 직업은 무시됩니다.",
             index, PreferredJobLabels, i => Config.PreferredGatheringType = PreferredJobs[i]);
     }
 
@@ -97,7 +97,7 @@ internal sealed partial class GatherBuddySettings
     {
         var index = Config.AetherytePreference == AetherytePreference.Cost ? 1 : 0;
         if (!M3Widgets.RowSegmented("에테라이트 선호 방식", ref index, AetheryteSegments,
-                "When an item isn't timed and has several sources, prefer aetherytes closer to the target or cheaper teleports."))
+                "시간제 아이템이 아니고 채집 장소가 여러 곳이면 목표 지점과 가까운 에테라이트 또는 순간이동 비용이 저렴한 곳을 우선합니다."))
         {
             return;
         }
