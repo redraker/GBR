@@ -144,7 +144,7 @@ namespace GatherBuddy.Gui
                 }
                 catch (Exception e)
                 {
-                    GatherBuddy.Log.Error($"Error serializing config presets data:\n{e}");
+                    GatherBuddy.Log.Error($"설정 프리셋 데이터를 직렬화하지 못했습니다:\n{e}");
                 }
             }
 
@@ -178,7 +178,7 @@ namespace GatherBuddy.Gui
                 }
                 catch (Exception ex)
                 {
-                    GatherBuddy.Log.Error($"Error loading config presets, creating default: {ex}");
+                    GatherBuddy.Log.Error($"설정 프리셋을 불러오지 못해 기본값을 생성합니다: {ex}");
                     Items.Clear();
                     try
                     {
@@ -186,7 +186,7 @@ namespace GatherBuddy.Gui
                     }
                     catch (Exception fallbackEx)
                     {
-                        GatherBuddy.Log.Error($"Critical error creating default preset: {fallbackEx}");
+                        GatherBuddy.Log.Error($"기본 프리셋 생성 중 치명적인 오류가 발생했습니다: {fallbackEx}");
                     }
                 }
             }
@@ -298,8 +298,8 @@ namespace GatherBuddy.Gui
         {
             using var card = M3Card.Begin("preset_overview", isDefault ? "기본 프리셋" : CheckUnnamed(preset.Name), FontAwesomeIcon.SlidersH,
                 M3.AccentFor(0), M3CardStyle.Filled,
-                "Presets are checked against the item being gathered from top to bottom, and only the first match is used. "
-              + "The Default preset always comes last and covers every item no other preset matches.");
+                "프리셋은 위에서 아래 순서로 채집 아이템과 비교하며, 처음 일치하는 프리셋만 사용합니다. "
+              + "기본 프리셋은 항상 마지막에 적용되며 다른 프리셋과 일치하지 않는 모든 아이템에 적용됩니다.");
 
             if (!isDefault)
             {
@@ -522,8 +522,8 @@ namespace GatherBuddy.Gui
             {
                 var automatic = preset.ChooseBestActionsAutomatically;
                 if (M3Widgets.RowSwitch("사용할 기술 자동 결정", ref automatic,
-                        "For collectables, the usual collectable rotation is used with every action. For unspoiled and legendary nodes, "
-                      + "actions are chosen for the most yield. For regular nodes, actions are chosen for the most yield per GP spent."))
+                        "소장품은 일반적인 소장품 기술 순서를 사용합니다. 미지 및 전설 채집 지점에서는 "
+                      + "획득량이 최대가 되도록 기술을 선택합니다. 일반 채집 지점에서는 GP 소비량 대비 획득량이 최대가 되도록 기술을 선택합니다."))
                 {
                     preset.ChooseBestActionsAutomatically = automatic;
                     MarkPresetsDirty();
@@ -534,9 +534,9 @@ namespace GatherBuddy.Gui
             {
                 var bestOnly = preset.SpendGPOnBestNodesOnly;
                 if (M3Widgets.RowSwitch("가장 좋은 보너스가 있는 채집 지점까지 GP 사용 보류", ref bestOnly,
-                        "Regular nodes only. Keeps GP for nodes whose bonuses give the best yield per GP: make sure nodes with +2 integrity, "
-                      + "+3 yield and +100% boon chance hidden bonuses exist and that you meet their requirements. "
-                      + $"Ignored when {ConcatNames(Actions.Bountiful)} gives +3, since nothing beats that. Not recommended with the Revisit trait (level 91+)."))
+                        "일반 채집 지점에만 적용됩니다. GP당 획득량이 가장 좋은 보너스를 제공하는 지점을 위해 GP를 아낍니다. 내구도 +2, "
+                      + "획득량 +3 및 추가 획득 확률 +100%의 숨겨진 보너스가 있는 지점이 존재하고 조건을 충족하는지 확인하세요. "
+                      + $"{ConcatNames(Actions.Bountiful)}이 +3을 제공하면 더 좋은 보너스가 없으므로 무시됩니다. 재방문 특성(레벨 91 이상)과 함께 사용하는 것은 권장하지 않습니다."))
                 {
                     preset.SpendGPOnBestNodesOnly = bestOnly;
                     MarkPresetsDirty();
