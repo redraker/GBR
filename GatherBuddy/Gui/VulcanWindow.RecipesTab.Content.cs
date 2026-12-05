@@ -61,7 +61,7 @@ public partial class VulcanWindow
 
         var low = _minLevel;
         var high = _maxLevel;
-        if (M3Widgets.RangeSliderInt("##levels", ref low, ref high, 1, 100, ImGui.GetContentRegionAvail().X, displayValue: $"{low} to {high}"))
+        if (M3Widgets.RangeSliderInt("##levels", ref low, ref high, 1, 100, ImGui.GetContentRegionAvail().X, displayValue: $"{low}~{high}"))
         {
             _minLevel = Math.Clamp(low, 1, 100);
             _maxLevel = Math.Clamp(high, _minLevel, 100);
@@ -205,7 +205,7 @@ public partial class VulcanWindow
     {
         if (_filteredRecipes == null || _filteredRecipes.Count == 0)
         {
-            M3Widgets.EmptyState("##noRecipes", "레시피 없음", "레시피 없음 match the filters.", FontAwesomeIcon.BookOpen);
+            M3Widgets.EmptyState("##noRecipes", "레시피 없음", "필터 조건에 맞는 레시피가 없습니다.", FontAwesomeIcon.BookOpen);
             return;
         }
 
@@ -221,7 +221,7 @@ public partial class VulcanWindow
         var sortWidth = M3Widgets.ButtonWidth(FontAwesomeIcon.Sort, sortLabel);
         ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), ImGui.GetContentRegionMax().X - sortWidth - M3Widgets.IconButtonSize - M3.Space1));
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, rowTop));
-        if (M3Widgets.Button("##sortBtn", sortLabel, M3ButtonStyle.Text, FontAwesomeIcon.Sort, tooltip: "정렬 by"))
+        if (M3Widgets.Button("##sortBtn", sortLabel, M3ButtonStyle.Text, FontAwesomeIcon.Sort, tooltip: "정렬 기준"))
         {
             M3Menu.Open("##sortMenu");
         }
