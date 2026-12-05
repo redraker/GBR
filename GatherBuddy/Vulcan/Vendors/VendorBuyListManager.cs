@@ -50,7 +50,7 @@ public sealed partial class VendorBuyListManager : IDisposable
     private static readonly TimeSpan ShopCloseRetryDelay = TimeSpan.FromMilliseconds(300);
     private static readonly TimeSpan ShopCloseTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ShopCloseBlockerLogDelay = TimeSpan.FromSeconds(1);
-    private const string DefaultVendorBuyListName = "Default";
+    private const string DefaultVendorBuyListName = "기본";
 
     private Guid? _activeEntryId;
     private Guid? _runningListId;
