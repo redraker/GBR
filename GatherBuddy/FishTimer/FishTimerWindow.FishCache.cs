@@ -400,7 +400,7 @@ public partial class FishTimerWindow
                         using var tooltip = ImRaii.Tooltip();
                         window._style.Push(ImGuiStyleVar.ItemSpacing, window._originalSpacing);
 
-                        ImGui.TextUnformatted($"This fish is a {_fish.OceanSpecies.ToString().ToLower()}");
+                        ImGui.TextUnformatted($"이 물고기는 {_fish.OceanSpecies.ToString().ToLower()}종입니다.");
 
                         window._style.Pop();
                     }
