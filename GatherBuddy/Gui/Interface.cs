@@ -18,11 +18,11 @@ public partial class Interface : M3ShellWindow, IDisposable
     private const string PluginName = "GatherBuddy Reborn";
     private const string DiscordUrl = "https://discord.gg/p54TZMPnC9";
 
-    private const string SectionBrowse = "Browse";
-    private const string SectionPlan = "Plan";
-    private const string SectionFishing = "Fishing";
-    private const string SectionSettings = "Settings";
-    private const string SectionTools = "Tools";
+    private const string SectionBrowse = "둘러보기";
+    private const string SectionPlan = "계획";
+    private const string SectionFishing = "낚시";
+    private const string SectionSettings = "설정";
+    private const string SectionTools = "도구";
 
     public const string ItemsPageId = "gatherables";
     public const string FishPageId = "fish";
@@ -38,9 +38,9 @@ public partial class Interface : M3ShellWindow, IDisposable
 
     private static readonly M3WindowAction[] MainWindowActions =
     [
-        new("##gbr_discord", FontAwesomeIcon.Comments, "Join the Discord"),
-        new("##gbr_open_vulcan", FontAwesomeIcon.Hammer, "Open Vulcan, the crafting window"),
-        new("##gbr_open_collectables", FontAwesomeIcon.BoxOpen, "Open the collectables window"),
+        new("##gbr_discord", FontAwesomeIcon.Comments, "디스코드 참여하기"),
+        new("##gbr_open_vulcan", FontAwesomeIcon.Hammer, "제작 창 Vulcan 열기"),
+        new("##gbr_open_collectables", FontAwesomeIcon.BoxOpen, "채집품 창 열기"),
     ];
 
     private static GatherBuddy _plugin = null!;
@@ -106,45 +106,45 @@ public partial class Interface : M3ShellWindow, IDisposable
 
     private void BuildPages()
     {
-        AddPage(new M3Page(ItemsPageId, "Gatherables", FontAwesomeIcon.Seedling, SectionBrowse,
-            "Every item miners and botanists can gather, with where and when to find it", Panels(DrawItemPage), false,
-            tooltip: "Breaking rocks with a pickaxe or felling trees counts as gathering, why do you ask?"));
-        AddPage(new M3Page(FishPageId, "Fish", FontAwesomeIcon.Fish, SectionBrowse,
-            "Every fish, with its bait, conditions and uptimes", Panels(DrawFishPage), false,
-            tooltip: "There are plenty of fish in the sea. And the air. And the sand. And the lava. And space, for some reason."));
-        AddPage(new M3Page("weather", "Weather", FontAwesomeIcon.CloudSun, SectionBrowse,
-            "The weather forecast in every zone for the coming days, and the last weather", Panels(DrawWeatherPage), false,
-            tooltip: "Yes, 'Gloom' is weather."));
-        AddPage(new M3Page("locations", "Locations", FontAwesomeIcon.MapMarkedAlt, SectionBrowse,
-            "Custom aetherytes and map marker locations for specific nodes", Panels(DrawLocationsPage), false));
+        AddPage(new M3Page(ItemsPageId, "채집 아이템", FontAwesomeIcon.Seedling, SectionBrowse,
+            "광부와 원예가가 채집할 수 있는 모든 아이템과 채집 장소 및 시간", Panels(DrawItemPage), false,
+            tooltip: "곡괭이로 바위를 캐거나 도끼로 나무를 베는 것도 채집입니다. 왜 물어보시죠?"));
+        AddPage(new M3Page(FishPageId, "물고기", FontAwesomeIcon.Fish, SectionBrowse,
+            "모든 물고기의 미끼, 출현 조건 및 출현 시간", Panels(DrawFishPage), false,
+            tooltip: "바다뿐 아니라 공중, 모래, 용암, 어쩐지 우주에도 물고기가 많습니다."));
+        AddPage(new M3Page("weather", "날씨", FontAwesomeIcon.CloudSun, SectionBrowse,
+            "각 지역의 향후 날씨 예보와 직전 날씨를 확인합니다", Panels(DrawWeatherPage), false,
+            tooltip: "네, '어두컴컴함'도 날씨입니다."));
+        AddPage(new M3Page("locations", "장소", FontAwesomeIcon.MapMarkedAlt, SectionBrowse,
+            "특정 채집 지점에 사용할 에테라이트와 지도 표식 위치를 설정합니다", Panels(DrawLocationsPage), false));
 
-        AddPage(new M3Page(AutoGatherPageId, "Auto-Gather", FontAwesomeIcon.Robot, SectionPlan,
-            "Lists of items for auto-gather to collect", Panels(DrawAutoGatherPage), false,
-            tooltip: "You read that right! Auto-gather!"));
-        AddPage(new M3Page("alarms", "Alarms", FontAwesomeIcon.Bell, SectionPlan,
-            "Alarms that tell you when nodes and fish come up", Panels(DrawAlarmPage), false,
-            tooltip: "Do you often find yourself late for a very important date? Set up your very own alarm clock."));
-        AddPage(new M3Page("gather_groups", "Gather Groups", FontAwesomeIcon.LayerGroup, SectionPlan,
-            "Gather different things depending on the time of day, and share them with others", Panels(DrawGatherGroupPage), false));
-        AddPage(new M3Page("gather_window", "Gather Window", FontAwesomeIcon.ListUl, SectionPlan,
-            "Presets for the small window that shows only the items you care about", Panels(DrawGatherWindowPage), false));
+        AddPage(new M3Page(AutoGatherPageId, "자동 채집", FontAwesomeIcon.Robot, SectionPlan,
+            "자동 채집으로 수집할 아이템 목록", Panels(DrawAutoGatherPage), false,
+            tooltip: "잘 읽으셨습니다! 자동 채집입니다!"));
+        AddPage(new M3Page("alarms", "알림", FontAwesomeIcon.Bell, SectionPlan,
+            "채집 지점과 물고기의 출현 시점을 알려주는 알림", Panels(DrawAlarmPage), false,
+            tooltip: "중요한 약속에 자주 늦으시나요? 나만의 알람을 설정해 보세요."));
+        AddPage(new M3Page("gather_groups", "채집 그룹", FontAwesomeIcon.LayerGroup, SectionPlan,
+            "시간대별로 다른 아이템을 채집하고 다른 사람과 목록을 공유합니다", Panels(DrawGatherGroupPage), false));
+        AddPage(new M3Page("gather_window", "채집 창", FontAwesomeIcon.ListUl, SectionPlan,
+            "관심 있는 아이템만 표시하는 작은 창의 프리셋을 관리합니다", Panels(DrawGatherWindowPage), false));
 
-        AddPage(new M3Page("fish_records", "Fish Records", FontAwesomeIcon.Book, SectionFishing,
-            "Find, clean up and share the fishing data you have collected", Panels(DrawRecordPage), false));
-        AddPage(new M3Page("fish_stats", "Fishing Spot Stats", FontAwesomeIcon.ChartBar, SectionFishing,
-            "Your fish records summed up per fishing spot", Panels(DrawStatsPage), false, () => GatherBuddy.Config.EnableFishStats));
+        AddPage(new M3Page("fish_records", "낚시 기록", FontAwesomeIcon.Book, SectionFishing,
+            "수집한 낚시 데이터를 확인하고 정리하거나 공유합니다", Panels(DrawRecordPage), false));
+        AddPage(new M3Page("fish_stats", "낚시터 통계", FontAwesomeIcon.ChartBar, SectionFishing,
+            "낚시터별 낚시 기록 통계를 확인합니다", Panels(DrawStatsPage), false, () => GatherBuddy.Config.EnableFishStats));
 
         foreach (var page in _settings.Pages)
         {
             AddPage(new M3Page(page.Id, page.Label, page.Icon, SectionSettings, page.Description, page.Draw));
         }
 
-        AddPage(new M3Page(ConfigPresetsPageId, "Config Presets", FontAwesomeIcon.SlidersH, SectionSettings,
+        AddPage(new M3Page(ConfigPresetsPageId, "설정 프리셋", FontAwesomeIcon.SlidersH, SectionSettings,
             "Which actions and consumables auto-gather uses, for which items", DrawConfigPresetsPage, false));
 
-        AddPage(new M3Page("debug", "Debug", FontAwesomeIcon.Bug, SectionTools,
-            "Internal data, for troubleshooting", Panels(DrawDebugPage), false, tool: true,
-            tooltip: "I really hope there is a good reason for you seeing this."));
+        AddPage(new M3Page("debug", "디버그", FontAwesomeIcon.Bug, SectionTools,
+            "문제 해결을 위한 내부 데이터", Panels(DrawDebugPage), false, tool: true,
+            tooltip: "이 화면을 볼 만한 이유가 있기를 바랍니다."));
     }
 
     private static Action Panels(Action draw)
@@ -167,7 +167,7 @@ public partial class Interface : M3ShellWindow, IDisposable
             case 1:
                 if (GatherBuddy.VulcanWindow == null)
                 {
-                    M3Snackbar.Show("The Vulcan window isn't available.", severity: M3Severity.Error);
+                    M3Snackbar.Show("Vulcan 창을 사용할 수 없습니다.", severity: M3Severity.Error);
                 }
                 else
                 {
@@ -178,7 +178,7 @@ public partial class Interface : M3ShellWindow, IDisposable
             case 2:
                 if (GatherBuddy.CollectablesWindow == null)
                 {
-                    M3Snackbar.Show("The collectables window isn't available.", severity: M3Severity.Error);
+                    M3Snackbar.Show("채집품 창을 사용할 수 없습니다.", severity: M3Severity.Error);
                 }
                 else
                 {
@@ -198,7 +198,7 @@ public partial class Interface : M3ShellWindow, IDisposable
         catch (Exception e)
         {
             GatherBuddy.Log.Error($"Could not open {DiscordUrl}:\n{e}");
-            M3Snackbar.Show("The Discord link couldn't be opened.", severity: M3Severity.Error);
+            M3Snackbar.Show("디스코드 링크를 열 수 없습니다.", severity: M3Severity.Error);
         }
     }
 
