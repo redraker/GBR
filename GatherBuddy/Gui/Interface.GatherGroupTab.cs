@@ -30,22 +30,22 @@ public partial class Interface
 
     private class GatherGroupCache(GatherGroupManager gatherGroupManager)
     {
-        public sealed class GatherGroupSelector(GatherGroupManager manager) : ItemSelector<TimedGroup>(manager.Groups.Values, Flags.All & ~Flags.Move)
+        public sealed class GatherGroupSelector(GatherGroupManager manager) : 아이템Selector<TimedGroup>(manager.Groups.Values, Flags.All & ~Flags.Move)
         {
             private readonly GatherGroupManager _manager = manager;
 
             protected override bool Filtered(int idx)
-                => Filter.Length != 0 && !Items[idx].Name.Contains(Filter, StringComparison.InvariantCultureIgnoreCase);
+                => Filter.시간 != 0 && !아이템s[idx].이름.Contains(Filter, StringComparison.InvariantCultureIgnoreCase);
 
             protected override bool OnDraw(int idx)
-                => ListRow(Items[idx].Name, idx == CurrentIdx);
+                => ListRow(아이템s[idx].이름, idx == CurrentIdx);
 
-            protected override string NameOf(TimedGroup item)
-                => item.Name;
+            protected override string 이름Of(TimedGroup item)
+                => item.이름;
 
             protected override bool OnDelete(int idx)
             {
-                if (Items.Count <= idx || idx < 0)
+                if (아이템s.Count <= idx || idx < 0)
                 {
                     return false;
                 }
@@ -66,13 +66,13 @@ public partial class Interface
                 }
 
                 TimedGroup.FromConfig(cfgGroup, out var group);
-                group.Name = name;
+                group.이름 = name;
                 return _manager.AddGroup(name, group);
             }
 
             protected override bool OnDuplicate(string name, int idx)
             {
-                if (Items.Count <= idx || idx < 0)
+                if (아이템s.Count <= idx || idx < 0)
                 {
                     return false;
                 }
@@ -83,17 +83,17 @@ public partial class Interface
 
             protected override void OnDrop(object? data, int idx)
             {
-                if (Items.Count <= idx || idx < 0 || data is not GatherGroupDragDropData d)
+                if (아이템s.Count <= idx || idx < 0 || data is not GatherGroupDragDropData d)
                 {
                     return;
                 }
 
-                var group = Items[idx];
+                var group = 아이템s[idx];
 
-                if (!GatherGroupManager.ChangeGroupNode(@group, @group.Nodes.Count, d.Node.Item, d.Node.EorzeaStartMinute,
-                        d.Node.EorzeaEndMinute, d.Node.Annotation, false))
+                if (!GatherGroupManager.ChangeGroupNode(@group, @group.Nodes.Count, d.Node.아이템, d.Node.EorzeaStartMinute,
+                        d.Node.EorzeaEndMinute, d.Node.메모, false))
                 {
-                    GatherBuddy.Log.Error($"Could not move node from group {d.Group.Name} to group {group.Name}.");
+                    GatherBuddy.Log.Error($"Could not move node from group {d.Group.이름} to group {group.이름}.");
                     return;
                 }
 
@@ -106,32 +106,32 @@ public partial class Interface
 
         private static IGatherable[] CreateAllGatherables()
         {
-            var gatherables = new List<(IGatherable Item, string Name, int Index)>();
+            var gatherables = new List<(IGatherable 아이템, string 이름, int Index)>();
             foreach (var gatherable in GatherBuddy.GameData.Gatherables.Values)
             {
-                if (gatherable.Locations.Count != 0)
+                if (gatherable.장소s.Count != 0)
                 {
-                    gatherables.Add((gatherable, gatherable.Name[GatherBuddy.Language], gatherables.Count));
+                    gatherables.Add((gatherable, gatherable.이름[GatherBuddy.Language], gatherables.Count));
                 }
             }
 
             foreach (var fish in GatherBuddy.GameData.Fishes.Values)
             {
-                if (fish.Locations.Count != 0)
+                if (fish.장소s.Count != 0)
                 {
-                    gatherables.Add((fish, fish.Name[GatherBuddy.Language], gatherables.Count));
+                    gatherables.Add((fish, fish.이름[GatherBuddy.Language], gatherables.Count));
                 }
             }
 
             gatherables.Sort(static (lhs, rhs) =>
             {
-                var order = string.Compare(lhs.Name, rhs.Name, StringComparison.CurrentCulture);
+                var order = string.Compare(lhs.이름, rhs.이름, StringComparison.CurrentCulture);
                 return order != 0 ? order : lhs.Index.CompareTo(rhs.Index);
             });
             var result = new IGatherable[gatherables.Count];
             for (var i = 0; i < gatherables.Count; i++)
             {
-                result[i] = gatherables[i].Item;
+                result[i] = gatherables[i].아이템;
             }
 
             return result;
@@ -142,8 +142,8 @@ public partial class Interface
         public readonly string DefaultGroupTooltip =
                 "Restore the gather groups provided by default if they have been deleted or changed in any way.\n"
               + "Hold Control to apply. Default Groups are:\n\t- "
-              + $"{string.Join("\n\t- ", GroupData.DefaultGroups.ConvertAll(g => g.Name))}";
-        public int NewItemIdx = 0;
+              + $"{string.Join("\n\t- ", GroupData.DefaultGroups.ConvertAll(g => g.이름))}";
+        public int New아이템Idx = 0;
 
         private bool _itemPerMinuteDirty = true;
         private readonly List<short> _itemPerMinute = [with(24)];
@@ -151,7 +151,7 @@ public partial class Interface
         public void SetDirty()
             => _itemPerMinuteDirty = true;
 
-        public List<short> UpdateItemPerMinute(TimedGroup group)
+        public List<short> Update아이템PerMinute(TimedGroup group)
         {
             if (!_itemPerMinuteDirty && group.Nodes.Count + 1 == _itemPerMinute.Count)
             {
@@ -186,10 +186,10 @@ public partial class Interface
     private readonly GatherGroupCache _gatherGroupCache;
 
     private static bool DrawGatherableCombo(string id, ref int index, float width)
-        => M3Widgets.Combo(id, ref index, GatherGroupCache.AllGatherables.Length, i => GatherGroupCache.AllGatherables[i].Name[GatherBuddy.Language],
-            width, "Choose an item", true);
+        => M3Widgets.Combo(id, ref index, GatherGroupCache.AllGatherables.시간, i => GatherGroupCache.AllGatherables[i].이름[GatherBuddy.Language],
+            width, "아이템 선택", true);
 
-    private static readonly string[] GatherGroupColumns = ["##delete", "Item", "Eorzea time", "Location", "Length", "Annotation"];
+    private static readonly string[] GatherGroupColumns = ["##delete", "아이템", "에오르제아 시각", "장소", "시간", "메모"];
 
     private static void DrawTimeInput(string label, float width, int value, Action<int> setter)
     {
@@ -197,14 +197,14 @@ public partial class Interface
         var minute = value % RealTime.MinutesPerHour;
         using var group = ImRaii.Group();
         using var id = ImRaii.PushId(label);
-        ImGui.SetNextItemWidth(width);
-        using var style = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, Vector2.One * 2 * ImGuiHelpers.GlobalScale);
+        ImGui.SetNext아이템Width(width);
+        using var style = ImRaii.PushStyle(ImGuiStyleVar.아이템Spacing, Vector2.One * 2 * ImGuiHelpers.GlobalScale);
         var change = ImGui.DragInt("##hour", ref hour, 0.05f, 0, RealTime.HoursPerDay - 1, "%02d", ImGuiSliderFlags.AlwaysClamp);
         ImGui.SameLine();
         ImGui.TextUnformatted(":");
         ImGui.SameLine();
         style.Pop();
-        ImGui.SetNextItemWidth(width);
+        ImGui.SetNext아이템Width(width);
         change |= ImGui.DragInt("##minute", ref minute, 0.2f, 0, RealTime.MinutesPerHour - 1, "%02d", ImGuiSliderFlags.AlwaysClamp);
 
         if (change)
@@ -239,18 +239,18 @@ public partial class Interface
         DrawTimeInput("##to", width, toValue, v => setter(fromValue, v));
     }
 
-    private static void DrawLocationTooltip(ILocation? loc)
+    private static void Draw장소Tooltip(I장소? loc)
     {
-        if (loc != null && ImGui.IsItemHovered())
+        if (loc != null && ImGui.Is아이템Hovered())
         {
-            M3Tooltip.Show(LocationTooltip(loc));
+            M3Tooltip.Show(장소Tooltip(loc));
         }
     }
 
-    private static void DrawLocationInput(TimedGroup group, int nodeIdx, TimedGroupNode node)
+    private static void Draw장소Input(TimedGroup group, int nodeIdx, TimedGroupNode node)
     {
-        if (DrawLocationInput(node.Item, node.PreferLocation, out var newLoc)
-         && GatherGroupManager.ChangeGroupNodeLocation(group, nodeIdx, newLoc))
+        if (Draw장소Input(node.아이템, node.Prefer장소, out var newLoc)
+         && GatherGroupManager.ChangeGroupNode장소(group, nodeIdx, newLoc))
         {
             _plugin.GatherGroupManager.Save();
         }
@@ -265,7 +265,7 @@ public partial class Interface
         ImGui.TableNextRow();
         ImGui.TableNextColumn();
         Ui.CenterInRow(rowHeight, ImGui.GetFrameHeight());
-        if (M3Widgets.IconButton("##delete", FontAwesomeIcon.Trash, "Remove this item", diameter: ImGui.GetFrameHeight()))
+        if (M3Widgets.IconButton("##delete", FontAwesomeIcon.Trash, "이 아이템 제거", diameter: ImGui.GetFrameHeight()))
         {
             if (GatherGroupManager.ChangeGroupNode(group, i, null, null, null, null, true))
             {
@@ -279,14 +279,14 @@ public partial class Interface
 
         ImGui.TableNextColumn();
         Ui.CenterInRow(rowHeight, M3Widgets.ComboHeight);
-        var itemIdx = Array.IndexOf(GatherGroupCache.AllGatherables, node.Item);
+        var itemIdx = Array.IndexOf(GatherGroupCache.AllGatherables, node.아이템);
         if (DrawGatherableCombo("##item", ref itemIdx, SetInputWidth * 1.25f)
          && GatherGroupManager.ChangeGroupNode(group, i, GatherGroupCache.AllGatherables[itemIdx], null, null, null, false))
         {
             _plugin.GatherGroupManager.Save();
         }
 
-        _gatherGroupCache.Selector.CreateDropSource(new GatherGroupDragDropData(group, node, i), node.Item.Name[GatherBuddy.Language]);
+        _gatherGroupCache.Selector.CreateDropSource(new GatherGroupDragDropData(group, node, i), node.아이템.이름[GatherBuddy.Language]);
         _gatherGroupCache.Selector.CreateDropTarget<GatherGroupDragDropData>(d => _plugin.GatherGroupManager.MoveNode(group, d.NodeIdx, i));
 
         ImGui.TableNextColumn();
@@ -302,15 +302,15 @@ public partial class Interface
 
         ImGui.TableNextColumn();
         Ui.CenterInRow(rowHeight, M3Widgets.ComboHeight);
-        DrawLocationInput(group, i, node);
+        Draw장소Input(group, i, node);
 
         ImGui.TableNextColumn();
         Ui.CenterInRow(rowHeight, ImGui.GetFrameHeight());
-        var length = node.Length();
+        var length = node.시간();
         if (minutes < length)
         {
             Ui.Framed($"{length} minutes", ColorId.WarningBg.Value());
-            HoverTooltip($"{length - minutes} minutes are overwritten by overlap with earlier items.");
+            HoverTooltip($"{length - minutes}분은 앞선 항목과 시간이 겹쳐 덮어씌워집니다.");
         }
         else
         {
@@ -318,7 +318,7 @@ public partial class Interface
         }
 
         ImGui.TableNextColumn();
-        if (Ui.CommitField("##annotation", "Annotation", node.Annotation, out var annotation, 250 * M3.Scale)
+        if (Ui.CommitField("##annotation", "메모", node.메모, out var annotation, 250 * M3.Scale)
          && GatherGroupManager.ChangeGroupNode(group, i, null, null, null, annotation, false))
         {
             _plugin.GatherGroupManager.Save();
@@ -327,14 +327,14 @@ public partial class Interface
 
     private void DrawGatherGroupNodeTable(TimedGroup group)
     {
-        var times = _gatherGroupCache.UpdateItemPerMinute(group);
+        var times = _gatherGroupCache.Update아이템PerMinute(group);
         if (times[0] > 0)
         {
             M3Widgets.Banner("##missingTimes", "Not all minutes have an item.", M3Severity.Warning, FontAwesomeIcon.ExclamationTriangle);
         }
 
         using var style = M3Table.PushStyle();
-        using var table = ImRaii.Table("##nodes", GatherGroupColumns.Length, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.ScrollX
+        using var table = ImRaii.Table("##nodes", GatherGroupColumns.시간, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.ScrollX
           | ImGuiTableFlags.RowBg | ImGuiTableFlags.PadOuterX);
         if (!table)
         {
@@ -361,16 +361,16 @@ public partial class Interface
             DrawGatherGroupNode(group, ref i, times[i + 1]);
         }
 
-        var idx = _gatherGroupCache.NewItemIdx;
+        var idx = _gatherGroupCache.New아이템Idx;
         ImGui.TableNextRow();
         ImGui.TableNextColumn();
         Ui.CenterInRow(M3Widgets.ComboHeight, ImGui.GetFrameHeight());
-        if (M3Widgets.IconButton("##add", FontAwesomeIcon.Plus, "Add this item", M3ButtonStyle.Tonal, diameter: ImGui.GetFrameHeight()))
+        if (M3Widgets.IconButton("##add", FontAwesomeIcon.Plus, "아이템 추가", M3ButtonStyle.Tonal, diameter: ImGui.GetFrameHeight()))
         {
             var gatherable = GatherGroupCache.AllGatherables[idx];
-            if (gatherable.InternalLocationId > 0)
+            if (gatherable.Internal장소Id > 0)
             {
-                var locations = gatherable.Locations;
+                var locations = gatherable.장소s;
                 if (locations.Count is 1 && locations[0] is GatheringNode node)
                 {
                     var changes = false;
@@ -395,38 +395,38 @@ public partial class Interface
         }
 
         ImGui.TableNextColumn();
-        if (DrawGatherableCombo("##newItem", ref idx, SetInputWidth * 1.25f))
+        if (DrawGatherableCombo("##new아이템", ref idx, SetInputWidth * 1.25f))
         {
-            _gatherGroupCache.NewItemIdx = idx;
+            _gatherGroupCache.New아이템Idx = idx;
         }
 
         ImGui.TableNextColumn();
-        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("Eorzea time", M3TextStyle.Label).X), 0f));
+        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("에오르제아 시각", M3TextStyle.Label).X), 0f));
         ImGui.TableNextColumn();
-        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("Location", M3TextStyle.Label).X), 0f));
+        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("장소", M3TextStyle.Label).X), 0f));
         ImGui.TableNextColumn();
-        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("Length", M3TextStyle.Label).X), 0f));
+        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("시간", M3TextStyle.Label).X), 0f));
         ImGui.TableNextColumn();
-        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("Annotation", M3TextStyle.Label).X), 0f));
+        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("메모", M3TextStyle.Label).X), 0f));
     }
 
-    private static void DrawNameField(TimedGroup group)
+    private static void Draw이름Field(TimedGroup group)
     {
-        if (!Ui.CommitField("##groupName", "Name", group.Name, out var newName, SetInputWidth, 64))
+        if (!Ui.CommitField("##group이름", "이름", group.이름, out var new이름, SetInputWidth, 64))
         {
             return;
         }
 
-        newName = newName.Trim();
-        if (newName.Length == 0)
+        new이름 = new이름.Trim();
+        if (new이름.시간 == 0)
         {
-            M3Snackbar.Show("A gather group needs a name.", severity: M3Severity.Error);
+            M3Snackbar.Show("채집 그룹 이름을 입력해야 합니다.", severity: M3Severity.Error);
         }
-        else if (newName != group.Name && _plugin.GatherGroupManager.Groups.ContainsKey(newName.ToLowerInvariant()))
+        else if (new이름 != group.이름 && _plugin.GatherGroupManager.Groups.ContainsKey(new이름.ToLowerInvariant()))
         {
-            M3Snackbar.Show($"There already is a gather group named {newName}.", severity: M3Severity.Error);
+            M3Snackbar.Show($"There already is a gather group named {new이름}.", severity: M3Severity.Error);
         }
-        else if (_plugin.GatherGroupManager.RenameGroup(group, newName))
+        else if (_plugin.GatherGroupManager.RenameGroup(group, new이름))
         {
             _plugin.GatherGroupManager.Save();
         }
@@ -434,8 +434,8 @@ public partial class Interface
 
     private static void DrawDescField(TimedGroup group)
     {
-        if (Ui.CommitField("##groupDesc", "Description", group.Description, out var newDesc, 2 * SetInputWidth, 128)
-         && GatherGroupManager.ChangeDescription(group, newDesc))
+        if (Ui.CommitField("##groupDesc", "설명", group.설명, out var newDesc, 2 * SetInputWidth, 128)
+         && GatherGroupManager.Change설명(group, newDesc))
         {
             _plugin.GatherGroupManager.Save();
         }
@@ -443,9 +443,9 @@ public partial class Interface
 
     private void DrawGatherGroup(TimedGroup group)
     {
-        using var id = ImRaii.PushId(group.Name);
+        using var id = ImRaii.PushId(group.이름);
 
-        DrawNameField(group);
+        Draw이름Field(group);
         ImGui.SameLine(0, M3.Space2);
         DrawDescField(group);
         ImGui.Dummy(new Vector2(0, M3.Space2));
@@ -462,46 +462,46 @@ public partial class Interface
             try
             {
                 ImGui.SetClipboardText(current!.ToConfig().ToBase64());
-                Communicator.PrintClipboardMessage("Gather Group ", current.Name);
+                Communicator.PrintClipboardMessage("Gather Group ", current.이름);
             }
             catch (Exception e)
             {
-                Communicator.PrintClipboardMessage("Gather Group ", current!.Name, e);
+                Communicator.PrintClipboardMessage("Gather Group ", current!.이름, e);
             }
         }
 
         row.Next(M3Widgets.ButtonHeight, M3.Space1);
-        if (M3Widgets.Button("##list", "Make auto-gather list", M3ButtonStyle.Text, FontAwesomeIcon.Robot, enabled: current != null,
-                tooltip: "Create a new auto-gather list from this gather group."))
+        if (M3Widgets.Button("##list", "자동 채집 목록 만들기", M3ButtonStyle.Text, FontAwesomeIcon.Robot, enabled: current != null,
+                tooltip: "이 채집 그룹으로 새 자동 채집 목록을 만듭니다."))
         {
             _plugin.AutoGatherListsManager.AddList(new AutoGatherList(current!));
-            M3Snackbar.Show("Created an auto-gather list.");
+            M3Snackbar.Show("자동 채집 목록을 만들었습니다.");
         }
 
         row.Next(M3Widgets.ButtonHeight, M3.Space1);
-        if (M3Widgets.Button("##preset", "Make window preset", M3ButtonStyle.Text, FontAwesomeIcon.ListUl, enabled: current != null,
-                tooltip: "Create a new gather window preset from this gather group."))
+        if (M3Widgets.Button("##preset", "채집 창 프리셋 만들기", M3ButtonStyle.Text, FontAwesomeIcon.ListUl, enabled: current != null,
+                tooltip: "이 채집 그룹으로 새 채집 창 프리셋을 만듭니다."))
         {
             _plugin.GatherWindowManager.AddPreset(new GatherWindowPreset(current!));
-            M3Snackbar.Show("Created a gather window preset.");
+            M3Snackbar.Show("채집 창 프리셋을 만들었습니다.");
         }
 
         row.Next(M3Widgets.ButtonHeight, M3.Space1);
-        if (M3Widgets.Button("##alarms", "Make alarms", M3ButtonStyle.Text, FontAwesomeIcon.Bell, enabled: current != null,
-                tooltip: "Create a new alarm group from this gather group."))
+        if (M3Widgets.Button("##alarms", "알림 만들기", M3ButtonStyle.Text, FontAwesomeIcon.Bell, enabled: current != null,
+                tooltip: "이 채집 그룹으로 새 알림 그룹을 만듭니다."))
         {
             _plugin.AlarmManager.AddGroup(new AlarmGroup(current!));
-            M3Snackbar.Show("Created an alarm group.");
+            M3Snackbar.Show("알림 그룹을 만들었습니다.");
         }
 
         row.Next(M3Widgets.ButtonHeight, M3.Space1);
-        if (M3Widgets.HoldButton("##restore", "Restore default groups", 1f, M3ButtonStyle.Tonal, FontAwesomeIcon.Undo,
+        if (M3Widgets.HoldButton("##restore", "기본 그룹 복원", 1f, M3ButtonStyle.Tonal, FontAwesomeIcon.Undo,
                 tooltip: $"{_gatherGroupCache.DefaultGroupTooltip.Replace("Hold Control to apply.", "Press and hold to apply.")}")
          && _plugin.GatherGroupManager.SetDefaults(true))
         {
             _gatherGroupCache.Selector.TryRestoreCurrent();
             _plugin.GatherGroupManager.Save();
-            M3Snackbar.Show("Restored the default gather groups.");
+            M3Snackbar.Show("기본 채집 그룹을 복원했습니다.");
         }
 
         row.Next(ImGui.GetFrameHeight(), M3.Space2);
@@ -512,11 +512,11 @@ public partial class Interface
 
     private void DrawGatherGroupPage()
     {
-        using var id = ImRaii.PushId("Gather Groups");
+        using var id = ImRaii.PushId("채집 그룹");
         _gatherGroupCache.Selector.Draw(SelectorWidth);
         ImGui.SameLine(0, M3.Space2);
 
-        ItemDetailsWindow.Draw("Group Details", DrawGatherGroupHeaderLine, () =>
+        아이템DetailsWindow.Draw("그룹 상세 정보", DrawGatherGroupHeaderLine, () =>
         {
             if (_gatherGroupCache.Selector.Current != null)
             {
@@ -524,7 +524,7 @@ public partial class Interface
             }
             else
             {
-                M3Widgets.EmptyState("##noGroup", "No gather group selected", "Add a group with the plus button below the list.", FontAwesomeIcon.LayerGroup);
+                M3Widgets.EmptyState("##noGroup", "선택한 채집 그룹이 없습니다.", "목록 아래의 + 버튼으로 그룹을 추가하세요.", FontAwesomeIcon.LayerGroup);
             }
         });
     }
