@@ -3,9 +3,9 @@ using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 using Dalamud.Interface;
 using Dalamud.Interface.Windowing;
-using GatherBuddy.Crafting;
-using GatherBuddy.Plugin;
-using GatherBuddy.Vulcan.Vendors;
+using 채집Buddy.제작ing;
+using 채집Buddy.Plugin;
+using 채집Buddy.Vulcan.상인s;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
 using RebornMaterial;
@@ -14,17 +14,17 @@ using System.Collections.Generic;
 using System.Numerics;
 using ImRaii = Dalamud.Interface.Utility.Raii.ImRaii;
 
-namespace GatherBuddy.Gui;
+namespace 채집Buddy.Gui;
 
-public class CraftingMaterialsWindow : M3PanelWindow
+public class 제작ing재료Window : M3PanelWindow
 {
-    public const string WindowId = "Materials###CraftingMaterials";
+    public const string WindowId = "재료###제작ing재료";
     private const uint MobDropIconId = 60041u;
 
-    private const string PreferVendorsTooltip =
+    private const string Prefer상인sTooltip =
         "Default priority:\n"
-      + "  Gather > Fish > Scrip > Drops > Craft > Vendor > Tomes > Other\n\n"
-      + "When on, a gil vendor wins over Gather, Fish, Drops and Craft\n"
+      + "  채집 > Fish > Scrip > Drops > 제작 > 상인 > Tomes > Other\n\n"
+      + "When on, a gil vendor wins over 채집, Fish, Drops and 제작\n"
       + "for items also sold at a gil shop.";
 
     private static readonly Vector2 DefaultSize = new(640f, 560f);
@@ -35,17 +35,17 @@ public class CraftingMaterialsWindow : M3PanelWindow
         MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
     };
 
-    private static readonly M3WindowAction[] MaterialsWindowActions =
+    private static readonly M3WindowAction[] 재료WindowActions =
     [
-        new("##materials_tree", FontAwesomeIcon.Sitemap, "Show the crafting tree for this list"),
-        new("##materials_vulcan", FontAwesomeIcon.Hammer, "Open Vulcan's crafting lists"),
+        new("##materials_tree", FontAwesomeIcon.Sitemap, "이 목록의 제작 트리 표시"),
+        new("##materials_vulcan", FontAwesomeIcon.Hammer, "Vulcan 제작 목록 열기"),
     ];
 
-    private static readonly Vector4 HueGather = new(0.45f, 1.00f, 0.45f, 1f);
+    private static readonly Vector4 Hue채집 = new(0.45f, 1.00f, 0.45f, 1f);
     private static readonly Vector4 HueDrop = new(1.00f, 0.45f, 0.45f, 1f);
     private static readonly Vector4 HueShop = new(0.80f, 0.55f, 1.00f, 1f);
-    private static readonly Vector4 HueVendor = new(1.00f, 0.85f, 0.20f, 1f);
-    private static readonly Vector4 HueCraft = new(0.35f, 0.90f, 0.90f, 1f);
+    private static readonly Vector4 Hue상인 = new(1.00f, 0.85f, 0.20f, 1f);
+    private static readonly Vector4 Hue제작 = new(0.35f, 0.90f, 0.90f, 1f);
     private static readonly Vector4 HueMapMarker = new(0.45f, 0.80f, 1.00f, 1f);
     private static readonly Vector4 HueTeleport = new(0.60f, 0.95f, 0.60f, 1f);
 
@@ -63,7 +63,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
     private static readonly Dictionary<string, bool> MobDropZoneOpenStates = [with(StringComparer.Ordinal)];
 
-    private enum RetainerColumnMode
+    private enum 집사ainerColumnMode
     {
         None,
         Total,
@@ -71,17 +71,17 @@ public class CraftingMaterialsWindow : M3PanelWindow
     }
 
     private readonly record struct MaterialEntry(
-        uint ItemId,
-        int Have,
-        int RetNQ,
-        int RetHQ,
-        int Needed,
+        uint 아이템Id,
+        int 보유,
+        int 집사NQ,
+        int 집사HQ,
+        int 필요ed,
         int EffectiveAvailable,
         string Name,
         ushort IconId,
         bool IsPrecraft,
         IReadOnlyList<CurrencyOption> CurrencyOptions,
-        MobDropItemInfo DropInfo);
+        MobDrop아이템Info DropInfo);
 
     private sealed record MaterialPanel(
         string Id,
@@ -90,43 +90,43 @@ public class CraftingMaterialsWindow : M3PanelWindow
         Vector4 Hue,
         List<MaterialEntry> Entries,
         int Missing,
-        RetainerColumnMode RetainerColumns,
-        IReadOnlyList<VendorBuyListManager.VendorTargetRequest>? VendorTargets,
+        집사ainerColumnMode 집사ainerColumns,
+        IReadOnlyList<상인BuyListManager.상인TargetRequest>? 상인Targets,
         bool ShowCurrencyTotals = false,
         bool PreferBicolorDefault = false);
 
-    private readonly record struct CurrencyOption(uint CurrencyItemId, uint CostPerItem, string Name, ushort IconId, VendorCurrencyGroup Group);
-    private readonly record struct CurrencyTotal(uint CurrencyItemId, long Amount, string Name, ushort IconId);
+    private readonly record struct CurrencyOption(uint Currency아이템Id, uint CostPer아이템, string Name, ushort IconId, 상인CurrencyGroup Group);
+    private readonly record struct CurrencyTotal(uint Currency아이템Id, long Amount, string Name, ushort IconId);
 
-    private CraftingListEditor? _editor;
+    private 제작ingListEditor? _editor;
     private bool _matsOvercapPercent;
-    private bool _matsShowPrecrafts;
-    private bool _matsPreferVendors;
+    private bool _matsShow사전 제작;
+    private bool _matsPrefer상인s;
     private bool _matsKeepFulfilled;
     private string? _windowNameListName;
 
-    private readonly Dictionary<uint, uint> _userSelectedCurrencyByItem = [];
+    private readonly Dictionary<uint, uint> _userSelectedCurrencyBy아이템 = [];
     private bool _cachedMaterialViewValid;
-    private bool _cachedHasMaterials;
+    private bool _cachedHas재료;
     private bool _cachedHasVisibleEntries;
     private int _cachedTotalMissing;
     private int _cachedTotalReady;
-    private CraftingListEditor? _cachedMaterialViewEditor;
+    private 제작ingListEditor? _cachedMaterialViewEditor;
     private long _cachedMaterialViewVersion = -1;
-    private bool _cachedMaterialViewShowPrecrafts;
-    private bool _cachedMaterialViewPreferVendors;
+    private bool _cachedMaterialViewShow사전 제작;
+    private bool _cachedMaterialViewPrefer상인s;
     private bool _cachedMaterialViewKeepFulfilled;
-    private bool _cachedMaterialViewShowRetainer;
+    private bool _cachedMaterialViewShow집사ainer;
     private bool _cachedMobDropInfoInitialized;
     private List<MaterialPanel> _cachedPanels = [];
 
-    public CraftingMaterialsWindow()
-        : base(WindowId, "Materials", DefaultSize, DefaultConstraints)
+    public 제작ing재료Window()
+        : base(WindowId, "재료", DefaultSize, DefaultConstraints)
     {
         BlocksGameInput = false;
     }
 
-    public void SetEditor(CraftingListEditor? editor)
+    public void SetEditor(제작ingListEditor? editor)
     {
         if (!ReferenceEquals(_editor, editor))
         {
@@ -137,7 +137,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
     }
 
     protected override M3WindowAction[] WindowActions
-        => MaterialsWindowActions;
+        => 재료WindowActions;
 
     protected override void OnWindowAction(int index)
     {
@@ -145,7 +145,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         {
             case 0:
                 {
-                    var tree = GatherBuddy.CraftingTreeWindow;
+                    var tree = 채집Buddy.제작ingTreeWindow;
                     if (tree != null)
                     {
                         tree.SetEditor(_editor);
@@ -155,7 +155,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
                     break;
                 }
             case 1:
-                GatherBuddy.VulcanWindow?.OpenToCraftingLists();
+                채집Buddy.VulcanWindow?.OpenTo제작ingLists();
                 break;
         }
     }
@@ -166,15 +166,15 @@ public class CraftingMaterialsWindow : M3PanelWindow
         {
             if (_editor == null)
             {
-                return ("No list open", null);
+                return ("열린 목록이 없습니다", null);
             }
 
-            if (_editor.IsGeneratingMaterials)
+            if (_editor.IsGenerating재료)
             {
                 return ($"{_editor.ListName} · calculating materials...", M3.Scheme.Primary);
             }
 
-            if (!_cachedMaterialViewValid || !_cachedHasMaterials)
+            if (!_cachedMaterialViewValid || !_cachedHas재료)
             {
                 return (_editor.ListName, null);
             }
@@ -194,53 +194,53 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
 
         _windowNameListName = listName;
-        WindowName = listName == null ? WindowId : $"Materials — {listName}###CraftingMaterials";
+        WindowName = listName == null ? WindowId : $"재료 — {listName}###제작ing재료";
     }
 
     protected override void DrawContents()
     {
         if (_editor == null)
         {
-            if (M3Widgets.EmptyState("##materials_no_list", "No list open", "Open a crafting list in Vulcan to see the materials it needs.",
-                    FontAwesomeIcon.ClipboardList, "Open Vulcan"))
+            if (M3Widgets.EmptyState("##materials_no_list", "열린 목록이 없습니다", "Vulcan에서 제작 목록을 열면 필요한 재료를 확인할 수 있습니다.",
+                    FontAwesomeIcon.ClipboardList, "Vulcan 열기"))
             {
-                GatherBuddy.VulcanWindow?.OpenToCraftingLists();
+                채집Buddy.VulcanWindow?.OpenTo제작ingLists();
             }
 
             return;
         }
 
-        if (!_editor.HasCachedDisplayMaterials && !_editor.IsGeneratingMaterials)
+        if (!_editor.HasCachedDisplay재료 && !_editor.IsGenerating재료)
         {
-            _editor.TriggerMaterialsRegeneration();
+            _editor.Trigger재료Regeneration();
         }
 
         MobDropInfoCache.EnsureInitializeStarted();
 
-        if (_editor.IsGeneratingMaterials)
+        if (_editor.IsGenerating재료)
         {
             DrawCalculating();
             return;
         }
 
-        var showRetainer = AllaganTools.Enabled;
-        if (ShouldRebuildMaterialView(showRetainer))
+        var show집사ainer = AllaganTools.Enabled;
+        if (ShouldRebuildMaterialView(show집사ainer))
         {
-            RebuildMaterialView(showRetainer);
+            RebuildMaterialView(show집사ainer);
         }
 
-        if (!_cachedHasMaterials)
+        if (!_cachedHas재료)
         {
-            M3Widgets.EmptyState("##materials_none", "No materials needed",
-                "Nothing on this list needs gathering, buying or crafting first.", FontAwesomeIcon.CheckCircle);
+            M3Widgets.EmptyState("##materials_none", "필요한 재료가 없습니다",
+                "이 목록에는 먼저 채집하거나 구매하거나 제작해야 할 재료가 없습니다.", FontAwesomeIcon.CheckCircle);
             return;
         }
 
-        DrawToolbar(showRetainer);
+        DrawToolbar(show집사ainer);
         if (!_cachedHasVisibleEntries)
         {
-            M3Widgets.EmptyState("##materials_all_ready", "All materials ready",
-                "You have everything this list needs. Turn on Keep fulfilled to list them anyway.", FontAwesomeIcon.CheckDouble);
+            M3Widgets.EmptyState("##materials_all_ready", "모든 재료 준비 완료",
+                "목록에 필요한 재료를 모두 보유하고 있습니다. 그래도 표시하려면 '충족된 재료 유지'를 켜세요.", FontAwesomeIcon.CheckDouble);
             return;
         }
 
@@ -249,7 +249,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
     private static void DrawCalculating()
     {
-        const string text = "Calculating materials...";
+        const string text = "재료 계산 중...";
         var scale = M3.Scale;
         var width = ImGui.GetContentRegionAvail().X;
         var diameter = 32f * scale;
@@ -261,28 +261,28 @@ public class CraftingMaterialsWindow : M3PanelWindow
         M3Text.Draw(text, M3TextStyle.Muted);
     }
 
-    private void DrawToolbar(bool showRetainer)
+    private void DrawToolbar(bool show집사ainer)
     {
         var flow = new M3Flow();
-        FilterChip(ref flow, "##materials_overcap", "Over 100%", FontAwesomeIcon.Percent, ref _matsOvercapPercent,
-            "Show percentages above 100 when you have more than you need.");
-        FilterChip(ref flow, "##materials_precrafts", "Precrafts", FontAwesomeIcon.LayerGroup, ref _matsShowPrecrafts,
+        FilterChip(ref flow, "##materials_overcap", "100% 초과 표시", FontAwesomeIcon.Percent, ref _matsOvercapPercent,
+            "필요량보다 많이 보유한 경우 100%를 초과해 표시합니다.");
+        FilterChip(ref flow, "##materials_precrafts", "사전 제작", FontAwesomeIcon.LayerGroup, ref _matsShow사전 제작,
             "Include intermediate craftable components and non-gear final craftables.");
-        FilterChip(ref flow, "##materials_prefer_vendors", "Prefer vendors", FontAwesomeIcon.Store, ref _matsPreferVendors,
-            PreferVendorsTooltip);
-        FilterChip(ref flow, "##materials_keep_fulfilled", "Keep fulfilled", FontAwesomeIcon.CheckDouble, ref _matsKeepFulfilled,
-            "Keep fulfilled materials visible even when \"Skip if Already Have Enough\" is enabled on the list.");
+        FilterChip(ref flow, "##materials_prefer_vendors", "상인 우선", FontAwesomeIcon.Store, ref _matsPrefer상인s,
+            Prefer상인sTooltip);
+        FilterChip(ref flow, "##materials_keep_fulfilled", "충족된 재료 유지", FontAwesomeIcon.CheckDouble, ref _matsKeepFulfilled,
+            "충족된 재료 유지 materials visible even when \"Skip if Already 보유 Enough\" is enabled on the list.");
 
-        if (showRetainer && _editor != null)
+        if (show집사ainer && _editor != null)
         {
-            const string refreshLabel = "Refresh retainers";
+            const string refreshLabel = "집사 정보 새로고침";
             flow.Next(M3Widgets.ChipWidth(refreshLabel, FontAwesomeIcon.Sync));
             if (M3Widgets.Chip("##materials_refresh_retainers", refreshLabel, false, FontAwesomeIcon.Sync,
                     "Refresh retainer NQ/HQ counts. They don't refresh on their own here, to avoid hitches."))
             {
-                _editor.InvalidateRetainerSnapshot();
+                _editor.Invalidate집사ainerSnapshot();
                 InvalidateMaterialView();
-                M3Snackbar.Show("Refreshed retainer counts.");
+                M3Snackbar.Show("집사 보유량을 새로고침했습니다.");
             }
         }
 
@@ -306,7 +306,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
 
         var avail = ImGui.GetContentRegionAvail();
-        var spacing = ImGui.GetStyle().ItemSpacing;
+        var spacing = ImGui.GetStyle().아이템Spacing;
         var columns = avail.X >= MinPanelWidth * 2f + spacing.X ? 2 : 1;
         var panelWidth = columns == 1 ? avail.X : MathF.Floor((avail.X - spacing.X) / 2f);
         var rows = (_cachedPanels.Count + columns - 1) / columns;
@@ -327,7 +327,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
     private void InvalidateMaterialView()
     {
         _cachedMaterialViewValid = false;
-        _cachedHasMaterials = false;
+        _cachedHas재료 = false;
         _cachedHasVisibleEntries = false;
         _cachedTotalMissing = 0;
         _cachedTotalReady = 0;
@@ -336,7 +336,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         _cachedPanels = [];
     }
 
-    private bool ShouldRebuildMaterialView(bool showRetainer)
+    private bool ShouldRebuildMaterialView(bool show집사ainer)
     {
         if (_editor == null)
         {
@@ -353,10 +353,10 @@ public class CraftingMaterialsWindow : M3PanelWindow
             return true;
         }
 
-        if (_cachedMaterialViewShowPrecrafts != _matsShowPrecrafts
-         || _cachedMaterialViewPreferVendors != _matsPreferVendors
+        if (_cachedMaterialViewShow사전 제작 != _matsShow사전 제작
+         || _cachedMaterialViewPrefer상인s != _matsPrefer상인s
          || _cachedMaterialViewKeepFulfilled != _matsKeepFulfilled
-         || _cachedMaterialViewShowRetainer != showRetainer)
+         || _cachedMaterialViewShow집사ainer != show집사ainer)
         {
             return true;
         }
@@ -369,7 +369,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         return false;
     }
 
-    private void RebuildMaterialView(bool showRetainer)
+    private void RebuildMaterialView(bool show집사ainer)
     {
         if (_editor == null)
         {
@@ -378,52 +378,52 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
         try
         {
-            var materials = _editor.GetDisplayMaterials();
-            _cachedHasMaterials = materials.Count > 0;
+            var materials = _editor.GetDisplay재료();
+            _cachedHas재료 = materials.Count > 0;
             _cachedPanels = [];
             _cachedTotalMissing = 0;
             _cachedTotalReady = 0;
             _cachedHasVisibleEntries = false;
 
-            if (!_cachedHasMaterials)
+            if (!_cachedHas재료)
             {
-                UpdateMaterialViewCacheMetadata(showRetainer);
+                UpdateMaterialViewCacheMetadata(show집사ainer);
                 return;
             }
 
-            var itemSheet = Dalamud.GameData.GetExcelSheet<Item>();
+            var itemSheet = Dalamud.GameData.GetExcelSheet<아이템>();
             if (itemSheet == null)
             {
-                UpdateMaterialViewCacheMetadata(showRetainer);
+                UpdateMaterialViewCacheMetadata(show집사ainer);
                 return;
             }
 
-            var countRetainersTowardNeed = showRetainer && _editor.RetainerRestockEnabled;
+            var count집사ainersToward필요 = show집사ainer && _editor.집사ainerRestockEnabled;
             var hideSatisfiedRows = _editor.SkipIfEnoughEnabled && !_matsKeepFulfilled;
-            var craftMaterials = _matsShowPrecrafts
-                ? _editor.GetDisplayPrecraftMaterials()
+            var craft재료 = _matsShow사전 제작
+                ? _editor.GetDisplayPrecraft재료()
                 : null;
-            var retainerSnapshot = RetainerItemSnapshot.Empty;
-            if (showRetainer)
+            var retainerSnapshot = 집사ainer아이템Snapshot.Empty;
+            if (show집사ainer)
             {
-                var snapshotItemIds = new List<uint>(materials.Keys);
-                if (craftMaterials != null)
+                var snapshot아이템Ids = new List<uint>(materials.Keys);
+                if (craft재료 != null)
                 {
-                    snapshotItemIds.AddRange(craftMaterials.Keys);
+                    snapshot아이템Ids.AddRange(craft재료.Keys);
                 }
 
-                retainerSnapshot = _editor.GetRetainerSnapshot(snapshotItemIds);
+                retainerSnapshot = _editor.Get집사ainerSnapshot(snapshot아이템Ids);
             }
 
             var gatherList = new List<MaterialEntry>();
             var dropList = new List<MaterialEntry>();
             var shopList = new List<MaterialEntry>();
             var vendorList = new List<MaterialEntry>();
-            List<MaterialEntry>? craftList = _matsShowPrecrafts ? [] : null;
+            List<MaterialEntry>? craftList = _matsShow사전 제작 ? [] : null;
 
             void AddEntry(MaterialEntry entry)
             {
-                if (entry.EffectiveAvailable < entry.Needed)
+                if (entry.EffectiveAvailable < entry.필요ed)
                 {
                     _cachedTotalMissing++;
                 }
@@ -432,15 +432,15 @@ public class CraftingMaterialsWindow : M3PanelWindow
                     _cachedTotalReady++;
                 }
 
-                if (hideSatisfiedRows && entry.EffectiveAvailable >= entry.Needed)
+                if (hideSatisfiedRows && entry.EffectiveAvailable >= entry.필요ed)
                 {
                     return;
                 }
 
                 _cachedHasVisibleEntries = true;
-                switch (MaterialSourceClassifier.Classify(entry.ItemId, _matsPreferVendors))
+                switch (MaterialSourceClassifier.Classify(entry.아이템Id, _matsPrefer상인s))
                 {
-                    case MaterialSource.Gatherable:
+                    case MaterialSource.채집able:
                     case MaterialSource.Fish:
                         gatherList.Add(entry);
                         break;
@@ -451,10 +451,10 @@ public class CraftingMaterialsWindow : M3PanelWindow
                     case MaterialSource.SpecialCurrency:
                         shopList.Add(entry);
                         break;
-                    case MaterialSource.Craftable when craftList != null:
+                    case MaterialSource.제작able when craftList != null:
                         craftList.Add(entry);
                         break;
-                    case MaterialSource.GilVendor:
+                    case MaterialSource.Gil상인:
                     case MaterialSource.Other:
                         vendorList.Add(entry);
                         break;
@@ -463,17 +463,17 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
             foreach (var (itemId, needed) in materials)
             {
-                if (TryCreateMaterialEntry(itemSheet, itemId, needed, false, retainerSnapshot, countRetainersTowardNeed, out var entry))
+                if (TryCreateMaterialEntry(itemSheet, itemId, needed, false, retainerSnapshot, count집사ainersToward필요, out var entry))
                 {
                     AddEntry(entry);
                 }
             }
 
-            if (craftMaterials != null)
+            if (craft재료 != null)
             {
-                foreach (var (itemId, needed) in craftMaterials)
+                foreach (var (itemId, needed) in craft재료)
                 {
-                    if (TryCreateMaterialEntry(itemSheet, itemId, needed, true, retainerSnapshot, countRetainersTowardNeed, out var entry))
+                    if (TryCreateMaterialEntry(itemSheet, itemId, needed, true, retainerSnapshot, count집사ainersToward필요, out var entry))
                     {
                         AddEntry(entry);
                     }
@@ -489,43 +489,43 @@ public class CraftingMaterialsWindow : M3PanelWindow
                 SortEntries(craftList);
             }
 
-            var nonCraftRetainerMode = showRetainer ? RetainerColumnMode.Total : RetainerColumnMode.None;
-            var craftRetainerMode = showRetainer ? RetainerColumnMode.Split : RetainerColumnMode.None;
+            var non제작집사ainerMode = show집사ainer ? 집사ainerColumnMode.Total : 집사ainerColumnMode.None;
+            var craft집사ainerMode = show집사ainer ? 집사ainerColumnMode.Split : 집사ainerColumnMode.None;
             if (gatherList.Count > 0)
             {
-                _cachedPanels.Add(new MaterialPanel("##gather", "Gather", FontAwesomeIcon.Leaf, HueGather, gatherList, CountMissing(gatherList),
-                    nonCraftRetainerMode, null));
+                _cachedPanels.Add(new MaterialPanel("##gather", "채집", FontAwesomeIcon.Leaf, Hue채집, gatherList, CountMissing(gatherList),
+                    non제작집사ainerMode, null));
             }
 
             if (dropList.Count > 0)
             {
-                _cachedPanels.Add(new MaterialPanel("##drop", "Drops / Bicolor", FontAwesomeIcon.Skull, HueDrop, dropList, CountMissing(dropList),
-                    nonCraftRetainerMode, null, ShowCurrencyTotals: true, PreferBicolorDefault: true));
+                _cachedPanels.Add(new MaterialPanel("##drop", "드롭 / 다색 보석", FontAwesomeIcon.Skull, HueDrop, dropList, CountMissing(dropList),
+                    non제작집사ainerMode, null, ShowCurrencyTotals: true, PreferBicolorDefault: true));
             }
 
             if (shopList.Count > 0)
             {
-                _cachedPanels.Add(new MaterialPanel("##shop", "Special Currency", FontAwesomeIcon.Coins, HueShop, shopList, CountMissing(shopList),
-                    nonCraftRetainerMode, BuildVendorBuyListTargets(shopList), ShowCurrencyTotals: true));
+                _cachedPanels.Add(new MaterialPanel("##shop", "특수 화폐", FontAwesomeIcon.Coins, HueShop, shopList, CountMissing(shopList),
+                    non제작집사ainerMode, Build상인BuyListTargets(shopList), ShowCurrencyTotals: true));
             }
 
             if (vendorList.Count > 0)
             {
-                _cachedPanels.Add(new MaterialPanel("##vendor", "Vendor", FontAwesomeIcon.Store, HueVendor, vendorList, CountMissing(vendorList),
-                    nonCraftRetainerMode, BuildVendorBuyListTargets(vendorList)));
+                _cachedPanels.Add(new MaterialPanel("##vendor", "상인", FontAwesomeIcon.Store, Hue상인, vendorList, CountMissing(vendorList),
+                    non제작집사ainerMode, Build상인BuyListTargets(vendorList)));
             }
 
             if (craftList is { Count: > 0 })
             {
-                _cachedPanels.Add(new MaterialPanel("##craft", "Craft", FontAwesomeIcon.Hammer, HueCraft, craftList, CountMissing(craftList),
-                    craftRetainerMode, null));
+                _cachedPanels.Add(new MaterialPanel("##craft", "제작", FontAwesomeIcon.Hammer, Hue제작, craftList, CountMissing(craftList),
+                    craft집사ainerMode, null));
             }
 
-            UpdateMaterialViewCacheMetadata(showRetainer);
+            UpdateMaterialViewCacheMetadata(show집사ainer);
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Error($"[CraftingMaterialsWindow] Failed to rebuild materials view for list '{_editor.ListName}': {ex.Message}");
+            채집Buddy.Log.Error($"[제작ing재료Window] Failed to rebuild materials view for list '{_editor.ListName}': {ex.Message}");
             InvalidateMaterialView();
         }
     }
@@ -535,7 +535,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var missing = 0;
         foreach (var entry in entries)
         {
-            if (entry.EffectiveAvailable < entry.Needed)
+            if (entry.EffectiveAvailable < entry.필요ed)
             {
                 missing++;
             }
@@ -544,20 +544,20 @@ public class CraftingMaterialsWindow : M3PanelWindow
         return missing;
     }
 
-    private void UpdateMaterialViewCacheMetadata(bool showRetainer)
+    private void UpdateMaterialViewCacheMetadata(bool show집사ainer)
     {
         _cachedMaterialViewValid = true;
         _cachedMaterialViewEditor = _editor;
         _cachedMaterialViewVersion = _editor?.MaterialCacheVersion ?? -1;
-        _cachedMaterialViewShowPrecrafts = _matsShowPrecrafts;
-        _cachedMaterialViewPreferVendors = _matsPreferVendors;
+        _cachedMaterialViewShow사전 제작 = _matsShow사전 제작;
+        _cachedMaterialViewPrefer상인s = _matsPrefer상인s;
         _cachedMaterialViewKeepFulfilled = _matsKeepFulfilled;
-        _cachedMaterialViewShowRetainer = showRetainer;
+        _cachedMaterialViewShow집사ainer = show집사ainer;
         _cachedMobDropInfoInitialized = MobDropInfoCache.IsInitialized;
     }
 
-    private bool TryCreateMaterialEntry(ExcelSheet<Item> itemSheet, uint itemId, int needed, bool isPrecraft,
-        RetainerItemSnapshot retainerSnapshot, bool countRetainersTowardNeed, out MaterialEntry entry)
+    private bool TryCreateMaterialEntry(ExcelSheet<아이템> itemSheet, uint itemId, int needed, bool isPrecraft,
+        집사ainer아이템Snapshot retainerSnapshot, bool count집사ainersToward필요, out MaterialEntry entry)
     {
         entry = default;
         if (!itemSheet.TryGetRow(itemId, out var item))
@@ -569,11 +569,11 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var retNQ = retainerSnapshot.GetCountNQ(itemId);
         var retHQ = retainerSnapshot.GetCountHQ(itemId);
         var effectiveAvailable = isPrecraft
-            ? _editor?.GetDisplayCraftMaterialAvailableCount(itemId, retNQ, retHQ, countRetainersTowardNeed) ?? 0
-            : _editor?.GetDisplayMaterialAvailableCount(itemId, retNQ, retHQ, countRetainersTowardNeed) ?? 0;
-        var skipExtras = CraftingRowIcons.IsElementalCrystal(itemId);
+            ? _editor?.GetDisplay제작MaterialAvailableCount(itemId, retNQ, retHQ, count집사ainersToward필요) ?? 0
+            : _editor?.GetDisplayMaterialAvailableCount(itemId, retNQ, retHQ, count집사ainersToward필요) ?? 0;
+        var skipExtras = 제작ingRowIcons.IsElementalCrystal(itemId);
         var currencyOptions = skipExtras ? [] : ResolveCurrencyOptions(itemId);
-        var dropInfo = skipExtras ? MobDropItemInfo.Empty : MobDropInfoCache.GetDropInfoForItem(itemId);
+        var dropInfo = skipExtras ? MobDrop아이템Info.Empty : MobDropInfoCache.GetDropInfoFor아이템(itemId);
         entry = new MaterialEntry(itemId, have, retNQ, retHQ, needed, effectiveAvailable, item.Name.ExtractText(), item.Icon, isPrecraft, currencyOptions, dropInfo);
         return true;
     }
@@ -581,9 +581,9 @@ public class CraftingMaterialsWindow : M3PanelWindow
     private static List<CurrencyOption> ResolveCurrencyOptions(uint itemId)
     {
         Dictionary<uint, CurrencyOption>? options = null;
-        AddCurrencyOptions(ref options, VendorShopResolver.GilShopEntries, itemId, false);
-        AddCurrencyOptions(ref options, VendorShopResolver.SpecialShopEntries, itemId, false);
-        AddCurrencyOptions(ref options, VendorShopResolver.GcShopEntries, itemId, true);
+        AddCurrencyOptions(ref options, 상인ShopResolver.GilShopEntries, itemId, false);
+        AddCurrencyOptions(ref options, 상인ShopResolver.SpecialShopEntries, itemId, false);
+        AddCurrencyOptions(ref options, 상인ShopResolver.GcShopEntries, itemId, true);
         if (options == null)
         {
             return [];
@@ -592,49 +592,49 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var sorted = new List<CurrencyOption>(options.Values);
         sorted.Sort(static (a, b) =>
         {
-            var order = a.CostPerItem.CompareTo(b.CostPerItem);
+            var order = a.CostPer아이템.CompareTo(b.CostPer아이템);
             if (order != 0)
             {
                 return order;
             }
 
             order = StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name);
-            return order != 0 ? order : a.CurrencyItemId.CompareTo(b.CurrencyItemId);
+            return order != 0 ? order : a.Currency아이템Id.CompareTo(b.Currency아이템Id);
         });
         return sorted;
     }
 
-    private static void AddCurrencyOptions(ref Dictionary<uint, CurrencyOption>? options, IReadOnlyList<VendorShopEntry> entries, uint itemId,
+    private static void AddCurrencyOptions(ref Dictionary<uint, CurrencyOption>? options, IReadOnlyList<상인ShopEntry> entries, uint itemId,
         bool currentGrandCompanyOnly)
     {
         foreach (var entry in entries)
         {
-            if (entry.ItemId != itemId
+            if (entry.아이템Id != itemId
              || entry.Cost == 0
-             || entry.CurrencyItemId == 0
-             || currentGrandCompanyOnly && !VendorShopResolver.MatchesCurrentGrandCompany(entry))
+             || entry.Currency아이템Id == 0
+             || currentGrandCompanyOnly && !상인ShopResolver.MatchesCurrentGrandCompany(entry))
             {
                 continue;
             }
 
             options ??= [];
-            if (!options.TryGetValue(entry.CurrencyItemId, out var existing) || entry.Cost < existing.CostPerItem)
+            if (!options.TryGetValue(entry.Currency아이템Id, out var existing) || entry.Cost < existing.CostPer아이템)
             {
-                options[entry.CurrencyItemId] = new CurrencyOption(
-                    entry.CurrencyItemId,
+                options[entry.Currency아이템Id] = new CurrencyOption(
+                    entry.Currency아이템Id,
                     entry.Cost,
                     entry.CurrencyName,
-                    ResolveCurrencyIconId(entry.CurrencyItemId),
+                    ResolveCurrencyIconId(entry.Currency아이템Id),
                     entry.Group);
             }
         }
     }
 
-    private static int IndexOfCurrencyOption(IReadOnlyList<CurrencyOption> options, uint currencyItemId)
+    private static int IndexOfCurrencyOption(IReadOnlyList<CurrencyOption> options, uint currency아이템Id)
     {
         for (var i = 0; i < options.Count; i++)
         {
-            if (options[i].CurrencyItemId == currencyItemId)
+            if (options[i].Currency아이템Id == currency아이템Id)
             {
                 return i;
             }
@@ -643,14 +643,14 @@ public class CraftingMaterialsWindow : M3PanelWindow
         return -1;
     }
 
-    private uint GetSelectedCurrencyItemId(MaterialEntry entry, bool preferBicolor)
+    private uint GetSelectedCurrency아이템Id(MaterialEntry entry, bool preferBicolor)
     {
         if (entry.CurrencyOptions.Count == 0)
         {
             return 0;
         }
 
-        if (_userSelectedCurrencyByItem.TryGetValue(entry.ItemId, out var selected)
+        if (_userSelectedCurrencyBy아이템.TryGetValue(entry.아이템Id, out var selected)
          && IndexOfCurrencyOption(entry.CurrencyOptions, selected) >= 0)
         {
             return selected;
@@ -661,28 +661,28 @@ public class CraftingMaterialsWindow : M3PanelWindow
             for (var i = 0; i < entry.CurrencyOptions.Count; i++)
             {
                 var option = entry.CurrencyOptions[i];
-                if (option.Group != VendorCurrencyGroup.BicolorGemstones)
+                if (option.Group != 상인CurrencyGroup.BicolorGemstones)
                 {
                     continue;
                 }
 
-                if (option.CurrencyItemId != 0)
+                if (option.Currency아이템Id != 0)
                 {
-                    return option.CurrencyItemId;
+                    return option.Currency아이템Id;
                 }
 
                 break;
             }
         }
-        return entry.CurrencyOptions[0].CurrencyItemId;
+        return entry.CurrencyOptions[0].Currency아이템Id;
     }
 
     private static void SortEntries(List<MaterialEntry> entries)
     {
         entries.Sort((left, right) =>
         {
-            var leftReady = left.EffectiveAvailable >= left.Needed;
-            var rightReady = right.EffectiveAvailable >= right.Needed;
+            var leftReady = left.EffectiveAvailable >= left.필요ed;
+            var rightReady = right.EffectiveAvailable >= right.필요ed;
             var readyComparison = leftReady.CompareTo(rightReady);
             if (readyComparison != 0)
             {
@@ -745,7 +745,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
                 ImGui.BeginGroup();
                 DrawCurrencyTotals(totals, innerWidth);
                 ImGui.EndGroup();
-                y = ImGui.GetItemRectMax().Y + M3.Space2;
+                y = ImGui.Get아이템RectMax().Y + M3.Space2;
             }
         }
 
@@ -759,18 +759,18 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
     private void DrawMaterialTable(MaterialPanel panel, Vector2 size)
     {
-        var mode = panel.RetainerColumns;
+        var mode = panel.집사ainerColumns;
         var columnCount = mode switch
         {
-            RetainerColumnMode.Total => 5,
-            RetainerColumnMode.Split => 6,
+            집사ainerColumnMode.Total => 5,
+            집사ainerColumnMode.Split => 6,
             _ => 4,
         };
 
         float headerWidth;
         using (ImRaii.PushFont(M3.LabelSmall))
         {
-            headerWidth = ImGui.CalcTextSize("Need").X;
+            headerWidth = ImGui.CalcTextSize("필요").X;
         }
 
         var numberWidth = MathF.Max(headerWidth, ImGui.CalcTextSize("9999").X) + 4f * M3.Scale;
@@ -785,43 +785,43 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
 
         ImGui.TableSetupScrollFreeze(0, 1);
-        ImGui.TableSetupColumn("Item", ImGuiTableColumnFlags.WidthStretch);
-        ImGui.TableSetupColumn("Have", ImGuiTableColumnFlags.WidthFixed, numberWidth);
+        ImGui.TableSetupColumn("아이템", ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn("보유", ImGuiTableColumnFlags.WidthFixed, numberWidth);
         switch (mode)
         {
-            case RetainerColumnMode.Total:
-                ImGui.TableSetupColumn("Ret", ImGuiTableColumnFlags.WidthFixed, numberWidth);
+            case 집사ainerColumnMode.Total:
+                ImGui.TableSetupColumn("집사", ImGuiTableColumnFlags.WidthFixed, numberWidth);
                 break;
-            case RetainerColumnMode.Split:
+            case 집사ainerColumnMode.Split:
                 ImGui.TableSetupColumn("RNQ", ImGuiTableColumnFlags.WidthFixed, numberWidth);
                 ImGui.TableSetupColumn("RHQ", ImGuiTableColumnFlags.WidthFixed, numberWidth);
                 break;
         }
 
-        ImGui.TableSetupColumn("Need", ImGuiTableColumnFlags.WidthFixed, numberWidth);
+        ImGui.TableSetupColumn("필요", ImGuiTableColumnFlags.WidthFixed, numberWidth);
         ImGui.TableSetupColumn("%", ImGuiTableColumnFlags.WidthFixed, barWidth);
 
         ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
         ImGui.TableNextColumn();
-        M3Table.Header("Item", center: false);
+        M3Table.Header("아이템", center: false);
         ImGui.TableNextColumn();
-        M3Table.Header("Have", "In your inventory");
+        M3Table.Header("보유", "인벤토리 보유량");
         switch (mode)
         {
-            case RetainerColumnMode.Total:
+            case 집사ainerColumnMode.Total:
                 ImGui.TableNextColumn();
-                M3Table.Header("Ret", "Retainer total (via Allagan Tools)");
+                M3Table.Header("집사", "집사ainer total (via Allagan Tools)");
                 break;
-            case RetainerColumnMode.Split:
+            case 집사ainerColumnMode.Split:
                 ImGui.TableNextColumn();
-                M3Table.Header("RNQ", "Retainer NQ (via Allagan Tools)");
+                M3Table.Header("RNQ", "집사ainer NQ (via Allagan Tools)");
                 ImGui.TableNextColumn();
-                M3Table.Header("RHQ", "Retainer HQ (via Allagan Tools)");
+                M3Table.Header("RHQ", "집사ainer HQ (via Allagan Tools)");
                 break;
         }
 
         ImGui.TableNextColumn();
-        M3Table.Header("Need");
+        M3Table.Header("필요");
         ImGui.TableNextColumn();
         M3Table.Header("%", "How much of the need you already have");
 
@@ -838,7 +838,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         {
             for (var i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
             {
-                DrawPanelRow(entries[i], mode, panel.VendorTargets, maxNameWidth, panel.PreferBicolorDefault);
+                DrawPanelRow(entries[i], mode, panel.상인Targets, maxNameWidth, panel.PreferBicolorDefault);
             }
         }
 
@@ -848,14 +848,14 @@ public class CraftingMaterialsWindow : M3PanelWindow
         ImGui.EndTable();
     }
 
-    private void DrawPanelRow(MaterialEntry entry, RetainerColumnMode mode,
-        IReadOnlyList<VendorBuyListManager.VendorTargetRequest>? vendorTargets, float maxNameWidth, bool preferBicolorDefault)
+    private void DrawPanelRow(MaterialEntry entry, 집사ainerColumnMode mode,
+        IReadOnlyList<상인BuyListManager.상인TargetRequest>? vendorTargets, float maxNameWidth, bool preferBicolorDefault)
     {
         var s = M3.Scheme;
-        var satisfied = entry.EffectiveAvailable >= entry.Needed;
+        var satisfied = entry.EffectiveAvailable >= entry.필요ed;
         var lineHeight = ImGui.GetTextLineHeight();
 
-        using var rowId = ImRaii.PushId((int)(entry.ItemId * 2 + (entry.IsPrecraft ? 1u : 0u)));
+        using var rowId = ImRaii.PushId((int)(entry.아이템Id * 2 + (entry.IsPrecraft ? 1u : 0u)));
         ImGui.TableNextRow();
         var rowTone = (satisfied, entry.IsPrecraft) switch
         {
@@ -870,12 +870,12 @@ public class CraftingMaterialsWindow : M3PanelWindow
         M3Widgets.GameIcon(entry.IconId, lineHeight);
         ImGui.SameLine(0, MaterialRowIconSpacing);
         var nameTextStartX = ImGui.GetCursorScreenPos().X;
-        if (ImGui.Selectable(entry.Name, false, ImGuiSelectableFlags.AllowItemOverlap))
+        if (ImGui.Selectable(entry.Name, false, ImGuiSelectableFlags.Allow아이템Overlap))
         {
             CopyName(entry.Name);
         }
 
-        DrawItemContextMenu(entry, vendorTargets);
+        Draw아이템ContextMenu(entry, vendorTargets);
         M3Tooltip.Hovered("Click to copy the name. Right-click for more.");
 
         var sourceIcons = GetVisibleSourceIcons(entry);
@@ -890,7 +890,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
             var hasDrawnIcon = false;
             if (sourceIcons.Count > 0)
             {
-                CraftingRowIcons.DrawIconsRightAligned(sourceIcons, lineHeight, MaterialRowIconSpacing);
+                제작ingRowIcons.DrawIconsRightAligned(sourceIcons, lineHeight, MaterialRowIconSpacing);
                 hasDrawnIcon = true;
             }
 
@@ -911,23 +911,23 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
 
         ImGui.TableNextColumn();
-        CenterNumber(entry.Have, satisfied ? s.Success : s.Error);
+        CenterNumber(entry.보유, satisfied ? s.Success : s.Error);
         switch (mode)
         {
-            case RetainerColumnMode.Total:
+            case 집사ainerColumnMode.Total:
                 ImGui.TableNextColumn();
-                CenterCount(entry.RetNQ + entry.RetHQ, s.OnSurface);
+                CenterCount(entry.집사NQ + entry.집사HQ, s.OnSurface);
                 break;
-            case RetainerColumnMode.Split:
+            case 집사ainerColumnMode.Split:
                 ImGui.TableNextColumn();
-                CenterCount(entry.RetNQ, s.OnSurface);
+                CenterCount(entry.집사NQ, s.OnSurface);
                 ImGui.TableNextColumn();
-                CenterCount(entry.RetHQ, s.Info);
+                CenterCount(entry.집사HQ, s.Info);
                 break;
         }
 
         ImGui.TableNextColumn();
-        CenterNumber(entry.Needed, s.OnSurface);
+        CenterNumber(entry.필요ed, s.OnSurface);
 
         ImGui.TableNextColumn();
         DrawProgressCell(entry, satisfied, lineHeight);
@@ -968,13 +968,13 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
     private void DrawProgressCell(MaterialEntry entry, bool satisfied, float height)
     {
-        var ratio = entry.Needed > 0 ? (float)entry.EffectiveAvailable / entry.Needed : 1f;
+        var ratio = entry.필요ed > 0 ? (float)entry.EffectiveAvailable / entry.필요ed : 1f;
         var progress = Math.Clamp(ratio, 0f, 1f);
         var text = $"{(_matsOvercapPercent ? ratio : progress) * 100f:F0}%";
         M3Table.Progress(progress, text, satisfied ? M3.Scheme.Success : M3.Scheme.Error, height);
     }
 
-    private static void DrawItemContextMenu(MaterialEntry entry, IReadOnlyList<VendorBuyListManager.VendorTargetRequest>? vendorTargets)
+    private static void Draw아이템ContextMenu(MaterialEntry entry, IReadOnlyList<상인BuyListManager.상인TargetRequest>? vendorTargets)
     {
         using var menu = M3Menu.BeginContext("##material_menu");
         if (!menu.IsOpen)
@@ -982,28 +982,28 @@ public class CraftingMaterialsWindow : M3PanelWindow
             return;
         }
 
-        if (M3Menu.Item("##material_link", "Create link", FontAwesomeIcon.Link, tooltip: "Print the item's link in chat"))
+        if (M3Menu.아이템("##material_link", "링크 만들기", FontAwesomeIcon.Link, tooltip: "채팅에 아이템 링크 출력"))
         {
-            Communicator.Print(SeString.CreateItemLink(entry.ItemId));
+            Communicator.Print(SeString.Create아이템Link(entry.아이템Id));
         }
 
-        if (M3Menu.Item("##material_marketboard", "Search marketboard", FontAwesomeIcon.ChartLine))
+        if (M3Menu.아이템("##material_marketboard", "장터 검색", FontAwesomeIcon.ChartLine))
         {
-            GatherBuddy.MarketboardService?.QueueLookup(entry.ItemId, entry.Name, entry.IconId);
-            GatherBuddy.VulcanWindow?.OpenToMarketboardItem(entry.ItemId);
+            채집Buddy.MarketboardService?.QueueLookup(entry.아이템Id, entry.Name, entry.IconId);
+            채집Buddy.VulcanWindow?.OpenToMarketboard아이템(entry.아이템Id);
         }
 
-        DrawVendorBuyListMenu(entry, vendorTargets);
+        Draw상인BuyListMenu(entry, vendorTargets);
     }
 
-    private static void DrawVendorBuyListMenu(MaterialEntry entry, IReadOnlyList<VendorBuyListManager.VendorTargetRequest>? vendorTargets)
+    private static void Draw상인BuyListMenu(MaterialEntry entry, IReadOnlyList<상인BuyListManager.상인TargetRequest>? vendorTargets)
     {
-        if (GatherBuddy.VendorBuyListManager == null)
+        if (채집Buddy.상인BuyListManager == null)
         {
             return;
         }
 
-        var hasSingleTarget = TryCreateVendorBuyListTarget(entry, out var singleTarget);
+        var hasSingleTarget = TryCreate상인BuyListTarget(entry, out var singleTarget);
         var hasBatchTargets = vendorTargets is { Count: > 1 };
         if (!hasSingleTarget && !hasBatchTargets)
         {
@@ -1011,53 +1011,53 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
 
         M3Menu.Divider();
-        M3Menu.Heading("Vendor buy lists");
+        M3Menu.Heading("상인 buy lists");
         if (hasSingleTarget)
         {
-            DrawVendorBuyListExistingListMenu("##material_add_existing", "Add to existing list", [singleTarget]);
-            if (M3Menu.Item("##material_new_list", "Create new list", FontAwesomeIcon.Plus))
+            Draw상인BuyListExistingListMenu("##material_add_existing", "기존 목록에 추가", [singleTarget]);
+            if (M3Menu.아이템("##material_new_list", "새 목록 만들기", FontAwesomeIcon.Plus))
             {
-                OpenCreateVendorBuyListPopup([singleTarget]);
+                OpenCreate상인BuyListPopup([singleTarget]);
             }
         }
 
         if (hasBatchTargets)
         {
-            DrawVendorBuyListExistingListMenu("##material_add_all_existing", "Add all missing to existing list", vendorTargets!);
-            if (M3Menu.Item("##material_new_list_all", "Create new list with all missing", FontAwesomeIcon.Plus,
+            Draw상인BuyListExistingListMenu("##material_add_all_existing", "부족한 아이템을 기존 목록에 모두 추가", vendorTargets!);
+            if (M3Menu.아이템("##material_new_list_all", "새 목록 만들기 with all missing", FontAwesomeIcon.Plus,
                     tooltip: "Every missing item in this panel that a vendor sells"))
             {
-                OpenCreateVendorBuyListPopup(vendorTargets!);
+                OpenCreate상인BuyListPopup(vendorTargets!);
             }
         }
     }
 
-    private static void DrawVendorBuyListExistingListMenu(string id, string label, IReadOnlyList<VendorBuyListManager.VendorTargetRequest> targets)
+    private static void Draw상인BuyListExistingListMenu(string id, string label, IReadOnlyList<상인BuyListManager.상인TargetRequest> targets)
     {
-        var buyListManager = GatherBuddy.VendorBuyListManager;
+        var buyListManager = 채집Buddy.상인BuyListManager;
         if (buyListManager == null)
         {
             return;
         }
 
-        using var sub = M3Menu.BeginSub(id, label, FontAwesomeIcon.ListUl, VendorBuyListManager.Lists.Count > 0);
+        using var sub = M3Menu.BeginSub(id, label, FontAwesomeIcon.ListUl, 상인BuyListManager.Lists.Count > 0);
         if (!sub.IsOpen)
         {
             return;
         }
 
-        foreach (var list in VendorBuyListManager.GetListsByCreation(true))
+        foreach (var list in 상인BuyListManager.GetListsByCreation(true))
         {
-            if (M3Menu.Item($"##vendor_list_{list.Id}", list.Name))
+            if (M3Menu.아이템($"##vendor_list_{list.Id}", list.Name))
             {
-                AddTargetsToVendorBuyList(list.Id, list.Name, targets);
+                AddTargetsTo상인BuyList(list.Id, list.Name, targets);
             }
         }
     }
 
-    private static void AddTargetsToVendorBuyList(Guid listId, string listName, IReadOnlyList<VendorBuyListManager.VendorTargetRequest> targets)
+    private static void AddTargetsTo상인BuyList(Guid listId, string listName, IReadOnlyList<상인BuyListManager.상인TargetRequest> targets)
     {
-        var buyListManager = GatherBuddy.VendorBuyListManager;
+        var buyListManager = 채집Buddy.상인BuyListManager;
         if (buyListManager == null)
         {
             return;
@@ -1066,39 +1066,39 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var addedCount = buyListManager.TrySetTargets(listId, targets, selectList: true, openWindow: true, announce: true);
         if (addedCount == 0)
         {
-            GatherBuddy.Log.Debug($"[CraftingMaterialsWindow] Unable to add {targets.Count:N0} vendor target(s) to vendor buy list '{listName}'.");
+            채집Buddy.Log.Debug($"[제작ing재료Window] Unable to add {targets.Count:N0} vendor target(s) to vendor buy list '{listName}'.");
         }
     }
 
-    private static void OpenCreateVendorBuyListPopup(IReadOnlyList<VendorBuyListManager.VendorTargetRequest> targets)
+    private static void OpenCreate상인BuyListPopup(IReadOnlyList<상인BuyListManager.상인TargetRequest> targets)
     {
-        var vendorBuyListWindow = GatherBuddy.VendorBuyListWindow;
+        var vendorBuyListWindow = 채집Buddy.상인BuyListWindow;
         if (vendorBuyListWindow == null)
         {
-            GatherBuddy.Log.Warning("[CraftingMaterialsWindow] Unable to open Create Vendor List popup: vendor buy list window unavailable.");
+            채집Buddy.Log.Warning("[제작ing재료Window] Unable to open Create 상인 List popup: vendor buy list window unavailable.");
             return;
         }
 
         if (!vendorBuyListWindow.OpenCreateListPopup(targets))
         {
-            GatherBuddy.Log.Debug($"[CraftingMaterialsWindow] Unable to create a new vendor buy list for {targets.Count:N0} vendor target(s).");
+            채집Buddy.Log.Debug($"[제작ing재료Window] Unable to create a new vendor buy list for {targets.Count:N0} vendor target(s).");
         }
     }
 
-    private static List<VendorBuyListManager.VendorTargetRequest> BuildVendorBuyListTargets(IEnumerable<MaterialEntry> entries)
+    private static List<상인BuyListManager.상인TargetRequest> Build상인BuyListTargets(IEnumerable<MaterialEntry> entries)
     {
-        var targets = new List<VendorBuyListManager.VendorTargetRequest>();
+        var targets = new List<상인BuyListManager.상인TargetRequest>();
         var targetIndexes = new Dictionary<uint, int>();
         foreach (var entry in entries)
         {
-            if (!TryCreateVendorBuyListTarget(entry, out var target) || target.ItemId == 0 || target.TargetQuantity == 0)
+            if (!TryCreate상인BuyListTarget(entry, out var target) || target.아이템Id == 0 || target.TargetQuantity == 0)
             {
                 continue;
             }
 
-            if (!targetIndexes.TryGetValue(target.ItemId, out var targetIndex))
+            if (!targetIndexes.TryGetValue(target.아이템Id, out var targetIndex))
             {
-                targetIndexes.Add(target.ItemId, targets.Count);
+                targetIndexes.Add(target.아이템Id, targets.Count);
                 targets.Add(target);
             }
             else if (target.TargetQuantity > targets[targetIndex].TargetQuantity)
@@ -1110,23 +1110,23 @@ public class CraftingMaterialsWindow : M3PanelWindow
         return targets;
     }
 
-    private static bool TryCreateVendorBuyListTarget(MaterialEntry entry, out VendorBuyListManager.VendorTargetRequest target)
+    private static bool TryCreate상인BuyListTarget(MaterialEntry entry, out 상인BuyListManager.상인TargetRequest target)
     {
         target = default;
-        var buyListManager = GatherBuddy.VendorBuyListManager;
-        if (buyListManager == null || !VendorBuyListManager.CanAddSupportedItem(entry.ItemId))
+        var buyListManager = 채집Buddy.상인BuyListManager;
+        if (buyListManager == null || !상인BuyListManager.CanAddSupported아이템(entry.아이템Id))
         {
             return false;
         }
 
-        var missingQuantity = entry.Needed - entry.EffectiveAvailable;
+        var missingQuantity = entry.필요ed - entry.EffectiveAvailable;
         if (missingQuantity <= 0)
         {
             return false;
         }
 
-        var currentCount = (uint)Math.Max(0, VendorBuyListManager.GetCurrentInventoryAndArmoryCount(entry.ItemId));
-        target = new VendorBuyListManager.VendorTargetRequest(entry.ItemId, currentCount + (uint)missingQuantity);
+        var currentCount = (uint)Math.Max(0, 상인BuyListManager.GetCurrentInventoryAndArmoryCount(entry.아이템Id));
+        target = new 상인BuyListManager.상인TargetRequest(entry.아이템Id, currentCount + (uint)missingQuantity);
         return true;
     }
 
@@ -1136,34 +1136,34 @@ public class CraftingMaterialsWindow : M3PanelWindow
         foreach (var entry in entries)
         {
             var quantity = ignoreOwned
-                ? entry.Needed
-                : entry.Needed - entry.EffectiveAvailable;
+                ? entry.필요ed
+                : entry.필요ed - entry.EffectiveAvailable;
             if (quantity <= 0)
             {
                 continue;
             }
 
-            var selectedCurrencyId = GetSelectedCurrencyItemId(entry, preferBicolorDefault);
+            var selectedCurrencyId = GetSelectedCurrency아이템Id(entry, preferBicolorDefault);
             if (selectedCurrencyId == 0)
             {
                 continue;
             }
 
             var option = entry.CurrencyOptions[IndexOfCurrencyOption(entry.CurrencyOptions, selectedCurrencyId)];
-            var totalCost = (long)option.CostPerItem * quantity;
-            if (totals.TryGetValue(option.CurrencyItemId, out var existing))
+            var totalCost = (long)option.CostPer아이템 * quantity;
+            if (totals.TryGetValue(option.Currency아이템Id, out var existing))
             {
-                totals[option.CurrencyItemId] = (existing.Amount + totalCost, existing.Name, existing.IconId);
+                totals[option.Currency아이템Id] = (existing.Amount + totalCost, existing.Name, existing.IconId);
             }
             else
             {
-                totals[option.CurrencyItemId] = (totalCost, option.Name, option.IconId);
+                totals[option.Currency아이템Id] = (totalCost, option.Name, option.IconId);
             }
         }
         var sortedTotals = new List<(CurrencyTotal Total, int Index)>(totals.Count);
-        foreach (var (currencyItemId, total) in totals)
+        foreach (var (currency아이템Id, total) in totals)
         {
-            sortedTotals.Add((new CurrencyTotal(currencyItemId, total.Amount, total.Name, total.IconId), sortedTotals.Count));
+            sortedTotals.Add((new CurrencyTotal(currency아이템Id, total.Amount, total.Name, total.IconId), sortedTotals.Count));
         }
 
         sortedTotals.Sort(static (lhs, rhs) =>
@@ -1174,10 +1174,10 @@ public class CraftingMaterialsWindow : M3PanelWindow
         return sortedTotals.ConvertAll(static entry => entry.Total);
     }
 
-    private static ushort ResolveCurrencyIconId(uint currencyItemId)
+    private static ushort ResolveCurrencyIconId(uint currency아이템Id)
     {
-        var sheet = Dalamud.GameData.GetExcelSheet<Lumina.Excel.Sheets.Item>();
-        if (sheet != null && sheet.TryGetRow(currencyItemId, out var item))
+        var sheet = Dalamud.GameData.GetExcelSheet<Lumina.Excel.Sheets.아이템>();
+        if (sheet != null && sheet.TryGetRow(currency아이템Id, out var item))
         {
             return (ushort)item.Icon;
         }
@@ -1216,8 +1216,8 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var s = M3.Scheme;
         var scale = M3.Scale;
         ImGui.Dummy(size);
-        var min = ImGui.GetItemRectMin();
-        var max = ImGui.GetItemRectMax();
+        var min = ImGui.Get아이템RectMin();
+        var max = ImGui.Get아이템RectMax();
         var drawList = ImGui.GetWindowDrawList();
         var rounding = size.Y * 0.5f;
         drawList.AddRectFilled(min, max, M3.U32(s.SurfaceContainerHighest, 0.7f), rounding);
@@ -1240,15 +1240,15 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var textSize = ImGui.CalcTextSize(label);
         drawList.AddText(new Vector2(x, min.Y + (size.Y - textSize.Y) * 0.5f), M3.U32(s.OnSurface), label);
 
-        if (!string.IsNullOrEmpty(total.Name) && ImGui.IsItemHovered())
+        if (!string.IsNullOrEmpty(total.Name) && ImGui.Is아이템Hovered())
         {
             M3Tooltip.Show(total.Name);
         }
     }
 
-    private static IReadOnlyList<CraftingRowIcons.RowIcon> GetVisibleSourceIcons(MaterialEntry entry)
+    private static IReadOnlyList<제작ingRowIcons.RowIcon> GetVisibleSourceIcons(MaterialEntry entry)
     {
-        var sourceIcons = CraftingRowIcons.GetMaterialIcons(entry.ItemId, entry.IsPrecraft);
+        var sourceIcons = 제작ingRowIcons.GetMaterialIcons(entry.아이템Id, entry.IsPrecraft);
         if (entry.CurrencyOptions.Count == 0 || sourceIcons.Count == 0)
         {
             return sourceIcons;
@@ -1260,7 +1260,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
             currencyIconIds.Add(option.IconId);
         }
 
-        var filtered = new List<CraftingRowIcons.RowIcon>(sourceIcons.Count);
+        var filtered = new List<제작ingRowIcons.RowIcon>(sourceIcons.Count);
         foreach (var sourceIcon in sourceIcons)
         {
             if (!currencyIconIds.Contains(sourceIcon.IconId))
@@ -1279,7 +1279,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
             return false;
         }
 
-        var selectedCurrencyId = GetSelectedCurrencyItemId(entry, preferBicolorDefault);
+        var selectedCurrencyId = GetSelectedCurrency아이템Id(entry, preferBicolorDefault);
         var choosable = entry.CurrencyOptions.Count > 1;
         for (var i = 0; i < entry.CurrencyOptions.Count; i++)
         {
@@ -1289,20 +1289,20 @@ public class CraftingMaterialsWindow : M3PanelWindow
             }
 
             var option = entry.CurrencyOptions[i];
-            var isSelected = option.CurrencyItemId == selectedCurrencyId;
-            var clicked = M3Widgets.GameIconButton($"##currency_{option.CurrencyItemId}", option.IconId, size, isSelected ? 1f : 0.35f);
-            if (ImGui.IsItemHovered())
+            var isSelected = option.Currency아이템Id == selectedCurrencyId;
+            var clicked = M3Widgets.GameIconButton($"##currency_{option.Currency아이템Id}", option.IconId, size, isSelected ? 1f : 0.35f);
+            if (ImGui.Is아이템Hovered())
             {
                 M3Tooltip.Show(!choosable
-                    ? $"{option.Name}: {option.CostPerItem:N0} each"
+                    ? $"{option.Name}: {option.CostPer아이템:N0} each"
                     : isSelected
-                        ? $"{option.Name}: {option.CostPerItem:N0} each\nUsed for the totals."
-                        : $"{option.Name}: {option.CostPerItem:N0} each\nClick to use it for the totals.");
+                        ? $"{option.Name}: {option.CostPer아이템:N0} each\nUsed for the totals."
+                        : $"{option.Name}: {option.CostPer아이템:N0} each\nClick to use it for the totals.");
             }
 
             if (clicked)
             {
-                _userSelectedCurrencyByItem[entry.ItemId] = option.CurrencyItemId;
+                _userSelectedCurrencyBy아이템[entry.아이템Id] = option.Currency아이템Id;
             }
         }
 
@@ -1318,7 +1318,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
 
         var clicked = M3Widgets.GameIconButton("##mob_drops_button", MobDropIconId, size);
-        if (ImGui.IsItemHovered() && !ImGui.IsPopupOpen(popupId))
+        if (ImGui.Is아이템Hovered() && !ImGui.IsPopupOpen(popupId))
         {
             M3Tooltip.Show(BuildMobDropTooltip(entry.DropInfo));
         }
@@ -1331,7 +1331,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         DrawMobDropPopup(entry, popupId);
     }
 
-    private static string BuildMobDropTooltip(MobDropItemInfo dropInfo)
+    private static string BuildMobDropTooltip(MobDrop아이템Info dropInfo)
     {
         const int MaxMobsShown = 6;
         var lines = new List<string>(MaxMobsShown + 3)
@@ -1439,7 +1439,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
                 return order != 0 ? order : lhs.Index.CompareTo(rhs.Index);
             });
             var zoneEntries = sortedZoneEntries.ConvertAll(static sorted => sorted.Entry);
-            var zoneStateId = $"{entry.ItemId}_{(entry.IsPrecraft ? 1 : 0)}_{zoneGroup.TerritoryTypeId}_{i}";
+            var zoneStateId = $"{entry.아이템Id}_{(entry.IsPrecraft ? 1 : 0)}_{zoneGroup.TerritoryTypeId}_{i}";
             if (isAppearing && defaultZoneOpen)
             {
                 MobDropZoneOpenStates[zoneStateId] = true;
@@ -1524,10 +1524,10 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var s = M3.Scheme;
         var scale = M3.Scale;
         var pressed = ImGui.InvisibleButton(id, size);
-        var hovered = ImGui.IsItemHovered();
-        var held = ImGui.IsItemActive();
-        var min = ImGui.GetItemRectMin();
-        var max = ImGui.GetItemRectMax();
+        var hovered = ImGui.Is아이템Hovered();
+        var held = ImGui.Is아이템Active();
+        var min = ImGui.Get아이템RectMin();
+        var max = ImGui.Get아이템RectMax();
         var drawList = ImGui.GetWindowDrawList();
 
         if (hovered || held)
@@ -1560,7 +1560,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         return pressed;
     }
 
-    private static string BuildMobDropSummaryText(MobDropItemInfo dropInfo)
+    private static string BuildMobDropSummaryText(MobDrop아이템Info dropInfo)
         => $"{dropInfo.MobCount} {Pluralize("mob", dropInfo.MobCount)} · {dropInfo.ZoneCount} {Pluralize("zone", dropInfo.ZoneCount)} · {dropInfo.ClusterCount} {Pluralize("area", dropInfo.ClusterCount)}";
 
     private static string BuildMobDropClusterText(MobDropClusterInfo cluster)
@@ -1693,14 +1693,14 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
     }
 
-    private static global::GatherBuddy.Classes.Aetheryte? ResolveMobDropAetheryte(MobDropClusterInfo cluster)
+    private static global::채집Buddy.Classes.Aetheryte? ResolveMobDropAetheryte(MobDropClusterInfo cluster)
     {
         if (!cluster.HasCoordinates || cluster.TerritoryTypeId == 0)
         {
             return null;
         }
 
-        if (!GatherBuddy.GameData.Territories.TryGetValue(cluster.TerritoryTypeId, out var territory))
+        if (!채집Buddy.GameData.Territories.TryGetValue(cluster.TerritoryTypeId, out var territory))
         {
             var territorySheet = Dalamud.GameData.GetExcelSheet<TerritoryType>();
             if (territorySheet == null || !territorySheet.TryGetRow(cluster.TerritoryTypeId, out var territoryRow))
@@ -1708,7 +1708,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
                 return null;
             }
 
-            territory = GatherBuddy.GameData.FindOrAddTerritory(territoryRow);
+            territory = 채집Buddy.GameData.FindOrAddTerritory(territoryRow);
         }
 
         if (territory == null || territory.Aetherytes.Count == 0)
@@ -1718,7 +1718,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
         var mapX = (int)MathF.Round(cluster.MapX * 100f);
         var mapY = (int)MathF.Round(cluster.MapY * 100f);
-        global::GatherBuddy.Classes.Aetheryte? closest = null;
+        global::채집Buddy.Classes.Aetheryte? closest = null;
         var closestDistance = 0;
         foreach (var aetheryte in territory.Aetherytes)
         {
@@ -1733,7 +1733,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         return closest;
     }
 
-    private static void TeleportToMobDropAetheryte(MobDropClusterInfo cluster, string mobName, global::GatherBuddy.Classes.Aetheryte aetheryte)
+    private static void TeleportToMobDropAetheryte(MobDropClusterInfo cluster, string mobName, global::채집Buddy.Classes.Aetheryte aetheryte)
     {
         try
         {
@@ -1742,7 +1742,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Warning($"[CraftingMaterialsWindow] Failed to teleport for {mobName} area {cluster.AreaIndex}: {ex.Message}");
+            채집Buddy.Log.Warning($"[제작ing재료Window] Failed to teleport for {mobName} area {cluster.AreaIndex}: {ex.Message}");
         }
     }
 
@@ -1755,7 +1755,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Warning($"[CraftingMaterialsWindow] Failed to place map flag for {mobName} area {cluster.AreaIndex}: {ex.Message}");
+            채집Buddy.Log.Warning($"[제작ing재료Window] Failed to place map flag for {mobName} area {cluster.AreaIndex}: {ex.Message}");
         }
     }
 
