@@ -167,8 +167,8 @@ public sealed class VendorPurchaseManager : IDisposable
         _lastActionTime = DateTime.MinValue;
         _stateStartTime = DateTime.UtcNow;
         _statusText = continueCurrentVendorInteraction
-            ? $"Continuing purchase of {requestedQuantity:N0}x {entry.ItemName} from {vendor.Name}"
-            : $"Navigating to {vendor.Name} for {requestedQuantity:N0}x {entry.ItemName}";
+            ? $"{vendor.Name}에게 {entry.ItemName} {requestedQuantity:N0}개 구매를 계속합니다."
+            : $"{entry.ItemName} {requestedQuantity:N0}개를 구매하기 위해 {vendor.Name}(으)로 이동합니다.";
         _state = continueCurrentVendorInteraction
             ? State.OpeningShop
             : State.WaitingForNavigation;
@@ -372,7 +372,7 @@ public sealed class VendorPurchaseManager : IDisposable
         _state = State.OpeningShop;
         _stateStartTime = DateTime.UtcNow;
         _lastActionTime = DateTime.MinValue;
-        _statusText = $"Preparing next batch of {_request.ItemName} ({_completedQuantity:N0}/{_request.Quantity:N0})";
+        _statusText = $"{_request.ItemName} 다음 구매 묶음을 준비하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
     }
 
     private bool TryAdvancePurchaseProgress()
@@ -431,7 +431,7 @@ public sealed class VendorPurchaseManager : IDisposable
         _stateStartTime = DateTime.UtcNow;
         _lastActionTime = DateTime.MinValue;
         _interactionAttempts = 0;
-        _statusText = $"Opening {_request.Vendor.Name}'s shop";
+        _statusText = $"{_request.Vendor.Name} 상점을 여는 중입니다";
     }
 
     private unsafe void UpdateOpeningShop()
@@ -448,7 +448,7 @@ public sealed class VendorPurchaseManager : IDisposable
             _state = State.PurchasingItem;
             _stateStartTime = DateTime.UtcNow;
             _lastActionTime = DateTime.MinValue;
-            _statusText = $"Selecting {_request.ItemName} in the gil shop ({_completedQuantity:N0}/{_request.Quantity:N0})";
+            _statusText = $"길 상점에서 {_request.ItemName}을(를) 선택하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
             return;
         }
 
@@ -459,7 +459,7 @@ public sealed class VendorPurchaseManager : IDisposable
             _state = State.PurchasingItem;
             _stateStartTime = DateTime.UtcNow;
             _lastActionTime = DateTime.MinValue;
-            _statusText = $"Selecting {_request.ItemName} in the inclusion shop ({_completedQuantity:N0}/{_request.Quantity:N0})";
+            _statusText = $"백화 교환 상점에서 {_request.ItemName}을(를) 선택하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
             return;
         }
 
@@ -470,7 +470,7 @@ public sealed class VendorPurchaseManager : IDisposable
             _state = State.PurchasingItem;
             _stateStartTime = DateTime.UtcNow;
             _lastActionTime = DateTime.MinValue;
-            _statusText = $"Selecting {_request.ItemName} in the grand-company shop ({_completedQuantity:N0}/{_request.Quantity:N0})";
+            _statusText = $"총사령부 보급 상점에서 {_request.ItemName}을(를) 선택하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
             return;
         }
 
@@ -482,7 +482,7 @@ public sealed class VendorPurchaseManager : IDisposable
                 _state = State.PurchasingItem;
                 _stateStartTime = DateTime.UtcNow;
                 _lastActionTime = DateTime.MinValue;
-                _statusText = $"Selecting {_request.ItemName} in the direct special shop ({_completedQuantity:N0}/{_request.Quantity:N0})";
+                _statusText = $"특수 상점에서 {_request.ItemName}을(를) 선택하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
                 return;
             }
 
@@ -501,7 +501,7 @@ public sealed class VendorPurchaseManager : IDisposable
             if (VendorInteractionHelper.TryClickTalk())
             {
                 _lastActionTime = DateTime.UtcNow;
-                _statusText = $"Advancing dialogue with {_request.Vendor.Name}";
+                _statusText = $"{_request.Vendor.Name}과(와) 대화하는 중입니다";
                 return;
             }
 
@@ -509,7 +509,7 @@ public sealed class VendorPurchaseManager : IDisposable
             {
                 _lastActionTime = DateTime.UtcNow;
                 _stateStartTime = DateTime.UtcNow;
-                _statusText = $"Selecting {_request.ItemName}'s vendor route";
+                _statusText = $"{_request.ItemName}의 상인 경로를 선택하는 중입니다";
                 return;
             }
 
@@ -600,7 +600,7 @@ public sealed class VendorPurchaseManager : IDisposable
         _state = State.ConfirmingPurchase;
         _stateStartTime = DateTime.UtcNow;
         _lastActionTime = DateTime.UtcNow;
-        _statusText = $"Confirming purchase of {_currentBatchQuantity:N0}x {_request.ItemName} ({_completedQuantity:N0}/{_request.Quantity:N0})";
+        _statusText = $"{_request.ItemName} {_currentBatchQuantity:N0}개 구매를 확인하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
     }
 
     private bool TryRecoverMissingInclusionShopItem(out string? failureMessage)
@@ -665,7 +665,7 @@ public sealed class VendorPurchaseManager : IDisposable
             _activeInclusionSubPageIndex = candidateSubPageIndex;
             _inclusionSubPageSelected = true;
             _lastActionTime = DateTime.UtcNow;
-            _statusText = $"Scanning inclusion subpage {candidateSubPageIndex} for {_request.ItemName} ({_completedQuantity:N0}/{_request.Quantity:N0})";
+            _statusText = $"{_request.ItemName}을(를) 찾기 위해 백화 교환 하위 페이지 {candidateSubPageIndex}을(를) 검색하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
             GatherBuddy.Log.Debug($"[VendorPurchaseManager] Scanning fallback InclusionShop page={GetDisplayInclusionPageIndex()} subpage={candidateSubPageIndex} for requested item {_request.ItemId}.");
             return true;
         }
@@ -851,7 +851,7 @@ public sealed class VendorPurchaseManager : IDisposable
             {
                 _inclusionPageSelected = true;
                 _lastActionTime = DateTime.UtcNow;
-                _statusText = $"Selecting {_request.ItemName}'s inclusion page ({_completedQuantity:N0}/{_request.Quantity:N0})";
+                _statusText = $"{_request.ItemName}의 백화 교환 페이지를 선택하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
                 return;
             }
 
@@ -868,7 +868,7 @@ public sealed class VendorPurchaseManager : IDisposable
             {
                 _inclusionSubPageSelected = true;
                 _lastActionTime = DateTime.UtcNow;
-                _statusText = $"Selecting {_request.ItemName}'s inclusion subpage ({_completedQuantity:N0}/{_request.Quantity:N0})";
+                _statusText = $"{_request.ItemName}의 백화 교환 하위 페이지를 선택하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
                 return;
             }
 
@@ -954,7 +954,7 @@ public sealed class VendorPurchaseManager : IDisposable
             {
                 _gcRankSelected = true;
                 _lastActionTime = DateTime.UtcNow;
-                _statusText = $"Selecting {_request.ItemName}'s GC rank tab ({_completedQuantity:N0}/{_request.Quantity:N0})";
+                _statusText = $"{_request.ItemName}의 총사령부 계급 탭을 선택하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
                 return;
             }
             else if (rankError != null)
@@ -983,7 +983,7 @@ public sealed class VendorPurchaseManager : IDisposable
             {
                 _gcCategorySelected = true;
                 _lastActionTime = DateTime.UtcNow;
-                _statusText = $"Selecting {_request.ItemName}'s GC category tab ({_completedQuantity:N0}/{_request.Quantity:N0})";
+                _statusText = $"{_request.ItemName}의 총사령부 분류 탭을 선택하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
                 return;
             }
             else if (categoryError != null)
@@ -1034,7 +1034,7 @@ public sealed class VendorPurchaseManager : IDisposable
         _stateStartTime = DateTime.UtcNow;
         _lastActionTime = DateTime.UtcNow;
         _statusText = opensCurrencyExchange
-            ? $"Setting quantity for {_currentBatchQuantity:N0}x {_request.ItemName} ({_completedQuantity:N0}/{_request.Quantity:N0})"
+            ? $"{_request.ItemName} {_currentBatchQuantity:N0}개 수량을 설정하는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})"
             : $"Confirming purchase of {_currentBatchQuantity:N0}x {_request.ItemName} ({_completedQuantity:N0}/{_request.Quantity:N0})";
     }
 
@@ -1072,7 +1072,7 @@ public sealed class VendorPurchaseManager : IDisposable
             _state = State.WaitingForPurchaseComplete;
             _stateStartTime = DateTime.UtcNow;
             _lastActionTime = DateTime.UtcNow;
-            _statusText = $"Waiting for {_currentBatchQuantity:N0}x {_request.ItemName} to reach inventory or armoury ({_completedQuantity:N0}/{_request.Quantity:N0})";
+            _statusText = $"{_request.ItemName} {_currentBatchQuantity:N0}개가 인벤토리 또는 집사 보관함에 들어오기를 기다리는 중입니다 ({_completedQuantity:N0}/{_request.Quantity:N0})";
             return;
         }
 
@@ -1131,7 +1131,7 @@ public sealed class VendorPurchaseManager : IDisposable
             return false;
         }
 
-        _statusText = $"{reason} with {_request.Vendor.Name}";
+        _statusText = $"{_request.Vendor.Name}과(와) 상호작용 중: {reason}";
         return true;
     }
 
