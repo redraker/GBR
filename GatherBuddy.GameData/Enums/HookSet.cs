@@ -21,14 +21,14 @@ public static class HookSetExtensions
     public static string ToName(this HookSet value)
         => value switch
         {
-            HookSet.Unknown => "Unknown",
-            HookSet.Precise => "Precise",
-            HookSet.Powerful => "Powerful",
-            HookSet.Hook => "Regular",
-            HookSet.DoubleHook => "Double",
-            HookSet.TripleHook => "Triple",
-            HookSet.Stellar => "Stellar",
-            HookSet.None => "None",
-            _ => "Invalid",
+            HookSet.Unknown => "알 수 없음",
+            HookSet.Precise => "정밀",
+            HookSet.Powerful => "강력",
+            HookSet.Hook => "일반",
+            HookSet.DoubleHook => "더블",
+            HookSet.TripleHook => "트리플",
+            HookSet.Stellar => "별빛",
+            HookSet.None => "없음",
+            _ => "잘못된 값",
         };
 }
