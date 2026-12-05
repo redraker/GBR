@@ -323,14 +323,14 @@ public static class CraftingTimeEstimator
         var seconds = totalSeconds % 60;
         if (hours > 0)
         {
-            return $"{hours}h {minutes}m {seconds}s";
+            return $"{hours}시간 {minutes}분 {seconds}초";
         }
 
         if (minutes > 0)
         {
-            return $"{minutes}m {seconds}s";
+            return $"{minutes}분 {seconds}초";
         }
 
-        return $"{seconds}s";
+        return $"{seconds}초";
     }
 }
