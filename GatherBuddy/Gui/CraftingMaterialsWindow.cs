@@ -1024,7 +1024,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         if (hasBatchTargets)
         {
             DrawVendorBuyListExistingListMenu("##material_add_all_existing", "부족한 아이템을 기존 목록에 모두 추가", vendorTargets!);
-            if (M3Menu.Item("##material_new_list_all", "새 목록 만들기 with all missing", FontAwesomeIcon.Plus,
+            if (M3Menu.Item("##material_new_list_all", "부족한 아이템 모두로 새 목록 만들기", FontAwesomeIcon.Plus,
                     tooltip: "이 패널에서 상인이 판매하는 모든 부족 아이템"))
             {
                 OpenCreateVendorBuyListPopup(vendorTargets!);
