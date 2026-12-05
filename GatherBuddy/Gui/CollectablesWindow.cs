@@ -1,7 +1,7 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Windowing;
-using GatherBuddy.AutoGather.소장품;
+using GatherBuddy.AutoGather.Collectables;
 using GatherBuddy.Config;
 using GatherBuddy.Helpers;
 using GatherBuddy.RebornUI.Settings;
@@ -13,7 +13,7 @@ using System.Numerics;
 
 namespace GatherBuddy.Gui;
 
-public sealed class 소장품Window : M3PanelWindow
+public sealed class CollectablesWindow : M3PanelWindow
 {
     public const string WindowId = "소장품###GatherBuddy소장품Window";
     private const string SetupGuideDialogId = "소장품 Setup Guide###GatherBuddy소장품SetupGuide";
@@ -24,7 +24,7 @@ public sealed class 소장품Window : M3PanelWindow
         new(CollectableTurnInRequirements.AllaganItemSearchInternalName, "Allagan Item Search"),
     ];
 
-    private static readonly M3WindowAction[] 소장품WindowActions =
+    private static readonly M3WindowAction[] CollectablesWindowActions =
     [
         new("##collectables_guide", FontAwesomeIcon.QuestionCircle, "설정 안내"),
         new("##collectables_vulcan", FontAwesomeIcon.Hammer, "Vulcan 열기"),
@@ -40,10 +40,10 @@ public sealed class 소장품Window : M3PanelWindow
 
     private bool _openSetupGuide;
 
-    public 소장품Window()
+    public CollectablesWindow()
         : base(WindowId, "소장품", DefaultSize, DefaultConstraints)
     {
-        Respect닫기Hotkey = true;
+        RespectCloseHotkey = true;
         AllowPinning = false;
         AllowClickthrough = false;
         IsOpen = false;
@@ -53,7 +53,7 @@ public sealed class 소장품Window : M3PanelWindow
         => OpenAndRestore();
 
     protected override M3WindowAction[] WindowActions
-        => 소장품WindowActions;
+        => CollectablesWindowActions;
 
     protected override void OnWindowAction(int index)
     {
@@ -103,7 +103,7 @@ public sealed class 소장품Window : M3PanelWindow
         }
 
         DrawTurnInCard(manager, config);
-        Draw자동화Card(manager, config);
+        DrawAutomationCard(manager, config);
         DrawRouteCard(routes, selectedRoute);
         DrawPurchaseCard(config, selectedGatheringList, selectedCraftingList);
         DrawStatusCard(selectedGatheringList, selectedCraftingList);
@@ -123,7 +123,7 @@ public sealed class 소장품Window : M3PanelWindow
             ImGui.Dummy(new Vector2(0f, M3.Space1));
         }
 
-        if (!config.AutoTurnIn소장품 && !string.IsNullOrWhiteSpace(config.AutoTurnInHardFailReason))
+        if (!config.AutoTurnInCollectables && !string.IsNullOrWhiteSpace(config.AutoTurnInHardFailReason))
         {
             M3Widgets.Banner("##collectables_hard_fail",
                 $"Auto turnins were disabled after a collectables failure: {config.AutoTurnInHardFailReason}", M3Severity.Error,
@@ -161,7 +161,7 @@ public sealed class 소장품Window : M3PanelWindow
         M3SettingRow.End(row);
     }
 
-    private static void Draw자동화Card(CollectableManager manager, CollectableConfig config)
+    private static void DrawAutomationCard(CollectableManager manager, CollectableConfig config)
     {
         using var card = M3Card.Begin("collectables_automation", "자동화", FontAwesomeIcon.Robot, M3.AccentFor(1));
 
@@ -169,9 +169,9 @@ public sealed class 소장품Window : M3PanelWindow
         var previousHardFailReason = config.AutoTurnInHardFailReason;
         SettingRows.PluginSwitch("소장품 자동 납품",
             turnInsAvailable ? "Lets Auto-Gather and Vulcan queues run collectable turn-ins automatically." : CollectableTurnInRequirements.UnavailableHelpText,
-            config.AutoTurnIn소장품, v =>
+            config.AutoTurnInCollectables, v =>
             {
-                config.AutoTurnIn소장품 = v;
+                config.AutoTurnInCollectables = v;
                 if (!v)
                 {
                     return;
@@ -182,28 +182,28 @@ public sealed class 소장품Window : M3PanelWindow
                 {
                     manager.ClearStatus();
                 }
-            }, true, turnInsAvailable || config.AutoTurnIn소장품, RequiredCollectablePlugins);
+            }, true, turnInsAvailable || config.AutoTurnInCollectables, RequiredCollectablePlugins);
 
         SettingRows.Switch("납품 후 상인 구매 목록 실행",
             "Runs the selected buy list after turn-ins, or during scrip-cap recovery if space must be cleared.",
             config.BuyAfterEachCollect, v => config.BuyAfterEachCollect = v);
         SettingRows.Switch("Vulcan 대기열 납품 후 귀환",
             "After a queue is interrupted for collectables, return home before crafting resumes.",
-            HomeNavigationHelper.ShouldReturnHomeAfter소장품(), v => GatherBuddy.Config.AutoGatherConfig.GoHomeWhen대기 중 = v);
+            HomeNavigationHelper.ShouldReturnHomeAfterCollectables(), v => GatherBuddy.Config.AutoGatherConfig.GoHomeWhenIdle = v);
         SettingRows.Switch("인벤토리 가득 참 기준 사용",
             "Turn in when your inventory fills up, instead of after carrying a number of collectables.",
-            config.Use인벤토리FullThreshold, v => config.Use인벤토리FullThreshold = v);
+            config.UseInventoryFullThreshold, v => config.UseInventoryFullThreshold = v);
 
         using var sub = M3SubGroup.Begin();
-        if (config.Use인벤토리FullThreshold)
+        if (config.UseInventoryFullThreshold)
         {
             SettingRows.Number("인벤토리 사용 슬롯 기준", "인벤토리 슬롯을 지정한 개수만큼 사용하면 납품합니다.",
-                config.인벤토리FullThreshold, 1, 140, v => config.인벤토리FullThreshold = v, 1, "칸");
+                config.InventoryFullThreshold, 1, 140, v => config.InventoryFullThreshold = v, 1, "칸");
         }
         else
         {
             SettingRows.Number("소장품 수량 기준", "소장품을 지정한 수량만큼 보유하면 납품합니다.",
-                config.Collectable인벤토리Threshold, 1, 140, v => config.Collectable인벤토리Threshold = v);
+                config.CollectableInventoryThreshold, 1, 140, v => config.CollectableInventoryThreshold = v);
         }
     }
 
@@ -313,16 +313,16 @@ public sealed class 소장품Window : M3PanelWindow
     {
         using var card = M3Card.Begin("collectables_status", "인벤토리", FontAwesomeIcon.Box, M3.AccentFor(1));
 
-        Collectable인벤토리Helper.InitializeAsync();
-        if (!Collectable인벤토리Helper.IsTurnInItemMetadataReady)
+        CollectableInventoryHelper.InitializeAsync();
+        if (!CollectableInventoryHelper.IsTurnInItemMetadataReady)
         {
-            M3Text.Draw(Collectable인벤토리Helper.IsTurnInItemMetadataLoading
+            M3Text.Draw(CollectableInventoryHelper.IsTurnInItemMetadataLoading
                 ? "소장품 item data is still loading."
                 : "소장품 item data is unavailable.", M3TextStyle.Muted, true);
         }
         else
         {
-            var thresholdState = Collectable인벤토리Helper.GetThresholdState(GatherBuddy.Config.CollectableConfig);
+            var thresholdState = CollectableInventoryHelper.GetThresholdState(GatherBuddy.Config.CollectableConfig);
             M3Widgets.RowValue("소장품 carried", thresholdState.CollectableCount.ToString());
             M3Widgets.RowValue("인벤토리", $"{thresholdState.UsedSlots} / {thresholdState.TotalSlots}");
         }
