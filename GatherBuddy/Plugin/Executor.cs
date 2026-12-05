@@ -500,14 +500,14 @@ public class Executor
     {
         if (territory.Aetherytes.Count == 0)
         {
-            Communicator.PrintError(territory.Name, GatherBuddy.Config.SeColorArguments, "에 유효한 에테라이트가 없습니다.");
+            Communicator.PrintError("", territory.Name, GatherBuddy.Config.SeColorArguments, "에 유효한 에테라이트가 없습니다.");
             return;
         }
 
         var aetheryte = territory.Aetherytes.FirstOrDefault(a => Teleporter.IsAttuned(a.Id));
         if (aetheryte == null)
         {
-            Communicator.PrintError(territory.Name, GatherBuddy.Config.SeColorArguments, "의 에테라이트에 아직 등록하지 않았습니다.");
+            Communicator.PrintError("", territory.Name, GatherBuddy.Config.SeColorArguments, "의 에테라이트에 아직 등록하지 않았습니다.");
             return;
         }
 
