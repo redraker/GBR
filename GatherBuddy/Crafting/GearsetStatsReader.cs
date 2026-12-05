@@ -29,7 +29,7 @@ public static unsafe class GearsetStatsReader
             var currentJob = Dalamud.Objects.LocalPlayer?.ClassJob.RowId ?? 0;
             if (currentJob != jobId)
             {
-                var message = "Switch to the selected job before updating its saved gearset.";
+                var message = "저장된 장비 세트를 갱신하기 전에 해당 제작 직업으로 전환하세요.";
                 GatherBuddy.Log.Debug($"[GearsetStatsReader] {message} RequestedJob={jobId}, CurrentJob={currentJob}");
                 return message;
             }
@@ -38,12 +38,12 @@ public static unsafe class GearsetStatsReader
             if (gearsetModule == null)
             {
                 GatherBuddy.Log.Warning("[GearsetStatsReader] Could not update gearset: gearset module is unavailable.");
-                return "Failed to update the saved gearset: gearset module unavailable.";
+                return "저장된 장비 세트를 갱신하지 못했습니다: 장비 세트 모듈을 사용할 수 없습니다.";
             }
 
             if (!TryResolveRefreshTarget(gearsetModule, jobId, out var gearsetIndex, out var usedCurrentGearset))
             {
-                var message = "No saved gearset was found for the selected job.";
+                var message = "선택한 직업의 저장된 장비 세트를 찾을 수 없습니다.";
                 GatherBuddy.Log.Debug($"[GearsetStatsReader] {message} JobId={jobId}");
                 return message;
             }
@@ -52,20 +52,20 @@ public static unsafe class GearsetStatsReader
             if (updateResult < 0)
             {
                 GatherBuddy.Log.Warning($"[GearsetStatsReader] Failed to update gearset {gearsetIndex} for job {jobId}. Result={updateResult}");
-                return $"Failed to update saved gearset {gearsetIndex}.";
+                return $"저장된 장비 세트 {gearsetIndex}번을 갱신하지 못했습니다.";
             }
 
             var targetDescription = usedCurrentGearset
-                ? $"active saved gearset {gearsetIndex}"
-                : $"first matching saved gearset {gearsetIndex}";
-            var successMessage = $"Updated {targetDescription} from currently equipped items.";
+                ? $"현재 활성화된 장비 세트 {gearsetIndex}번"
+                : $"일치하는 첫 번째 장비 세트 {gearsetIndex}번";
+            var successMessage = $"현재 장착한 장비를 기준으로 {targetDescription}을 갱신했습니다.";
             GatherBuddy.Log.Information($"[GearsetStatsReader] {successMessage}");
             return successMessage;
         }
         catch (Exception ex)
         {
             GatherBuddy.Log.Warning($"[GearsetStatsReader] Failed to update saved gearset for job {jobId}: {ex.Message}");
-            return "Failed to update the saved gearset.";
+            return "저장된 장비 세트를 갱신하지 못했습니다.";
         }
     }
 
