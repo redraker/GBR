@@ -148,10 +148,10 @@ public partial class GatherWindowManager : IDisposable
             {
                 Dalamud.Notifications.AddNotification(new Notification()
                 {
-                    Title = "GatherBuddy Error",
+                    Title = "GatherBuddy 오류",
                     Content =
-                        "Failed to load some gather window presets. See the plugin log for more details. This is not saved, if it keeps happening you need to manually change a preset to cause a save.",
-                    MinimizedText = "Failed to load gather window presets.",
+                        "일부 채집 창 프리셋을 불러오지 못했습니다. 자세한 내용은 플러그인 로그를 확인하세요. 변경 사항은 저장되지 않았습니다. 문제가 계속되면 프리셋을 직접 변경하여 저장을 진행하세요.",
+                    MinimizedText = "채집 창 프리셋을 불러오지 못했습니다.",
                     Type = NotificationType.Error,
                 });
             }
