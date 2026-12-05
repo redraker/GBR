@@ -175,9 +175,9 @@ internal sealed partial class GatherBuddySettings
                     () => (int)AutoCfg.ExecutionDelay, v => AutoCfg.ExecutionDelay = (uint)Math.Clamp(v, 0, 10000), 0, 10000, 50, "ms", "milli초"),
                 Toggle("채집 창 상호작용 활성화",
                     "아이템을 자동으로 채집합니다. 이동 전용 모드에서는 끄세요. 비활성화 상태는 지원되지 않습니다.",
-                    () => AutoCfg.DoGathering, v => AutoCfg.DoGathering = v, "nav only mode"),
+                    () => AutoCfg.DoGathering, v => AutoCfg.DoGathering = v, "이동만 수행"),
                 Toggle("지도 표식 이동 비활성화", "지도 표식을 사용해 이동할지 설정합니다(시간제 채집 지점만 해당).",
-                    () => AutoCfg.DisableFlagPathing, v => AutoCfg.DisableFlagPathing = v, "flag"),
+                    () => AutoCfg.DisableFlagPathing, v => AutoCfg.DisableFlagPathing = v, "지도 깃발"),
                 Toggle("vnavmesh 경로 탐색 사용", "vnavmesh 경로 탐색 사용 to move your character automatically.",
                     () => AutoCfg.UseNavigation, v => AutoCfg.UseNavigation = v),
                 Toggle("걷기 강제", "걷기 강제 to nodes instead of using mounts.",
@@ -185,7 +185,7 @@ internal sealed partial class GatherBuddySettings
                 Toggle("무작위 착지 위치 비활성화",
                     "GBR은 플레이어가 채집한 위치를 수집하고 그중 한 곳에 무작위로 착지합니다. "
                   + "이 옵션을 켜면 고정 착지 거리를 사용합니다.",
-                    () => AutoCfg.DisableRandomLandingPositions, v => AutoCfg.DisableRandomLandingPositions = v, "offsets")));
+                    () => AutoCfg.DisableRandomLandingPositions, v => AutoCfg.DisableRandomLandingPositions = v, "오프셋")));
 
     private unsafe void RefreshMounts()
     {
