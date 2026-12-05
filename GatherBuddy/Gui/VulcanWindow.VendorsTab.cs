@@ -29,10 +29,10 @@ public partial class VulcanWindow
     private enum VendorSortDirection { Ascending, Descending }
     private static readonly (VendorCurrencyGroup Group, string Label, uint CurrencyItemId)[] SpecialCurrencyGroups =
     [
-        (VendorCurrencyGroup.Tomestones,       "화폐",       28),
+        (VendorCurrencyGroup.Tomestones,       "알라그 석판",       28),
         (VendorCurrencyGroup.BicolorGemstones, "다색 보석", VendorShopResolver.BicolorCurrencyItemId),
-        (VendorCurrencyGroup.HuntSeals,        "몬스터 사냥",         VendorShopResolver.AlliedSealCurrencyItemId),
-        (VendorCurrencyGroup.Scrips,           "화폐",           33913),
+        (VendorCurrencyGroup.HuntSeals,        "몬스터 사냥 인장",         VendorShopResolver.AlliedSealCurrencyItemId),
+        (VendorCurrencyGroup.Scrips,           "제작·채집 화폐",           33913),
         (VendorCurrencyGroup.MGP,              "MGP",              VendorShopResolver.MgpCurrencyItemId),
         (VendorCurrencyGroup.PvP,              "PvP",              VendorShopResolver.WolfMarkCurrencyItemId),
         (VendorCurrencyGroup.Other,            "기타",            0),
@@ -86,7 +86,7 @@ public partial class VulcanWindow
     private static readonly M3PluginRequirement[] RequiredVendorAutomationPlugins =
     [
         new("InventoryTools", "전체agan Tools"),
-        new(VendorAutomationRequirements.AllaganItemSearchInternalName, "전체agan 아이템 Search"),
+        new(VendorAutomationRequirements.AllaganItemSearchInternalName, "알라그 아이템 검색"),
     ];
     private static (VendorShopType ShopType, uint ItemId, uint CurrencyItemId, uint Cost) VendorQuantityKey(VendorShopEntry entry)
         => (entry.ShopType, entry.ItemId, entry.CurrencyItemId, entry.Cost);
