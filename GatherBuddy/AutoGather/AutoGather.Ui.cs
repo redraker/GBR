@@ -75,7 +75,7 @@ namespace GatherBuddy.AutoGather
                     ImGui.TableSetColumnIndex(0);
                     ImGui.Text(node.Name.ToString());
                     ImGui.TableSetColumnIndex(1);
-                    ImGui.Text(node.IsTargetable ? "Y" : "N");
+                    ImGui.Text(node.IsTargetable ? "예" : "아니요");
                     ImGui.TableSetColumnIndex(2);
                     ImGui.Text(node.BaseId.ToString());
                     ImGui.TableSetColumnIndex(3);
