@@ -878,13 +878,24 @@ public partial class VulcanWindow
 
         foreach (var sortColumn in Enum.GetValues<VendorSortColumn>())
         {
-            if (M3Menu.Item($"##vendorSort{sortColumn}", sortColumn.ToString(), selected: _vendorSortColumn == sortColumn))
+            if (M3Menu.Item($"##vendorSort{sortColumn}", GetVendorSortColumnLabel(sortColumn), selected: _vendorSortColumn == sortColumn))
             {
                 _vendorSortColumn = sortColumn;
                 _vendorFilterDirty = true;
             }
         }
     }
+
+    private static string GetVendorSortColumnLabel(VendorSortColumn column)
+        => column switch
+        {
+            VendorSortColumn.Name => "이름",
+            VendorSortColumn.Cost => "가격",
+            VendorSortColumn.Currency => "화폐",
+            VendorSortColumn.Vendor => "상인",
+            VendorSortColumn.Location => "지역",
+            _ => "기타",
+        };
 
     private float GetVendorSortControlWidth()
         => M3Widgets.ButtonWidth(FontAwesomeIcon.Sort, GetVendorSortLabel()) + M3.Space1 + M3Widgets.IconButtonSize;
