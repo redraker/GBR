@@ -30,7 +30,7 @@ public partial class VulcanWindow
     private static readonly (VendorCurrencyGroup Group, string Label, uint CurrencyItemId)[] SpecialCurrencyGroups =
     [
         (VendorCurrencyGroup.Tomestones,       "석판",       28),
-        (VendorCurrencyGroup.BicolorGemstones, "알라그 석판", VendorShopResolver.BicolorCurrencyItemId),
+        (VendorCurrencyGroup.BicolorGemstones, "다색 보석", VendorShopResolver.BicolorCurrencyItemId),
         (VendorCurrencyGroup.HuntSeals,        "몬스터 사냥",         VendorShopResolver.AlliedSealCurrencyItemId),
         (VendorCurrencyGroup.Scrips,           "화폐",           33913),
         (VendorCurrencyGroup.MGP,              "MGP",              VendorShopResolver.MgpCurrencyItemId),
@@ -617,7 +617,7 @@ public partial class VulcanWindow
         {
             gilCounts.TryGetValue(filter, out var count);
             var isSelected = _vendorGilFilter == filter;
-            if (DrawVendorFilterButton(ref flow, $"vendor길_{filter}", label, GetVendorGilFilterIconId(filter), isSelected, $"{label}\n아이템 {count:N0}개")
+            if (DrawVendorFilterButton(ref flow, $"vendorGil_{filter}", label, GetVendorGilFilterIconId(filter), isSelected, $"{label}\n아이템 {count:N0}개")
              && !isSelected)
             {
                 _vendorGilFilter = filter;
@@ -659,7 +659,7 @@ public partial class VulcanWindow
 
         var flow = new M3Flow(M3.Space1);
         var isAllSelected = _vendorSelectedCurrencyItemId == null;
-        if (DrawVendorFilterButton(ref flow, "vendor화폐_all", "전체", 0, isAllSelected, "전체 currencies") && !isAllSelected)
+        if (DrawVendorFilterButton(ref flow, "vendorCurrency_all", "전체", 0, isAllSelected, "전체 currencies") && !isAllSelected)
         {
             _vendorSelectedCurrencyItemId = null;
             _vendorFilterDirty = true;
@@ -667,7 +667,7 @@ public partial class VulcanWindow
 
         foreach (var (currencyItemId, label, count) in currencyFilters)
         {
-            if (DrawVendorFilterButton(ref flow, $"vendor화폐_{currencyItemId}", label, GetVendorCurrencyIconId(currencyItemId),
+            if (DrawVendorFilterButton(ref flow, $"vendorCurrency_{currencyItemId}", label, GetVendorCurrencyIconId(currencyItemId),
                     _vendorSelectedCurrencyItemId == currencyItemId, $"{label}\n아이템 {count:N0}개")
              && _vendorSelectedCurrencyItemId != currencyItemId)
             {
@@ -855,22 +855,22 @@ public partial class VulcanWindow
     private void DrawVendorSortControl()
     {
         var label = GetVendorSortLabel();
-        if (M3Widgets.Button("##vendor정렬Btn", label, M3ButtonStyle.Text, FontAwesomeIcon.Sort, tooltip: "정렬 by"))
+        if (M3Widgets.Button("##vendorSortBtn", label, M3ButtonStyle.Text, FontAwesomeIcon.Sort, tooltip: "정렬 by"))
         {
-            M3Menu.Open("##vendor정렬Menu");
+            M3Menu.Open("##vendorSortMenu");
         }
 
         ImGui.SameLine(0, M3.Space1);
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + (M3Widgets.ButtonHeight - M3Widgets.IconButtonSize) * 0.5f);
         var ascending = _vendorSortDirection == VendorSortDirection.Ascending;
-        if (M3Widgets.IconButton("##vendor정렬Direction", ascending ? FontAwesomeIcon.ArrowUp : FontAwesomeIcon.ArrowDown,
+        if (M3Widgets.IconButton("##vendorSortDirection", ascending ? FontAwesomeIcon.ArrowUp : FontAwesomeIcon.ArrowDown,
                 ascending ? "오름차순, 클릭하면 내림차순" : "내림차순, 클릭하면 오름차순"))
         {
             _vendorSortDirection = ascending ? VendorSortDirection.Descending : VendorSortDirection.Ascending;
             _vendorFilterDirty = true;
         }
 
-        using var menu = M3Menu.Begin("##vendor정렬Menu");
+        using var menu = M3Menu.Begin("##vendorSortMenu");
         if (!menu.IsOpen)
         {
             return;
@@ -878,7 +878,7 @@ public partial class VulcanWindow
 
         foreach (var sortColumn in Enum.GetValues<VendorSortColumn>())
         {
-            if (M3Menu.Item($"##vendor정렬{sortColumn}", sortColumn.ToString(), selected: _vendorSortColumn == sortColumn))
+            if (M3Menu.Item($"##vendorSort{sortColumn}", sortColumn.ToString(), selected: _vendorSortColumn == sortColumn))
             {
                 _vendorSortColumn = sortColumn;
                 _vendorFilterDirty = true;
@@ -1134,7 +1134,7 @@ public partial class VulcanWindow
             var vendorBuyListWindow = GatherBuddy.VendorBuyListWindow;
             if (vendorBuyListWindow == null)
             {
-                GatherBuddy.Log.Warning($"[VulcanWindow] Unable to open Create 상인 List popup for {entry.ItemName}: vendor buy list window unavailable.");
+                GatherBuddy.Log.Warning($"[VulcanWindow] Unable to open Create Vendor List popup for {entry.ItemName}: vendor buy list window unavailable.");
             }
             else if (!vendorBuyListWindow.OpenCreateListPopup(entry, vendor, targetQuantity))
             {
