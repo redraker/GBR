@@ -104,7 +104,7 @@ public static class PatchExtensions
         => (Patch)(value.ToMajor() * 100);
 
     public static string ToVersionString(this Patch value)
-        => value == Patch.Unknown ? "???" : $"{value.ToMajor()}.{value.ToMinor()}";
+        => value == Patch.Unknown ? "알 수 없음" : $"{value.ToMajor()}.{value.ToMinor()}";
 
     public static string ToPatchName(this Patch value)
     {
