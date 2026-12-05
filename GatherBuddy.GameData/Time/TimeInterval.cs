@@ -128,14 +128,14 @@ public readonly struct TimeInterval(TimeStamp start, TimeStamp end) : IEquatable
         return tmp.Time switch
         {
             > RealTime.MillisecondsPerDay => shortString
-                ? $">{tmp.TotalDays}d"
-                : $"{((float)tmp.Time / RealTime.MillisecondsPerDay).ToString("F2", CultureInfo.InvariantCulture)} Days",
+                ? $">{tmp.TotalDays}일"
+                : $"{((float)tmp.Time / RealTime.MillisecondsPerDay).ToString("F2", CultureInfo.InvariantCulture)} 일",
             > RealTime.MillisecondsPerHour => shortString
-                ? $">{tmp.TotalHours}h"
-                : $"{tmp.TotalHours:D2}:{tmp.CurrentMinute:D2} Hours",
+                ? $">{tmp.TotalHours}시간"
+                : $"{tmp.TotalHours:D2}:{tmp.CurrentMinute:D2} 시간",
             _ => shortString
-                ? $"{tmp.TotalMinutes}:{tmp.CurrentSecond:D2}m"
-                : $"{tmp.TotalMinutes:D2}:{tmp.CurrentSecond:D2} Minutes",
+                ? $"{tmp.TotalMinutes}:{tmp.CurrentSecond:D2}분"
+                : $"{tmp.TotalMinutes:D2}:{tmp.CurrentSecond:D2} 분",
         };
     }
 
@@ -144,19 +144,19 @@ public readonly struct TimeInterval(TimeStamp start, TimeStamp end) : IEquatable
     {
         if (this == Always)
         {
-            timeString = "Always";
+            timeString = "항상";
             return true;
         }
 
         if (this == Never)
         {
-            timeString = "Never";
+            timeString = "없음";
             return false;
         }
 
         if (this == Invalid)
         {
-            timeString = "Unknown";
+            timeString = "알 수 없음";
             return false;
         }
 
@@ -164,7 +164,7 @@ public readonly struct TimeInterval(TimeStamp start, TimeStamp end) : IEquatable
         {
             if (End < now)
             {
-                timeString = "Never";
+                timeString = "없음";
                 return false;
             }
 
