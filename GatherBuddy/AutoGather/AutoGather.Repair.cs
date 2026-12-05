@@ -95,7 +95,7 @@ public unsafe partial class AutoGather
         }
         if (!HasDarkMatter((Item)itemToRepair))
         {
-            AbortAutoGather("Repairs needed, but no dark matter found.");
+            AbortAutoGather("장비 수리가 필요하지만 암흑물질이 없습니다.");
             return true;
         }
 
@@ -176,7 +176,7 @@ public unsafe partial class AutoGather
         }
         if (!HasDarkMatter((Item)itemToRepair))
         {
-            AbortAutoGather("Repairs needed, but no dark matter found.");
+            AbortAutoGather("장비 수리가 필요하지만 암흑물질이 없습니다.");
             return true;
         }
 
