@@ -496,7 +496,7 @@ public class CraftingTreeWindow : M3PanelWindow
 
         if (node.GatherTerritory is { Length: > 0 })
         {
-            TextColored($"Best location: {node.GatherTerritory}", tone);
+            TextColored($"추천 장소: {node.GatherTerritory}", tone);
         }
 
         if (node.VendorOptions is { Count: > 0 })
@@ -512,7 +512,7 @@ public class CraftingTreeWindow : M3PanelWindow
 
             if (node.VendorOptions.Count > MaxVendorsShown)
             {
-                M3Text.Draw($"and {node.VendorOptions.Count - MaxVendorsShown} more", M3TextStyle.Faint);
+                M3Text.Draw($"외 {node.VendorOptions.Count - MaxVendorsShown}개", M3TextStyle.Faint);
             }
         }
 
@@ -805,7 +805,7 @@ public class CraftingTreeWindow : M3PanelWindow
     {
         if (entry.Npcs == null || entry.Npcs.Count == 0)
         {
-            options.Add(new VendorOption("(Unknown vendor)", entry.Cost, entry.CurrencyName));
+            options.Add(new VendorOption("(알 수 없는 상인)", entry.Cost, entry.CurrencyName));
             return;
         }
         foreach (var npc in entry.Npcs)
