@@ -687,7 +687,7 @@ public partial class Interface
                 return;
             }
 
-            OpenSkippedBaitPopup(sourceList, result, $"만들기d vendor buy list '{listName}'");
+            OpenSkippedBaitPopup(sourceList, result, $"새 상인 구매 목록 '{listName}'을 만들었습니다");
         }
 
         private void AddTargetsToVendorBuyList(AutoGatherList sourceList, Guid listId, string listName,
