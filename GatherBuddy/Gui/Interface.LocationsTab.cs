@@ -192,7 +192,7 @@ public partial class Interface
                 if (overwritten)
                 {
                     MarkChanged();
-                    M3Tooltip.Hovered($"Right-click to restore default. ({location.Default에테라이트?.이름 ?? "None"})");
+                    M3Tooltip.Hovered($"Right-click to restore default. ({location.DefaultAetheryte?.Name ?? "None"})");
                     if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                     {
                         _plugin.LocationManager.SetAetheryte(location, location.DefaultAetheryte);
