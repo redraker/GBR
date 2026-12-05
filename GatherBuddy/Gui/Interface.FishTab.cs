@@ -79,7 +79,7 @@ public partial class Interface
         private static readonly NameColumn _nameColumn = new() { Label = "물고기 필터" };
         private static readonly CaughtColumn _caughtColumn = new() { Label = "도감" };
         private static readonly NextUptimeColumn _nextUptimeColumn = new() { Label = "다음 출현" };
-        private static readonly UptimesColumn _uptimeColumn = new() { Label = "Up%" };
+        private static readonly UptimesColumn _uptimeColumn = new() { Label = "출현율" };
         private static readonly BaitColumn _baitColumn = new() { Label = "미끼" };
         private static readonly AetheryteColumn _aetheryteColumn = new() { Label = "에테라이트" };
         private static readonly TypeColumn _typeColumn = new() { Label = "물고기 유형" };
@@ -89,7 +89,7 @@ public partial class Interface
         private static readonly BestSpotColumn _bestSpotColumn = new() { Label = "추천 낚시터" };
         private static readonly BestZoneColumn _bestZoneColumn = new() { Label = "추천 지역" };
         private static readonly ItemIdColumn _itemIdColumn = new() { Label = "아이템 ID" };
-        private static readonly FishIdColumn _fishIdColumn = new() { Label = "G. Id" };
+        private static readonly FishIdColumn _fishIdColumn = new() { Label = "물고기 ID" };
 
         private class FishFilterColumn : ColumnFlags<FishFilter, ExtendedFish>
         {
