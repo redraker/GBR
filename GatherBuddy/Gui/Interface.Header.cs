@@ -226,7 +226,7 @@ public partial class Interface
         var (alarm, loc, time) = alarmData.Value;
         var name = alarm.Name.Length != 0 ? alarm.Name : alarm.Item.Name[GatherBuddy.Language];
         var label = M3Navigation.Truncate(name, 200f * M3.Scale);
-        var tooltip = $"클릭하면 이 알림의 대상을 채집합니다.\n{name}\n{loc.Name} - {loc.ClosestAetheryte?.Name ?? "없음"}\n{time.Start.LocalTime}\n{time.End.LocalTime}";
+        var tooltip = $"클릭하면 이 알림의 대상을 채집합니다.\n{name}\n{loc.Name} - {loc.ClosestAetheryte?.Name ?? "None"}\n{time.Start.LocalTime}\n{time.End.LocalTime}";
 
         flow.Next(M3Widgets.PillSize(label, icon).X);
         if (!M3Widgets.Pill(id, label, item ? s.Secondary : s.Tertiary, icon, tooltip, true))
