@@ -502,7 +502,7 @@ public class CraftingTreeWindow : M3PanelWindow
         if (node.VendorOptions is { Count: > 0 })
         {
             ImGui.Dummy(new Vector2(0f, 2f * M3.Scale));
-            TextColored("상인s", tone);
+            TextColored("상인", tone);
             var shown = Math.Min(node.VendorOptions.Count, MaxVendorsShown);
             for (var i = 0; i < shown; ++i)
             {
