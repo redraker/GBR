@@ -142,7 +142,7 @@ public struct ModifiableHotkey : IEquatable<ModifiableHotkey>
 
     public override readonly string ToString()
         => Hotkey is VirtualKey.NO_KEY
-            ? "No Key"
+            ? "키 없음"
             : Modifier1.Modifier is VirtualKey.NO_KEY
                 ? Hotkey.GetFancyName()
                 : Modifier2.Modifier is VirtualKey.NO_KEY
