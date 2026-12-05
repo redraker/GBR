@@ -29,7 +29,7 @@ public partial class VulcanWindow
     private enum VendorSortDirection { Ascending, Descending }
     private static readonly (VendorCurrencyGroup Group, string Label, uint CurrencyItemId)[] SpecialCurrencyGroups =
     [
-        (VendorCurrencyGroup.Tomestones,       "석판",       28),
+        (VendorCurrencyGroup.Tomestones,       "화폐",       28),
         (VendorCurrencyGroup.BicolorGemstones, "다색 보석", VendorShopResolver.BicolorCurrencyItemId),
         (VendorCurrencyGroup.HuntSeals,        "몬스터 사냥",         VendorShopResolver.AlliedSealCurrencyItemId),
         (VendorCurrencyGroup.Scrips,           "화폐",           33913),
