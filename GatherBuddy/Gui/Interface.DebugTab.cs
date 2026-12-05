@@ -396,18 +396,18 @@ public partial class Interface
         DebugCell("현재 계산된 날씨");
         DebugCell(Dalamud.ClientState.TerritoryType != 0
             ? GatherBuddy.WeatherManager.FindLastCurrentNextWeather(Dalamud.ClientState.TerritoryType).Current.Name
-            : "None");
+            : "없음");
         DebugCell("현재 실제 날씨");
         DebugCell(Dalamud.ClientState.TerritoryType != 0
          && GatherBuddy.GameData.Weathers.TryGetValue(WeatherManager.Instance()->GetCurrentWeather(), out var w)
                 ? w.Name
-                : "None");
+                : "없음");
         DebugCell("확장 날씨(ClientStructs)");
         var enhancedId = EnhancedCurrentWeather.GetCurrentWeatherId();
         DebugCell(Dalamud.ClientState.TerritoryType != 0
          && GatherBuddy.GameData.Weathers.TryGetValue(enhancedId, out var ew)
                 ? $"{ew.Name} ({enhancedId})"
-                : $"None ({enhancedId})");
+                : $"없음 ({enhancedId})");
     }
 
     private static unsafe void DrawDebugFishingState()
@@ -1288,25 +1288,25 @@ public partial class Interface
                 text.AppendLine($"Touched: {tr.Touched}");
                 text.AppendLine($"HasUnhidden: {tr.HasUnhidden}");
                 text.AppendLine($"내구도: {tr.IntegrityRemaining}/{tr.IntegrityMax}");
-                text.Append($"간이 채집: {(!tr.QuickGatheringAllowed ? "not" : "")} allowed");
+                text.Append($"간이 채집: {(!tr.QuickGatheringAllowed ? "허용되지 않음" : "")} 허용");
                 if (tr.QuickGatheringAllowed)
                 {
-                    text.Append($", {(!tr.QuickGatheringEnabled ? "not" : "")} checked");
+                    text.Append($", {(!tr.QuickGatheringEnabled ? "미선택" : "")} 선택");
                 }
 
                 if (tr.QuickGatheringInProgress)
                 {
-                    text.Append($", in progress");
+                    text.Append($", 진행 중");
                 }
 
                 text.AppendLine();
                 for (var i = 0; i < 8; i++)
                 {
                     var n = tr.ItemSlots[i];
-                    text.Append($"Slot {i}:");
+                    text.Append($"슬롯 {i}:");
                     if (n.IsEmpty)
                     {
-                        text.AppendLine(" empty;");
+                        text.AppendLine(" 비어 있음;");
                         continue;
                     }
                     text.Append($" {(!n.IsEmpty ? n.Item.Name[GatherBuddy.Language] : "None")};");
@@ -1314,22 +1314,22 @@ public partial class Interface
                     text.Append($" level: {n.ItemLevel}; yield: {n.Yield}{(n.HasGivingLandBuff ? "+?" : "")}; chance: {n.GatherChance}; boon: {n.BoonChance};");
                     if (n.IsHidden)
                     {
-                        text.Append(" hidden;");
+                        text.Append(" 숨겨짐;");
                     }
 
                     if (n.IsRare)
                     {
-                        text.Append(" rare;");
+                        text.Append(" 희귀;");
                     }
 
                     if (n.HasBonus)
                     {
-                        text.Append(" bonus;");
+                        text.Append(" 보너스;");
                     }
 
                     if (n.IsCollectable)
                     {
-                        text.Append($" collectable;");
+                        text.Append($" 소장품;");
                     }
 
                     text.AppendLine();
