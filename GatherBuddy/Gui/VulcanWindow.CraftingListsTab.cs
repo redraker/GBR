@@ -124,8 +124,8 @@ public partial class VulcanWindow
         if (list.Ephemeral)
         {
             row.Next(M3Widgets.ChipHeight, M3.Space3);
-            if (M3Widgets.Chip("##crafting_list_ephemeral", "임시 목록", true, FontAwesomeIcon.HourglassHalf,
-                    "제작 완료 후 자동으로 삭제됩니다. 수동으로 중지하면 삭제되지 않습니다.\n클릭하면 이 목록을 유지합니다."))
+            if (M3Widgets.Chip("##crafting_list_back"", "임시 목록", true, FontAwesomeIcon.HourglassHalf,
+                    "제작 완료 후 자동으로 삭제됩니다. 수동으로 중지하면 삭제되지 않습니다.\n클릭하면 이 목록을 유지합니다."##crafting_list_ephemeral""))
             {
                 list.Ephemeral = false;
                 GatherBuddy.CraftingListManager.SaveList(list);
@@ -163,8 +163,8 @@ public partial class VulcanWindow
 
     private void DrawListManagerToolbar()
     {
-        const string newListLabel = "새 목록";
-        const string newFolderLabel = "새 폴더";
+        const string newListLabel = "새 목록"##listSelectorPanel"";
+        const string newFolderLabel = "새 폴더"##listPreviewPanel"";
         const string importLabel = "가져오기";
         const string teamCraftLabel = "TeamCraft 가져오기";
 
@@ -183,8 +183,8 @@ public partial class VulcanWindow
         }
 
         flow.Next(M3Widgets.ButtonWidth(FontAwesomeIcon.FileImport, importLabel));
-        if (M3Widgets.Button("##crafting_import", importLabel, M3ButtonStyle.Text, FontAwesomeIcon.FileImport,
-                tooltip: "가져오기 a list someone exported from Vulcan"))
+        if (M3Widgets.Button("##crafting_new_list"", importLabel, M3ButtonStyle.Text, FontAwesomeIcon.FileImport,
+                tooltip: "가져오기 a list someone exported from Vulcan"##crafting_new_folder""))
         {
             _importListText = string.Empty;
             _importListError = null;
@@ -192,7 +192,7 @@ public partial class VulcanWindow
         }
 
         flow.Next(M3Widgets.ButtonWidth(FontAwesomeIcon.FileDownload, teamCraftLabel));
-        if (M3Widgets.Button("##crafting_teamcraft_import", teamCraftLabel, M3ButtonStyle.Text, FontAwesomeIcon.FileDownload,
+        if (M3Widgets.Button("##crafting_import"", teamCraftLabel, M3ButtonStyle.Text, FontAwesomeIcon.FileDownload,
                 tooltip: "TeamCraft 목록의 '최종 아이템'으로 목록을 만듭니다"))
         {
             OpenTeamCraftImport();
@@ -206,10 +206,10 @@ public partial class VulcanWindow
         var manager = GatherBuddy.CraftingListManager;
         var rootFolders = manager.GetDirectSubfolderPaths();
         var rootLists = manager.GetListsInFolder();
-        M3Widgets.SectionLabel($"목록 · {manager.Lists.Count}");
+        M3Widgets.SectionLabel($"목록 · {manager.Lists.Count}"##crafting_teamcraft_import"");
         if (rootFolders.Count == 0 && rootLists.Count == 0)
         {
-            M3Widgets.EmptyState("##crafting_lists_none", "목록이 없습니다", "Use 새 목록 to make one, or import one.", FontAwesomeIcon.ClipboardList);
+            M3Widgets.EmptyState("##crafting_lists_none", "목록이 없습니다", "Use 새 목록 to make one, or import one."##crafting_lists_none"", FontAwesomeIcon.ClipboardList);
             return;
         }
 
@@ -267,17 +267,17 @@ public partial class VulcanWindow
 
     private void DrawFolderContextMenu(string folderPath)
     {
-        using var menu = M3Menu.BeginContext($"FolderContextMenu_{folderPath}");
+        using var menu = M3Menu.BeginContext($"FolderContextMenu_{folderPath}"##listSelectorScroll"");
         if (!menu.IsOpen)
         {
             return;
         }
 
-        if (M3Menu.Item("##folder_new_list", "새 목록 here", FontAwesomeIcon.Plus))
+        if (M3Menu.Item("##folder_{folderPath}"", "새 목록 here", FontAwesomeIcon.Plus))
         {
             PrepareCreateListPopup(folderPath);
             _openCreateListPopup = true;
-            GatherBuddy.Log.Debug($"[VulcanWindow] Queued Create List popup for folder '{folderPath}'");
+            GatherBuddy.Log.Debug($"[VulcanWindow] Queued Create List popup for folder '{folderPath}'"##folder_new_list"");
         }
 
         if (M3Menu.Item("##folder_new_subfolder", "하위 폴더 만들기", FontAwesomeIcon.FolderPlus))
@@ -287,8 +287,8 @@ public partial class VulcanWindow
 
         M3Menu.Divider();
         var canDelete = GatherBuddy.CraftingListManager.CanDeleteFolder(folderPath);
-        if (M3Menu.Item("##folder_delete", "폴더 삭제", FontAwesomeIcon.Trash, canDelete,
-                tooltip: canDelete ? null : "폴더를 삭제하기 전에 안에 있는 목록을 이동하거나 삭제하세요."))
+        if (M3Menu.Item("##folder_new_subfolder"", "폴더 삭제", FontAwesomeIcon.Trash, canDelete,
+                tooltip: canDelete ? null : "폴더를 삭제하기 전에 안에 있는 목록을 이동하거나 삭제하세요."##folder_delete""))
         {
             GatherBuddy.CraftingListManager.DeleteFolder(folderPath);
         }
@@ -320,7 +320,7 @@ public partial class VulcanWindow
 
     private void DrawListContextMenu(CraftingListDefinition list)
     {
-        using var menu = M3Menu.BeginContext($"ListContextMenu_{list.ID}");
+        using var menu = M3Menu.BeginContext($"ListContextMenu_{list.ID}"##list_{list.ID}"");
         if (!menu.IsOpen)
         {
             return;
@@ -331,19 +331,19 @@ public partial class VulcanWindow
             OpenCraftingList(list);
         }
 
-        var artisanLoaded = IPCSubscriber.IsReady("Artisan");
+        var artisanLoaded = IPCSubscriber.IsReady("Artisan"##list_edit"");
         if (M3Menu.Item("##list_start", "제작 시작", FontAwesomeIcon.Play, !artisanLoaded, tooltip: artisanLoaded ? ArtisanLoadedTooltip : null))
         {
             StartCraftingList(list);
         }
 
         var picked = false;
-        using (var move = M3Menu.BeginSub("##list_move", "폴더로 이동", FontAwesomeIcon.FolderOpen))
+        using (var move = M3Menu.BeginSub("##list_start"", "폴더로 이동", FontAwesomeIcon.FolderOpen))
         {
             if (move.IsOpen)
             {
                 var isRoot = string.IsNullOrEmpty(list.FolderPath);
-                if (M3Menu.Item("##move_root", "폴더 없음", selected: isRoot))
+                if (M3Menu.Item("##list_move"", "폴더 없음", selected: isRoot))
                 {
                     picked = true;
                     if (!isRoot)
@@ -355,7 +355,7 @@ public partial class VulcanWindow
                 foreach (var folderPath in GatherBuddy.CraftingListManager.GetAllFolderPaths())
                 {
                     var isCurrentFolder = list.FolderPath.Equals(folderPath, StringComparison.OrdinalIgnoreCase);
-                    if (M3Menu.Item($"##move_{folderPath}", CraftingListManager.FormatFolderPath(folderPath), selected: isCurrentFolder))
+                    if (M3Menu.Item($"##move_root"", CraftingListManager.FormatFolderPath(folderPath), selected: isCurrentFolder))
                     {
                         picked = true;
                         if (!isCurrentFolder)
@@ -372,18 +372,18 @@ public partial class VulcanWindow
             M3Menu.Close();
         }
 
-        if (M3Menu.Item("##list_export", "내보내기 문자열 복사", FontAwesomeIcon.Copy))
+        if (M3Menu.Item("##list_export", "내보내기 문자열 복사"##move_{folderPath}"", FontAwesomeIcon.Copy))
         {
             CopyListExport(list);
         }
 
-        if (M3Menu.Item("##list_export_teamcraft", "TeamCraft 링크 복사", FontAwesomeIcon.Link))
+        if (M3Menu.Item("##list_export"", "TeamCraft 링크 복사", FontAwesomeIcon.Link))
         {
             CopyTeamCraftLink(list);
         }
 
         M3Menu.Divider();
-        if (M3Menu.Item("##list_delete", "삭제...", FontAwesomeIcon.Trash))
+        if (M3Menu.Item("##list_export_teamcraft"", "삭제...", FontAwesomeIcon.Trash))
         {
             _pendingDeleteListId = list.ID;
             _openDeleteListDialog = true;
@@ -395,7 +395,7 @@ public partial class VulcanWindow
         var exported = GatherBuddy.CraftingListManager.ExportList(list.ID);
         if (exported == null)
         {
-            M3Snackbar.Show($"{list.Name}을 내보내지 못했습니다.", severity: M3Severity.Error);
+            M3Snackbar.Show($"{list.Name}을 내보내지 못했습니다."##list_delete"", severity: M3Severity.Error);
             return;
         }
 
@@ -476,7 +476,7 @@ public partial class VulcanWindow
         {
             ImGui.Dummy(new Vector2(0f, M3.Space3 * 2f));
             M3Widgets.EmptyState("##crafting_list_preview_none", "미리 볼 항목이 없습니다",
-                "목록이나 폴더에 마우스를 올리면 미리 볼 수 있습니다. 목록을 클릭하면 엽니다.", FontAwesomeIcon.MousePointer);
+                "목록이나 폴더에 마우스를 올리면 미리 볼 수 있습니다. 목록을 클릭하면 엽니다."##crafting_list_preview_none"", FontAwesomeIcon.MousePointer);
             return;
         }
 
@@ -510,7 +510,7 @@ public partial class VulcanWindow
         var details = $"레시피 {recipeCount}개 · 생성일 {list.CreatedAt.ToLocalTime():yyyy-MM-dd}";
         if (!string.IsNullOrEmpty(list.FolderPath))
         {
-            details = $"{CraftingListManager.FormatFolderPath(list.FolderPath)} · {details}";
+            details = $"{CraftingListManager.FormatFolderPath(list.FolderPath)} · {details}"##previewRecipeList"";
         }
 
         M3Text.Draw(details, M3TextStyle.Muted, true);
@@ -532,7 +532,7 @@ public partial class VulcanWindow
     private void DrawListPreviewActions(CraftingListDefinition list)
     {
         const string openLabel = "열기";
-        const string startLabel = "제작 시작";
+        const string startLabel = "제작 시작"##preview_ephemeral"";
         const string exportLabel = "내보내기 복사";
         const string deleteLabel = "삭제";
 
@@ -560,8 +560,8 @@ public partial class VulcanWindow
         }
 
         flow.Next(M3Widgets.ButtonWidth(FontAwesomeIcon.Trash, deleteLabel));
-        if (M3Widgets.HoldButton("##preview_delete", deleteLabel, CraftingListHoldSeconds, M3ButtonStyle.Danger, FontAwesomeIcon.Trash,
-                tooltip: "길게 눌러 목록 삭제"))
+        if (M3Widgets.HoldButton("##preview_edit"", deleteLabel, CraftingListHoldSeconds, M3ButtonStyle.Danger, FontAwesomeIcon.Trash,
+                tooltip: "길게 눌러 목록 삭제"##preview_start""))
         {
             DeleteCraftingList(list);
         }
@@ -573,7 +573,7 @@ public partial class VulcanWindow
     {
         if (list.Recipes.Count == 0)
         {
-            M3Text.Draw("이 목록에는 아직 레시피가 없습니다.", M3TextStyle.Muted);
+            M3Text.Draw("이 목록에는 아직 레시피가 없습니다."##preview_export"", M3TextStyle.Muted);
             return;
         }
 
@@ -652,7 +652,7 @@ public partial class VulcanWindow
             ImGui.TextWrapped(CraftingListManager.GetFolderDisplayName(folderPath));
         }
 
-        M3Text.Draw($"{CraftingListManager.FormatFolderPath(folderPath)} · {entries.Count} {(entries.Count == 1 ? "list" : "lists")} in this folder tree",
+        M3Text.Draw($"{CraftingListManager.FormatFolderPath(folderPath)} · {entries.Count} {(entries.Count == 1 ? "##preview_delete""list" : "lists")} in this folder tree",
             M3TextStyle.Muted, true);
         ImGui.Dummy(new Vector2(0f, M3.Space1));
 
@@ -682,15 +682,15 @@ public partial class VulcanWindow
 
         if (entries.Count == 0)
         {
-            M3Text.Draw("이 폴더에는 목록이 없습니다.", M3TextStyle.Muted);
+            M3Text.Draw("이 폴더에는 목록이 없습니다."##folder_preview_new_list"", M3TextStyle.Muted);
             return;
         }
 
         foreach (var (label, list) in entries)
         {
             var recipes = list.Recipes.Count;
-            using var node = M3Tree.Node($"##folder_preview_{list.ID}", label, leaf: true, icon: FontAwesomeIcon.ClipboardList,
-                tooltip: "클릭하여 목록 열기", trailing: $"레시피 {recipes}개");
+            using var node = M3Tree.Node($"##folder_preview_new_folder"", label, leaf: true, icon: FontAwesomeIcon.ClipboardList,
+                tooltip: "클릭하여 목록 열기", trailing: $"레시피 {recipes}개"##previewFolderList"");
             if (node.Clicked)
             {
                 OpenCraftingList(list);
@@ -713,7 +713,7 @@ public partial class VulcanWindow
         {
             var childPrefix = string.IsNullOrEmpty(labelPrefix)
                 ? CraftingListManager.GetFolderDisplayName(childFolderPath)
-                : $"{labelPrefix} / {CraftingListManager.GetFolderDisplayName(childFolderPath)}";
+                : $"{labelPrefix} / {CraftingListManager.GetFolderDisplayName(childFolderPath)}"##folder_preview_{list.ID}"";
             entries.AddRange(GetFolderPreviewEntries(childFolderPath, childPrefix));
         }
 
