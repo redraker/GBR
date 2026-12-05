@@ -20,14 +20,14 @@ namespace GatherBuddy.Gui;
 
 public partial class Interface
 {
-    private sealed class FishTable : Table<ExtendedFish>, IDisposable
+    private sealed class 물고기Table : Table<Extended물고기>, IDisposable
     {
         private static float _nameColumnWidth;
         private static float _caughtColumnWidth;
         private static float _nextUptimeColumnWidth;
         private static float _uptimeColumnWidth;
         private static float _baitColumnWidth;
-        private static float _closestAetheryteColumnWidth;
+        private static float _closest에테라이트ColumnWidth;
         private static float _typeColumnWidth;
         private static float _collectibleColumnWidth;
         private static float _patchColumnWidth;
@@ -45,26 +45,26 @@ public partial class Interface
                 _globalScale = ImGuiHelpers.GlobalScale;
                 _caughtColumnWidth = TextWidth(_caughtColumn.Label) / Scale + Table.ArrowWidth;
                 _nameColumnWidth = (MaxTextWidth(Items, static i => i.Data.Name[GatherBuddy.Language]) + ItemSpacing.X + LineIconSize.X) / Scale;
-                _nextUptimeColumnWidth = Math.Max(TextWidth("99:99 Minutes") / Scale,
+                _nextUptimeColumnWidth = Math.Max(TextWidth("99:99분") / Scale,
                     TextWidth(_nextUptimeColumn.Label) / Scale + Table.ArrowWidth);
                 _uptimeColumnWidth = TextWidth("999.9%") / Scale;
-                _baitColumnWidth = (MaxTextWidth(Items, static f => f.Bait[0].Name) + ItemSpacing.X + LineIconSize.X) / Scale;
-                _closestAetheryteColumnWidth = MaxTextWidth(GatherBuddy.GameData.Aetherytes.Values, static a => a.Name) / Scale;
-                _typeColumnWidth = TextWidth("Spearfishing") / Scale;
+                _baitColumnWidth = (MaxTextWidth(Items, static f => f.미끼[0].Name) + ItemSpacing.X + LineIconSize.X) / Scale;
+                _closest에테라이트ColumnWidth = MaxTextWidth(GatherBuddy.GameData.에테라이트s.Values, static a => a.Name) / Scale;
+                _typeColumnWidth = TextWidth("작살 채집") / Scale;
                 _collectibleColumnWidth = TextWidth(_collectibleColumn.Label) / Scale + Table.ArrowWidth;
                 _patchColumnWidth = TextWidth(_patchColumn.Label) / Scale + Table.ArrowWidth;
-                _folkloreColumnWidth = MaxTextWidth(Items, static i => i.Data.Folklore) / Scale;
-                _bestSpotColumnWidth = MaxTextWidth(GatherBuddy.GameData.FishingSpots.Values, static a => a.Name) / Scale;
+                _folkloreColumnWidth = MaxTextWidth(Items, static i => i.Data.전승록) / Scale;
+                _bestSpotColumnWidth = MaxTextWidth(GatherBuddy.GameData.물고기ingSpots.Values, static a => a.Name) / Scale;
                 _bestZoneColumnWidth = MaxTextWidth(GatherBuddy.GameData.Territories.Values, static a => a.Name) / Scale;
                 _itemIdColumnWidth = Math.Max(TextWidth("999999") / Scale, TextWidth(_itemIdColumn.Label) / Scale + Table.ArrowWidth);
                 _fishIdColumnWidth = Math.Max(TextWidth("99999") / Scale, TextWidth(_fishIdColumn.Label) / Scale + Table.ArrowWidth);
             }
 
-            GatherBuddy.FishLog.CheckForChanges();
+            GatherBuddy.물고기도감.CheckForChanges();
         }
 
-        public FishTable()
-            : base("##FishTable", ExtendedFishList.Count > 0 ? _extendedFishList! : [], _nameColumn,
+        public 물고기Table()
+            : base("##물고기Table", Extended물고기List.Count > 0 ? _extended물고기List! : [], _nameColumn,
                 _caughtColumn, _nextUptimeColumn, _uptimeColumn,
                 _baitColumn, _bestSpotColumn, _typeColumn, _collectibleColumn, _patchColumn, _folkloreColumn, _aetheryteColumn, _bestZoneColumn,
                 _itemIdColumn,
@@ -73,30 +73,30 @@ public partial class Interface
             Sortable = true;
             GatherBuddy.UptimeManager.UptimeChange += OnUptimeChange;
             Flags |= ImGuiTableFlags.Hideable | ImGuiTableFlags.Reorderable | ImGuiTableFlags.Resizable;
-            GatherBuddy.FishLog.Change += OnLogChange;
+            GatherBuddy.물고기도감.Change += On도감Change;
         }
 
-        private static readonly NameColumn _nameColumn = new() { Label = "Filter fish" };
-        private static readonly CaughtColumn _caughtColumn = new() { Label = "Log" };
-        private static readonly NextUptimeColumn _nextUptimeColumn = new() { Label = "Next Uptime" };
+        private static readonly NameColumn _nameColumn = new() { Label = "물고기 필터" };
+        private static readonly 낚음Column _caughtColumn = new() { Label = "도감" };
+        private static readonly NextUptimeColumn _nextUptimeColumn = new() { Label = "다음 출현" };
         private static readonly UptimesColumn _uptimeColumn = new() { Label = "Up%" };
-        private static readonly BaitColumn _baitColumn = new() { Label = "Bait" };
-        private static readonly AetheryteColumn _aetheryteColumn = new() { Label = "Aetheryte" };
-        private static readonly TypeColumn _typeColumn = new() { Label = "Fish Type" };
-        private static readonly CollectibleColumn _collectibleColumn = new() { Label = "Coll." };
-        private static readonly PatchColumn _patchColumn = new() { Label = "Patch" };
-        private static readonly FolkloreColumn _folkloreColumn = new() { Label = "Folklore" };
-        private static readonly BestSpotColumn _bestSpotColumn = new() { Label = "Best Spot" };
-        private static readonly BestZoneColumn _bestZoneColumn = new() { Label = "Best Zone" };
-        private static readonly ItemIdColumn _itemIdColumn = new() { Label = "Item Id" };
-        private static readonly FishIdColumn _fishIdColumn = new() { Label = "G. Id" };
+        private static readonly 미끼Column _baitColumn = new() { Label = "미끼" };
+        private static readonly 에테라이트Column _aetheryteColumn = new() { Label = "에테라이트" };
+        private static readonly TypeColumn _typeColumn = new() { Label = "물고기 유형" };
+        private static readonly 소장품Column _collectibleColumn = new() { Label = "소장품" };
+        private static readonly 패치Column _patchColumn = new() { Label = "패치" };
+        private static readonly 전승록Column _folkloreColumn = new() { Label = "전승록" };
+        private static readonly BestSpotColumn _bestSpotColumn = new() { Label = "추천 낚시터" };
+        private static readonly BestZoneColumn _bestZoneColumn = new() { Label = "추천 지역" };
+        private static readonly ItemIdColumn _itemIdColumn = new() { Label = "아이템 ID" };
+        private static readonly 물고기IdColumn _fishIdColumn = new() { Label = "G. Id" };
 
-        private class FishFilterColumn : ColumnFlags<FishFilter, ExtendedFish>
+        private class 물고기FilterColumn : ColumnFlags<물고기Filter, Extended물고기>
         {
-            private FishFilter[] FlagValues = [];
+            private 물고기Filter[] FlagValues = [];
             private string[] FlagNames = [];
 
-            protected void SetFlags(params FishFilter[] flags)
+            protected void SetFlags(params 물고기Filter[] flags)
             {
                 FlagValues = flags;
                 var allFlags = flags[0];
@@ -111,52 +111,52 @@ public partial class Interface
             protected void SetNames(params string[] names)
                 => FlagNames = names;
 
-            protected void SetFlagsAndNames(params FishFilter[] flags)
+            protected void SetFlagsAndNames(params 물고기Filter[] flags)
             {
                 SetFlags(flags);
                 SetNames(Array.ConvertAll(flags, f => f.ToString()));
             }
 
-            protected sealed override IReadOnlyList<FishFilter> Values
+            protected sealed override IReadOnlyList<물고기Filter> Values
                 => FlagValues;
 
             protected sealed override string[] Names
                 => FlagNames;
 
-            public sealed override FishFilter FilterValue
-                => GatherBuddy.Config.ShowFish;
+            public sealed override 물고기Filter FilterValue
+                => GatherBuddy.Config.Show물고기;
 
-            protected sealed override void SetValue(FishFilter f, bool value)
+            protected sealed override void SetValue(물고기Filter f, bool value)
             {
-                var tmp = value ? GatherBuddy.Config.ShowFish | f : GatherBuddy.Config.ShowFish & ~f;
-                if (tmp == GatherBuddy.Config.ShowFish)
+                var tmp = value ? GatherBuddy.Config.Show물고기 | f : GatherBuddy.Config.Show물고기 & ~f;
+                if (tmp == GatherBuddy.Config.Show물고기)
                 {
                     return;
                 }
 
-                GatherBuddy.Config.ShowFish = tmp;
+                GatherBuddy.Config.Show물고기 = tmp;
                 GatherBuddy.Config.Save();
             }
         }
 
-        private sealed class NameColumn : ColumnString<ExtendedFish>
+        private sealed class NameColumn : ColumnString<Extended물고기>
         {
             public NameColumn()
                 => Flags |= ImGuiTableColumnFlags.NoHide | ImGuiTableColumnFlags.NoReorder;
 
-            public override string ToName(ExtendedFish item)
+            public override string ToName(Extended물고기 item)
                 => item.Data.Name[GatherBuddy.Language];
 
             public override float Width
                 => _nameColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ExtendedFish item, int id)
+            public override void DrawColumn(Extended물고기 item, int id)
             {
                 using var style = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, ItemSpacing / 2);
                 Ui.HoverIcon(item.Icon, LineIconSize);
                 ImGui.SameLine();
                 bool selected;
-                using (item.Data.HasOverridenData ? ImRaii.PushColor(ImGuiCol.Text, ColorId.CustomFishData.Value()) : null)
+                using (item.Data.HasOverridenData ? ImRaii.PushColor(ImGuiCol.Text, ColorId.Custom물고기Data.Value()) : null)
                 {
                     selected = ImGui.Selectable(item.Data.Name[GatherBuddy.Language]);
                 }
@@ -176,56 +176,56 @@ public partial class Interface
             }
         }
 
-        private sealed class CaughtColumn : FishFilterColumn
+        private sealed class 낚음Column : 물고기FilterColumn
         {
-            public CaughtColumn()
+            public 낚음Column()
             {
                 Flags |= ImGuiTableColumnFlags.NoReorder;
-                SetFlags(FishFilter.AlreadyCaught, FishFilter.Uncaught, FishFilter.NotInLog);
-                SetNames("Already Caught", "Uncaught", "Not In Log");
+                SetFlags(물고기Filter.Already낚음, 물고기Filter.미획득, 물고기Filter.NotIn도감);
+                SetNames("이미 낚음", "미획득", "Not In 도감");
             }
 
             public override float Width
                 => _caughtColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ExtendedFish fish, int _)
+            public override void DrawColumn(Extended물고기 fish, int _)
             {
-                if (!fish.Data.InLog)
+                if (!fish.Data.In도감)
                 {
-                    Ui.CenteredIcon(FontAwesomeIcon.Question, M3.Scheme.Info, "Not in the fish log");
+                    Ui.CenteredIcon(FontAwesomeIcon.Question, M3.Scheme.Info, "낚시 도감에 등록되지 않음");
                     return;
                 }
 
                 if (fish.Unlocked)
                 {
-                    Ui.CenteredIcon(FontAwesomeIcon.Check, M3.Scheme.Success, "Caught");
+                    Ui.CenteredIcon(FontAwesomeIcon.Check, M3.Scheme.Success, "낚음");
                 }
                 else
                 {
-                    Ui.CenteredIcon(FontAwesomeIcon.Times, M3.Scheme.Error, "Not caught yet");
+                    Ui.CenteredIcon(FontAwesomeIcon.Times, M3.Scheme.Error, "아직 낚지 않음");
                 }
             }
 
-            public override bool FilterFunc(ExtendedFish fish)
+            public override bool FilterFunc(Extended물고기 fish)
             {
-                if (!fish.Data.InLog)
+                if (!fish.Data.In도감)
                 {
-                    return FilterValue.HasFlag(FishFilter.NotInLog);
+                    return FilterValue.HasFlag(물고기Filter.NotIn도감);
                 }
 
                 return fish.Unlocked
-                    ? FilterValue.HasFlag(FishFilter.AlreadyCaught)
-                    : FilterValue.HasFlag(FishFilter.Uncaught);
+                    ? FilterValue.HasFlag(물고기Filter.Already낚음)
+                    : FilterValue.HasFlag(물고기Filter.미획득);
             }
 
-            public override int Compare(ExtendedFish lhs, ExtendedFish rhs)
+            public override int Compare(Extended물고기 lhs, Extended물고기 rhs)
             {
-                if (!lhs.Data.InLog)
+                if (!lhs.Data.In도감)
                 {
-                    return rhs.Data.InLog ? 1 : 0;
+                    return rhs.Data.In도감 ? 1 : 0;
                 }
 
-                if (!rhs.Data.InLog)
+                if (!rhs.Data.In도감)
                 {
                     return -1;
                 }
@@ -240,22 +240,22 @@ public partial class Interface
             }
         }
 
-        private sealed class NextUptimeColumn : FishFilterColumn
+        private sealed class NextUptimeColumn : 물고기FilterColumn
         {
             public NextUptimeColumn()
             {
                 Flags |= ImGuiTableColumnFlags.DefaultSort;
-                SetFlags(FishFilter.Available, FishFilter.Unavailable, FishFilter.FishDependency);
-                SetNames("Currently Available", "Currently Unavailable", "Dependent On Other Restrictions");
+                SetFlags(물고기Filter.Available, 물고기Filter.Unavailable, 물고기Filter.물고기Dependency);
+                SetNames("현재 출현 중", "현재 출현하지 않음", "다른 조건에 종속됨");
             }
 
             public override float Width
                 => _nextUptimeColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ExtendedFish item, int _)
+            public override void DrawColumn(Extended물고기 item, int _)
                 => DrawTimeInterval(item.Uptime.Item2, item.UptimeDependency, true, item.Data);
 
-            public override int Compare(ExtendedFish lhs, ExtendedFish rhs)
+            public override int Compare(Extended물고기 lhs, Extended물고기 rhs)
             {
                 var lhsInterval = lhs.Uptime.Item2;
                 var rhsInterval = rhs.Uptime.Item2;
@@ -288,65 +288,65 @@ public partial class Interface
                 return lhsInterval.End.CompareTo(rhsInterval.End);
             }
 
-            public override bool FilterFunc(ExtendedFish item)
+            public override bool FilterFunc(Extended물고기 item)
             {
-                if (item.UptimeDependency && !FilterValue.HasFlag(FishFilter.FishDependency))
+                if (item.UptimeDependency && !FilterValue.HasFlag(물고기Filter.물고기Dependency))
                 {
                     return false;
                 }
 
                 var (_, uptime) = item.Uptime;
                 return FilterValue.HasFlag(uptime.InRange(GatherBuddy.Time.ServerTime)
-                    ? FishFilter.Available
-                    : FishFilter.Unavailable);
+                    ? 물고기Filter.Available
+                    : 물고기Filter.Unavailable);
             }
         }
 
-        private sealed class BaitColumn : ColumnString<ExtendedFish>
+        private sealed class 미끼Column : ColumnString<Extended물고기>
         {
-            public override string ToName(ExtendedFish item)
-                => item.Bait[0].Name;
+            public override string ToName(Extended물고기 item)
+                => item.미끼[0].Name;
 
             public override float Width
                 => _baitColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ExtendedFish item, int _)
+            public override void DrawColumn(Extended물고기 item, int _)
             {
                 using var style = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, ItemSpacing / 2);
-                var bait = item.Bait[0].Fish as Bait ?? Bait.Unknown;
-                Ui.HoverIcon(item.Bait[0].Icon, LineIconSize);
+                var bait = item.미끼[0].물고기 as 미끼 ?? 미끼.Unknown;
+                Ui.HoverIcon(item.미끼[0].Icon, LineIconSize);
                 ImGui.SameLine();
-                var (applyColor, color) = bait.Id != 0 && CurrentBait.HasItem(bait.Id) > 0
-                    ? (true, bait.Id == GatherBuddy.CurrentBait.Current ? ColorId.HighlightText : ColorId.AvailableBait)
+                var (applyColor, color) = bait.Id != 0 && Current미끼.HasItem(bait.Id) > 0
+                    ? (true, bait.Id == GatherBuddy.Current미끼.Current ? ColorId.HighlightText : ColorId.Available미끼)
                     : (false, ColorId.DisabledText);
 
                 using (var c = ImRaii.PushColor(ImGuiCol.Text, color.Value(), applyColor))
                 {
-                    if (ImGui.Selectable(item.Bait[0].Name))
+                    if (ImGui.Selectable(item.미끼[0].Name))
                     {
                         // Other communication handled by the game itself.
-                        if (GatherBuddy.CurrentBait.ChangeBait(bait.Id) == CurrentBait.ChangeBaitReturn.NotInInventory)
+                        if (GatherBuddy.Current미끼.Change미끼(bait.Id) == Current미끼.Change미끼Return.NotInInventory)
                         {
-                            Communicator.NoBaitFound(bait);
+                            Communicator.No미끼Found(bait);
                         }
                     }
                 }
 
-                CreateContextMenu(item.Data.InitialBait);
+                CreateContextMenu(item.Data.Initial미끼);
             }
         }
 
-        private sealed class AetheryteColumn : ColumnString<ExtendedFish>
+        private sealed class 에테라이트Column : ColumnString<Extended물고기>
         {
-            public override string ToName(ExtendedFish item)
-                => item.Uptime.Item1.ClosestAetheryte?.Name ?? "None";
+            public override string ToName(Extended물고기 item)
+                => item.Uptime.Item1.Closest에테라이트?.Name ?? "None";
 
             public override float Width
-                => _closestAetheryteColumnWidth * ImGuiHelpers.GlobalScale;
+                => _closest에테라이트ColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ExtendedFish item, int _)
+            public override void DrawColumn(Extended물고기 item, int _)
             {
-                var aetheryte = item.Uptime.Item1.ClosestAetheryte;
+                var aetheryte = item.Uptime.Item1.Closest에테라이트;
                 if (aetheryte == null)
                 {
                     ImGui.Text("None");
@@ -355,15 +355,15 @@ public partial class Interface
 
                 if (ImGui.Selectable(aetheryte.Name))
                 {
-                    Executor.TeleportToAetheryte(aetheryte);
+                    Executor.TeleportTo에테라이트(aetheryte);
                 }
 
-                HoverTooltip(item.Aetherytes);
+                HoverTooltip(item.에테라이트s);
             }
 
-            public override bool FilterFunc(ExtendedFish item)
+            public override bool FilterFunc(Extended물고기 item)
             {
-                var name = item.Aetherytes;
+                var name = item.에테라이트s;
                 if (FilterValue.Length == 0)
                 {
                     return true;
@@ -373,12 +373,12 @@ public partial class Interface
             }
         }
 
-        private sealed class PatchColumn : ColumnFlags<PatchFlag, ExtendedFish>
+        private sealed class 패치Column : ColumnFlags<패치Flag, Extended물고기>
         {
-            public PatchColumn()
+            public 패치Column()
             {
-                var allFlags = default(PatchFlag);
-                foreach (var flag in Enum.GetValues<PatchFlag>())
+                var allFlags = default(패치Flag);
+                foreach (var flag in Enum.GetValues<패치Flag>())
                 {
                     allFlags |= flag;
                 }
@@ -386,99 +386,99 @@ public partial class Interface
                 AllFlags = allFlags;
             }
 
-            private static readonly string[] FlagNames = Array.ConvertAll(Enum.GetValues<PatchFlag>(), p => $"{p.ToPatch().ToVersionString()} - {p.ToPatch().ToPatchName()}");
+            private static readonly string[] FlagNames = Array.ConvertAll(Enum.GetValues<패치Flag>(), p => $"{p.To패치().ToVersionString()} - {p.To패치().To패치Name()}");
 
             protected override string[] Names
                 => FlagNames;
 
-            protected override IReadOnlyList<PatchFlag> Values
-                => Enum.GetValues<PatchFlag>();
+            protected override IReadOnlyList<패치Flag> Values
+                => Enum.GetValues<패치Flag>();
 
             public override float Width
                 => _patchColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override PatchFlag FilterValue
-                => ~GatherBuddy.Config.HideFishPatch;
+            public override 패치Flag FilterValue
+                => ~GatherBuddy.Config.Hide물고기패치;
 
-            protected override void SetValue(PatchFlag f, bool v)
+            protected override void SetValue(패치Flag f, bool v)
             {
-                var tmp = v ? GatherBuddy.Config.HideFishPatch & ~f : GatherBuddy.Config.HideFishPatch | f;
-                if (tmp == GatherBuddy.Config.HideFishPatch)
+                var tmp = v ? GatherBuddy.Config.Hide물고기패치 & ~f : GatherBuddy.Config.Hide물고기패치 | f;
+                if (tmp == GatherBuddy.Config.Hide물고기패치)
                 {
                     return;
                 }
 
-                GatherBuddy.Config.HideFishPatch = tmp;
+                GatherBuddy.Config.Hide물고기패치 = tmp;
                 GatherBuddy.Config.Save();
             }
 
-            public override void DrawColumn(ExtendedFish item, int _)
+            public override void DrawColumn(Extended물고기 item, int _)
             {
-                ImGui.Text(item.Data.Patch.ToVersionString());
-                M3Tooltip.Hovered(item.Data.Patch.ToPatchName());
+                ImGui.Text(item.Data.패치.ToVersionString());
+                M3Tooltip.Hovered(item.Data.패치.To패치Name());
             }
 
-            public override int Compare(ExtendedFish lhs, ExtendedFish rhs)
-                => lhs.Data.Patch.CompareTo(rhs.Data.Patch);
+            public override int Compare(Extended물고기 lhs, Extended물고기 rhs)
+                => lhs.Data.패치.CompareTo(rhs.Data.패치);
 
-            public override bool FilterFunc(ExtendedFish item)
-                => FilterValue.HasFlag(item.Data.Patch.ToPatchFlag());
+            public override bool FilterFunc(Extended물고기 item)
+                => FilterValue.HasFlag(item.Data.패치.To패치Flag());
         }
 
-        private sealed class TypeColumn : FishFilterColumn
+        private sealed class TypeColumn : 물고기FilterColumn
         {
             public override float Width
                 => _typeColumnWidth * ImGuiHelpers.GlobalScale;
 
             public TypeColumn()
             {
-                SetFlags(FishFilter.SmallFish, FishFilter.BigFish, FishFilter.Spearfishing, FishFilter.OceanFish);
-                SetNames("Regular Fish", "Big Fish", "Spearfishing", "Oceanfishing");
+                SetFlags(물고기Filter.Small물고기, 물고기Filter.Big물고기, 물고기Filter.작살 채집, 물고기Filter.Ocean물고기);
+                SetNames("일반 물고기", "대물", "작살 채집", "먼바다 낚시");
             }
 
-            public override void DrawColumn(ExtendedFish item, int _)
-                => ImGui.Text(item.FishType);
+            public override void DrawColumn(Extended물고기 item, int _)
+                => ImGui.Text(item.물고기Type);
 
-            public override int Compare(ExtendedFish lhs, ExtendedFish rhs)
-                => string.Compare(lhs.FishType, rhs.FishType, StringComparison.InvariantCulture);
+            public override int Compare(Extended물고기 lhs, Extended물고기 rhs)
+                => string.Compare(lhs.물고기Type, rhs.물고기Type, StringComparison.InvariantCulture);
 
-            public override bool FilterFunc(ExtendedFish item)
+            public override bool FilterFunc(Extended물고기 item)
             {
-                if (item.Data.OceanFish)
+                if (item.Data.Ocean물고기)
                 {
-                    return FilterValue.HasFlag(FishFilter.OceanFish);
+                    return FilterValue.HasFlag(물고기Filter.Ocean물고기);
                 }
 
-                if (item.Data.IsSpearFish)
+                if (item.Data.IsSpear물고기)
                 {
-                    return FilterValue.HasFlag(FishFilter.Spearfishing);
+                    return FilterValue.HasFlag(물고기Filter.작살 채집);
                 }
 
-                if (item.Data.IsBigFish)
+                if (item.Data.IsBig물고기)
                 {
-                    return FilterValue.HasFlag(FishFilter.BigFish);
+                    return FilterValue.HasFlag(물고기Filter.Big물고기);
                 }
 
-                return FilterValue.HasFlag(FishFilter.SmallFish);
+                return FilterValue.HasFlag(물고기Filter.Small물고기);
             }
         }
 
-        private sealed class CollectibleColumn : FishFilterColumn
+        private sealed class 소장품Column : 물고기FilterColumn
         {
-            public CollectibleColumn()
+            public 소장품Column()
             {
-                SetFlags(FishFilter.Collectible, FishFilter.NotCollectible);
-                SetNames("Collectible", "Not Collectible");
+                SetFlags(물고기Filter.소장품, 물고기Filter.Not소장품);
+                SetNames("소장품", "Not 소장품");
             }
 
             public override float Width
                 => _collectibleColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ExtendedFish fish, int _)
+            public override void DrawColumn(Extended물고기 fish, int _)
             {
-                if (fish.Collectible)
+                if (fish.소장품)
                 {
-                    Ui.CenteredIcon(FontAwesomeIcon.Check, M3.Scheme.Success, "Collectible");
+                    Ui.CenteredIcon(FontAwesomeIcon.Check, M3.Scheme.Success, "소장품");
                 }
                 else
                 {
@@ -486,64 +486,64 @@ public partial class Interface
                 }
             }
 
-            public override bool FilterFunc(ExtendedFish fish)
-                => fish.Collectible
-                    ? FilterValue.HasFlag(FishFilter.Collectible)
-                    : FilterValue.HasFlag(FishFilter.NotCollectible);
+            public override bool FilterFunc(Extended물고기 fish)
+                => fish.소장품
+                    ? FilterValue.HasFlag(물고기Filter.소장품)
+                    : FilterValue.HasFlag(물고기Filter.Not소장품);
 
-            public override int Compare(ExtendedFish lhs, ExtendedFish rhs)
-                => lhs.Collectible ? rhs.Collectible ? 0 : 1 : rhs.Collectible ? -1 : 0;
+            public override int Compare(Extended물고기 lhs, Extended물고기 rhs)
+                => lhs.소장품 ? rhs.소장품 ? 0 : 1 : rhs.소장품 ? -1 : 0;
         }
 
-        private sealed class FolkloreColumn : ColumnString<ExtendedFish>
+        private sealed class 전승록Column : ColumnString<Extended물고기>
         {
-            public override string ToName(ExtendedFish item)
-                => item.Data.Folklore;
+            public override string ToName(Extended물고기 item)
+                => item.Data.전승록;
 
             public override float Width
                 => _folkloreColumnWidth * ImGuiHelpers.GlobalScale;
         }
 
-        private sealed class UptimesColumn : FishFilterColumn
+        private sealed class UptimesColumn : 물고기FilterColumn
         {
             public UptimesColumn()
             {
-                SetFlags(FishFilter.TimeDependency, FishFilter.WeatherDependency, FishFilter.NoDependency);
-                SetNames("Dependent on Time of Day", "Dependent on Weather", "No Dependencies");
+                SetFlags(물고기Filter.TimeDependency, 물고기Filter.WeatherDependency, 물고기Filter.NoDependency);
+                SetNames("시간 조건 있음", "날씨 조건 있음", "조건 없음");
             }
 
             public override float Width
                 => _uptimeColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ExtendedFish fish, int _)
+            public override void DrawColumn(Extended물고기 fish, int _)
                 => Ui.RightAligned(fish.UptimeString);
 
-            public override int Compare(ExtendedFish lhs, ExtendedFish rhs)
+            public override int Compare(Extended물고기 lhs, Extended물고기 rhs)
                 => lhs.UptimePercent.CompareTo(rhs.UptimePercent);
 
-            public override bool FilterFunc(ExtendedFish fish)
-                => fish.Data.FishRestrictions switch
+            public override bool FilterFunc(Extended물고기 fish)
+                => fish.Data.물고기Restrictions switch
                 {
-                    FishRestrictions.None => FilterValue.HasFlag(FishFilter.NoDependency),
-                    FishRestrictions.Time => FilterValue.HasFlag(FishFilter.TimeDependency),
-                    FishRestrictions.Weather => FilterValue.HasFlag(FishFilter.WeatherDependency),
-                    FishRestrictions.TimeAndWeather => FilterValue.HasFlag(FishFilter.TimeDependency | FishFilter.WeatherDependency),
+                    물고기Restrictions.None => FilterValue.HasFlag(물고기Filter.NoDependency),
+                    물고기Restrictions.Time => FilterValue.HasFlag(물고기Filter.TimeDependency),
+                    물고기Restrictions.Weather => FilterValue.HasFlag(물고기Filter.WeatherDependency),
+                    물고기Restrictions.TimeAndWeather => FilterValue.HasFlag(물고기Filter.TimeDependency | 물고기Filter.WeatherDependency),
                     _ => false,
                 };
         }
 
-        private sealed class BestSpotColumn : ColumnString<ExtendedFish>
+        private sealed class BestSpotColumn : ColumnString<Extended물고기>
         {
-            public override string ToName(ExtendedFish item)
+            public override string ToName(Extended물고기 item)
                 => item.Uptime.Item1.Name;
 
             public override float Width
                 => _bestSpotColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ExtendedFish item, int _)
+            public override void DrawColumn(Extended물고기 item, int _)
             {
                 using (var color = ImRaii.PushColor(ImGuiCol.Text, ColorId.HighlightText.Value(),
-                           _plugin.FishRecorder.LastState != FishingState.None && item.Uptime.Item1.Id == _plugin.FishRecorder.Record.SpotId))
+                           _plugin.물고기Recorder.LastState != 물고기ingState.None && item.Uptime.Item1.Id == _plugin.물고기Recorder.Record.SpotId))
                 {
                     if (ImGui.Selectable(ToName(item)))
                     {
@@ -551,11 +551,11 @@ public partial class Interface
                     }
                 }
 
-                CreateContextMenu(item.Uptime.Item1 as FishingSpot);
+                CreateContextMenu(item.Uptime.Item1 as 물고기ingSpot);
                 HoverTooltip(item.SpotNames);
             }
 
-            public override bool FilterFunc(ExtendedFish item)
+            public override bool FilterFunc(Extended물고기 item)
             {
                 var name = item.SpotNames;
                 if (FilterValue.Length == 0)
@@ -567,15 +567,15 @@ public partial class Interface
             }
         }
 
-        private sealed class BestZoneColumn : ColumnString<ExtendedFish>
+        private sealed class BestZoneColumn : ColumnString<Extended물고기>
         {
-            public override string ToName(ExtendedFish item)
+            public override string ToName(Extended물고기 item)
                 => item.Uptime.Item1.Territory.Name;
 
             public override float Width
                 => _bestZoneColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ExtendedFish item, int _)
+            public override void DrawColumn(Extended물고기 item, int _)
             {
                 using (var color = ImRaii.PushColor(ImGuiCol.Text, ColorId.HighlightText.Value(),
                            Dalamud.ClientState.TerritoryType == item.Uptime.Item1.Territory.Id))
@@ -589,7 +589,7 @@ public partial class Interface
                 HoverTooltip(item.Territories);
             }
 
-            public override bool FilterFunc(ExtendedFish item)
+            public override bool FilterFunc(Extended물고기 item)
             {
                 var name = item.Territories;
                 if (FilterValue.Length == 0)
@@ -601,42 +601,42 @@ public partial class Interface
             }
         }
 
-        private sealed class ItemIdColumn : Column<ExtendedFish>
+        private sealed class ItemIdColumn : Column<Extended물고기>
         {
             public override float Width
                 => _itemIdColumnWidth;
 
-            public override int Compare(ExtendedFish lhs, ExtendedFish rhs)
+            public override int Compare(Extended물고기 lhs, Extended물고기 rhs)
                 => lhs.Data.ItemId.CompareTo(rhs.Data.ItemId);
 
-            public override void DrawColumn(ExtendedFish item, int _)
+            public override void DrawColumn(Extended물고기 item, int _)
                 => Ui.RightAligned($"{item.Data.ItemId}");
         }
 
-        private sealed class FishIdColumn : Column<ExtendedFish>
+        private sealed class 물고기IdColumn : Column<Extended물고기>
         {
             public override float Width
                 => _fishIdColumnWidth;
 
-            public override int Compare(ExtendedFish lhs, ExtendedFish rhs)
-                => lhs.Data.FishId.CompareTo(rhs.Data.FishId);
+            public override int Compare(Extended물고기 lhs, Extended물고기 rhs)
+                => lhs.Data.물고기Id.CompareTo(rhs.Data.물고기Id);
 
-            public override void DrawColumn(ExtendedFish item, int _)
-                => Ui.RightAligned($"{item.Data.FishId}{(item.Data.IsSpearFish ? " (sf)" : string.Empty)}");
+            public override void DrawColumn(Extended물고기 item, int _)
+                => Ui.RightAligned($"{item.Data.물고기Id}{(item.Data.IsSpear물고기 ? " (sf)" : string.Empty)}");
         }
 
 
         public void Dispose()
         {
             GatherBuddy.UptimeManager.UptimeChange -= OnUptimeChange;
-            GatherBuddy.FishLog.Change -= OnLogChange;
+            GatherBuddy.물고기도감.Change -= On도감Change;
         }
 
-        private void OnLogChange()
+        private void On도감Change()
         {
             foreach (var fish in Items)
             {
-                fish.Unlocked = GatherBuddy.FishLog.IsUnlocked(fish.Data);
+                fish.Unlocked = GatherBuddy.물고기도감.IsUnlocked(fish.Data);
             }
 
             if (_caughtColumn.FilterValue != _caughtColumn.AllFlags)
@@ -651,7 +651,7 @@ public partial class Interface
 
         private void OnUptimeChange(IGatherable item)
         {
-            if (item.Type != ObjectType.Fish)
+            if (item.Type != ObjectType.물고기)
             {
                 return;
             }
@@ -660,14 +660,14 @@ public partial class Interface
         }
     }
 
-    private readonly FishTable _fishTable = new();
+    private readonly 물고기Table _fishTable = new();
 
-    private void DrawFishPage()
+    private void Draw물고기Page()
     {
-        using var id = ImRaii.PushId("Fish");
+        using var id = ImRaii.PushId("물고기");
         _fishTable.ExtraHeight = TableFooterHeight;
         _fishTable.Draw(ImGui.GetTextLineHeightWithSpacing());
-        DrawTableFooter(_fishTable, f => f.Data, "Fish", "Fish");
+        DrawTableFooter(_fishTable, f => f.Data, "물고기", "물고기");
         DrawClippy();
     }
 }
