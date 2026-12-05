@@ -16,7 +16,7 @@ namespace GatherBuddy.Gui;
 public partial class VulcanWindow
 {
     private const string BulkAddRecipesDialogId = "##bulkAddRecipes";
-    private static readonly M3PluginRequirement[] Recipe전체aganToolsPlugin = [new("InventoryTools", "전체agan Tools")];
+    private static readonly M3PluginRequirement[] RecipeAllaganToolsPlugin = [new("InventoryTools", "전체agan Tools")];
 
     private void DrawFilterPanel()
     {
@@ -54,33 +54,33 @@ public partial class VulcanWindow
         }
 
         M3Widgets.SectionLabel("레벨 범위");
-        if (M3Widgets.LabeledCheckbox("아이템 장비 레벨 사용", ref _filterByEquip레벨, tooltip: "제작 레벨 대신 아이템 장비 레벨로 필터링하고 정렬합니다."))
+        if (M3Widgets.LabeledCheckbox("아이템 장비 레벨 사용", ref _filterByEquipLevel, tooltip: "제작 레벨 대신 아이템 장비 레벨로 필터링하고 정렬합니다."))
         {
             _filtersDirty = true;
         }
 
-        var low = _min레벨;
-        var high = _max레벨;
+        var low = _minLevel;
+        var high = _maxLevel;
         if (M3Widgets.RangeSliderInt("##levels", ref low, ref high, 1, 100, ImGui.GetContentRegionAvail().X, displayValue: $"{low} to {high}"))
         {
-            _min레벨 = Math.Clamp(low, 1, 100);
-            _max레벨 = Math.Clamp(high, _min레벨, 100);
+            _minLevel = Math.Clamp(low, 1, 100);
+            _maxLevel = Math.Clamp(high, _minLevel, 100);
             _filtersDirty = true;
         }
 
         M3Widgets.SectionLabel("표시");
-        DrawRecipeFilter("레벨링만", ref _filterBrowser레벨ingOnly, "레벨별 제작 수첩 목록의 레시피만 표시합니다.", true);
-        if (M3Widgets.LabeledCheckbox("제작 완료 항목 숨기기", ref _hide제작 여부))
+        DrawRecipeFilter("레벨링만", ref _filterBrowserLevelingOnly, "레벨별 제작 수첩 목록의 레시피만 표시합니다.", true);
+        if (M3Widgets.LabeledCheckbox("제작 완료 항목 숨기기", ref _hideCrafted))
         {
             _filtersDirty = true;
         }
 
-        DrawRecipeFilter("하우징", ref _filterBrowser하우징Recipes, "결과물이 하우징 아이템인 레시피만 표시합니다.");
+        DrawRecipeFilter("하우징", ref _filterBrowserHousingRecipes, "결과물이 하우징 아이템인 레시피만 표시합니다.");
         DrawRecipeFilter("염료", ref _filterBrowserDyeRecipes, "결과물이 염료인 레시피만 표시합니다.");
-        DrawRecipeFilter("소장품", ref _filterBrowser소장품);
-        DrawRecipeFilter("비전서 레시피", ref _filterBrowser비전서Recipes);
-        DrawRecipeFilter("전문 제작 레시피", ref _filterBrowser전문 제작Recipes);
-        DrawRecipeFilter("퀘스트 레시피", ref _filterBrowser퀘스트Recipes);
+        DrawRecipeFilter("소장품", ref _filterBrowserCollectables);
+        DrawRecipeFilter("비전서 레시피", ref _filterBrowserMasterRecipes);
+        DrawRecipeFilter("전문 제작 레시피", ref _filterBrowserExpertRecipes);
+        DrawRecipeFilter("퀘스트 레시피", ref _filterBrowserQuestRecipes);
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
         var hasLists = GatherBuddy.CraftingListManager.Lists.Count > 0;
@@ -109,16 +109,16 @@ public partial class VulcanWindow
 
         if (value && leveling)
         {
-            _filterBrowser비전서Recipes = false;
-            _filterBrowser하우징Recipes = false;
+            _filterBrowserMasterRecipes = false;
+            _filterBrowserHousingRecipes = false;
             _filterBrowserDyeRecipes = false;
-            _filterBrowser소장품 = false;
-            _filterBrowser전문 제작Recipes = false;
-            _filterBrowser퀘스트Recipes = false;
+            _filterBrowserCollectables = false;
+            _filterBrowserExpertRecipes = false;
+            _filterBrowserQuestRecipes = false;
         }
         else if (value)
         {
-            _filterBrowser레벨ingOnly = false;
+            _filterBrowserLevelingOnly = false;
         }
 
         _filtersDirty = true;
@@ -135,7 +135,7 @@ public partial class VulcanWindow
 
         M3Widgets.SearchField("##BulkAddFilteredListSearch", "목록 검색", ref _bulkAddFilteredListSearch, ImGui.GetContentRegionAvail().X);
         var filteredLists = FilterListsByName(GatherBuddy.CraftingListManager.Lists, _bulkAddFilteredListSearch);
-        filteredLists.정렬(static (a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name));
+        filteredLists.Sort(static (a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name));
         using (var lists = ImRaii.Child("##BulkAddFilteredListScroll", new Vector2(-1, VulcanUiScaling.Scaled(220f)), false))
         {
             if (lists)
@@ -180,7 +180,7 @@ public partial class VulcanWindow
         {
             foreach (var recipe in _filteredRecipes)
             {
-                if (recipe.Is제작 여부)
+                if (recipe.IsCrafted)
                 {
                     continue;
                 }
@@ -211,28 +211,28 @@ public partial class VulcanWindow
 
         var sortLabel = _sortColumn switch
         {
-            정렬Column.레벨 => _filterByEquip레벨 ? "장비 레벨" : "레벨",
-            정렬Column.제작 여부 => "제작 여부",
+            SortColumn.Level => _filterByEquipLevel ? "장비 레벨" : "레벨",
+            SortColumn.Crafted => "제작 여부",
             _ => "정렬",
         };
         var rowTop = ImGui.GetCursorScreenPos().Y;
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + (M3Widgets.ButtonHeight - ImGui.GetTextLineHeight()) * 0.5f);
         M3Text.Draw($"{_filteredRecipes.Count} recipes", M3TextStyle.Muted);
-        var sortWidth = M3Widgets.ButtonWidth(FontAwesomeIcon.정렬, sortLabel);
+        var sortWidth = M3Widgets.ButtonWidth(FontAwesomeIcon.Sort, sortLabel);
         ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), ImGui.GetContentRegionMax().X - sortWidth - M3Widgets.IconButtonSize - M3.Space1));
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, rowTop));
-        if (M3Widgets.Button("##sortBtn", sortLabel, M3ButtonStyle.Text, FontAwesomeIcon.정렬, tooltip: "정렬 by"))
+        if (M3Widgets.Button("##sortBtn", sortLabel, M3ButtonStyle.Text, FontAwesomeIcon.Sort, tooltip: "정렬 by"))
         {
             M3Menu.Open("##sortMenu");
         }
 
         ImGui.SameLine(0, M3.Space1);
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, rowTop + (M3Widgets.ButtonHeight - M3Widgets.IconButtonSize) * 0.5f));
-        var ascending = _sortDirection == 정렬Direction.Ascending;
+        var ascending = _sortDirection == SortDirection.Ascending;
         if (M3Widgets.IconButton("##sortDirection", ascending ? FontAwesomeIcon.ArrowUp : FontAwesomeIcon.ArrowDown,
                 ascending ? "오름차순, 클릭하면 내림차순" : "내림차순, 클릭하면 오름차순"))
         {
-            _sortDirection = ascending ? 정렬Direction.Descending : 정렬Direction.Ascending;
+            _sortDirection = ascending ? SortDirection.Descending : SortDirection.Ascending;
             _filtersDirty = true;
         }
 
@@ -240,15 +240,15 @@ public partial class VulcanWindow
         {
             if (menu.IsOpen)
             {
-                if (M3Menu.Item("##sort레벨", _filterByEquip레벨 ? "장비 레벨" : "레벨", FontAwesomeIcon.정렬NumericDown, selected: _sortColumn == 정렬Column.레벨))
+                if (M3Menu.Item("##sort레벨", _filterByEquipLevel ? "장비 레벨" : "레벨", FontAwesomeIcon.SortNumericDown, selected: _sortColumn == SortColumn.Level))
                 {
-                    _sortColumn = 정렬Column.레벨;
+                    _sortColumn = SortColumn.Level;
                     _filtersDirty = true;
                 }
 
-                if (M3Menu.Item("##sort제작 여부", "제작 여부", FontAwesomeIcon.Check, selected: _sortColumn == 정렬Column.제작 여부))
+                if (M3Menu.Item("##sort제작 여부", "제작 여부", FontAwesomeIcon.Check, selected: _sortColumn == SortColumn.Crafted))
                 {
-                    _sortColumn = 정렬Column.제작 여부;
+                    _sortColumn = SortColumn.Crafted;
                     _filtersDirty = true;
                 }
             }
@@ -281,7 +281,7 @@ public partial class VulcanWindow
         Ui.ClippedDraw(_filteredRecipes, recipe =>
         {
             DrawRecipeRow(recipe, iconSize, jobIconSize, rowHeight);
-            if (GatherBuddy.Config.표시RecipeBrowserTooltips && ImGui.IsItemHovered()
+            if (GatherBuddy.Config.ShowRecipeBrowserTooltips && ImGui.IsItemHovered()
              && TryGetRecipesTooltipAnchor(out var tooltipAnchorMin, out var tooltipAnchorMax, out var tooltipExpandRight))
             {
                 GatherBuddy.NativeItemTooltipBridge?.RequestItemTooltip(recipe.Recipe.ItemResult.RowId, tooltipAnchorMin, tooltipAnchorMax, tooltipExpandRight);
@@ -327,18 +327,18 @@ public partial class VulcanWindow
         }
 
         var textY = min.Y + (rowHeight - ImGui.GetTextLineHeight()) * 0.5f;
-        var level = _filterByEquip레벨 ? $"{recipe.ItemEquip레벨}" : $"{recipe.레벨}";
+        var level = _filterByEquipLevel ? $"{recipe.ItemEquipLevel}" : $"{recipe.Level}";
         var right = max.X - M3.Space2;
         drawList.AddText(new Vector2(right - ImGui.CalcTextSize(level).X, textY), M3.U32(s.OnSurfaceVariant), level);
         right -= ImGui.CalcTextSize("100").X + M3.Space1 + jobIconSize;
         var jobIconId = 62100 + CraftTypeToClassJobId[recipe.Recipe.CraftType.RowId];
         var jobMin = new Vector2(right, min.Y + (rowHeight - jobIconSize) * 0.5f);
         M3ActionIcon.Image(drawList, M3ActionIcon.GameIcon(jobIconId), jobMin, jobMin + new Vector2(jobIconSize), M3.ShapeExtraSmall);
-        var crafted = recipe.Is제작 여부 ? FontAwesomeIcon.Check : FontAwesomeIcon.Times;
+        var crafted = recipe.IsCrafted ? FontAwesomeIcon.Check : FontAwesomeIcon.Times;
         var craftedSize = M3Draw.MeasureIcon(crafted);
         right -= M3.Space2 + craftedSize.X;
         M3Draw.Icon(drawList, crafted, new Vector2(right, min.Y + (rowHeight - craftedSize.Y) * 0.5f),
-            recipe.Is제작 여부 ? s.Success : M3Text.ColorOf(M3TextStyle.Faint));
+            recipe.IsCrafted ? s.Success : M3Text.ColorOf(M3TextStyle.Faint));
 
         var textX = iconMin.X + iconSize + M3.Space2;
         if (GatherBuddy.RecipeBrowserSettings.Has(recipe.Recipe.RowId))
@@ -350,9 +350,9 @@ public partial class VulcanWindow
 
         var name = M3Navigation.Truncate(recipe.Name, MathF.Max(8f, right - M3.Space2 - textX));
         drawList.AddText(new Vector2(textX, textY), M3.U32(isSelected ? s.OnSecondaryContainer : s.OnSurface), name);
-        if (hovered && !GatherBuddy.Config.표시RecipeBrowserTooltips && name != recipe.Name)
+        if (hovered && !GatherBuddy.Config.ShowRecipeBrowserTooltips && name != recipe.Name)
         {
-            M3Tooltip.표시(recipe.Name);
+            M3Tooltip.Show(recipe.Name);
         }
     }
 
@@ -367,7 +367,7 @@ public partial class VulcanWindow
         if (ImGui.IsWindowAppearing())
         {
             _contextMenuListSearch = string.Empty;
-            _contextMenuAdd수량 = 1;
+            _contextMenuAddQuantity = 1;
             _contextMenuNewListName = string.Empty;
             _contextMenuNewListEphemeral = false;
         }
@@ -388,7 +388,7 @@ public partial class VulcanWindow
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + M3.Space2);
         using var group = ImRaii.Group();
         M3Widgets.SectionLabel("수량");
-        M3Widgets.NumberField("##ContextQty", ref _contextMenuAdd수량, width, 1, 1, 9999);
+        M3Widgets.NumberField("##ContextQty", ref _contextMenuAddQuantity, width, 1, 1, 9999);
         M3Widgets.SectionLabel("새 목록");
         var createEnter = Ui.TextField("##NewListName", "목록 이름", ref _contextMenuNewListName, width, 128).SubmittedWithEnter;
         M3Widgets.LabeledCheckbox("Ephemeral##ctxNewListEphemeral", ref _contextMenuNewListEphemeral,
@@ -397,12 +397,12 @@ public partial class VulcanWindow
         if ((M3Widgets.Button("##createAndAdd", "만들고 추가", M3ButtonStyle.Tonal, FontAwesomeIcon.Plus, width, canCreate) || createEnter) && canCreate)
         {
             var newList = GatherBuddy.CraftingListManager.CreateNewList(_contextMenuNewListName.Trim(), _contextMenuNewListEphemeral);
-            newList.Recipes.Add(new CraftingListItem(recipe.Recipe.RowId, _contextMenuAdd수량));
+            newList.Recipes.Add(new CraftingListItem(recipe.Recipe.RowId, _contextMenuAddQuantity));
             GatherBuddy.CraftingListManager.SaveList(newList);
             RaphaelAssessmentService.QueueWarmupForAddedListRecipe(recipe.Recipe.RowId, newList);
             RefreshOpenCraftingList(newList.ID);
-            GatherBuddy.Log.Information($"[VulcanWindow] Created list '{newList.Name}' and added {recipe.Name} x{_contextMenuAdd수량}");
-            M3Snackbar.표시($"Created {newList.Name} with {recipe.Name} ×{_contextMenuAdd수량}.");
+            GatherBuddy.Log.Information($"[VulcanWindow] Created list '{newList.Name}' and added {recipe.Name} x{_contextMenuAddQuantity}");
+            M3Snackbar.Show($"Created {newList.Name} with {recipe.Name} ×{_contextMenuAddQuantity}.");
             M3Menu.Close();
         }
 
@@ -437,12 +437,12 @@ public partial class VulcanWindow
                 continue;
             }
 
-            list.Recipes.Add(new CraftingListItem(recipe.Recipe.RowId, _contextMenuAdd수량));
+            list.Recipes.Add(new CraftingListItem(recipe.Recipe.RowId, _contextMenuAddQuantity));
             GatherBuddy.CraftingListManager.SaveList(list);
             RaphaelAssessmentService.QueueWarmupForAddedListRecipe(recipe.Recipe.RowId, list);
             RefreshOpenCraftingList(list.ID);
-            GatherBuddy.Log.Information($"Added {recipe.Name} x{_contextMenuAdd수량} to crafting list '{list.Name}'");
-            M3Snackbar.표시($"Added {recipe.Name} ×{_contextMenuAdd수량} to {list.Name}.");
+            GatherBuddy.Log.Information($"Added {recipe.Name} x{_contextMenuAddQuantity} to crafting list '{list.Name}'");
+            M3Snackbar.Show($"Added {recipe.Name} ×{_contextMenuAddQuantity} to {list.Name}.");
         }
     }
 
@@ -450,20 +450,20 @@ public partial class VulcanWindow
     {
         GatherBuddy.Log.Information($"=== Recipe Properties for {recipe.Name} ===");
         GatherBuddy.Log.Information($"Recipe.RowId: {recipe.Recipe.RowId}");
-        GatherBuddy.Log.Information($"Recipe.퀘스트.RowId: {recipe.Recipe.퀘스트.RowId}");
+        GatherBuddy.Log.Information($"Recipe.퀘스트.RowId: {recipe.Recipe.Quest.RowId}");
         GatherBuddy.Log.Information($"Recipe.IsSecondary: {recipe.Recipe.IsSecondary}");
-        GatherBuddy.Log.Information($"Recipe.Is전문 제작: {recipe.Recipe.Is전문 제작}");
+        GatherBuddy.Log.Information($"Recipe.Is전문 제작: {recipe.Recipe.IsExpert}");
         GatherBuddy.Log.Information($"Recipe.SecretRecipeBook.RowId: {recipe.Recipe.SecretRecipeBook.RowId}");
         GatherBuddy.Log.Information($"Recipe.CanQuickSynth: {recipe.Recipe.CanQuickSynth}");
         GatherBuddy.Log.Information($"Recipe.CanHq: {recipe.Recipe.CanHq}");
         GatherBuddy.Log.Information($"Recipe.IsSpecializationRequired: {recipe.Recipe.IsSpecializationRequired}");
-        GatherBuddy.Log.Information($"Recipe.난이도Factor: {recipe.Recipe.난이도Factor}");
+        GatherBuddy.Log.Information($"Recipe.난이도Factor: {recipe.Recipe.DifficultyFactor}");
         GatherBuddy.Log.Information($"Recipe.QualityFactor: {recipe.Recipe.QualityFactor}");
-        GatherBuddy.Log.Information($"Recipe.Recipe레벨Table.RowId: {recipe.Recipe.Recipe레벨Table.RowId}");
+        GatherBuddy.Log.Information($"Recipe.Recipe레벨Table.RowId: {recipe.Recipe.RecipeLevelTable.RowId}");
         GatherBuddy.Log.Information($"Recipe.RecipeNotebookList.RowId: {recipe.Recipe.RecipeNotebookList.RowId}");
         var resultItem = recipe.Recipe.ItemResult.Value;
         GatherBuddy.Log.Information($"Item.RowId: {resultItem.RowId}");
-        GatherBuddy.Log.Information($"Item.Always소장품: {resultItem.Always소장품}");
+        GatherBuddy.Log.Information($"Item.Always소장품: {resultItem.AlwaysCollectable}");
         GatherBuddy.Log.Information($"Item.IsUnique: {resultItem.IsUnique}");
         GatherBuddy.Log.Information($"Item.IsUntradable: {resultItem.IsUntradable}");
         GatherBuddy.Log.Information($"Item.ItemSearchCategory.RowId: {resultItem.ItemSearchCategory.RowId}");
@@ -515,13 +515,13 @@ public partial class VulcanWindow
                 ImGui.TextUnformatted(recipe.Name);
             }
 
-            M3Text.Draw($"{recipe.JobAbbreviation}, level {recipe.레벨}, makes {r.AmountResult}, recipe {r.RowId}", M3TextStyle.Muted);
+            M3Text.Draw($"{recipe.JobAbbreviation}, level {recipe.Level}, makes {r.AmountResult}, recipe {r.RowId}", M3TextStyle.Muted);
             var flow = new M3Flow(M3.Space1);
             DrawRecipeTag(ref flow, r.SecretRecipeBook.RowId > 0, "비전서", M3.Scheme.Tertiary);
-            DrawRecipeTag(ref flow, r.ItemResult.Value.Always소장품, "소장품", M3.Scheme.Info);
-            DrawRecipeTag(ref flow, r.Is전문 제작, "전문 제작", M3.Scheme.Error);
+            DrawRecipeTag(ref flow, r.ItemResult.Value.AlwaysCollectable, "소장품", M3.Scheme.Info);
+            DrawRecipeTag(ref flow, r.IsExpert, "전문 제작", M3.Scheme.Error);
             DrawRecipeTag(ref flow, r.ItemResult.Value.ItemSearchCategory.RowId == 0, "퀘스트", M3.Scheme.Secondary);
-            DrawRecipeTag(ref flow, recipe.Is제작 여부, "제작 여부", M3.Scheme.Success);
+            DrawRecipeTag(ref flow, recipe.IsCrafted, "제작 여부", M3.Scheme.Success);
         }
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
@@ -544,19 +544,19 @@ public partial class VulcanWindow
             craftable = 0;
         }
 
-        var lt = r.Recipe레벨Table.Value;
+        var lt = r.RecipeLevelTable.Value;
         var (resultNq, resultHq) = GetInventoryCountSplit(r.ItemResult.RowId);
         using (M3Card.Begin("##recipe개요", "개요", FontAwesomeIcon.InfoCircle, M3.AccentFor(1)))
         {
-            M3Widgets.RowValue("난이도", $"{(int)(lt.난이도 * r.난이도Factor / 100)}");
-            M3Widgets.RowValue("내구도", $"{(int)(lt.내구도 * r.내구도Factor / 100)}");
+            M3Widgets.RowValue("난이도", $"{(int)(lt.Difficulty * r.DifficultyFactor / 100)}");
+            M3Widgets.RowValue("내구도", $"{(int)(lt.Durability * r.DurabilityFactor / 100)}");
             M3Widgets.RowValue("Max quality", $"{(int)(lt.Quality * r.QualityFactor / 100)}");
             M3Widgets.RowValue("You can craft", craftable.ToString(), color: craftable > 0 ? M3.Scheme.Success : M3.Scheme.Error);
             M3Widgets.RowValue("In your bags", resultHq > 0 ? $"{resultNq} + {resultHq} HQ" : $"{resultNq}");
         }
 
         var itemSheet = Dalamud.GameData.GetExcelSheet<Item>();
-        var showRetainer = 전체aganTools.Enabled;
+        var showRetainer = AllaganTools.Enabled;
         DrawIngredientSectionHeader("Ingredients", showRetainer);
         foreach (var (itemId, needed) in directIngredients)
         {
@@ -568,7 +568,7 @@ public partial class VulcanWindow
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
         DrawIngredientSectionHeader("전체 materials, with precrafts", showRetainer);
-        foreach (var (itemId, needed) in Get정렬edResolvedIngredients(r))
+        foreach (var (itemId, needed) in GetSortedResolvedIngredients(r))
         {
             if (itemSheet != null && itemSheet.TryGetRow(itemId, out var item))
             {
@@ -626,7 +626,7 @@ public partial class VulcanWindow
     private uint _resolvedIngredientsRecipeId = uint.MaxValue;
     private readonly List<(uint ItemId, int Needed)> _resolvedIngredients = [];
 
-    private List<(uint ItemId, int Needed)> Get정렬edResolvedIngredients(Recipe recipe)
+    private List<(uint ItemId, int Needed)> GetSortedResolvedIngredients(Recipe recipe)
     {
         if (_resolvedIngredientsRecipeId == recipe.RowId)
         {
@@ -639,7 +639,7 @@ public partial class VulcanWindow
             _resolvedIngredients.Add((itemId, needed));
         }
 
-        _resolvedIngredients.정렬(static (a, b) => a.ItemId.CompareTo(b.ItemId));
+        _resolvedIngredients.Sort(static (a, b) => a.ItemId.CompareTo(b.ItemId));
         _resolvedIngredientsRecipeId = recipe.RowId;
         return _resolvedIngredients;
     }
@@ -658,21 +658,21 @@ public partial class VulcanWindow
     private void DrawRecipeActions(ExtendedRecipe recipe, RecipeCraftSettings? settings)
     {
         using var card = M3Card.Begin("##recipeActions", "Craft", FontAwesomeIcon.Hammer, M3.AccentFor(0));
-        M3Widgets.RowNumber("수량##browserQty", ref _browserCraft수량, 1, 1, 9999);
-        if (!M3Plugins.전체Loaded(Recipe전체aganToolsPlugin))
+        M3Widgets.RowNumber("수량##browserQty", ref _browserCraftQuantity, 1, 1, 9999);
+        if (!M3Plugins.AllLoaded(RecipeAllaganToolsPlugin))
         {
             _browserRetainerRestock = false;
         }
 
-        M3Widgets.RowPluginSwitch("Restock from retainers##browserRestock", ref _browserRetainerRestock, Recipe전체aganToolsPlugin,
+        M3Widgets.RowPluginSwitch("Restock from retainers##browserRestock", ref _browserRetainerRestock, RecipeAllaganToolsPlugin,
             "Withdraw missing materials from your retainers before crafting.");
 
         var artisanLoaded = IPCSubscriber.IsReady("Artisan");
         const string artisanTooltip = "The Artisan plugin is loaded. Unload Artisan to use Vulcan's crafting.";
         if (M3Widgets.Button("##startCraft", "Start craft", M3ButtonStyle.Filled, FontAwesomeIcon.Play, enabled: !artisanLoaded,
-                tooltip: artisanLoaded ? artisanTooltip : $"Craft {recipe.Name} ×{_browserCraft수량}"))
+                tooltip: artisanLoaded ? artisanTooltip : $"Craft {recipe.Name} ×{_browserCraftQuantity}"))
         {
-            StartBrowserCraft(recipe.Recipe, _browserCraft수량);
+            StartBrowserCraft(recipe.Recipe, _browserCraftQuantity);
             MinimizeWindow();
         }
 
@@ -682,10 +682,10 @@ public partial class VulcanWindow
                 tooltip: artisanLoaded
                     ? artisanTooltip
                     : canQuickSynth
-                        ? $"Quick synthesize {recipe.Name} ×{_browserCraft수량}"
+                        ? $"Quick synthesize {recipe.Name} ×{_browserCraftQuantity}"
                         : "This recipe cannot be quick synthesized."))
         {
-            StartBrowserQuickSynth(recipe.Recipe, _browserCraft수량);
+            StartBrowserQuickSynth(recipe.Recipe, _browserCraftQuantity);
             MinimizeWindow();
         }
 
@@ -822,7 +822,7 @@ public partial class VulcanWindow
 
     private static int GetRetainerItemCount(uint itemId)
     {
-        if (!전체aganTools.Enabled)
+        if (!AllaganTools.Enabled)
         {
             return 0;
         }
