@@ -64,7 +64,7 @@ public partial class Interface
         }
 
         public FishTable()
-            : base("##물고기Table", ExtendedFishList.Count > 0 ? _extendedFishList! : [], _nameColumn,
+            : base("##FishTable"", ExtendedFishList.Count > 0 ? _extendedFishList! : [], _nameColumn,
                 _caughtColumn, _nextUptimeColumn, _uptimeColumn,
                 _baitColumn, _bestSpotColumn, _typeColumn, _collectibleColumn, _patchColumn, _folkloreColumn, _aetheryteColumn, _bestZoneColumn,
                 _itemIdColumn,
