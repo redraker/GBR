@@ -111,7 +111,7 @@ public partial class VulcanWindow
             }
             catch (Exception ex)
             {
-                GatherBuddy.Log.Warning($"Could not open Browsingway overlay: {ex.Message}");
+                GatherBuddy.Log.Warning($"Browsingway 오버레이를 열 수 없습니다: {ex.Message}");
                 M3Dialog.Open(BrowsingwayErrorDialogId);
             }
         }
@@ -126,7 +126,7 @@ public partial class VulcanWindow
             }
             catch (Exception ex)
             {
-                GatherBuddy.Log.Warning($"Could not hide Browsingway overlay: {ex.Message}");
+                GatherBuddy.Log.Warning($"Browsingway 오버레이를 숨길 수 없습니다: {ex.Message}");
             }
         }
 
@@ -165,7 +165,7 @@ public partial class VulcanWindow
     private static void DrawBrowsingwayErrorDialog()
     {
         using var dialog = M3Dialog.Begin(BrowsingwayErrorDialogId, "Browsingway를 사용할 수 없습니다",
-            "Browsingway 플러그인이 없거나 로드되지 않았습니다. 웹 브라우저에서 TeamCraft를 열고 매크로를 여기에 붙여 넣을 수 있습니다.",
+            "Browsingway 플러그인이 설치되지 않았거나 로드되지 않았습니다. 웹 브라우저에서 TeamCraft를 연 다음 매크로를 여기에 붙여 넣을 수 있습니다.",
             FontAwesomeIcon.ExclamationTriangle);
         if (dialog.IsOpen)
         {
@@ -175,7 +175,7 @@ public partial class VulcanWindow
 
     private void DrawInGameMacro미리보기(UserMacro macro)
     {
-        using var card = M3Card.Begin("##macro미리보기", "미리보기", FontAwesomeIcon.Eye, M3.AccentFor(2), subtitle: $"{macro.Name}, {macro.Actions.Count} actions");
+        using var card = M3Card.Begin("##macro미리보기", "미리보기", FontAwesomeIcon.Eye, M3.AccentFor(2), subtitle: $"{macro.Name}, 기술 {macro.Actions.Count}개");
         M3Text.Draw("최소 능력치(선택 사항)", M3TextStyle.Label);
         M3Widgets.RowNumber("작업 숙련도##previewMinCraft", ref _previewMinCraft, 10, 0);
         M3Widgets.RowNumber("가공 숙련도##previewMinCtrl", ref _previewMinCtrl, 10, 0);
@@ -211,7 +211,7 @@ public partial class VulcanWindow
 
             if (macro == null || macro.Actions.Count == 0)
             {
-                _inGameMacroError = "매크로를 분석하지 못했습니다. 인식 가능한 제작 기술 이름이 포함되어 있는지 또는 지원되는 Artisan JSON 내보내기 형식인지 확인하세요.";
+                _inGameMacroError = "매크로를 분석하지 못했습니다. 인식 가능한 제작 기술 이름이 포함되어 있는지, 또는 지원되는 Artisan JSON 내보내기 형식인지 확인하세요.";
             }
             else
             {
@@ -223,8 +223,8 @@ public partial class VulcanWindow
         }
         catch (Exception ex)
         {
-            _inGameMacroError = $"Failed to parse macro: {ex.Message}";
-            GatherBuddy.Log.Error($"Failed to parse in-game macro: {ex.Message}");
+            _inGameMacroError = $"매크로 분석 실패: {ex.Message}";
+            GatherBuddy.Log.Error($"게임 내 매크로 분석 실패: {ex.Message}");
         }
     }
 
@@ -235,7 +235,7 @@ public partial class VulcanWindow
             var macroLibrary = CraftingGameInterop.UserMacroLibrary;
             macroLibrary.AddMacro(macro, 0);
 
-            GatherBuddy.Log.Information($"가져오기ed in-game macro: {macro.Name}");
+            GatherBuddy.Log.Information($"게임 내 매크로를 가져왔습니다: {macro.Name}");
 
             _selectedMacroId = macro.Id;
             _previewInGameMacro = null;
@@ -245,8 +245,8 @@ public partial class VulcanWindow
         }
         catch (Exception ex)
         {
-            _inGameMacroError = $"Failed to import macro: {ex.Message}";
-            GatherBuddy.Log.Error($"Failed to import in-game macro: {ex.Message}");
+            _inGameMacroError = $"매크로 가져오기 실패: {ex.Message}";
+            GatherBuddy.Log.Error($"게임 내 매크로 가져오기 실패: {ex.Message}");
         }
     }
 
@@ -266,7 +266,7 @@ public partial class VulcanWindow
         var allMacros = macroLibrary.GetAllMacros();
         if (allMacros.Count == 0)
         {
-            M3Widgets.EmptyState("##noMacros", "매크로가 없습니다", "가져오기 one with the panel on the right.", FontAwesomeIcon.Scroll);
+            M3Widgets.EmptyState("##noMacros", "매크로가 없습니다", "오른쪽 패널에서 매크로를 가져오세요.", FontAwesomeIcon.Scroll);
             return;
         }
 
@@ -299,8 +299,8 @@ public partial class VulcanWindow
             }
 
             M3Tooltip.Hovered(macro.MinCraftsmanship > 0 || macro.MinControl > 0 || macro.MinCP > 0
-                ? $"{macro.Actions.Count} actions, needs at least {macro.MinCraftsmanship}/{macro.MinControl}/{macro.MinCP}"
-                : $"{macro.Actions.Count} actions");
+                ? $"기술 {macro.Actions.Count}개, 최소 작업 숙련도/가공 숙련도/CP: {macro.MinCraftsmanship}/{macro.MinControl}/{macro.MinCP}"
+                : $"기술 {macro.Actions.Count}개");
         }
     }
 
@@ -323,7 +323,7 @@ public partial class VulcanWindow
                 ImGui.TextUnformatted(macro.Name);
             }
 
-            M3Text.Draw(string.IsNullOrEmpty(macro.Author) ? macro.Source : $"by {macro.Author}", M3TextStyle.Muted);
+            M3Text.Draw(string.IsNullOrEmpty(macro.Author) ? macro.Source : $"작성자: {macro.Author}", M3TextStyle.Muted);
         }
 
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetWindowPos().X + ImGui.GetWindowContentRegionMax().X - M3Widgets.IconButtonSize, start.Y));
@@ -358,8 +358,8 @@ public partial class VulcanWindow
                 macro.MinCP = _editingMacroMinCP;
                 MacroValidator.InvalidateByMacroId(macro.Id);
                 macroLibrary.저장();
-                GatherBuddy.Log.Debug($"[MacrosTab] 저장d min stats for macro '{macro.Name}'");
-                M3Snackbar.Show("저장d the minimum stats.");
+                GatherBuddy.Log.Debug($"[MacrosTab] 매크로 '{macro.Name}'의 최소 능력치를 저장했습니다");
+                M3Snackbar.Show("최소 능력치를 저장했습니다.");
             }
 
             if (!string.IsNullOrEmpty(macro.TeamcraftUrl))
@@ -368,7 +368,7 @@ public partial class VulcanWindow
             }
         }
 
-        M3Widgets.SectionLabel($"Actions ({macro.Actions.Count})");
+        M3Widgets.SectionLabel($"기술 ({macro.Actions.Count})");
         var actionIconSize = VulcanUiScaling.Scaled(24f);
         using (var actions = ImRaii.Child("##macroActions", new Vector2(-1, ImGui.GetContentRegionAvail().Y - M3Widgets.ButtonHeight - M3.Space2), false))
         {
@@ -400,7 +400,7 @@ public partial class VulcanWindow
         {
             macroLibrary.RemoveMacro(macro.Id);
             _selectedMacroId = null;
-            GatherBuddy.Log.Debug($"[MacrosTab] Deleted macro '{macro.Name}'");
+            GatherBuddy.Log.Debug($"[MacrosTab] 매크로 '{macro.Name}' 삭제");
             M3Snackbar.Show($"{macro.Name} 매크로를 삭제했습니다.");
         }
     }
@@ -433,7 +433,7 @@ public partial class VulcanWindow
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Debug($"[MacrosTab] Failed to get icon for skill {skillId}: {ex.Message}");
+            GatherBuddy.Log.Debug($"[MacrosTab] 기술 {skillId}의 아이콘을 가져오지 못했습니다: {ex.Message}");
         }
 
         _skillIconCache[skillId] = iconId;
