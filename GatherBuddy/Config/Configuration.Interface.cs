@@ -18,5 +18,7 @@ public partial class Configuration : IM3Settings
 
     [JsonIgnore]
     public bool UiDescriptionTooltips
-        => !UiInlineDescriptions;
+        // RebornMaterial's small Axis game font does not contain Korean glyphs.
+        // Keep descriptions readable by displaying them in the default-font tooltip instead.
+        => !UiInlineDescriptions || global::GatherBuddy.GatherBuddy.Language == Dalamud.Game.ClientLanguage.Korean;
 }
