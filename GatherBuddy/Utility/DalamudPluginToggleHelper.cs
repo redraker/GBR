@@ -29,13 +29,13 @@ internal static class DalamudPluginToggleHelper
         {
             if (!ReflectionHelpers.TryGetInstalledPluginEntry(internalName, out var localPlugin, false))
             {
-                return new PluginToggleState(false, false, false, $"{internalName} is not installed.");
+                return new PluginToggleState(false, false, false, $"{internalName} 플러그인이 설치되어 있지 않습니다.");
             }
 
             var isLoaded = localPlugin.GetFoP("IsLoaded") is bool loaded && loaded;
             if (!TryBuildPluginToggleContext(localPlugin, internalName, out var context, out var failureReason))
             {
-                return new PluginToggleState(true, isLoaded, false, failureReason ?? $"Could not inspect {internalName}.");
+                return new PluginToggleState(true, isLoaded, false, failureReason ?? $"{internalName} 플러그인 상태를 확인할 수 없습니다.");
             }
 
             return new PluginToggleState(true, context.IsLoaded, context.BlockedReason == null, context.BlockedReason);
@@ -43,7 +43,7 @@ internal static class DalamudPluginToggleHelper
         catch (Exception e)
         {
             GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] Failed to inspect toggle state for {internalName}: {e}");
-            return new PluginToggleState(true, false, false, $"Could not inspect {internalName}.");
+            return new PluginToggleState(true, false, false, $"{internalName} 플러그인 상태를 확인할 수 없습니다.");
         }
     }
 
@@ -56,7 +56,7 @@ internal static class DalamudPluginToggleHelper
         {
             if (!ReflectionHelpers.TryGetInstalledPluginEntry(internalName, out var localPlugin, true))
             {
-                failureReason = $"{internalName} is not installed.";
+                failureReason = $"{internalName} 플러그인이 설치되어 있지 않습니다.";
                 return false;
             }
 
@@ -82,7 +82,7 @@ internal static class DalamudPluginToggleHelper
 
             if (context.ApplicableProfile == null)
             {
-                failureReason = $"Could not find a collection entry for {internalName}.";
+                failureReason = $"{internalName} 플러그인의 컬렉션 항목을 찾을 수 없습니다.";
                 GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {failureReason}");
                 return false;
             }
@@ -95,7 +95,7 @@ internal static class DalamudPluginToggleHelper
         catch (Exception e)
         {
             GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] Failed to {(enable ? "enable" : "disable")} {internalName}: {e}");
-            failureReason = $"Failed to {(enable ? "enable" : "disable")} {internalName}.";
+            failureReason = $"{internalName} 플러그인을 {(enable ? "활성화" : "비활성화")}하지 못했습니다.";
             operationTask = null;
             return false;
         }
@@ -126,7 +126,7 @@ internal static class DalamudPluginToggleHelper
         var isLoaded = localPlugin.GetFoP("IsLoaded") is bool loaded && loaded;
         if (localPlugin.GetFoP("EffectiveWorkingPluginId") is not Guid workingPluginId || workingPluginId == Guid.Empty)
         {
-            failureReason = $"Could not resolve {internalName}'s plugin id.";
+            failureReason = $"{internalName} 플러그인 ID를 확인할 수 없습니다.";
             GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {failureReason}");
             return false;
         }
@@ -134,14 +134,14 @@ internal static class DalamudPluginToggleHelper
         var profileManager = ReflectionHelpers.GetDalamudService("Dalamud.Plugin.Internal.Profiles.ProfileManager");
         if (profileManager == null)
         {
-            failureReason = "Could not resolve the Dalamud profile manager.";
+            failureReason = "Dalamud 프로필 관리자를 찾을 수 없습니다.";
             GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {failureReason}");
             return false;
         }
 
         if (profileManager.GetFoP("Profiles") is not IEnumerable profiles)
         {
-            failureReason = "Could not read collections from the Dalamud profile manager.";
+            failureReason = "Dalamud 프로필 관리자에서 컬렉션 목록을 읽을 수 없습니다.";
             GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {failureReason}");
             return false;
         }
@@ -156,7 +156,7 @@ internal static class DalamudPluginToggleHelper
 
             if (!TryProfileContainsPlugin(profile, workingPluginId, out var containsPlugin))
             {
-                failureReason = "Could not inspect the Dalamud collection assignments.";
+                failureReason = "Dalamud 컬렉션 할당 상태를 확인할 수 없습니다.";
                 GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {failureReason}");
                 return false;
             }
@@ -170,7 +170,7 @@ internal static class DalamudPluginToggleHelper
         var defaultProfile = profileManager.GetFoP("DefaultProfile");
         if (!TryInvokeBoolMethod(profileManager, "IsInDefaultProfile", [typeof(Guid)], [workingPluginId], out var isInDefaultProfile))
         {
-            failureReason = "Could not determine the default collection state.";
+            failureReason = "기본 컬렉션 상태를 확인할 수 없습니다.";
             GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {failureReason}");
             return false;
         }
@@ -193,13 +193,13 @@ internal static class DalamudPluginToggleHelper
         }
         else
         {
-            blockedReason = $"{internalName} is assigned to multiple collections. Use the Plugin Installer to change it.";
+            blockedReason = $"{internalName} 플러그인이 여러 컬렉션에 지정되어 있습니다. 플러그인 설치 관리자에서 변경하세요.";
             GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {blockedReason}");
         }
 
         if (blockedReason == null && applicableProfile == null)
         {
-            failureReason = $"Could not find an applicable collection for {internalName}.";
+            failureReason = $"{internalName} 플러그인에 적용할 컬렉션을 찾을 수 없습니다.";
             GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {failureReason}");
             return false;
         }
@@ -213,21 +213,21 @@ internal static class DalamudPluginToggleHelper
                 var isProfileEnabled = applicableProfile.GetFoP("IsEnabled") is bool profileEnabled && profileEnabled;
                 if (!isProfileEnabled)
                 {
-                    blockedReason = $"{internalName} belongs to the disabled collection '{profileName}'. Enable that collection first.";
+                    blockedReason = $"{internalName} 플러그인은 비활성화된 컬렉션 '{profileName}'에 속해 있습니다. 먼저 해당 컬렉션을 활성화하세요.";
                     GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {blockedReason}");
                 }
                 else
                 {
                     if (!TryInvokeBoolMethod(applicableProfile, "CheckWantsActiveFromGameState", [typeof(ulong)], [Dalamud.PlayerState.ContentId], out var wantsActive))
                     {
-                        failureReason = $"Could not determine whether the collection '{profileName}' is active.";
+                        failureReason =  $"컬렉션 '{profileName}'의 활성 상태를 확인할 수 없습니다.";
                         GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {failureReason}");
                         return false;
                     }
 
                     if (!wantsActive)
                     {
-                        blockedReason = $"{internalName} belongs to the collection '{profileName}', but that collection is not active right now.";
+                        blockedReason = $"{internalName} 플러그인은 컬렉션 '{profileName}'에 속해 있지만 현재 해당 컬렉션이 활성화되어 있지 않습니다.";
                         GatherBuddy.Log.Debug($"[DalamudPluginToggleHelper] {blockedReason}");
                     }
                 }
