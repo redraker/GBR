@@ -43,7 +43,7 @@ public partial class AutoGather
         if (!QuestManager.IsQuestComplete(66174))
         {
             GatherBuddy.Config.AutoGatherConfig.DoMaterialize = false;
-            Communicator.PrintError("[GatherBuddy Reborn] Materia Extraction enabled but relevant quest not complete yet. Feature disabled.");
+            Communicator.PrintError("[GatherBuddy Reborn] 마테리아 추출 기능이 활성화되어 있지만 관련 퀘스트를 완료하지 않았습니다. 기능을 비활성화했습니다.");
             return;
         }
         if (MaterializeAddon == null)
