@@ -30,7 +30,7 @@ public partial class VulcanWindow
         var flow = new M3Flow(M3.Space1);
         flow.Next(M3Widgets.ChipWidth("전체"));
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + MathF.Max(0f, (iconSize - M3Widgets.ChipHeight) * 0.5f));
-        if (M3Widgets.Chip("##job전체", "전체", _selectedJobFilters.Count == 0, tooltip: "모든 직업의 레시피 표시"))
+        if (M3Widgets.Chip("##jobAll"", "전체", _selectedJobFilters.Count == 0, tooltip: "모든 직업의 레시피 표시"))
         {
             _selectedJobFilters.Clear();
             _filtersDirty = true;
@@ -240,13 +240,13 @@ public partial class VulcanWindow
         {
             if (menu.IsOpen)
             {
-                if (M3Menu.Item("##sort레벨", _filterByEquipLevel ? "장비 레벨" : "레벨", FontAwesomeIcon.SortNumericDown, selected: _sortColumn == SortColumn.Level))
+                if (M3Menu.Item("##sortLevel"", _filterByEquipLevel ? "장비 레벨" : "레벨", FontAwesomeIcon.SortNumericDown, selected: _sortColumn == SortColumn.Level))
                 {
                     _sortColumn = SortColumn.Level;
                     _filtersDirty = true;
                 }
 
-                if (M3Menu.Item("##sort제작 여부", "제작 여부", FontAwesomeIcon.Check, selected: _sortColumn == SortColumn.Crafted))
+                if (M3Menu.Item("##sortCrafted"", "제작 여부", FontAwesomeIcon.Check, selected: _sortColumn == SortColumn.Crafted))
                 {
                     _sortColumn = SortColumn.Crafted;
                     _filtersDirty = true;
@@ -546,7 +546,7 @@ public partial class VulcanWindow
 
         var lt = r.RecipeLevelTable.Value;
         var (resultNq, resultHq) = GetInventoryCountSplit(r.ItemResult.RowId);
-        using (M3Card.Begin("##recipe개요", "개요", FontAwesomeIcon.InfoCircle, M3.AccentFor(1)))
+        using (M3Card.Begin("##recipeOverview"", "개요", FontAwesomeIcon.InfoCircle, M3.AccentFor(1)))
         {
             M3Widgets.RowValue("난이도", $"{(int)(lt.Difficulty * r.DifficultyFactor / 100)}");
             M3Widgets.RowValue("내구도", $"{(int)(lt.Durability * r.DurabilityFactor / 100)}");
