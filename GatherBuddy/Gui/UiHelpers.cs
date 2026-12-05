@@ -152,7 +152,7 @@ public partial class Interface
         var uptimes = GatherBuddy.UptimeManager.GetUpcomingUptimes(item, GatherBuddy.Config.UpcomingUptimesCount);
         if (uptimes.Count <= 0)
         {
-            ImGui.TextUnformatted($"{uptime.Start}\n{uptime.End}\n{uptime.DurationString()}\n\nLoading the next {GatherBuddy.Config.UpcomingUptimesCount} windows...");
+            ImGui.TextUnformatted($"{uptime.Start}\n{uptime.End}\n{uptime.DurationString()}\n\n다음 출현 시간 {GatherBuddy.Config.UpcomingUptimesCount}개를 불러오는 중...");
             return;
         }
 
