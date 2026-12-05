@@ -29,7 +29,7 @@ public partial class VulcanWindow
             SettingRows.Slider("기술 사용 간격", "제작 기술 사이의 대기 시간(밀리초)입니다. 0은 즉시, 1000은 최대 지연입니다.",
                 GatherBuddy.Config.VulcanExecutionDelayMs, 0, 1000, v => GatherBuddy.Config.VulcanExecutionDelayMs = v);
             SettingRows.Switch("우클릭 메뉴 항목",
-                "Show Vulcan entries (Open in Vulcan, Add to 제작 List, Add to Vendor Buy List) in the in-game right-click menu.",
+                "게임 내 우클릭 메뉴에 Vulcan 항목(Vulcan에서 열기, 제작 목록에 추가, 상점 구매 목록에 추가)을 표시합니다.",
                 GatherBuddy.Config.VulcanContextMenuEntries, v => GatherBuddy.Config.VulcanContextMenuEntries = v);
             SettingRows.Switch("레시피 검색 결과 툴팁 표시", "레시피 페이지에서 결과 아이템에 마우스를 올리면 게임의 아이템 툴팁을 표시합니다.",
                 GatherBuddy.Config.ShowRecipeBrowserTooltips, v => GatherBuddy.Config.ShowRecipeBrowserTooltips = v);
@@ -83,8 +83,8 @@ public partial class VulcanWindow
     private static void DrawVulcanRepairConfig()
     {
         var config = GatherBuddy.Config.VulcanRepairConfig;
-        SettingRows.Switch("자동 수리 활성화", "수리 your gear between crafts when needed.", config.Enabled, v => config.Enabled = v);
-        SettingRows.Slider("수리 threshold", "수리 when the lowest gear condition drops below this percentage.",
+        SettingRows.Switch("자동 수리 활성화", "필요한 경우 제작 사이에 장비를 자동으로 수리합니다.", config.Enabled, v => config.Enabled = v);
+        SettingRows.Slider("수리 기준", "장비 중 내구도가 가장 낮은 부위가 이 비율 아래로 떨어지면 수리합니다.",
             config.RepairThreshold, 0, 99, v => config.RepairThreshold = v);
         SettingRows.Switch("NPC 수리 우선", "NPC 수리 상인이 있고 길이 충분하면 NPC에게 수리합니다. 그렇지 않으면 직접 수리합니다.",
             config.PrioritizeNPCRepair, v => config.PrioritizeNPCRepair = v);
