@@ -251,13 +251,13 @@ public partial class Interface : M3ShellWindow, IDisposable
         => true;
 
     protected override string SearchHint
-        => "Search settings";
+        => "설정 검색";
 
     protected override void OnSearchChanged(string text)
         => _settings.UpdateSearch(text);
 
     protected override string SearchSubtitle(string text)
-        => _settings.ResultCount == 1 ? "1 matching group of settings" : $"{_settings.ResultCount} matching groups of settings";
+        => _settings.ResultCount == 1 ? "일치하는 설정 그룹 1개" : $"일치하는 설정 그룹 {_settings.ResultCount}개";
 
     protected override void DrawSearchResults(string text)
     {
