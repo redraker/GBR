@@ -201,7 +201,7 @@ public class ItemSelector<T>
         => ImGui.GetIO().KeyCtrl;
 
     protected virtual string DeleteButtonTooltip()
-        => "Delete the selected entry. Hold Control while clicking.";
+        => "선택한 항목을 삭제합니다. 클릭할 때 Ctrl 키를 누르고 있으세요.";
 
     protected static bool ListRow(string label, bool selected, bool dimmed = false)
     {
@@ -255,7 +255,7 @@ public class ItemSelector<T>
                     ImGui.SetDragDropPayload(MoveLabel, null, 0);
                 }
 
-                ImGui.TextUnformatted($"Moving entry {idx + 1}");
+                ImGui.TextUnformatted($"항목 {idx + 1} 이동 중");
             }
         }
 
@@ -317,7 +317,7 @@ public class ItemSelector<T>
         }
 
         var filter = Filter;
-        if (M3Widgets.SearchField("##filter", "Search", ref filter, width) && filter != Filter)
+        if (M3Widgets.SearchField("##filter", "검색", ref filter, width) && filter != Filter)
         {
             Filter = filter;
             FilterDirty = true;
@@ -356,7 +356,7 @@ public class ItemSelector<T>
         if (_flags.HasFlag(Flags.Add))
         {
             Next();
-            if (M3Widgets.IconButton("##add", FontAwesomeIcon.Plus, "Add a new entry", M3ButtonStyle.Tonal, diameter: size))
+            if (M3Widgets.IconButton("##add", FontAwesomeIcon.Plus, "새 항목 추가", M3ButtonStyle.Tonal, diameter: size))
             {
                 OpenNameDialog(NameAction.Add);
             }
@@ -365,7 +365,7 @@ public class ItemSelector<T>
         if (_flags.HasFlag(Flags.Import))
         {
             Next();
-            if (M3Widgets.IconButton("##import", FontAwesomeIcon.Paste, "Import an entry from your clipboard", diameter: size))
+            if (M3Widgets.IconButton("##import", FontAwesomeIcon.Paste, "클립보드에서 항목 가져오기", diameter: size))
             {
                 OpenNameDialog(NameAction.Import);
             }
@@ -374,7 +374,7 @@ public class ItemSelector<T>
         if (_flags.HasFlag(Flags.Duplicate))
         {
             Next();
-            if (M3Widgets.IconButton("##duplicate", FontAwesomeIcon.Clone, "Duplicate the selected entry", diameter: size,
+            if (M3Widgets.IconButton("##duplicate", FontAwesomeIcon.Clone, "선택한 항목 복제", diameter: size,
                     enabled: CurrentIdx >= 0))
             {
                 OpenNameDialog(NameAction.Duplicate);
@@ -397,7 +397,7 @@ public class ItemSelector<T>
     private void OpenNameDialog(NameAction action)
     {
         _nameAction = action;
-        _newName = action == NameAction.Duplicate && Current != null ? $"{NameOf(Current)} (copy)" : string.Empty;
+        _newName = action == NameAction.Duplicate && Current != null ? $"{NameOf(Current)} (복사본)" : string.Empty;
         M3Dialog.Open("##name");
     }
 
@@ -408,12 +408,12 @@ public class ItemSelector<T>
     {
         var (headline, icon) = _nameAction switch
         {
-            NameAction.Import => ("Import from clipboard", FontAwesomeIcon.Paste),
-            NameAction.Duplicate => ("Duplicate entry", FontAwesomeIcon.Clone),
-            _ => ("New entry", FontAwesomeIcon.Plus),
+            NameAction.Import => ("클립보드에서 가져오기", FontAwesomeIcon.Paste),
+            NameAction.Duplicate => ("항목 복제", FontAwesomeIcon.Clone),
+            _ => ("새 항목", FontAwesomeIcon.Plus),
         };
 
-        using var dialog = M3Dialog.Begin("##name", headline, "Give it a name.", icon);
+        using var dialog = M3Dialog.Begin("##name", headline, "이름을 입력하세요.", icon);
         if (!dialog.IsOpen)
         {
             return;
@@ -424,12 +424,12 @@ public class ItemSelector<T>
             ImGui.SetKeyboardFocusHere();
         }
 
-        M3Widgets.TextField("##newName", "Name", ref _newName, ImGui.GetContentRegionAvail().X, 128);
+        M3Widgets.TextField("##newName", "이름", ref _newName, ImGui.GetContentRegionAvail().X, 128);
         var submit = ImGui.IsKeyPressed(ImGuiKey.Enter) && _newName.Trim().Length > 0;
         var pressed = M3Dialog.Actions(
         [
-            new M3DialogAction("Cancel"),
-            new M3DialogAction(_nameAction == NameAction.Import ? "Import" : "Create", M3ButtonStyle.Filled, icon, _newName.Trim().Length > 0),
+            new M3DialogAction("취소"),
+            new M3DialogAction(_nameAction == NameAction.Import ? "가져오기" : "만들기", M3ButtonStyle.Filled, icon, _newName.Trim().Length > 0),
         ]);
         if (pressed != 1 && !submit)
         {
@@ -457,7 +457,7 @@ public class ItemSelector<T>
         }
         else if (_nameAction == NameAction.Import)
         {
-            M3Snackbar.Show("The clipboard does not hold a valid entry.", severity: M3Severity.Error);
+            M3Snackbar.Show("클립보드에 올바른 항목이 없습니다.", severity: M3Severity.Error);
         }
 
         _nameAction = NameAction.None;
