@@ -63,7 +63,7 @@ public partial class VulcanWindow
         {
             GatherBuddy.Config.StandardSolverConfig = new Vulcan.StandardSolverConfig();
             GatherBuddy.Config.Save();
-            M3Snackbar.Show("Reset the Standard Solver settings.");
+            M3Snackbar.Show("표준 계산기 설정을 초기화합니다.");
         }
     }
 }
