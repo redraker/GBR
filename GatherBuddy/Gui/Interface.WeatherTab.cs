@@ -13,9 +13,9 @@ namespace GatherBuddy.Gui;
 
 public partial class Interface
 {
-    private sealed class 날씨Table : Table<Cached날씨>, IDisposable
+    private sealed class WeatherTable : Table<CachedWeather>, IDisposable
     {
-        private static readonly string[] 날씨TimeStrings = new string[Cached날씨.Num날씨s];
+        private static readonly string[] WeatherTimeStrings = new string[CachedWeather.NumWeathers];
 
         private static float _textHeightIconOffset;
         private static float _centerOffset;
@@ -24,34 +24,34 @@ public partial class Interface
         private static float _headerSize;
         private bool _weathersDirty = true;
 
-        private static Column<Cached날씨>[] Create날씨Columns()
+        private static Column<CachedWeather>[] CreateWeatherColumns()
         {
-            var columns = new Column<Cached날씨>[Cached날씨.Num날씨s + 1];
+            var columns = new Column<CachedWeather>[CachedWeather.NumWeathers + 1];
             columns[0] = new ZoneHeader();
-            for (var i = 0; i < Cached날씨.Num날씨s; i++)
+            for (var i = 0; i < CachedWeather.NumWeathers; i++)
             {
-                columns[i + 1] = new 날씨Header(i);
+                columns[i + 1] = new WeatherHeader(i);
             }
 
             return columns;
         }
 
-        public 날씨Table()
-            : base("날씨Table", Cached날씨.Create날씨Cache(), Create날씨Columns())
+        public WeatherTable()
+            : base("날씨Table", CachedWeather.CreateWeatherCache(), CreateWeatherColumns())
         {
-            GatherBuddy.Time.날씨Changed += SetDirty;
+            GatherBuddy.Time.WeatherChanged += SetDirty;
             Flags &= ~ImGuiTableFlags.NoBordersInBody;
             Flags &= ~ImGuiTableFlags.BordersInnerH;
             Sortable = false;
         }
 
         public void Dispose()
-            => GatherBuddy.Time.날씨Changed -= SetDirty;
+            => GatherBuddy.Time.WeatherChanged -= SetDirty;
 
         internal void SetDirty()
             => _weathersDirty = true;
 
-        private sealed class ZoneHeader : ColumnString<Cached날씨>
+        private sealed class ZoneHeader : ColumnString<CachedWeather>
         {
             public ZoneHeader()
                 => Label = "지역 필터";
@@ -59,10 +59,10 @@ public partial class Interface
             public override float Width
                 => _zoneSize * ImGuiHelpers.GlobalScale;
 
-            public override string ToName(Cached날씨 item)
+            public override string ToName(CachedWeather item)
                 => item.Zone;
 
-            public override void DrawColumn(Cached날씨 item, int _)
+            public override void DrawColumn(CachedWeather item, int _)
             {
                 var pos = ImGui.GetCursorPosY();
                 ImGui.SetCursorPosY(pos + _textHeightIconOffset);
@@ -70,25 +70,25 @@ public partial class Interface
             }
         }
 
-        private sealed class 날씨Header(int idx) : Column<Cached날씨>
+        private sealed class WeatherHeader(int idx) : Column<CachedWeather>
         {
             private readonly ColorId _headerColor = idx switch
             {
-                0 => ColorId.날씨TabHeaderLast,
-                1 => ColorId.날씨TabHeaderCurrent,
+                0 => ColorId.WeatherTabHeaderLast,
+                1 => ColorId.WeatherTabHeaderCurrent,
                 _ => 0,
             };
             private readonly ColorId _cellColor = idx switch
             {
-                0 => ColorId.날씨TabLast,
-                1 => ColorId.날씨TabCurrent,
+                0 => ColorId.WeatherTabLast,
+                1 => ColorId.WeatherTabCurrent,
                 _ => 0,
             };
             private readonly int _idx = idx;
 
             public override float Width
-                => GatherBuddy.Config.Show날씨Names
-                    ? _weatherSize * ImGuiHelpers.GlobalScale + 날씨IconSize.X + ItemSpacing.X
+                => GatherBuddy.Config.ShowWeatherNames
+                    ? _weatherSize * ImGuiHelpers.GlobalScale + WeatherIconSize.X + ItemSpacing.X
                     : _headerSize;
 
             public override bool DrawFilter()
@@ -98,25 +98,25 @@ public partial class Interface
                     ImGui.TableSetBgColor(ImGuiTableBgTarget.CellBg, _headerColor.Value());
                 }
 
-                TableFilter.HeaderLabel(날씨TimeStrings[_idx]);
+                TableFilter.HeaderLabel(WeatherTimeStrings[_idx]);
                 return false;
             }
 
-            public override void DrawColumn(Cached날씨 line, int _)
+            public override void DrawColumn(CachedWeather line, int _)
             {
                 if (_cellColor != 0)
                 {
                     ImGui.TableSetBgColor(ImGuiTableBgTarget.CellBg, _cellColor.Value());
                 }
 
-                var (weather, icon) = line.날씨s[_idx];
-                if (GatherBuddy.Config.Show날씨Names)
+                var (weather, icon) = line.Weathers[_idx];
+                if (GatherBuddy.Config.ShowWeatherNames)
                 {
-                    Named날씨(icon, weather.Name);
+                    NamedWeather(icon, weather.Name);
                 }
                 else
                 {
-                    Centered날씨(icon, weather, _centerOffset);
+                    CenteredWeather(icon, weather, _centerOffset);
                 }
             }
         }
@@ -126,9 +126,9 @@ public partial class Interface
             if (_weatherSize == 0)
             {
                 var zoneSize = 0f;
-                foreach (var cached날씨 in Items)
+                foreach (var cachedWeather in Items)
                 {
-                    var width = ImGui.CalcTextSize(cached날씨.Zone).X;
+                    var width = ImGui.CalcTextSize(cachedWeather.Zone).X;
                     if (width > zoneSize)
                     {
                         zoneSize = width;
@@ -136,7 +136,7 @@ public partial class Interface
                 }
 
                 var weatherSize = 0f;
-                foreach (var weather in GatherBuddy.GameData.날씨s.Values)
+                foreach (var weather in GatherBuddy.GameData.Weathers.Values)
                 {
                     var width = ImGui.CalcTextSize(weather.Name).X;
                     if (width > weatherSize)
@@ -150,8 +150,8 @@ public partial class Interface
                 _headerSize = ImGui.CalcTextSize(" 88:88:88 ").X / ImGuiHelpers.GlobalScale;
             }
 
-            _centerOffset = (_headerSize - 날씨IconSize.X - ImGui.GetStyle().ItemInnerSpacing.X / 2) / 2;
-            _textHeightIconOffset = (날씨IconSize.Y - TextHeight) / 2;
+            _centerOffset = (_headerSize - WeatherIconSize.X - ImGui.GetStyle().ItemInnerSpacing.X / 2) / 2;
+            _textHeightIconOffset = (WeatherIconSize.Y - TextHeight) / 2;
 
             if (!_weathersDirty)
             {
@@ -159,11 +159,11 @@ public partial class Interface
             }
 
             // Update times
-            var sync = GatherBuddy.Time.ServerTime.SyncToEorzea날씨();
-            for (var i = 0; i < Cached날씨.Num날씨s; ++i)
+            var sync = GatherBuddy.Time.ServerTime.SyncToEorzeaWeather();
+            for (var i = 0; i < CachedWeather.NumWeathers; ++i)
             {
                 var time = sync.AddEorzeaHours((i - 1) * 8).LocalTime;
-                날씨TimeStrings[i] = $" {time.TimeOfDay} ";
+                WeatherTimeStrings[i] = $" {time.TimeOfDay} ";
             }
 
             // Update weathers
@@ -175,43 +175,43 @@ public partial class Interface
             _weathersDirty = false;
         }
 
-        private static void Named날씨(ISharedImmediateTexture icon, string name)
+        private static void NamedWeather(ISharedImmediateTexture icon, string name)
         {
             var cursor = ImGui.GetCursorPos();
             if (icon.TryGetWrap(out var wrap, out _))
             {
-                ImGui.Image(wrap.Handle, 날씨IconSize);
+                ImGui.Image(wrap.Handle, WeatherIconSize);
             }
             else
             {
-                ImGui.Dummy(날씨IconSize);
+                ImGui.Dummy(WeatherIconSize);
             }
 
-            ImGui.SetCursorPos(cursor + new Vector2(날씨IconSize.X + ItemSpacing.X / 2, _textHeightIconOffset));
+            ImGui.SetCursorPos(cursor + new Vector2(WeatherIconSize.X + ItemSpacing.X / 2, _textHeightIconOffset));
             ImGui.Text(name);
         }
 
-        private static void Centered날씨(ISharedImmediateTexture icon, Structs.날씨 weather, float offset)
+        private static void CenteredWeather(ISharedImmediateTexture icon, Structs.Weather weather, float offset)
         {
             ImGui.SetCursorPosX(ImGui.GetCursorPosX() + offset);
             if (icon.TryGetWrap(out var wrap, out _))
             {
-                ImGui.Image(wrap.Handle, 날씨IconSize);
+                ImGui.Image(wrap.Handle, WeatherIconSize);
             }
             else
             {
-                ImGui.Dummy(날씨IconSize);
+                ImGui.Dummy(WeatherIconSize);
             }
 
             M3Tooltip.Hovered($"{weather.Name} ({weather.Id})");
         }
     }
 
-    private readonly 날씨Table _weatherTable = new();
+    private readonly WeatherTable _weatherTable = new();
 
-    private void Draw날씨Page()
+    private void DrawWeatherPage()
     {
         using var id = ImRaii.PushId("날씨");
-        _weatherTable.Draw(날씨IconSize.Y + ImGui.GetStyle().ItemSpacing.Y);
+        _weatherTable.Draw(WeatherIconSize.Y + ImGui.GetStyle().ItemSpacing.Y);
     }
 }
