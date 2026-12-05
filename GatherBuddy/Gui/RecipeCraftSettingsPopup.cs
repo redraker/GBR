@@ -245,7 +245,7 @@ public class RecipeCraftSettingsPopup
 
             QueueCurrentRaphaelWarmup();
             OnSaved?.Invoke();
-            M3Snackbar.Show($"저장d the craft settings for {_recipeName}.");
+            M3Snackbar.Show($"{_recipeName}의 제작 설정을 저장했습니다.");
         }
 
         ImGui.SameLine(0, M3.Space2);
