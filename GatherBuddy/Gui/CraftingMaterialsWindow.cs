@@ -22,10 +22,10 @@ public class CraftingMaterialsWindow : M3PanelWindow
     private const uint MobDropIconId = 60041u;
 
     private const string PreferVendorsTooltip =
-        "Default priority:\n"
+        "기본 우선순위:\n"
       + "  채집 > Fish > Scrip > Drops > 제작 > 상인 > Tomes > Other\n\n"
       + "When on, a gil vendor wins over 채집, Fish, Drops and 제작\n"
-      + "for items also sold at a gil shop.";
+      + "길 상점에서도 판매하는 아이템에 적용됩니다.";
 
     private static readonly Vector2 DefaultSize = new(640f, 560f);
 
@@ -171,7 +171,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
             if (_editor.IsGeneratingMaterials)
             {
-                return ($"{_editor.ListName} · calculating materials...", M3.Scheme.Primary);
+                return ($"{_editor.ListName} · 재료 계산 중...", M3.Scheme.Primary);
             }
 
             if (!_cachedMaterialViewValid || !_cachedHasMaterials)
@@ -180,8 +180,8 @@ public class CraftingMaterialsWindow : M3PanelWindow
             }
 
             return _cachedTotalMissing == 0
-                ? ($"{_editor.ListName} · all {_cachedTotalReady} ready", M3.Scheme.Success)
-                : ($"{_editor.ListName} · {_cachedTotalMissing} missing · {_cachedTotalReady} ready", null);
+                ? ($"{_editor.ListName} · 모두 준비 완료({_cachedTotalReady}개)", M3.Scheme.Success)
+                : ($"{_editor.ListName} · 부족 {_cachedTotalMissing}개 · 준비 {_cachedTotalReady}개", null);
         }
     }
 
@@ -267,7 +267,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         FilterChip(ref flow, "##materials_overcap", "100% 초과 표시", FontAwesomeIcon.Percent, ref _matsOvercapPercent,
             "필요량보다 많이 보유한 경우 100%를 초과해 표시합니다.");
         FilterChip(ref flow, "##materials_precrafts", "사전 제작", FontAwesomeIcon.LayerGroup, ref _matsShowPrecrafts,
-            "Include intermediate craftable components and non-gear final craftables.");
+            "중간 제작 가능 재료와 장비가 아닌 최종 제작 아이템을 포함합니다.");
         FilterChip(ref flow, "##materials_prefer_vendors", "상인 우선", FontAwesomeIcon.Store, ref _matsPreferVendors,
             PreferVendorsTooltip);
         FilterChip(ref flow, "##materials_keep_fulfilled", "충족된 재료 유지", FontAwesomeIcon.CheckDouble, ref _matsKeepFulfilled,
@@ -278,7 +278,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
             const string refreshLabel = "집사 정보 새로고침";
             flow.Next(M3Widgets.ChipWidth(refreshLabel, FontAwesomeIcon.Sync));
             if (M3Widgets.Chip("##materials_refresh_retainers", refreshLabel, false, FontAwesomeIcon.Sync,
-                    "Refresh retainer NQ/HQ counts. They don't refresh on their own here, to avoid hitches."))
+                    "집사의 NQ/HQ 보유 수량을 새로고침합니다. 끊김을 방지하기 위해 이 창에서는 자동으로 갱신하지 않습니다."))
             {
                 _editor.InvalidateRetainerSnapshot();
                 InvalidateMaterialView();
@@ -723,8 +723,8 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var titleX = x + iconSize.X + 8f * scale;
 
         var (count, countColor) = panel.Missing > 0
-            ? ($"{panel.Missing} of {panel.Entries.Count} missing", s.Error)
-            : ($"{panel.Entries.Count} ready", s.Success);
+            ? ($"{panel.Entries.Count}개 중 {panel.Missing}개 부족", s.Error)
+            : ($"{panel.Entries.Count}개 준비 완료", s.Success);
         var countSize = ImGui.CalcTextSize(count);
         var countX = MathF.Max(titleX, x + innerWidth - countSize.X);
         drawList.AddText(new Vector2(countX, y + (titleHeight - countSize.Y) * 0.5f), M3.U32(countColor, 0.95f), count);
@@ -823,7 +823,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         ImGui.TableNextColumn();
         M3Table.Header("필요");
         ImGui.TableNextColumn();
-        M3Table.Header("%", "How much of the need you already have");
+        M3Table.Header("%", "필요량 중 현재 보유한 수량입니다.");
 
         var entries = panel.Entries;
         var maxNameWidth = 0f;
@@ -876,7 +876,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
 
         DrawItemContextMenu(entry, vendorTargets);
-        M3Tooltip.Hovered("Click to copy the name. Right-click for more.");
+        M3Tooltip.Hovered("클릭하면 이름을 복사합니다. 우클릭하면 추가 메뉴가 표시됩니다.");
 
         var sourceIcons = GetVisibleSourceIcons(entry);
         if (sourceIcons.Count > 0 || entry.CurrencyOptions.Count > 0 || entry.DropInfo.HasData)
@@ -938,7 +938,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         try
         {
             ImGui.SetClipboardText(name);
-            M3Snackbar.Show($"Copied {name}.");
+            M3Snackbar.Show($"{name} 복사 완료.");
         }
         catch
         {
@@ -1025,7 +1025,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         {
             DrawVendorBuyListExistingListMenu("##material_add_all_existing", "부족한 아이템을 기존 목록에 모두 추가", vendorTargets!);
             if (M3Menu.Item("##material_new_list_all", "새 목록 만들기 with all missing", FontAwesomeIcon.Plus,
-                    tooltip: "Every missing item in this panel that a vendor sells"))
+                    tooltip: "이 패널에서 상인이 판매하는 모든 부족 아이템"))
             {
                 OpenCreateVendorBuyListPopup(vendorTargets!);
             }
@@ -1294,10 +1294,10 @@ public class CraftingMaterialsWindow : M3PanelWindow
             if (ImGui.IsItemHovered())
             {
                 M3Tooltip.Show(!choosable
-                    ? $"{option.Name}: {option.CostPerItem:N0} each"
+                    ? $"{option.Name}: 개당 {option.CostPerItem:N0}"
                     : isSelected
-                        ? $"{option.Name}: {option.CostPerItem:N0} each\nUsed for the totals."
-                        : $"{option.Name}: {option.CostPerItem:N0} each\nClick to use it for the totals.");
+                        ? $"{option.Name}: 개당 {option.CostPerItem:N0}\n합계 계산에 사용됩니다."
+                        : $"{option.Name}: 개당 {option.CostPerItem:N0}\n클릭하면 합계 계산에 사용합니다.");
             }
 
             if (clicked)
@@ -1336,7 +1336,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         const int MaxMobsShown = 6;
         var lines = new List<string>(MaxMobsShown + 3)
         {
-            $"Drops from {BuildMobDropSummaryText(dropInfo)}.",
+            $"{BuildMobDropSummaryText(dropInfo)}에서 드롭됩니다.",
         };
         for (var i = 0; i < dropInfo.Mobs.Count && i < MaxMobsShown; i++)
         {
@@ -1354,7 +1354,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
             lines.Add($"...and {remainingMobCount} more {Pluralize("mob", remainingMobCount)}");
         }
 
-        lines.Add("Click for map flags and teleports.");
+        lines.Add("클릭하면 지도 표식 및 순간이동 메뉴가 표시됩니다.");
         return string.Join('\n', lines);
     }
 
@@ -1387,7 +1387,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var scale = M3.Scale;
         using (ImRaii.PushFont(M3.TitleMedium))
         {
-            ImGui.TextUnformatted($"Drops for {entry.Name}");
+            ImGui.TextUnformatted($"{entry.Name} 드롭 정보");
         }
 
         M3Text.Draw(BuildMobDropSummaryText(entry.DropInfo), M3TextStyle.Muted);
