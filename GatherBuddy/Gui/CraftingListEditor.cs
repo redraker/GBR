@@ -185,7 +185,7 @@ public class CraftingListEditor
     {
         if (token.IsCancellationRequested || generation != Volatile.Read(ref _queueGenerationVersion))
         {
-            GatherBuddy.Log.Debug($"[Crafting목록Editor] Discarded stale queue cache for list '{_list.Name}'");
+            GatherBuddy.Log.Debug($"[CraftingListEditor] Discarded stale queue cache for list '{_list.Name}'");
             return false;
         }
 
@@ -206,7 +206,7 @@ public class CraftingListEditor
     {
         if (token.IsCancellationRequested || generation != Volatile.Read(ref _materialGenerationVersion))
         {
-            GatherBuddy.Log.Debug($"[Crafting목록Editor] Discarded stale material cache for list '{_list.Name}'");
+            GatherBuddy.Log.Debug($"[CraftingListEditor] Discarded stale material cache for list '{_list.Name}'");
             return false;
         }
 
@@ -257,7 +257,7 @@ public class CraftingListEditor
 
     internal void RefreshFromExternalListChange()
     {
-        GatherBuddy.Log.Debug($"[Crafting목록Editor] Refreshing cached queue/materials for externally modified list '{_list.Name}'");
+        GatherBuddy.Log.Debug($"[CraftingListEditor] Refreshing cached queue/materials for externally modified list '{_list.Name}'");
         _selectedRecipeIndices.Clear();
         _lastClickedRecipeIndex = -1;
         InvalidateQueueCache();
@@ -273,7 +273,7 @@ public class CraftingListEditor
 
     private void HandleEditorSettingsSaved()
     {
-        GatherBuddy.Log.Debug($"[Crafting목록Editor] Refreshing presentation caches after settings change for list '{_list.Name}'");
+        GatherBuddy.Log.Debug($"[CraftingListEditor] Refreshing presentation caches after settings change for list '{_list.Name}'");
         InvalidatePresentationCaches();
         InvalidateQueueCache();
         InvalidateMaterialCaches();
@@ -605,7 +605,7 @@ public class CraftingListEditor
         var spacing = ImGui.GetStyle().ItemSpacing.Y;
         var footerHeight = M3Widgets.ButtonHeight * 2f + 8f * M3.Scale + spacing * 4f;
         var queueHeight = MathF.Max(ImGui.GetContentRegionAvail().Y - footerHeight, ImGui.GetTextLineHeightWithSpacing() * 3f);
-        using (var queue = ImRaii.Child("Queue목록", new Vector2(-1f, queueHeight), false))
+        using (var queue = ImRaii.Child("QueueList", new Vector2(-1f, queueHeight), false))
         {
             if (queue)
             {
@@ -830,7 +830,7 @@ public class CraftingListEditor
                 _list.Name = trimmed;
                 _editingName = trimmed;
                 GatherBuddy.CraftingListManager.SaveList(_list);
-                GatherBuddy.Log.Debug($"[Crafting목록Editor] Renamed list to '{trimmed}'");
+                GatherBuddy.Log.Debug($"[CraftingListEditor] Renamed list to '{trimmed}'");
             }
             else
             {
@@ -884,7 +884,7 @@ public class CraftingListEditor
                 _list.Description = _editingDescription;
                 GatherBuddy.CraftingListManager.SaveList(_list);
                 _editingDescActive = false;
-                GatherBuddy.Log.Debug($"[Crafting목록Editor] Updated description for list '{_list.Name}'");
+                GatherBuddy.Log.Debug($"[CraftingListEditor] Updated description for list '{_list.Name}'");
             }
 
             return;
@@ -1381,7 +1381,7 @@ public class CraftingListEditor
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Error($"[Crafting목록Editor] Failed to rebuild queue display cache for list '{_list.Name}': {ex.Message}");
+            GatherBuddy.Log.Error($"[CraftingListEditor] Failed to rebuild queue display cache for list '{_list.Name}': {ex.Message}");
             _cachedQueueDisplayRows = [];
             _cachedOriginalQueueDisplayRows = [];
             _cachedQueueDisplayRowsHash = currentHash;
@@ -1524,7 +1524,7 @@ public class CraftingListEditor
 
         if (willBeSkipped)
         {
-            _rowTags.Add(new RowTag("건너뛰기ped", s.Error, "건너뛰기ped: you already have enough"));
+            _rowTags.Add(new RowTag("건너뜀", s.Error, "건너뜀: 이미 충분히 보유"));
         }
 
         var nameColor = willBeSkipped ? s.Error : row.IsOriginalRecipe ? s.OnSurface : s.OnSurfaceVariant;
@@ -1679,7 +1679,7 @@ public class CraftingListEditor
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Error($"[Crafting목록Editor] Failed to rebuild recipe display cache for list '{_list.Name}': {ex.Message}");
+            GatherBuddy.Log.Error($"[CraftingListEditor] Failed to rebuild recipe display cache for list '{_list.Name}': {ex.Message}");
             _cachedRecipeDisplayRows = [];
             _cachedRecipeDisplayRowsValid = true;
         }
@@ -1806,7 +1806,7 @@ public class CraftingListEditor
 
         if (skipping)
         {
-            _rowTags.Add(new RowTag("건너뛰기ped", s.Error, "건너뛰기ped in the queue"));
+            _rowTags.Add(new RowTag("건너뜀", s.Error, "대기열에서 건너뜀"));
         }
 
         var nameColor = skipping ? M3.Alpha(s.OnSurfaceVariant, 0.7f) : s.OnSurface;
@@ -2109,8 +2109,8 @@ public class CraftingListEditor
         var planningList = activeExecutionPlan?.PlanningSnapshot ?? _list;
         var hashParts = new List<string>
         {
-            $"건너뛰기IfEnough:{planningList.SkipIfEnough}",
-            $"건너뛰기FinalIfEnough:{planningList.SkipFinalIfEnough}",
+            $"SkipIfEnough:{planningList.SkipIfEnough}",
+            $"SkipFinalIfEnough:{planningList.SkipFinalIfEnough}",
             $"RetainerRestock:{planningList.RetainerRestock}"
         };
         foreach (var item in planningList.Recipes)
