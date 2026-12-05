@@ -13,7 +13,7 @@ using ImRaii = Dalamud.Interface.Utility.Raii.ImRaii;
 
 namespace GatherBuddy.Gui;
 
-public class CraftingList소모품Popup
+public class CraftingListConsumablesPopup
 {
     private CraftingListDefinition? _list;
     private CraftingListConsumableSettings _workingDefaults = new();
@@ -25,7 +25,7 @@ public class CraftingList소모품Popup
     private List<(uint ItemId, string Name, bool IsHQ)> _foodItems = [];
     private List<(uint ItemId, string Name, bool IsHQ)> _medicineItems = [];
     private List<(uint ItemId, string Name)> _manualItems = [];
-    private List<(uint ItemId, string Name)> _squadron수첩Items = [];
+    private List<(uint ItemId, string Name)> _squadronManualItems = [];
     public System.Action? OnSaved { get; set; }
     private static float SelectorLabelWidth => VulcanUiScaling.Scaled(150f);
     private static float SelectorComboWidth => VulcanUiScaling.Scaled(260f);
@@ -44,13 +44,13 @@ public class CraftingList소모품Popup
     public void OpenListDefaults(CraftingListDefinition list)
     {
         _list = list;
-        _workingDefaults = list.소모품.Clone();
+        _workingDefaults = list.Consumables.Clone();
         _workingDefaultPrecraftMacroId = list.DefaultPrecraftMacroId;
         _workingDefaultFinalMacroId = list.DefaultFinalMacroId;
         _workingDefaultPrecraftSolverOverride = list.DefaultPrecraftSolverOverride;
         _workingDefaultFinalSolverOverride = list.DefaultFinalSolverOverride;
         _workingUseAllHQ = list.UseAllHQ;
-        Ensure소모품Loaded();
+        EnsureConsumablesLoaded();
         GatherBuddy.CraftingListDefaultsWindow?.Show(this, DrawContents, () => list.Name);
     }
 
@@ -101,24 +101,24 @@ public class CraftingList소모품Popup
             M3Widgets.LabeledCheckbox("모든 재료를 고품질로 간주##ListUseAllHQ", ref _workingUseAllHQ,
                 tooltip: "Treat all HQ-capable ingredients as HQ by default, both for planning and for Raphael warmup.\nItem and precraft settings can still override this.");
 
-            var foodItemId = _workingDefaults.음식ItemId;
-            var foodHq = _workingDefaults.음식HQ;
-            var medicineItemId = _workingDefaults.약품ItemId;
-            var medicineHq = _workingDefaults.약품HQ;
-            var manualItemId = _workingDefaults.수첩ItemId;
-            var squadron수첩ItemId = _workingDefaults.Squadron수첩ItemId;
+            var foodItemId = _workingDefaults.FoodItemId;
+            var foodHq = _workingDefaults.FoodHQ;
+            var medicineItemId = _workingDefaults.MedicineItemId;
+            var medicineHq = _workingDefaults.MedicineHQ;
+            var manualItemId = _workingDefaults.ManualItemId;
+            var squadronManualItemId = _workingDefaults.SquadronManualItemId;
 
             DrawConsumableSelector("음식", "##List음식", _foodItems, ref foodItemId, ref foodHq);
             DrawConsumableSelector("약품", "##List약품", _medicineItems, ref medicineItemId, ref medicineHq);
-            Draw수첩Selector("수첩", "##List수첩", _manualItems, ref manualItemId);
-            Draw수첩Selector("소대 수첩", "##ListSquadron", _squadron수첩Items, ref squadron수첩ItemId);
+            DrawManualSelector("수첩", "##List수첩", _manualItems, ref manualItemId);
+            DrawManualSelector("소대 수첩", "##ListSquadron", _squadronManualItems, ref squadronManualItemId);
 
-            _workingDefaults.음식ItemId = foodItemId;
-            _workingDefaults.음식HQ = foodHq;
-            _workingDefaults.약품ItemId = medicineItemId;
-            _workingDefaults.약품HQ = medicineHq;
-            _workingDefaults.수첩ItemId = manualItemId;
-            _workingDefaults.Squadron수첩ItemId = squadron수첩ItemId;
+            _workingDefaults.FoodItemId = foodItemId;
+            _workingDefaults.FoodHQ = foodHq;
+            _workingDefaults.MedicineItemId = medicineItemId;
+            _workingDefaults.MedicineHQ = medicineHq;
+            _workingDefaults.ManualItemId = manualItemId;
+            _workingDefaults.SquadronManualItemId = squadronManualItemId;
         }
     }
 
@@ -216,7 +216,7 @@ public class CraftingList소모품Popup
         }
     }
 
-    private static void Draw수첩Selector(string label, string id, List<(uint ItemId, string Name)> items, ref uint? itemId)
+    private static void DrawManualSelector(string label, string id, List<(uint ItemId, string Name)> items, ref uint? itemId)
     {
         SelectorLabel(label);
         var current = itemId ?? 0;
@@ -227,12 +227,12 @@ public class CraftingList소모품Popup
         }
     }
 
-    private void Ensure소모품Loaded()
+    private void EnsureConsumablesLoaded()
     {
         _foodItems.Clear();
         _medicineItems.Clear();
         _manualItems.Clear();
-        _squadron수첩Items.Clear();
+        _squadronManualItems.Clear();
         var itemSheet = Dalamud.GameData.GetExcelSheet<Item>();
         if (itemSheet == null)
         {
@@ -241,7 +241,7 @@ public class CraftingList소모품Popup
 
         foreach (var item in itemSheet)
         {
-            if (IsCrafters음식(item))
+            if (IsCraftersFood(item))
             {
                 var name = item.Name.ExtractText();
                 if (!string.IsNullOrWhiteSpace(name))
@@ -265,7 +265,7 @@ public class CraftingList소모품Popup
                     }
                 }
             }
-            else if (IsCrafters수첩(item))
+            else if (IsCraftersManual(item))
             {
                 var name = item.Name.ExtractText();
                 if (!string.IsNullOrWhiteSpace(name))
@@ -273,23 +273,23 @@ public class CraftingList소모품Popup
                     _manualItems.Add((item.RowId, name));
                 }
             }
-            else if (IsSquadron수첩(item))
+            else if (IsSquadronManual(item))
             {
                 var name = item.Name.ExtractText();
                 if (!string.IsNullOrWhiteSpace(name))
                 {
-                    _squadron수첩Items.Add((item.RowId, name));
+                    _squadronManualItems.Add((item.RowId, name));
                 }
             }
         }
 
-        _foodItems = Sort소모품(_foodItems);
-        _medicineItems = Sort소모품(_medicineItems);
-        _manualItems = Sort소모품(_manualItems);
-        _squadron수첩Items = Sort소모품(_squadron수첩Items);
+        _foodItems = SortConsumables(_foodItems);
+        _medicineItems = SortConsumables(_medicineItems);
+        _manualItems = SortConsumables(_manualItems);
+        _squadronManualItems = SortConsumables(_squadronManualItems);
     }
 
-    private static List<(uint ItemId, string Name, bool IsHQ)> Sort소모품(List<(uint ItemId, string Name, bool IsHQ)> items)
+    private static List<(uint ItemId, string Name, bool IsHQ)> SortConsumables(List<(uint ItemId, string Name, bool IsHQ)> items)
     {
         var keyedItems = new List<((uint ItemId, string Name, bool IsHQ) Item, bool Missing, int Index)>(items.Count);
         for (var i = 0; i < items.Count; i++)
@@ -317,7 +317,7 @@ public class CraftingList소모품Popup
         return keyedItems.ConvertAll(static keyed => keyed.Item);
     }
 
-    private static List<(uint ItemId, string Name)> Sort소모품(List<(uint ItemId, string Name)> items)
+    private static List<(uint ItemId, string Name)> SortConsumables(List<(uint ItemId, string Name)> items)
     {
         var keyedItems = new List<((uint ItemId, string Name) Item, bool Missing, int Index)>(items.Count);
         for (var i = 0; i < items.Count; i++)
@@ -339,7 +339,7 @@ public class CraftingList소모품Popup
         return keyedItems.ConvertAll(static keyed => keyed.Item);
     }
 
-    private static bool HasParam(Item음식? consumable, Predicate<uint> match)
+    private static bool HasParam(ItemFood? consumable, Predicate<uint> match)
     {
         if (consumable == null)
         {
@@ -357,7 +357,7 @@ public class CraftingList소모품Popup
         return false;
     }
 
-    private static Item음식? GetItemConsumableProperties(Item item, bool hq)
+    private static ItemFood? GetItemConsumableProperties(Item item, bool hq)
     {
         if (!item.ItemAction.IsValid)
         {
@@ -371,10 +371,10 @@ public class CraftingList소모품Popup
             return null;
         }
 
-        return Dalamud.GameData.GetExcelSheet<Item음식>()?.GetRow(actionParams[1]);
+        return Dalamud.GameData.GetExcelSheet<ItemFood>()?.GetRow(actionParams[1]);
     }
 
-    private static bool IsCrafters음식(Item item)
+    private static bool IsCraftersFood(Item item)
     {
         if (item.ItemUICategory.RowId != 46)
         {
@@ -394,7 +394,7 @@ public class CraftingList소모품Popup
         return HasParam(GetItemConsumableProperties(item, false), static id => id is 11 or 70 or 71 or 69 or 68);
     }
 
-    private static bool IsCrafters수첩(Item item)
+    private static bool IsCraftersManual(Item item)
     {
         if (item.ItemUICategory.RowId != 63)
         {
@@ -410,7 +410,7 @@ public class CraftingList소모품Popup
         return action.Action.RowId == 816 && action.Data[0] is 300 or 301 or 1751 or 5329;
     }
 
-    private static bool IsSquadron수첩(Item item)
+    private static bool IsSquadronManual(Item item)
     {
         if (item.ItemUICategory.RowId != 63)
         {
@@ -461,7 +461,7 @@ public class CraftingList소모품Popup
             return;
         }
 
-        _list.소모품 = _workingDefaults;
+        _list.Consumables = _workingDefaults;
         _list.DefaultPrecraftMacroId = _workingDefaultPrecraftMacroId;
         _list.DefaultFinalMacroId = _workingDefaultFinalMacroId;
         _list.DefaultPrecraftSolverOverride = _workingDefaultPrecraftSolverOverride;
