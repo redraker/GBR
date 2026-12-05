@@ -108,7 +108,7 @@ public partial class Interface
         var nextHourM = nextHourS / RealTime.SecondsPerMinute;
         nextHourS -= nextHourM * RealTime.SecondsPerMinute;
 
-        var time = $"ET {GatherBuddy.Time.EorzeaHourOfDay:D2}:{GatherBuddy.Time.EorzeaMinuteOfHour:D2}";
+        var time = $"에오르제아 시간 {GatherBuddy.Time.EorzeaHourOfDay:D2}:{GatherBuddy.Time.EorzeaMinuteOfHour:D2}";
         flow.Next(M3Widgets.PillSize(time, FontAwesomeIcon.Clock).X);
         M3Widgets.Pill("##gbr_eorzea_time", time, HeaderColor(ColorId.HeaderEorzeaTime, M3.Scheme.Primary), FontAwesomeIcon.Clock);
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenBlockedByActiveItem))
