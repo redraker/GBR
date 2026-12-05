@@ -42,9 +42,9 @@ public static unsafe class Teleporter
             return true;
         }
 
-        Communicator.PrintError("Could not teleport to ",
-            GatherBuddy.GameData.Aetherytes.TryGetValue(aetheryte, out var a) ? a.Name : "Unknown Aetheryte", GatherBuddy.Config.SeColorNames,
-            " not attuned.");
+        Communicator.PrintError("다음 장소로 순간이동할 수 없습니다: ",
+            GatherBuddy.GameData.Aetherytes.TryGetValue(aetheryte, out var a) ? a.Name : "알 수 없는 에테라이트", GatherBuddy.Config.SeColorNames,
+            "에 등록되지 않았습니다.");
         return false;
     }
 
