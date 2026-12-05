@@ -39,11 +39,11 @@ public class GatherGroupManager
     public SeString CreateHelp()
     {
         SeStringBuilder b = new();
-        b.AddText("Please use with ")
+        b.AddText("다음 형식으로 사용하세요: ")
             .ColoredText("/gathergroup ", GatherBuddy.Config.SeColorCommands)
             .ColoredText("[Name] ", GatherBuddy.Config.SeColorNames)
-            .ColoredText("[optional: Eorzea Minute Offset]\n", GatherBuddy.Config.SeColorArguments)
-            .AddText("Available groups are:\n");
+            .ColoredText("[선택 사항: 에오르제아 시간 오프셋]\n", GatherBuddy.Config.SeColorArguments)
+            .AddText("사용 가능한 그룹:\n");
         foreach (var value in Groups.Values)
         {
             b.ColoredText($"          {value.Name}", GatherBuddy.Config.SeColorNames)
@@ -305,10 +305,10 @@ public class GatherGroupManager
             {
                 Dalamud.Notifications.AddNotification(new Notification()
                 {
-                    Title = "GatherBuddy Error",
+                    Title = "GatherBuddy 오류",
                     Content =
-                        "Failed to load some gather groups. See the plugin log for more details. This is not saved, if it keeps happening you need to manually change an Gather Group to cause a save.",
-                    MinimizedText = "Failed to load gather groups.",
+                        "일부 채집 그룹을 불러오지 못했습니다. 자세한 내용은 플러그인 로그를 확인하세요. 변경 사항은 저장되지 않았습니다. 문제가 반복되면 채집 그룹을 직접 수정하여 저장하세요.",
+                    MinimizedText = "채집 그룹을 불러오지 못했습니다.",
                     Type = NotificationType.Error,
                 });
             }
