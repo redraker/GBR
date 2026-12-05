@@ -86,7 +86,7 @@ public class GatherWindow : Window
         var sb = new StringBuilder();
         sb.Append(loc == null
             ? "알 수 없는 장소\n알 수 없는 지역\n알 수 없는 에테라이트\n"
-            : $"{loc.Name}\n{loc.Territory.Name}\n{loc.ClosestAetheryte?.Name ?? "No Aetheryte"}\n");
+            : $"{loc.Name}\n{loc.Territory.Name}\n{loc.ClosestAetheryte?.Name ?? "에테라이트 없음"}\n");
 
         sb.Append(time.Equals(TimeInterval.Always)
             ? "항상 출현"
