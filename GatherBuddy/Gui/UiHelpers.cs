@@ -3,6 +3,7 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using GatherBuddy.Classes;
 using GatherBuddy.Config;
+using GatherBuddy.Enums;
 using GatherBuddy.Interfaces;
 using GatherBuddy.RebornUI;
 using GatherBuddy.RebornUI.Tables;
