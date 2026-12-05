@@ -28,9 +28,9 @@ namespace GatherBuddy.Gui
         public IReadOnlyCollection<ConfigPreset> GatherActionsPresets
             => _configPresetsSelector.Presets;
 
-        public class ConfigPresetsSelector : 아이템Selector<ConfigPreset>
+        public class ConfigPresetsSelector : ItemSelector<ConfigPreset>
         {
-            private const string File이름 = "actions.json";
+            private const string FileName = "actions.json";
 
             public ConfigPresetsSelector()
                 : base([], Flags.All ^ Flags.Drop)
@@ -39,44 +39,44 @@ namespace GatherBuddy.Gui
             }
 
             public IReadOnlyCollection<ConfigPreset> Presets
-                => 아이템s.AsReadOnly();
+                => Items.AsReadOnly();
 
             protected override bool Filtered(int idx)
-                => Filter.Length != 0 && !아이템s[idx].이름.Contains(Filter, StringComparison.InvariantCultureIgnoreCase);
+                => Filter.Length != 0 && !Items[idx].Name.Contains(Filter, StringComparison.InvariantCultureIgnoreCase);
 
             protected override bool OnDraw(int idx)
             {
-                var isSelected = ListRow(확인Unnamed(아이템s[idx].이름), idx == CurrentIdx, !아이템s[idx].활성화);
+                var isSelected = ListRow(CheckUnnamed(Items[idx].Name), idx == CurrentIdx, !Items[idx].Enabled);
 
-                if (ImGui.Is아이템Hovered() && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left) && idx != 아이템s.Count - 1)
+                if (ImGui.IsItemHovered() && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left) && idx != Items.Count - 1)
                 {
-                    아이템s[idx].활성화 = !아이템s[idx].활성화;
+                    Items[idx].Enabled = !Items[idx].Enabled;
                     Save();
                 }
 
                 return isSelected;
             }
 
-            protected override string 이름Of(ConfigPreset item)
-                => item.이름;
+            protected override string NameOf(ConfigPreset item)
+                => item.Name;
 
             protected override bool OnDelete(int idx)
             {
-                if (idx == 아이템s.Count - 1)
+                if (idx == Items.Count - 1)
                 {
                     return false;
                 }
 
-                아이템s.RemoveAt(idx);
+                Items.RemoveAt(idx);
                 Save();
                 return true;
             }
 
             protected override bool OnAdd(string name)
             {
-                아이템s.Insert(아이템s.Count - 1, new()
+                Items.Insert(Items.Count - 1, new()
                 {
-                    이름 = name,
+                    Name = name,
                 });
                 Save();
                 return true;
@@ -87,34 +87,34 @@ namespace GatherBuddy.Gui
                 var preset = ConfigPreset.FromBase64String(data);
                 if (preset == null)
                 {
-                    Communicator.PrintError("클립보드에서 설정 프리셋을 불러오지 못했습니다. 올바른 데이터인지 확인하세요.");
+                    Communicator.PrintError("클립보드에서 설정 프리셋을 불러오지 못했습니다. 올바른 형식인지 확인하세요.");
                     return false;
                 }
 
-                preset.이름 = name;
+                preset.Name = name;
 
-                아이템s.Insert(아이템s.Count - 1, preset);
+                Items.Insert(Items.Count - 1, preset);
                 Save();
-                Communicator.Print($"Imported config preset {preset.이름} from clipboard successfully.");
+                Communicator.Print($"클립보드에서 설정 프리셋 {preset.Name}을(를) 성공적으로 가져왔습니다.");
                 return true;
             }
 
             protected override bool OnDuplicate(string name, int idx)
             {
-                var preset = 아이템s[idx] with
+                var preset = Items[idx] with
                 {
-                    활성화 = false,
-                    이름 = name
+                    Enabled = false,
+                    Name = name
                 };
-                아이템s.Insert(Math.Min(idx + 1, 아이템s.Count - 1), preset);
+                Items.Insert(Math.Min(idx + 1, Items.Count - 1), preset);
                 Save();
                 return true;
             }
 
             protected override bool OnMove(int idx1, int idx2)
             {
-                idx2 = Math.Min(idx2, 아이템s.Count - 2);
-                if (idx1 >= 아이템s.Count - 1)
+                idx2 = Math.Min(idx2, Items.Count - 2);
+                if (idx1 >= Items.Count - 1)
                 {
                     return false;
                 }
@@ -124,14 +124,14 @@ namespace GatherBuddy.Gui
                     return false;
                 }
 
-                Plugin.Functions.Move(아이템s, idx1, idx2);
+                Plugin.Functions.Move(Items, idx1, idx2);
                 Save();
                 return true;
             }
 
             public void Save()
             {
-                var file = Plugin.Functions.ObtainSaveFile(File이름);
+                var file = Plugin.Functions.ObtainSaveFile(FileName);
                 if (file == null)
                 {
                     return;
@@ -139,8 +139,8 @@ namespace GatherBuddy.Gui
 
                 try
                 {
-                    var text = JsonConvert.SerializeObject(아이템s, Formatting.Indented);
-                    File.WriteAllText(file.Full이름, text);
+                    var text = JsonConvert.SerializeObject(Items, Formatting.Indented);
+                    File.WriteAllText(file.FullName, text);
                 }
                 catch (Exception e)
                 {
@@ -154,10 +154,10 @@ namespace GatherBuddy.Gui
                 {
                     List<ConfigPreset>? items = null;
 
-                    var file = Plugin.Functions.ObtainSaveFile(File이름);
+                    var file = Plugin.Functions.ObtainSaveFile(FileName);
                     if (file != null && file.Exists)
                     {
-                        var text = File.ReadAllText(file.Full이름);
+                        var text = File.ReadAllText(file.FullName);
                         items = JsonConvert.DeserializeObject<List<ConfigPreset>>(text);
                     }
 
@@ -165,24 +165,24 @@ namespace GatherBuddy.Gui
                     {
                         foreach (var item in items)
                         {
-                            MigrateHQ아이템Ids(item);
-                            아이템s.Add(item);
+                            MigrateHQItemIds(item);
+                            Items.Add(item);
                         }
 
-                        아이템s[아이템s.Count - 1] = 아이템s[아이템s.Count - 1].MakeDefault();
+                        Items[Items.Count - 1] = Items[Items.Count - 1].MakeDefault();
                     }
                     else
                     {
-                        아이템s.Add(new ConfigPreset().MakeDefault());
+                        Items.Add(new ConfigPreset().MakeDefault());
                     }
                 }
                 catch (Exception ex)
                 {
                     GatherBuddy.Log.Error($"Error loading config presets, creating default: {ex}");
-                    아이템s.Clear();
+                    Items.Clear();
                     try
                     {
-                        아이템s.Add(new ConfigPreset().MakeDefault());
+                        Items.Add(new ConfigPreset().MakeDefault());
                     }
                     catch (Exception fallbackEx)
                     {
@@ -191,37 +191,37 @@ namespace GatherBuddy.Gui
                 }
             }
 
-            private static void MigrateHQ아이템Ids(ConfigPreset preset)
+            private static void MigrateHQItemIds(ConfigPreset preset)
             {
-                MigrateConsumable아이템Id(preset.소모품.강장제);
-                MigrateConsumable아이템Id(preset.소모품.음식);
-                MigrateConsumable아이템Id(preset.소모품.Potion);
-                MigrateConsumable아이템Id(preset.소모품.수첩);
-                MigrateConsumable아이템Id(preset.소모품.Squadron수첩);
-                MigrateConsumable아이템Id(preset.소모품.SquadronPass);
+                MigrateConsumableItemId(preset.Consumables.Cordial);
+                MigrateConsumableItemId(preset.Consumables.Food);
+                MigrateConsumableItemId(preset.Consumables.Potion);
+                MigrateConsumableItemId(preset.Consumables.Manual);
+                MigrateConsumableItemId(preset.Consumables.SquadronManual);
+                MigrateConsumableItemId(preset.Consumables.SquadronPass);
             }
 
-            private static void MigrateConsumable아이템Id(ConfigPreset.ActionConfigConsumable consumable)
+            private static void MigrateConsumableItemId(ConfigPreset.ActionConfigConsumable consumable)
             {
-                if (consumable.아이템Id >= 100_000 && consumable.아이템Id < 1_000_000)
+                if (consumable.ItemId >= 100_000 && consumable.ItemId < 1_000_000)
                 {
-                    consumable.아이템Id = consumable.아이템Id - 100_000 + 1_000_000;
+                    consumable.ItemId = consumable.ItemId - 100_000 + 1_000_000;
                 }
             }
 
             public ConfigPreset Match(IGatherable? item)
             {
-                var defaultPreset = 아이템s[아이템s.Count - 1];
+                var defaultPreset = Items[Items.Count - 1];
                 if (item == null)
                 {
                     return defaultPreset;
                 }
 
-                for (var i = 0; i < 아이템s.Count - 1; i++)
+                for (var i = 0; i < Items.Count - 1; i++)
                 {
-                    if (아이템s[i].Match(item))
+                    if (Items[i].Match(item))
                     {
-                        return 아이템s[i];
+                        return Items[i];
                     }
                 }
 
@@ -232,17 +232,17 @@ namespace GatherBuddy.Gui
         public ConfigPreset MatchConfigPreset(IGatherable? item)
             => _configPresetsSelector.Match(item);
 
-        private const string Preset확인erDialogId = "설정 프리셋 검사기###gbr_preset_checker";
+        private const string PresetCheckerDialogId = "설정 프리셋 검사기###gbr_preset_checker";
 
         private static readonly M3Segment[] LevelKindSegments =
         [
-            new("아이템 레벨", Tooltip: "채집 수첩과 채집 창에 표시되는 레벨입니다."),
-            new("채집 레벨", Tooltip: "숨겨진 채집 레벨(glv)입니다. 전설 채집 지점의 등급을 구분하는 데 사용합니다."),
+            new("아이템 레벨", Tooltip: "채집 수첩 및 채집 창에 표시되는 레벨입니다."),
+            new("채집 레벨", Tooltip: "숨겨진 채집 레벨(glv)입니다. 전설 채집 지점의 등급을 구분할 때 사용합니다."),
         ];
 
         private bool _presetsDirty;
 
-        private readonly Dictionary<string, (DateTime Built, List<(string 이름, uint RowId)> 아이템s)> _consumableChoices = [];
+        private readonly Dictionary<string, (DateTime Built, List<(string Name, uint RowId)> Items)> _consumableChoices = [];
 
         private void MarkPresetsDirty()
             => _presetsDirty = true;
@@ -260,7 +260,7 @@ namespace GatherBuddy.Gui
 
         public void DrawConfigPresetsPage()
         {
-            if (_presetsDirty && !ImGui.IsAny아이템Active())
+            if (_presetsDirty && !ImGui.IsAnyItemActive())
             {
                 FlushConfigPresets();
             }
@@ -288,90 +288,90 @@ namespace GatherBuddy.Gui
                 DrawPresetFilters(preset);
             }
 
-            DrawPreset일반(preset);
+            DrawPresetGeneral(preset);
             DrawPresetActions(preset);
-            DrawPreset소모품(preset);
-            DrawPreset확인er();
+            DrawPresetConsumables(preset);
+            DrawPresetChecker();
         }
 
         private void DrawPresetOverview(ConfigPreset preset, bool isDefault)
         {
-            using var card = M3Card.Begin("preset_overview", isDefault ? "기본 프리셋" : 확인Unnamed(preset.이름), FontAwesomeIcon.SlidersH,
+            using var card = M3Card.Begin("preset_overview", isDefault ? "기본 프리셋" : CheckUnnamed(preset.Name), FontAwesomeIcon.SlidersH,
                 M3.AccentFor(0), M3CardStyle.Filled,
-                "프리셋은 위에서 아래 순서로 채집 아이템과 비교하며, 처음 일치하는 프리셋만 사용합니다. "
-              + "The 기본 프리셋 always comes last and covers every item no other preset matches.");
+                "Presets are checked against the item being gathered from top to bottom, and only the first match is used. "
+              + "The Default preset always comes last and covers every item no other preset matches.");
 
             if (!isDefault)
             {
-                var name = preset.이름;
+                var name = preset.Name;
                 if (M3Widgets.RowText("이름", ref name, "프리셋 이름", null, 64))
                 {
-                    preset.이름 = name;
+                    preset.Name = name;
                     MarkPresetsDirty();
                 }
 
-                var enabled = preset.활성화;
-                if (M3Widgets.RowSwitch("활성화", ref enabled, "비활성화된 프리셋은 건너뜁니다. 목록에서 프리셋을 두 번 클릭해 상태를 전환할 수도 있습니다."))
+                var enabled = preset.Enabled;
+                if (M3Widgets.RowSwitch("활성화", ref enabled, "비활성화된 프리셋은 건너뜁니다. 목록에서 프리셋을 더블 클릭해 활성화 여부를 전환할 수도 있습니다."))
                 {
-                    preset.활성화 = enabled;
+                    preset.Enabled = enabled;
                     MarkPresetsDirty();
                 }
             }
 
             if (M3Widgets.RowButton("이 프리셋 공유", "복사", "Copies the preset to your clipboard, ready to import with the list's import button.",
-                    M3ButtonStyle.Tonal, FontAwesomeIcon.복사))
+                    M3ButtonStyle.Tonal, FontAwesomeIcon.Copy))
             {
                 ImGui.SetClipboardText(preset.ToBase64String());
-                Communicator.Print($"Successfully copied {preset.이름} to clipboard.");
-                M3Snackbar.Show($"Copied {확인Unnamed(preset.이름)} to the clipboard.", severity: M3Severity.Success);
+                Communicator.Print($"{preset.Name}을(를) 클립보드에 복사했습니다.");
+                M3Snackbar.Show($"{CheckUnnamed(preset.Name)}을(를) 클립보드에 복사했습니다.", severity: M3Severity.Success);
             }
 
             if (M3Widgets.RowButton("아이템별 적용 프리셋 확인", "확인",
                     "활성화된 자동 채집 목록의 모든 아이템과 크리스탈에 적용될 프리셋을 표시합니다.", M3ButtonStyle.Tonal,
                     FontAwesomeIcon.Tasks))
             {
-                M3Dialog.Open(Preset확인erDialogId);
+                M3Dialog.Open(PresetCheckerDialogId);
             }
         }
 
         private void DrawPresetFilters(ConfigPreset preset)
         {
             using var card = M3Card.Begin("preset_filters", "적용 대상", FontAwesomeIcon.Filter, M3.AccentFor(1), M3CardStyle.Filled,
-                "이 프리셋을 적용할 아이템입니다.");
+                "이 프리셋이 적용되는 아이템입니다.");
 
-            var kind = preset.아이템Level.UseGlv ? 1 : 0;
+            var kind = preset.ItemLevel.UseGlv ? 1 : 0;
             if (M3Widgets.RowSegmented("레벨 유형", ref kind, LevelKindSegments))
             {
                 SwitchLevelKind(preset, kind == 1);
             }
 
-            var low = preset.아이템Level.Min;
-            var high = preset.아이템Level.Max;
-            var useGlv = preset.아이템Level.UseGlv;
-            if (M3Widgets.RowIntRange(useGlv ? "채집 레벨 range" : "아이템 레벨 range", ref low, ref high, 1, useGlv ? ConfigPreset.MaxGvl : ConfigPreset.MaxLevel,
-                    supporting: "이 프리셋을 적용할 최소 및 최대 레벨입니다."))
+            var low = preset.ItemLevel.Min;
+            var high = preset.ItemLevel.Max;
+            var useGlv = preset.ItemLevel.UseGlv;
+            if (M3Widgets.RowIntRange(useGlv ? "채집 레벨 범위" : "아이템 레벨 범위", ref low, ref high, 1, useGlv ? ConfigPreset.MaxGvl : ConfigPreset.MaxLevel,
+                    supporting: "이 프리셋이 적용될 최저 및 최고 레벨입니다."))
             {
-                preset.아이템Level.Min = low;
-                preset.아이템Level.Max = high;
+                preset.ItemLevel.Min = low;
+                preset.ItemLevel.Max = high;
                 MarkPresetsDirty();
             }
 
             var nodes = preset.NodeType;
             DrawChipGroup("preset_nodes", "채집 지점 유형", null,
-                ("일반", nodes.일반, v => nodes.일반 = v),
-                ("미지", nodes.미지, v => nodes.미지 = v),
-                ("전설", nodes.전설, v => nodes.전설 = v),
-                ("휘발성", nodes.휘발성, v => nodes.휘발성 = v),
-                ("구름 낀", nodes.구름 낀, v => nodes.구름 낀 = v));
+                ("일반", nodes.Regular, v => nodes.Regular = v),
+                ("미지의", nodes.Unspoiled, v => nodes.Unspoiled = v),
+                ("전설", nodes.Legendary, v => nodes.Legendary = v),
+                ("일시적", nodes.Ephemeral, v => nodes.Ephemeral = v),
+                ("구름 낀", nodes.Clouded, v => nodes.Clouded = v));
 
-            var items = preset.아이템Type;
-            DrawChipGroup("preset_items", "아이템 유형", "물고기를 선택하면 기술 자동 결정 기능이 꺼집니다.",
-                ("크리스탈", items.크리스탈, v => items.크리스탈 = v),
-                ("소장품", items.소장품, v => items.소장품 = v),
+            var items = preset.ItemType;
+            DrawChipGroup("preset_items", "아이템 유형", "물고기를 선택하면 기술 자동 결정 기능이 비활성화됩니다.",
+                ("크리스탈", items.Crystals, v => items.Crystals = v),
+                ("소장품", items.Collectables, v => items.Collectables = v),
                 ("채집 아이템", items.Other, v => items.Other = v),
-                ("물고기", items.물고기, v =>
+                ("물고기", items.Fish, v =>
                 {
-                    items.물고기 = v;
+                    items.Fish = v;
                     if (v)
                     {
                         preset.ChooseBestActionsAutomatically = false;
@@ -382,23 +382,23 @@ namespace GatherBuddy.Gui
 
         private void SwitchLevelKind(ConfigPreset preset, bool useGlv)
         {
-            if (useGlv == preset.아이템Level.UseGlv)
+            if (useGlv == preset.ItemLevel.UseGlv)
             {
                 return;
             }
 
             var min = int.MaxValue;
             var max = int.MinValue;
-            foreach (var item in GatherBuddy.GameData.채집 아이템.Values)
+            foreach (var item in GatherBuddy.GameData.Gatherables.Values)
             {
-                var glv = (int)item.GatheringData.Gathering아이템Level.RowId;
+                var glv = (int)item.GatheringData.GatheringItemLevel.RowId;
                 var (oldLevel, newLevel) = useGlv ? (item.Level, glv) : (glv, item.Level);
-                if (oldLevel >= preset.아이템Level.Min && newLevel < min)
+                if (oldLevel >= preset.ItemLevel.Min && newLevel < min)
                 {
                     min = newLevel;
                 }
 
-                if (oldLevel <= preset.아이템Level.Max && newLevel > max)
+                if (oldLevel <= preset.ItemLevel.Max && newLevel > max)
                 {
                     max = newLevel;
                 }
@@ -414,9 +414,9 @@ namespace GatherBuddy.Gui
                 max = 1;
             }
 
-            preset.아이템Level.UseGlv = useGlv;
-            preset.아이템Level.Min = min;
-            preset.아이템Level.Max = max;
+            preset.ItemLevel.UseGlv = useGlv;
+            preset.ItemLevel.Min = min;
+            preset.ItemLevel.Max = max;
             MarkPresetsDirty();
         }
 
@@ -430,7 +430,7 @@ namespace GatherBuddy.Gui
             var flow = new M3Flow(M3.Space1, MathF.Max(1f, ImGui.GetContentRegionAvail().X - M3Card.RightInset));
             foreach (var (chipLabel, value, set) in chips)
             {
-                var icon = value ? FontAwesomeIcon.확인 : FontAwesomeIcon.없음;
+                var icon = value ? FontAwesomeIcon.Check : FontAwesomeIcon.None;
                 flow.Next(M3Widgets.ChipWidth(chipLabel, icon));
                 if (M3Widgets.Chip($"##{id}_{chipLabel}", chipLabel, value, icon))
                 {
@@ -443,27 +443,27 @@ namespace GatherBuddy.Gui
             ImGui.Dummy(new Vector2(0f, M3.Space2));
         }
 
-        private void DrawPreset일반(ConfigPreset preset)
+        private void DrawPresetGeneral(ConfigPreset preset)
         {
-            var types = preset.아이템Type;
-            var show일반Settings = !types.물고기 || types.크리스탈 || types.Other || types.소장품;
-            if (!show일반Settings)
+            var types = preset.ItemType;
+            var showGeneralSettings = !types.Fish || types.Crystals || types.Other || types.Collectables;
+            if (!showGeneralSettings)
             {
                 return;
             }
 
             using var card = M3Card.Begin("preset_general", "일반", FontAwesomeIcon.Cog, M3.AccentFor(2));
-            if (types.크리스탈 || types.Other)
+            if (types.Crystals || types.Other)
             {
                 var gp = preset.GatherableMinGP;
-                if (M3Widgets.RowNumber("일반 아이템 및 크리스탈의 최소 GP", ref gp, 10, 0, ConfigPreset.MaxGP, "GP"))
+                if (M3Widgets.RowNumber("일반 아이템 및 크리스탈 최소 GP", ref gp, 10, 0, ConfigPreset.MaxGP, "GP"))
                 {
                     preset.GatherableMinGP = gp;
                     MarkPresetsDirty();
                 }
             }
 
-            if (types.소장품)
+            if (types.Collectables)
             {
                 var gp = preset.CollectableMinGP;
                 if (M3Widgets.RowNumber("소장품 최소 GP", ref gp, 10, 0, ConfigPreset.MaxGP, "GP"))
@@ -479,7 +479,7 @@ namespace GatherBuddy.Gui
                     MarkPresetsDirty();
                 }
 
-                var solidAge = Concat이름s(Actions.SolidAge);
+                var solidAge = ConcatNames(Actions.SolidAge);
                 var alwaysSolidAge = preset.CollectableAlwaysUseSolidAge;
                 if (M3Widgets.RowSwitch($"Always use {solidAge}", ref alwaysSolidAge,
                         $"Use {solidAge} regardless of starting GP once the target collectability is reached."))
@@ -488,27 +488,27 @@ namespace GatherBuddy.Gui
                     MarkPresetsDirty();
                 }
 
-                var manual = preset.Collectable수첩Scores;
-                if (M3Widgets.RowSwitch("소장 가치 수동 설정", ref manual,
-                        "끄면 게임에서 점수를 가져옵니다. 켜면 목표 점수와 최소 점수를 직접 입력합니다."))
+                var manual = preset.CollectableManualScores;
+                if (M3Widgets.RowSwitch("소장 가치 점수 수동 설정", ref manual,
+                        "끄면 게임에서 점수를 읽어옵니다. 켜면 목표 점수와 최소 점수를 직접 입력합니다."))
                 {
-                    preset.Collectable수첩Scores = manual;
+                    preset.CollectableManualScores = manual;
                     MarkPresetsDirty();
                 }
 
-                if (preset.Collectable수첩Scores)
+                if (preset.CollectableManualScores)
                 {
                     using var sub = M3SubGroup.Begin();
                     var score = preset.CollectableTagetScore;
                     if (M3Widgets.RowNumber("목표 소장 가치", ref score, 10, 0, ConfigPreset.MaxCollectability, null,
-                            "아이템의 소장 가치가 이 수치에 도달할 때까지 진행합니다."))
+                            "아이템의 소장 가치가 이 값에 도달할 때까지 채집합니다."))
                     {
                         preset.CollectableTagetScore = score;
                         MarkPresetsDirty();
                     }
 
                     score = preset.CollectableMinScore;
-                    if (M3Widgets.RowNumber("마지막 내구도에서의 최소 소장 가치", ref score, 10, 0, ConfigPreset.MaxCollectability, null,
+                    if (M3Widgets.RowNumber("내구도 마지막 1회 시점의 최소 소장 가치", ref score, 10, 0, ConfigPreset.MaxCollectability, null,
                             $"Collect anyway at the last integrity point if the item has at least this much. {ConfigPreset.MaxCollectability} turns it off."))
                     {
                         preset.CollectableMinScore = score;
@@ -517,8 +517,8 @@ namespace GatherBuddy.Gui
                 }
             }
 
-            var is물고기Exclusive = types.물고기 && !types.크리스탈 && !types.Other && !types.소장품;
-            if (!is물고기Exclusive)
+            var isFishExclusive = types.Fish && !types.Crystals && !types.Other && !types.Collectables;
+            if (!isFishExclusive)
             {
                 var automatic = preset.ChooseBestActionsAutomatically;
                 if (M3Widgets.RowSwitch("사용할 기술 자동 결정", ref automatic,
@@ -530,13 +530,13 @@ namespace GatherBuddy.Gui
                 }
             }
 
-            if (!types.물고기 && preset.ChooseBestActionsAutomatically && preset.NodeType.일반)
+            if (!types.Fish && preset.ChooseBestActionsAutomatically && preset.NodeType.Regular)
             {
                 var bestOnly = preset.SpendGPOnBestNodesOnly;
                 if (M3Widgets.RowSwitch("Hold off spending GP until a node with the best bonuses", ref bestOnly,
-                        "일반 nodes only. Keeps GP for nodes whose bonuses give the best yield per GP: make sure nodes with +2 integrity, "
+                        "Regular nodes only. Keeps GP for nodes whose bonuses give the best yield per GP: make sure nodes with +2 integrity, "
                       + "+3 yield and +100% boon chance hidden bonuses exist and that you meet their requirements. "
-                      + $"Ignored when {Concat이름s(Actions.Bountiful)} gives +3, since nothing beats that. Not recommended with the Revisit trait (level 91+)."))
+                      + $"Ignored when {ConcatNames(Actions.Bountiful)} gives +3, since nothing beats that. Not recommended with the Revisit trait (level 91+)."))
                 {
                     preset.SpendGPOnBestNodesOnly = bestOnly;
                     MarkPresetsDirty();
@@ -546,80 +546,80 @@ namespace GatherBuddy.Gui
 
         private void DrawPresetActions(ConfigPreset preset)
         {
-            var types = preset.아이템Type;
-            if ((types.크리스탈 || types.Other) && !preset.ChooseBestActionsAutomatically)
+            var types = preset.ItemType;
+            if ((types.Crystals || types.Other) && !preset.ChooseBestActionsAutomatically)
             {
                 using var card = M3Card.Begin("preset_gathering_actions", "채집 기술", FontAwesomeIcon.Leaf, M3.AccentFor(0),
-                    M3CardStyle.Filled, "기술을 켜면 사용 조건을 설정할 수 있습니다.");
+                    M3CardStyle.Filled, "기술을 활성화하면 사용 조건을 설정할 수 있습니다.");
                 var actions = preset.GatherableActions;
-                DrawActionRow(Concat이름s(Actions.Luck), actions.Luck);
-                DrawActionRow(Concat이름s(Actions.Bountiful), actions.Bountiful);
-                DrawActionRow(Concat이름s(Actions.Yield1), actions.Yield1);
-                DrawActionRow(Concat이름s(Actions.Yield2), actions.Yield2);
-                DrawActionRow(Concat이름s(Actions.SolidAge), actions.SolidAge);
-                DrawActionRow(Concat이름s(Actions.Gift1), actions.Gift1);
-                DrawActionRow(Concat이름s(Actions.Gift2), actions.Gift2);
-                DrawActionRow(Concat이름s(Actions.Tidings), actions.Tidings);
-                if (types.크리스탈)
+                DrawActionRow(ConcatNames(Actions.Luck), actions.Luck);
+                DrawActionRow(ConcatNames(Actions.Bountiful), actions.Bountiful);
+                DrawActionRow(ConcatNames(Actions.Yield1), actions.Yield1);
+                DrawActionRow(ConcatNames(Actions.Yield2), actions.Yield2);
+                DrawActionRow(ConcatNames(Actions.SolidAge), actions.SolidAge);
+                DrawActionRow(ConcatNames(Actions.Gift1), actions.Gift1);
+                DrawActionRow(ConcatNames(Actions.Gift2), actions.Gift2);
+                DrawActionRow(ConcatNames(Actions.Tidings), actions.Tidings);
+                if (types.Crystals)
                 {
-                    DrawActionRow(Actions.TwelvesBounty.이름s.Botanist, actions.TwelvesBounty);
-                    DrawActionRow(Actions.GivingLand.이름s.Botanist, actions.GivingLand);
+                    DrawActionRow(Actions.TwelvesBounty.Names.Botanist, actions.TwelvesBounty);
+                    DrawActionRow(Actions.GivingLand.Names.Botanist, actions.GivingLand);
                 }
             }
 
-            if (types.소장품 && !preset.ChooseBestActionsAutomatically)
+            if (types.Collectables && !preset.ChooseBestActionsAutomatically)
             {
                 using var card = M3Card.Begin("preset_collectable_actions", "소장품 기술", FontAwesomeIcon.Gem, M3.AccentFor(1),
-                    M3CardStyle.Filled, "기술을 켜면 사용 조건을 설정할 수 있습니다.");
+                    M3CardStyle.Filled, "기술을 활성화하면 사용 조건을 설정할 수 있습니다.");
                 var actions = preset.CollectableActions;
-                DrawActionRow(Actions.Scour.이름s.Botanist, actions.Scour);
-                DrawActionRow(Actions.Brazen.이름s.Botanist, actions.Brazen);
-                DrawActionRow(Actions.Meticulous.이름s.Botanist, actions.Meticulous);
-                DrawActionRow(Actions.Scrutiny.이름s.Botanist, actions.Scrutiny);
-                DrawActionRow(Concat이름s(Actions.SolidAge), actions.SolidAge);
+                DrawActionRow(Actions.Scour.Names.Botanist, actions.Scour);
+                DrawActionRow(Actions.Brazen.Names.Botanist, actions.Brazen);
+                DrawActionRow(Actions.Meticulous.Names.Botanist, actions.Meticulous);
+                DrawActionRow(Actions.Scrutiny.Names.Botanist, actions.Scrutiny);
+                DrawActionRow(ConcatNames(Actions.SolidAge), actions.SolidAge);
             }
 
-            if (types.물고기)
+            if (types.Fish)
             {
-                using var card = M3Card.Begin("preset_fishing_actions", "물고기ing actions", FontAwesomeIcon.물고기, M3.AccentFor(2),
-                    M3CardStyle.Filled, "기술을 켜면 사용 조건을 설정할 수 있습니다.");
-                var actions = preset.물고기ingActions;
+                using var card = M3Card.Begin("preset_fishing_actions", "낚시 기술", FontAwesomeIcon.Fish, M3.AccentFor(2),
+                    M3CardStyle.Filled, "기술을 활성화하면 사용 조건을 설정할 수 있습니다.");
+                var actions = preset.FishingActions;
                 DrawToggleRow("Patience / Patience II", actions.Patience);
-                Draw물고기ingActionRow(Actions.DoubleHook.이름, actions.DoubleHook, actions.TripleHook);
-                Draw물고기ingActionRow(Actions.TripleHook.이름, actions.TripleHook, actions.DoubleHook);
-                Draw물고기ingActionRow(Actions.PrizeCatch.이름, actions.PrizeCatch);
-                Draw물고기ingActionRow(Actions.Chum.이름, actions.Chum);
-                Draw물고기ingActionRow(Actions.SurfaceSlap.이름, actions.SurfaceSlap);
-                Draw물고기ingActionRow(Actions.IdenticalCast.이름, actions.IdenticalCast);
-                Draw물고기ingActionRow(Actions.AmbitiousLure.이름, actions.AmbitiousLure);
-                Draw물고기ingActionRow(Actions.ModestLure.이름, actions.ModestLure);
+                DrawFishingActionRow(Actions.DoubleHook.Name, actions.DoubleHook, actions.TripleHook);
+                DrawFishingActionRow(Actions.TripleHook.Name, actions.TripleHook, actions.DoubleHook);
+                DrawFishingActionRow(Actions.PrizeCatch.Name, actions.PrizeCatch);
+                DrawFishingActionRow(Actions.Chum.Name, actions.Chum);
+                DrawFishingActionRow(Actions.SurfaceSlap.Name, actions.SurfaceSlap);
+                DrawFishingActionRow(Actions.IdenticalCast.Name, actions.IdenticalCast);
+                DrawFishingActionRow(Actions.AmbitiousLure.Name, actions.AmbitiousLure);
+                DrawFishingActionRow(Actions.ModestLure.Name, actions.ModestLure);
             }
         }
 
-        private void DrawPreset소모품(ConfigPreset preset)
+        private void DrawPresetConsumables(ConfigPreset preset)
         {
             using var card = M3Card.Begin("preset_consumables", "소모품", FontAwesomeIcon.Flask, M3.AccentFor(0), M3CardStyle.Filled,
-                "인벤토리에 있는 아이템이 보유 수량과 함께 먼저 표시됩니다.");
-            var consumables = preset.소모품;
-            DrawActionRow("강장제", consumables.강장제, Possible강장제s);
-            DrawActionRow("음식", consumables.음식, Possible음식s, true);
+                "인벤토리의 아이템이 먼저 표시되며 보유 수량도 함께 표시됩니다.");
+            var consumables = preset.Consumables;
+            DrawActionRow("강장제", consumables.Cordial, PossibleCordials);
+            DrawActionRow("음식", consumables.Food, PossibleFoods, true);
             DrawActionRow("약품", consumables.Potion, PossiblePotions, true);
-            DrawActionRow("수첩", consumables.수첩, Possible수첩s, true);
-            DrawActionRow("Squadron 수첩", consumables.Squadron수첩, PossibleSquadron수첩s, true);
-            DrawActionRow("소대 출정 허가증", consumables.SquadronPass, PossibleSquadronPasses, true);
+            DrawActionRow("수첩", consumables.Manual, PossibleManuals, true);
+            DrawActionRow("소대 수첩", consumables.SquadronManual, PossibleSquadronManuals, true);
+            DrawActionRow("소대 출입증", consumables.SquadronPass, PossibleSquadronPasses, true);
         }
 
-        private void DrawActionRow(string name, ConfigPreset.ActionConfig action, IEnumerable<아이템>? items = null, bool hideGP = false)
+        private void DrawActionRow(string name, ConfigPreset.ActionConfig action, IEnumerable<Item>? items = null, bool hideGP = false)
         {
             using var id = ImRaii.PushId(name);
-            var enabled = action.활성화;
+            var enabled = action.Enabled;
             if (M3Widgets.RowSwitch(name, ref enabled))
             {
-                action.활성화 = enabled;
+                action.Enabled = enabled;
                 MarkPresetsDirty();
             }
 
-            if (!action.활성화)
+            if (!action.Enabled)
             {
                 return;
             }
@@ -651,7 +651,7 @@ namespace GatherBuddy.Gui
             {
                 var low = boon.MinBoonChance;
                 var high = boon.MaxBoonChance;
-                if (M3Widgets.RowIntRange("혜택 발동 확률", ref low, ref high, 0, 100, "%", "Use it while the boon chance is in this range."))
+                if (M3Widgets.RowIntRange("추가 획득 확률", ref low, ref high, 0, 100, "%", "Use it while the boon chance is in this range."))
                 {
                     boon.MinBoonChance = low;
                     boon.MaxBoonChance = high;
@@ -662,7 +662,7 @@ namespace GatherBuddy.Gui
             if (action is ConfigPreset.ActionConfigIntegrity integrity)
             {
                 var minIntegrity = integrity.MinIntegrity;
-                if (M3Widgets.RowNumber("채집 지점 초기 내구도 최소값", ref minIntegrity, 1, 1, ConfigPreset.MaxIntegrity))
+                if (M3Widgets.RowNumber("최소 초기 채집 지점 내구도", ref minIntegrity, 1, 1, ConfigPreset.MaxIntegrity))
                 {
                     integrity.MinIntegrity = minIntegrity;
                     MarkPresetsDirty();
@@ -692,11 +692,11 @@ namespace GatherBuddy.Gui
             if (action is ConfigPreset.ActionConfigConsumable consumable && items != null)
             {
                 var choices = ConsumableChoices(name, items);
-                var index = Math.Max(0, choices.FindIndex(c => c.RowId == consumable.아이템Id));
-                if (M3Widgets.RowCombo("아이템", ref index, choices.Count, i => choices[i].이름, null, search: true)
-                 && index >= 0 && index < choices.Count && choices[index].RowId != consumable.아이템Id)
+                var index = Math.Max(0, choices.FindIndex(c => c.RowId == consumable.ItemId));
+                if (M3Widgets.RowCombo("아이템", ref index, choices.Count, i => choices[i].Name, null, search: true)
+                 && index >= 0 && index < choices.Count && choices[index].RowId != consumable.ItemId)
                 {
-                    consumable.아이템Id = choices[index].RowId;
+                    consumable.ItemId = choices[index].RowId;
                     MarkPresetsDirty();
                 }
             }
@@ -705,31 +705,31 @@ namespace GatherBuddy.Gui
         private void DrawToggleRow(string name, ConfigPreset.ToggleConfig action)
         {
             using var id = ImRaii.PushId(name);
-            var enabled = action.활성화;
+            var enabled = action.Enabled;
             if (M3Widgets.RowSwitch(name, ref enabled))
             {
-                action.활성화 = enabled;
+                action.Enabled = enabled;
                 MarkPresetsDirty();
             }
         }
 
-        private void Draw물고기ingActionRow(string name, ConfigPreset.물고기ingActionConfig action, ConfigPreset.물고기ingActionConfig? oppositeAction = null)
+        private void DrawFishingActionRow(string name, ConfigPreset.FishingActionConfig action, ConfigPreset.FishingActionConfig? oppositeAction = null)
         {
             using var id = ImRaii.PushId(name);
-            var enabled = action.활성화;
+            var enabled = action.Enabled;
             var supporting = oppositeAction != null ? "Double Hook and Triple Hook can't both be on; turning one on turns the other off." : null;
             if (M3Widgets.RowSwitch(name, ref enabled, supporting))
             {
-                action.활성화 = enabled;
+                action.Enabled = enabled;
                 if (enabled && oppositeAction != null)
                 {
-                    oppositeAction.활성화 = false;
+                    oppositeAction.Enabled = false;
                 }
 
                 MarkPresetsDirty();
             }
 
-            if (!action.활성화)
+            if (!action.Enabled)
             {
                 return;
             }
@@ -750,14 +750,14 @@ namespace GatherBuddy.Gui
             }
         }
 
-        private List<(string 이름, uint RowId)> ConsumableChoices(string key, IEnumerable<아이템> items)
+        private List<(string Name, uint RowId)> ConsumableChoices(string key, IEnumerable<Item> items)
         {
             if (_consumableChoices.TryGetValue(key, out var cached) && (DateTime.UtcNow - cached.Built).TotalSeconds < 2)
             {
-                return cached.아이템s;
+                return cached.Items;
             }
 
-            var entries = new List<(string 이름, uint RowId, int Count, int Order)>();
+            var entries = new List<(string Name, uint RowId, int Count, int Order)>();
             foreach (var item in items)
             {
                 AddConsumableChoice(entries, item.RowId);
@@ -775,11 +775,11 @@ namespace GatherBuddy.Gui
                     return order;
                 }
 
-                order = string.Compare(a.이름, b.이름, StringComparison.CurrentCulture);
+                order = string.Compare(a.Name, b.Name, StringComparison.CurrentCulture);
                 return order != 0 ? order : a.Order.CompareTo(b.Order);
             });
 
-            var list = new List<(string 이름, uint RowId)>(entries.Count + 1) { ("없음", 0u) };
+            var list = new List<(string Name, uint RowId)>(entries.Count + 1) { ("없음", 0u) };
             foreach (var (name, rowId, count, _) in entries)
             {
                 list.Add(($"{name} ({count})", rowId));
@@ -789,41 +789,41 @@ namespace GatherBuddy.Gui
             return list;
         }
 
-        private static void AddConsumableChoice(List<(string 이름, uint RowId, int Count, int Order)> entries, uint rowId)
+        private static void AddConsumableChoice(List<(string Name, uint RowId, int Count, int Order)> entries, uint rowId)
         {
-            var name = 아이템Util.Get아이템이름(rowId, includeIcon: true).ExtractText();
+            var name = ItemUtil.GetItemName(rowId, includeIcon: true).ExtractText();
             if (!string.IsNullOrEmpty(name))
             {
-                entries.Add((name, rowId, GetInventory아이템Count(rowId), entries.Count));
+                entries.Add((name, rowId, GetInventoryItemCount(rowId), entries.Count));
             }
         }
 
-        private void DrawPreset확인er()
+        private void DrawPresetChecker()
         {
-            using var dialog = M3Dialog.Begin(Preset확인erDialogId, "아이템별 적용 프리셋",
-                "아이템s from your enabled auto-gather lists, and crystals, with the preset that matches each of them.", FontAwesomeIcon.Tasks, 640f);
+            using var dialog = M3Dialog.Begin(PresetCheckerDialogId, "아이템별 적용 프리셋",
+                "활성화된 자동 채집 목록의 아이템과 크리스탈에 적용되는 프리셋을 표시합니다.", FontAwesomeIcon.Tasks, 640f);
             if (!dialog.IsOpen)
             {
                 return;
             }
 
-            var rows = new List<(string List, string 이름, IGatherable 아이템)>();
+            var rows = new List<(string List, string Name, IGatherable Item)>();
             foreach (var list in _plugin.AutoGatherListsManager.Lists)
             {
-                if (!list.활성화 || list.Fallback)
+                if (!list.Enabled || list.Fallback)
                 {
                     continue;
                 }
 
-                foreach (var item in list.아이템s)
+                foreach (var item in list.Items)
                 {
-                    rows.Add((list.이름, item.이름[GatherBuddy.Language], item));
+                    rows.Add((list.Name, item.Name[GatherBuddy.Language], item));
                 }
             }
 
             foreach (var (name, id) in CrystalTypes)
             {
-                if (GatherBuddy.GameData.채집 아이템.TryGetValue(id, out var crystal))
+                if (GatherBuddy.GameData.Gatherables.TryGetValue(id, out var crystal))
                 {
                     rows.Add((string.Empty, name, crystal));
                 }
@@ -851,7 +851,7 @@ namespace GatherBuddy.Gui
                         ImGui.TableNextColumn();
                         ImGui.TextUnformatted(name);
                         ImGui.TableNextColumn();
-                        ImGui.TextUnformatted(MatchConfigPreset(item).이름);
+                        ImGui.TextUnformatted(MatchConfigPreset(item).Name);
                     }
                 }
             }
@@ -859,7 +859,7 @@ namespace GatherBuddy.Gui
             M3Dialog.Actions([new M3DialogAction("닫기", M3ButtonStyle.Filled)]);
         }
 
-        private static string Concat이름s(Actions.BaseAction action)
-            => $"{action.이름s.Miner} / {action.이름s.Botanist}";
+        private static string ConcatNames(Actions.BaseAction action)
+            => $"{action.Names.Miner} / {action.Names.Botanist}";
     }
 }
