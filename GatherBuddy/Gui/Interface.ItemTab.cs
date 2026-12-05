@@ -11,6 +11,7 @@ using GatherBuddy.RebornUI.Tables;
 using RebornMaterial;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ImRaii = Dalamud.Interface.Utility.Raii.ImRaii;
 
 namespace GatherBuddy.Gui;
@@ -51,18 +52,13 @@ public partial class Interface
                 _closestAetheryteColumnWidth = MaxTextWidth(GatherBuddy.GameData.Aetherytes.Values, static a => a.Name) / Scale;
                 _levelColumnWidth = Math.Max(TextWidth("99*****") / Scale,
                     TextWidth(_levelColumn.Label) / Scale + Table.ArrowWidth);
-                var jobNameWidth = 0f;
-                foreach (var jobName in Enum.GetNames<GatheringType>())
-                {
-                    if (jobName != "작살 채집")
-                    {
-                        jobNameWidth = Math.Max(jobNameWidth, TextWidth(jobName));
-                    }
-                }
-
+                var jobNameWidth = Enum.GetValues<GatheringType>()
+                    .Select(GetGatheringTypeLabel)
+                    .Where(static name => name != "작살 채집")
+                    .Max(static name => TextWidth(name));
                 _jobColumnWidth = Math.Max(TextWidth(_jobColumn.Label) / Scale + Table.ArrowWidth, jobNameWidth / Scale);
                 _typeColumnWidth = Math.Max(TextWidth(_typeColumn.Label) / Scale + Table.ArrowWidth,
-                    MaxTextWidth(Enum.GetNames<NodeType>(), static name => name) / Scale);
+                    Enum.GetValues<NodeType>().Max(static type => TextWidth(GetNodeTypeLabel(type))) / Scale);
                 _expansionColumnWidth = TextWidth(_expansionColumn.Label) / Scale + Table.ArrowWidth;
                 _folkloreColumnWidth = MaxTextWidth(Items, static i => i.Folklore) / Scale;
                 _uptimeColumnWidth = MaxTextWidth(Items, static i => i.Uptimes) / Scale;
