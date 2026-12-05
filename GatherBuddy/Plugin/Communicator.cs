@@ -221,6 +221,21 @@ public static class Communicator
     }
 
 
+    private static string GetGatheringTypeLabel(GatheringType type)
+        => type switch
+        {
+            GatheringType.Mining => "광맥 채굴",
+            GatheringType.Quarrying => "채석",
+            GatheringType.Logging => "벌목",
+            GatheringType.Harvesting => "수확",
+            GatheringType.Spearfishing => "작살 채집",
+            GatheringType.Botanist => "원예가",
+            GatheringType.Miner => "광부",
+            GatheringType.Fisher => "어부",
+            GatheringType.Multiple => "여러 직업",
+            _ => "알 수 없음",
+        };
+
     public static void LocationNotFound(IGatherable? item, GatheringType? type)
     {
         SeStringBuilder sb = new();
@@ -237,7 +252,7 @@ public static class Communicator
         if (type != null)
         {
             sb.AddText(" 조건: ")
-                .AddColoredText(type.Value.ToString(), GatherBuddy.Config.SeColorArguments);
+                .AddColoredText(GetGatheringTypeLabel(type.Value), GatherBuddy.Config.SeColorArguments);
         }
 
         sb.AddText(".");
