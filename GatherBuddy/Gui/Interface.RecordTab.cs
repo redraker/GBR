@@ -196,7 +196,7 @@ public partial class Interface
                     _deleteIdx = idx;
                 }
 
-                M3Tooltip.Hovered("Ctrl 키를 누른 채 우클릭하여 삭제...");
+                M3Tooltip.Hovered("Ctrl 키를 누른 채 우클릭하면 해당 낚시 기록을 삭제합니다.");
             }
         }
 
