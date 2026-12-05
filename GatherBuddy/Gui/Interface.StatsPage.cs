@@ -71,7 +71,7 @@ public partial class Interface
         var recordsAtSpot = new List<(Bait Bait, List<FishRecord> Records, int Index)>();
         foreach (var (_, baitGroupRecords) in GroupRecords(spotRecords, static r => r.BaitId))
         {
-            recordsAtSpot.Add((baitGroupRecords[0].Bait, baitGroupRecords, recordsAtSpot.횟수));
+            recordsAtSpot.Add((baitGroupRecords[0].Bait, baitGroupRecords, recordsAtSpot.Count));
         }
 
         recordsAtSpot.Sort(static (lhs, rhs) =>
@@ -121,7 +121,7 @@ public partial class Interface
             var fishGroups = new List<(List<FishRecord> Records, int Order, int Index)>();
             foreach (var (_, fishGroupRecords) in GroupRecords(baitRecords, static r => r.CatchId))
             {
-                fishGroups.Add((fishGroupRecords, fishIdToIndex.GetValueOrDefault(fishGroupRecords[0].Catch!.FishId, int.MaxValue), fishGroups.횟수));
+                fishGroups.Add((fishGroupRecords, fishIdToIndex.GetValueOrDefault(fishGroupRecords[0].Catch!.FishId, int.MaxValue), fishGroups.Count));
             }
 
             fishGroups.Sort(static (lhs, rhs) =>
@@ -133,7 +133,7 @@ public partial class Interface
             foreach (var (fishRecords, _, _) in fishGroups)
             {
                 var fish = fishRecords[0].Catch!;
-                var count = fishRecords.횟수;
+                var count = fishRecords.Count;
 
                 if (count == 0)
                 {
@@ -149,7 +149,7 @@ public partial class Interface
                 {
                     var timeRecords = fishRecords.FindAll(r => (!r.Flags.HasLure() || r.Flags.HasValidLure()) && !r.Flags.HasFlag(Effects.Chum));
 
-                    if (timeRecords.횟수 == 0)
+                    if (timeRecords.Count == 0)
                     {
                         sb.AppendLine("- No valid time data.");
                     }
@@ -185,7 +185,7 @@ public partial class Interface
                         var maxTime = maxBite / 1000f;
                         var isMinLure = hasLureRecord && minLureBite / 1000f == minTime;
 
-                        var timeLine = $"- Times: {minTime} - {maxTime} ({timeRecords.횟수} caught)";
+                        var timeLine = $"- Times: {minTime} - {maxTime} ({timeRecords.Count} caught)";
                         if (isMinLure)
                         {
                             timeLine += " (Lure Min!)";
@@ -195,7 +195,7 @@ public partial class Interface
                     }
                 }
 
-                if (GatherBuddy.Config.EnableReport크기)
+                if (GatherBuddy.Config.EnableReportSize)
                 {
                     var filterFlags = new[]
                     {
@@ -204,14 +204,14 @@ public partial class Interface
                         Effects.PrizeCatch,
                     };
 
-                    (string label, List<ushort> sizes, Dictionary<Effects, int> effect횟수s, int count) Classify(
+                    (string label, List<ushort> sizes, Dictionary<Effects, int> effectCounts, int count) Classify(
                         Predicate<FishRecord> match, string label)
                     {
                         var sizes = new List<ushort>();
-                        var effect횟수er = new Dictionary<Effects, int>();
+                        var effectCounter = new Dictionary<Effects, int>();
                         foreach (var flag in filterFlags)
                         {
-                            effect횟수er[flag] = 0;
+                            effectCounter[flag] = 0;
                         }
 
                         foreach (var fishRecord in fishRecords)
@@ -221,25 +221,25 @@ public partial class Interface
                                 continue;
                             }
 
-                            sizes.Add(fishRecord.크기);
+                            sizes.Add(fishRecord.Size);
                             foreach (var flag in filterFlags)
                             {
                                 if (fishRecord.Flags.HasFlag(flag))
                                 {
-                                    effect횟수er[flag]++;
+                                    effectCounter[flag]++;
                                 }
                             }
                         }
 
-                        return (label, sizes, effect횟수er, sizes.횟수);
+                        return (label, sizes, effectCounter, sizes.Count);
                     }
 
                     var normal = Classify(
-                        static r => !r.Flags.HasFlag(Effects.대물) && !r.Flags.HasFlag(Effects.BigGameFishing),
+                        static r => !r.Flags.HasFlag(Effects.Large) && !r.Flags.HasFlag(Effects.BigGameFishing),
                         "평균");
 
                     var large = Classify(
-                        static r => r.Flags.HasFlag(Effects.대물) && !r.Flags.HasFlag(Effects.BigGameFishing),
+                        static r => r.Flags.HasFlag(Effects.Large) && !r.Flags.HasFlag(Effects.BigGameFishing),
                         "대물");
 
                     var bgf = Classify(
@@ -249,7 +249,7 @@ public partial class Interface
 
                     string Format((string label, List<ushort> sizes, Dictionary<Effects, int> effects, int count) group)
                     {
-                        if (group.sizes.횟수 == 0)
+                        if (group.sizes.Count == 0)
                         {
                             return $"No {group.label} Fish";
                         }
@@ -298,8 +298,8 @@ public partial class Interface
 
                 if (GatherBuddy.Config.EnableReportMulti)
                 {
-                    var doubleHook = 평균HookAmount(fishRecords, HookSet.DoubleHook);
-                    var tripleHook = 평균HookAmount(fishRecords, HookSet.TripleHook);
+                    var doubleHook = AverageHookAmount(fishRecords, HookSet.DoubleHook);
+                    var tripleHook = AverageHookAmount(fishRecords, HookSet.TripleHook);
 
                     var hookLine = new List<string>();
                     if (doubleHook > 0)
@@ -312,7 +312,7 @@ public partial class Interface
                         hookLine.Add($"Triple Hook Yield: {tripleHook}");
                     }
 
-                    if (hookLine.횟수 != 0)
+                    if (hookLine.Count != 0)
                     {
                         sb.AppendLine($"- {string.Join(" | ", hookLine)}");
                     }
@@ -343,7 +343,7 @@ public partial class Interface
         return groups;
     }
 
-    private static int 횟수Records(List<FishRecord> records, Predicate<FishRecord> match)
+    private static int CountRecords(List<FishRecord> records, Predicate<FishRecord> match)
     {
         var count = 0;
         foreach (var fishRecord in records)
@@ -357,7 +357,7 @@ public partial class Interface
         return count;
     }
 
-    private static double 평균HookAmount(List<FishRecord> records, HookSet hook)
+    private static double AverageHookAmount(List<FishRecord> records, HookSet hook)
     {
         long sum = 0;
         var count = 0;
@@ -376,7 +376,7 @@ public partial class Interface
     private void DrawFishingSpotInfo()
     {
         using var card = M3Card.Begin("##spotInfo", CosmicHandler(_selectedSpot), FontAwesomeIcon.MapMarkerAlt, M3.AccentFor(0));
-        M3Widgets.RowValue("지역", _selectedSpot.지역.Name);
+        M3Widgets.RowValue("지역", _selectedSpot.Territory.Name);
         M3Widgets.RowValue("좌표", $"{_selectedSpot.IntegralXCoord}, {_selectedSpot.IntegralYCoord}");
         M3Widgets.RowValue("가장 가까운 에테라이트", _selectedSpot.ClosestAetheryte?.Name ?? "근처에 없음");
         M3Widgets.SectionLabel("이곳의 물고기");
@@ -413,7 +413,7 @@ public partial class Interface
                 Ui.Text(fish.Name[GatherBuddy.Language], M3.Scheme.Primary);
             }
 
-            Draw크기Distribution(allEntries);
+            DrawSizeDistribution(allEntries);
             DrawBiteTimeHistogram(allEntries);
 
             ImGui.Spacing();
@@ -425,8 +425,8 @@ public partial class Interface
                 var bait = GatherBuddy.GameData.Bait.GetValueOrDefault(baitId);
                 M3Text.Bullet($"Bait: {bait?.Name ?? "Unknown"}");
 
-                DrawAmountCaught(entries.횟수);
-                DrawCatchPercentage(entries, 횟수Records(recordsAtSpot, r => r.BaitId == baitId));
+                DrawAmountCaught(entries.Count);
+                DrawCatchPercentage(entries, CountRecords(recordsAtSpot, r => r.BaitId == baitId));
 
                 M3Widgets.Divider(2f);
             }
@@ -435,20 +435,20 @@ public partial class Interface
         }
     }
 
-    private static void Draw크기Distribution(List<FishRecord> entries)
+    private static void DrawSizeDistribution(List<FishRecord> entries)
     {
-        if (entries.횟수 == 0)
+        if (entries.Count == 0)
         {
             return;
         }
 
-        var window크기 = new Vector2(ImGui.GetWindow크기().X / 2, ImGui.GetWindow크기().Y);
-        var chartWidth = window크기.X;
-        var bucket횟수 = int.Min(10, entries.횟수);
+        var windowSize = new Vector2(ImGui.GetWindowSize().X / 2, ImGui.GetWindowSize().Y);
+        var chartWidth = windowSize.X;
+        var bucketCount = int.Min(10, entries.Count);
         var totalSpacing = chartWidth * 0.1f;
         var barAreaWidth = chartWidth - totalSpacing;
-        var barWidth = barAreaWidth / bucket횟수;
-        var barSpacing = totalSpacing / (bucket횟수 - 1);
+        var barWidth = barAreaWidth / bucketCount;
+        var barSpacing = totalSpacing / (bucketCount - 1);
         const float chartHeight = 150f;
         const float leftMargin = 40f;
         const float bottomMargin = 30f;
@@ -462,39 +462,39 @@ public partial class Interface
             M3Chart.SeriesColor(2),
         };
 
-        var min크기 = entries[0].크기 / 10f;
-        var max크기 = min크기;
+        var minSize = entries[0].Size / 10f;
+        var maxSize = minSize;
         foreach (var fishRecord in entries)
         {
-            var size = fishRecord.크기 / 10f;
-            if (size < min크기)
+            var size = fishRecord.Size / 10f;
+            if (size < minSize)
             {
-                min크기 = size;
+                minSize = size;
             }
 
-            if (size > max크기)
+            if (size > maxSize)
             {
-                max크기 = size;
+                maxSize = size;
             }
         }
-        var sizeRange = max크기 - min크기;
+        var sizeRange = maxSize - minSize;
         if (sizeRange == 0)
         {
-            min크기 -= 1f;
-            max크기 += 1f;
-            sizeRange = max크기;
+            minSize -= 1f;
+            maxSize += 1f;
+            sizeRange = maxSize;
         }
 
-        var bucketWidth = sizeRange / bucket횟수;
+        var bucketWidth = sizeRange / bucketCount;
 
         // Buckets
-        var buckets = new (int normal, int large, int bgf)[bucket횟수];
+        var buckets = new (int normal, int large, int bgf)[bucketCount];
         foreach (var entry in entries)
         {
-            var bucketIndex = (int)((entry.크기 / 10f - min크기) / bucketWidth);
-            if (bucketIndex >= bucket횟수)
+            var bucketIndex = (int)((entry.Size / 10f - minSize) / bucketWidth);
+            if (bucketIndex >= bucketCount)
             {
-                bucketIndex = bucket횟수 - 1;
+                bucketIndex = bucketCount - 1;
             }
 
             ref var b = ref buckets[bucketIndex];
@@ -502,7 +502,7 @@ public partial class Interface
             {
                 b.bgf++;
             }
-            else if (entry.Flags.HasFlag(Effects.대물))
+            else if (entry.Flags.HasFlag(Effects.Large))
             {
                 b.large++;
             }
@@ -512,12 +512,12 @@ public partial class Interface
             }
         }
 
-        var max횟수 = buckets[0].normal + buckets[0].large + buckets[0].bgf;
-        foreach (var (normal횟수, large횟수, bgf횟수) in buckets)
+        var maxCount = buckets[0].normal + buckets[0].large + buckets[0].bgf;
+        foreach (var (normalCount, largeCount, bgfCount) in buckets)
         {
-            if (normal횟수 + large횟수 + bgf횟수 > max횟수)
+            if (normalCount + largeCount + bgfCount > maxCount)
             {
-                max횟수 = normal횟수 + large횟수 + bgf횟수;
+                maxCount = normalCount + largeCount + bgfCount;
             }
         }
 
@@ -529,16 +529,16 @@ public partial class Interface
         // Y-axis
         for (var i = 0; i <= yTicks; i++)
         {
-            var yVal = max횟수 * i / (float)yTicks;
-            var y = origin.Y - yVal / max횟수 * chartHeight;
+            var yVal = maxCount * i / (float)yTicks;
+            var y = origin.Y - yVal / maxCount * chartHeight;
 
             drawList.AddLine(new Vector2(origin.X, y), new Vector2(origin.X + chartWidth, y), M3.U32(M3.Scheme.OutlineVariant, 0.6f));
-            drawList.AddText(new Vector2(origin.X - (ImGui.CalcText크기($"{yVal}").X + padding), y - textHeight / 2),
+            drawList.AddText(new Vector2(origin.X - (ImGui.CalcTextSize($"{yVal}").X + padding), y - textHeight / 2),
                 M3.U32(M3.Scheme.OnSurfaceVariant), $"{yVal}");
         }
 
         // Bars
-        for (var i = 0; i < bucket횟수; i++)
+        for (var i = 0; i < bucketCount; i++)
         {
             var x = origin.X + i * (barWidth + barSpacing);
             var y = origin.Y;
@@ -550,12 +550,12 @@ public partial class Interface
             DrawStack(ref y, bgf, colorPalette[2]);
 
             // X-axis
-            var fromVal = min크기 + i * bucketWidth;
+            var fromVal = minSize + i * bucketWidth;
             var fromText = $"{fromVal:F1}";
             var toText = $"{fromVal + bucketWidth:F1}";
             var label = $"{fromText}-{toText}";
-            var text크기 = ImGui.CalcText크기(label);
-            var labelX = x + (barWidth - text크기.X) * 0.5f;
+            var textSize = ImGui.CalcTextSize(label);
+            var labelX = x + (barWidth - textSize.X) * 0.5f;
             drawList.AddText(new Vector2(labelX, origin.Y + 4f), M3.U32(M3.Scheme.OnSurfaceVariant), label);
             continue;
 
@@ -566,7 +566,7 @@ public partial class Interface
                     return;
                 }
 
-                var height = count / (float)max횟수 * chartHeight;
+                var height = count / (float)maxCount * chartHeight;
                 drawList.AddRectFilled(
                     new Vector2(x, yPos - height),
                     new Vector2(x + barWidth, yPos),
@@ -578,12 +578,12 @@ public partial class Interface
         // Titles
         drawList.AddText(new Vector2(cursor.X + leftMargin + chartWidth * 0.5f - 20f, origin.Y + 20f), M3.U32(M3.Scheme.OnSurfaceVariant),
             "크기");
-        drawList.AddText(ImGui.GetFont(), ImGui.GetFont크기(), new Vector2(cursor.X + 5f, cursor.Y), M3.U32(M3.Scheme.OnSurfaceVariant), "횟수");
+        drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(cursor.X + 5f, cursor.Y), M3.U32(M3.Scheme.OnSurfaceVariant), "횟수");
 
         // Legend
         var legendX = origin.X + chartWidth + 10f;
         var legendY = cursor.Y;
-        for (var i = 0; i < colorPalette.횟수; i++)
+        for (var i = 0; i < colorPalette.Count; i++)
         {
             var sizeName =
                 new List<string>
@@ -610,24 +610,24 @@ public partial class Interface
 
     private static void DrawCatchPercentage(List<FishRecord> entries, int baitTotal)
     {
-        var percentage = entries.횟수 / (float)baitTotal * 100f;
+        var percentage = entries.Count / (float)baitTotal * 100f;
         M3Text.Draw($"{percentage:F2}% of the catches with this bait", M3TextStyle.Muted);
     }
 
     private static void DrawBiteTimeHistogram(List<FishRecord> entries)
     {
-        if (entries.횟수 == 0)
+        if (entries.Count == 0)
         {
             return;
         }
 
-        var window크기 = new Vector2(ImGui.GetWindow크기().X / 2, ImGui.GetWindow크기().Y);
-        var chartWidth = window크기.X;
-        var bucket횟수 = Math.Min(10, entries.횟수);
+        var windowSize = new Vector2(ImGui.GetWindowSize().X / 2, ImGui.GetWindowSize().Y);
+        var chartWidth = windowSize.X;
+        var bucketCount = Math.Min(10, entries.Count);
         var totalSpacing = chartWidth * 0.1f;
         var barAreaWidth = chartWidth - totalSpacing;
-        var barWidth = barAreaWidth / bucket횟수;
-        var barSpacing = totalSpacing / (bucket횟수 - 1);
+        var barWidth = barAreaWidth / bucketCount;
+        var barSpacing = totalSpacing / (bucketCount - 1);
         const float chartHeight = 150f;
         const float leftMargin = 40f;
         const float bottomMargin = 30f;
@@ -655,7 +655,7 @@ public partial class Interface
             M3Chart.SeriesColor(5),
             M3Chart.SeriesColor(6),
         };
-        for (var i = 0; i < baitIds.횟수; i++)
+        for (var i = 0; i < baitIds.Count; i++)
         {
             baitColors[baitIds[i]] = colorPalette[i % colorPalette.Length];
         }
@@ -692,10 +692,10 @@ public partial class Interface
             }
         }
         var timeRange = maxTime - minTime;
-        var bucketWidth = timeRange / bucket횟수;
+        var bucketWidth = timeRange / bucketCount;
 
         var buckets = new List<Dictionary<uint, List<FishRecord>>>();
-        for (var i = 0; i < bucket횟수; i++)
+        for (var i = 0; i < bucketCount; i++)
         {
             buckets.Add([]);
         }
@@ -708,9 +708,9 @@ public partial class Interface
             {
                 bucketIndex = 0;
             }
-            else if (bucketIndex >= bucket횟수)
+            else if (bucketIndex >= bucketCount)
             {
-                bucketIndex = bucket횟수 - 1;
+                bucketIndex = bucketCount - 1;
             }
 
             var bucket = buckets[bucketIndex];
@@ -724,18 +724,18 @@ public partial class Interface
             list.Add(e);
         }
 
-        var max횟수 = 0;
+        var maxCount = 0;
         foreach (var bucketRecords in buckets)
         {
             var bucketTotal = 0;
             foreach (var baitRecords in bucketRecords.Values)
             {
-                bucketTotal += baitRecords.횟수;
+                bucketTotal += baitRecords.Count;
             }
 
-            if (bucketRecords.횟수 > 0 && bucketTotal > max횟수)
+            if (bucketRecords.Count > 0 && bucketTotal > maxCount)
             {
-                max횟수 = bucketTotal;
+                maxCount = bucketTotal;
             }
         }
 
@@ -747,17 +747,17 @@ public partial class Interface
         // Y-axis
         for (var i = 0; i <= yTicks; i++)
         {
-            var yVal = max횟수 * i / (float)yTicks;
-            var y = origin.Y - yVal / max횟수 * chartHeight;
+            var yVal = maxCount * i / (float)yTicks;
+            var y = origin.Y - yVal / maxCount * chartHeight;
 
             drawList.AddLine(new Vector2(origin.X, y), new Vector2(origin.X + chartWidth, y), M3.U32(M3.Scheme.OutlineVariant, 0.6f));
             var label = $"{yVal:0}";
-            drawList.AddText(new Vector2(origin.X - (ImGui.CalcText크기(label).X + padding), y - textHeight / 2),
+            drawList.AddText(new Vector2(origin.X - (ImGui.CalcTextSize(label).X + padding), y - textHeight / 2),
                 M3.U32(M3.Scheme.OnSurfaceVariant), label);
         }
 
         // Histogram bars
-        for (var i = 0; i < bucket횟수; i++)
+        for (var i = 0; i < bucketCount; i++)
         {
             var x = origin.X + i * (barWidth + barSpacing);
             var y = origin.Y;
@@ -768,96 +768,96 @@ public partial class Interface
                     continue;
                 }
 
-                if (!buckets[i].TryGetValue(bait, out var lRecords) || lRecords.횟수 == 0)
+                if (!buckets[i].TryGetValue(bait, out var lRecords) || lRecords.Count == 0)
                 {
                     continue;
                 }
 
-                var count = lRecords.횟수;
-                var height = count / (float)max횟수 * chartHeight;
+                var count = lRecords.Count;
+                var height = count / (float)maxCount * chartHeight;
                 var baitColor = ImGui.ColorConvertFloat4ToU32(baitColors[bait]);
                 var barTop = new Vector2(x + barWidth, y);
                 var counter = new List<int>
                 {
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         !e.Flags.HasFlag(Effects.Chum)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && !e.Flags.HasFlag(Effects.ModestLure1)
                      && !e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         e.Flags.HasFlag(Effects.Chum)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && !e.Flags.HasFlag(Effects.ModestLure1)
                      && !e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         e.Flags.HasFlag(Effects.Chum)
                      && e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && !e.Flags.HasFlag(Effects.ModestLure1)
                      && !e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         e.Flags.HasFlag(Effects.Chum)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && !e.Flags.HasFlag(Effects.ModestLure1)
                      && !e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         e.Flags.HasFlag(Effects.Chum)
                      && e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && !e.Flags.HasFlag(Effects.ModestLure1)
                      && !e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         e.Flags.HasFlag(Effects.Chum)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && e.Flags.HasFlag(Effects.ModestLure1)
                      && !e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         e.Flags.HasFlag(Effects.Chum)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && !e.Flags.HasFlag(Effects.ModestLure1)
                      && e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         e.Flags.HasFlag(Effects.Chum)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && e.Flags.HasFlag(Effects.ModestLure1)
                      && e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         !e.Flags.HasFlag(Effects.Chum)
                      && e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && !e.Flags.HasFlag(Effects.ModestLure1)
                      && !e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         !e.Flags.HasFlag(Effects.Chum)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && !e.Flags.HasFlag(Effects.ModestLure1)
                      && !e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         !e.Flags.HasFlag(Effects.Chum)
                      && e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && !e.Flags.HasFlag(Effects.ModestLure1)
                      && !e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         !e.Flags.HasFlag(Effects.Chum)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && e.Flags.HasFlag(Effects.ModestLure1)
                      && !e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         !e.Flags.HasFlag(Effects.Chum)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure2)
                      && !e.Flags.HasFlag(Effects.ModestLure1)
                      && e.Flags.HasFlag(Effects.ModestLure2)),
-                    횟수Records(lRecords, static e =>
+                    CountRecords(lRecords, static e =>
                         !e.Flags.HasFlag(Effects.Chum)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure1)
                      && !e.Flags.HasFlag(Effects.AmbitiousLure2)
@@ -865,7 +865,7 @@ public partial class Interface
                      && e.Flags.HasFlag(Effects.ModestLure2)),
                 };
 
-                for (var j = 0; j < counter.횟수; j++)
+                for (var j = 0; j < counter.Count; j++)
                 {
                     var c = counter[j];
                     if (c <= 0)
@@ -874,7 +874,7 @@ public partial class Interface
                     }
 
                     var barBot = new Vector2(x, barTop.Y);
-                    barTop.Y -= c / (float)max횟수 * chartHeight;
+                    barTop.Y -= c / (float)maxCount * chartHeight;
 
                     //First Draw bait background
                     drawList.AddRectFilled(barBot, barTop, baitColor);
@@ -895,10 +895,10 @@ public partial class Interface
                         DrawHatchedRectUp(barBot, barTop, 10f, drawList, hatchColors[j - 7]);
                     }
 
-                    var heightText크기 = ImGui.CalcText크기($"{c}");
+                    var heightTextSize = ImGui.CalcTextSize($"{c}");
                     drawList.AddText(
-                        new Vector2(x + barWidth / 2 - heightText크기.X / 2,
-                            barBot.Y - c / (float)max횟수 * chartHeight / 2 - heightText크기.Y / 2), M3.U32(M3.Scheme.OnSurfaceVariant), $"{c}");
+                        new Vector2(x + barWidth / 2 - heightTextSize.X / 2,
+                            barBot.Y - c / (float)maxCount * chartHeight / 2 - heightTextSize.Y / 2), M3.U32(M3.Scheme.OnSurfaceVariant), $"{c}");
                 }
 
                 y -= height;
@@ -908,15 +908,15 @@ public partial class Interface
             var from = minTime + i * bucketWidth;
             var to = from + bucketWidth;
             var label = $"{from:F1}-{to:F1}";
-            var text크기 = ImGui.CalcText크기(label);
-            var labelX = x + (barWidth - text크기.X) * 0.5f;
+            var textSize = ImGui.CalcTextSize(label);
+            var labelX = x + (barWidth - textSize.X) * 0.5f;
             drawList.AddText(new Vector2(labelX, origin.Y + 4f), M3.U32(M3.Scheme.OnSurfaceVariant), label);
         }
 
         // Titles
         drawList.AddText(new Vector2(cursor.X + leftMargin + chartWidth * 0.5f - 20f, origin.Y + 20f), M3.U32(M3.Scheme.OnSurfaceVariant),
             "입질 시간");
-        drawList.AddText(ImGui.GetFont(), ImGui.GetFont크기(), new Vector2(cursor.X + 5f, cursor.Y), M3.U32(M3.Scheme.OnSurfaceVariant), "횟수");
+        drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(cursor.X + 5f, cursor.Y), M3.U32(M3.Scheme.OnSurfaceVariant), "횟수");
 
         // Legend
         var legendX = origin.X + chartWidth + 10f;
@@ -932,7 +932,7 @@ public partial class Interface
             legendY += textHeight + 4f;
         }
 
-        for (var k = 0; k < hatchColors.횟수; k++)
+        for (var k = 0; k < hatchColors.Count; k++)
         {
             var baitName =
                 new List<string>
