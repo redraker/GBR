@@ -77,8 +77,8 @@ internal sealed partial class GatherBuddySettings
                     "클립보드에 항목을 복사할 때마다 채팅에 출력합니다. 실패 메시지는 항상 출력됩니다.",
                     () => Config.PrintClipboardMessages, v => Config.PrintClipboardMessages = v),
                 Custom("알림 채팅 형식 Alarm Item Offset DurationString Location", () => SettingRows.FormatText("알림 채팅 형식",
-                    "Leave empty for no chat message. {Alarm} is the alarm name in brackets, {Item} the item link, {Offset} the alarm offset in seconds, "
-                  + "{DurationString} says how long it will be up or is up for, and {Location} is the map flag link and location name.",
+                    "채팅 메시지를 표시하지 않으려면 비워 두세요. {Alarm}은 대괄호로 표시되는 알림 이름, {Item}은 아이템 링크, {Offset}은 알림 오프셋(초), "
+                  + "{DurationString}은 출현 예정 또는 출현 중인 시간, {Location}은 지도 표식 링크와 장소 이름입니다.",
                     Config.AlarmFormat, Configuration.DefaultAlarmFormat, v => Config.AlarmFormat = v)),
                 Custom("검색된 채집 아이템 채팅 형식 Input Item", () => SettingRows.FormatText("검색된 채집 아이템 채팅 형식",
                     "채팅 메시지를 표시하지 않으려면 비워 두세요. {Input}은 검색한 텍스트, {Item}은 아이템 링크입니다.",
