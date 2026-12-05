@@ -114,7 +114,7 @@ public class Executor
         _keepVisitedLocations = true;
         if (_item == null)
         {
-            Communicator.Print("No previous gather command registered.");
+            Communicator.Print("이전에 등록된 채집 명령이 없습니다.");
         }
     }
 
@@ -270,7 +270,7 @@ public class Executor
             var gearsetModule = RaptureGearsetModule.Instance();
             if (gearsetModule == null)
             {
-                Communicator.PrintError("Could not read saved gear sets.");
+                Communicator.PrintError("저장된 장비 세트를 읽을 수 없습니다.");
                 Dalamud.Framework.Update -= DoGearChangeOnArrival;
                 return;
             }
@@ -401,15 +401,15 @@ public class Executor
                 return true;
             case GatherBuddy.AutoCommand:
                 GatherBuddy.AutoGather.Enabled = !GatherBuddy.AutoGather.Enabled;
-                Communicator.Print(GatherBuddy.AutoGather.Enabled ? "Auto-gathering enabled." : "Auto-gathering disabled.");
+                Communicator.Print(GatherBuddy.AutoGather.Enabled ? "자동 채집을 활성화했습니다." : "자동 채집을 비활성화했습니다.");
                 return true;
             case GatherBuddy.AutoOnCommand:
                 GatherBuddy.AutoGather.Enabled = true;
-                Communicator.Print("Auto-gathering enabled.");
+                Communicator.Print("자동 채집을 활성화했습니다.");
                 return true;
             case GatherBuddy.AutoOffCommand:
                 GatherBuddy.AutoGather.Enabled = false;
-                Communicator.Print("Auto-gathering disabled.");
+                Communicator.Print("자동 채집을 비활성화했습니다.");
                 return true;
             default:
                 return false;
