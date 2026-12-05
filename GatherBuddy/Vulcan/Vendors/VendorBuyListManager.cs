@@ -1502,7 +1502,7 @@ public sealed partial class VendorBuyListManager : IDisposable
         var list = GetExecutionList();
         if (list == null)
         {
-            FailCurrentRun("The active vendor list is no longer available.");
+            FailCurrentRun("활성화된 상인 구매 목록을 더 이상 사용할 수 없습니다.");
             return;
         }
 
@@ -1538,7 +1538,7 @@ public sealed partial class VendorBuyListManager : IDisposable
             location = null!;
             errorMessage = VendorNpcLocationCache.IsInitializing
                 ? "상인 위치 데이터를 불러오는 중입니다."
-                : "Vendor location data is not ready yet.";
+                : "상인 위치 데이터가 아직 준비되지 않았습니다.";
             return PurchaseContextResolutionResult.RetryableFailure;
         }
 
@@ -1662,7 +1662,7 @@ public sealed partial class VendorBuyListManager : IDisposable
             case VendorPurchaseManager.CompletionState.Failed:
                 if (_activeEntryId is { } activeEntryId && TryFindEntry(activeEntryId, out _, out var failedEntry) && failedEntry != null)
                 {
-                    SkipEntryForCurrentRun(failedEntry, $"{result.Message} Skipping it for the current run.", false);
+                    SkipEntryForCurrentRun(failedEntry, $"{result.Message} 이번 실행에서는 해당 항목을 건너뜁니다.", false);
                 }
 
                 _activeEntryId = null;
