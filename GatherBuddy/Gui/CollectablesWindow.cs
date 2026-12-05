@@ -16,11 +16,11 @@ namespace GatherBuddy.Gui;
 public sealed class CollectablesWindow : M3PanelWindow
 {
     public const string WindowId = "소장품###GatherBuddyCollectablesWindow";
-    private const string SetupGuideDialogId = "소장품 Setup Guide###GatherBuddyCollectablesSetupGuide";
+    private const string SetupGuideDialogId = "소장품 설정 안내###GatherBuddyCollectablesSetupGuide";
 
     private static readonly M3PluginRequirement[] RequiredCollectablePlugins =
     [
-        new("인벤토리Tools", "Allagan Tools"),
+        new("InventoryTools", "Allagan Tools"),
         new(CollectableTurnInRequirements.AllaganItemSearchInternalName, "Allagan Item Search"),
     ];
 
@@ -216,9 +216,9 @@ public sealed class CollectablesWindow : M3PanelWindow
         {
             var status = CollectableTurnInRouteResolver.HasLookupData
                 ? VendorNpcLocationCache.IsInitializing
-                    ? "소장품 route locations are still loading."
+                    ? "소장품 납품 장소를 불러오는 중입니다."
                     : "현재 이용할 수 있는 소장품 납품 경로가 없습니다."
-                : "소장품 route data is unavailable.";
+                : "소장품 납품 경로 데이터를 사용할 수 없습니다.";
             M3Text.Draw(status, M3TextStyle.Muted, true);
             return;
         }
@@ -317,8 +317,8 @@ public sealed class CollectablesWindow : M3PanelWindow
         if (!CollectableInventoryHelper.IsTurnInItemMetadataReady)
         {
             M3Text.Draw(CollectableInventoryHelper.IsTurnInItemMetadataLoading
-                ? "소장품 item data is still loading."
-                : "소장품 item data is unavailable.", M3TextStyle.Muted, true);
+                ? "소장품 아이템 데이터를 불러오는 중입니다."
+                : "소장품 아이템 데이터를 사용할 수 없습니다.", M3TextStyle.Muted, true);
         }
         else
         {
@@ -349,7 +349,7 @@ public sealed class CollectablesWindow : M3PanelWindow
 
     private static void DrawSetupGuide()
     {
-        using var dialog = M3Dialog.Begin(SetupGuideDialogId, "소장품 setup guide",
+        using var dialog = M3Dialog.Begin(SetupGuideDialogId, "소장품 설정 안내",
             "Vulcan의 상인 페이지에서 화폐 구매 목록을 만든 다음 여기에 지정하세요. 소장품 납품 후 구매할 항목을 결정하는 데 사용됩니다.",
             FontAwesomeIcon.QuestionCircle, 600f);
         if (!dialog.IsOpen)
