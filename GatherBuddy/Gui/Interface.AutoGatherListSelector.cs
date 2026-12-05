@@ -373,7 +373,7 @@ public partial class Interface
             {
                 var folder = leaf.Parent;
                 Manager.DeleteList(list);
-                M3Snackbar.Show($"삭제d {CheckUnnamed(list.Name)}.", "실행 취소", () =>
+                M3Snackbar.Show($"{CheckUnnamed(list.Name)}을(를) 삭제했습니다.", "실행 취소", () =>
                     Manager.AddList(list, FileSystem.Root.Contains(folder) ? folder : FileSystem.Root), M3Snackbar.LongDuration);
             }
         }
