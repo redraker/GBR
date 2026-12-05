@@ -85,7 +85,7 @@ public partial class VulcanWindow
 
     private static readonly M3PluginRequirement[] RequiredVendorAutomationPlugins =
     [
-        new("InventoryTools", "전체agan Tools"),
+        new("InventoryTools", "Allagan Tools"),
         new(VendorAutomationRequirements.AllaganItemSearchInternalName, "알라그 아이템 검색"),
     ];
     private static (VendorShopType ShopType, uint ItemId, uint CurrencyItemId, uint Cost) VendorQuantityKey(VendorShopEntry entry)
