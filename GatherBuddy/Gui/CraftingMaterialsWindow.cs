@@ -23,8 +23,8 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
     private const string PreferVendorsTooltip =
         "기본 우선순위:\n"
-      + "  채집 > Fish > Scrip > Drops > 제작 > 상인 > Tomes > Other\n\n"
-      + "When on, a gil vendor wins over 채집, Fish, Drops and 제작\n"
+      + "  채집 > 낚시 > 증서(Scrip) > 드롭 아이템 > 제작 > 상인 > 만물상 화폐(Tomes) > 기타\n\n"
+      + "활성화하면 길로 구매할 수 있는 상인이 채집, 낚시, 드롭 아이템 및 제작보다 우선됩니다.\n"
       + "길 상점에서도 판매하는 아이템에 적용됩니다.";
 
     private static readonly Vector2 DefaultSize = new(640f, 560f);
@@ -271,7 +271,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         FilterChip(ref flow, "##materials_prefer_vendors", "상인 우선", FontAwesomeIcon.Store, ref _matsPreferVendors,
             PreferVendorsTooltip);
         FilterChip(ref flow, "##materials_keep_fulfilled", "충족된 재료 유지", FontAwesomeIcon.CheckDouble, ref _matsKeepFulfilled,
-            "충족된 재료 유지 materials visible even when \"Skip if Already 보유 Enough\" is enabled on the list.");
+            "목록에서 \"이미 충분히 보유한 경우 건너뛰기\"를 활성화해도 목표 수량을 충족한 재료를 계속 표시합니다.");
 
         if (showRetainer && _editor != null)
         {
@@ -1011,7 +1011,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
 
         M3Menu.Divider();
-        M3Menu.Heading("상인 buy lists");
+        M3Menu.Heading("상인 구매 목록");
         if (hasSingleTarget)
         {
             DrawVendorBuyListExistingListMenu("##material_add_existing", "기존 목록에 추가", [singleTarget]);
