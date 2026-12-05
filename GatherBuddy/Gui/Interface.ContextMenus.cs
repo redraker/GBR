@@ -33,7 +33,7 @@ public partial class Interface
 
         var current = _alarmCache.Selector.EnsureCurrent();
         if (!M3Menu.Item("##addAlarm", "알림 프리셋에 추가", FontAwesomeIcon.Bell,
-                tooltip: $"Add {item.Name[GatherBuddy.Language]} to {(current == null ? "새 알림 프리셋" : CheckUnnamed(current.Name))}"))
+                tooltip: $"{item.Name[GatherBuddy.Language]}을(를) {(current == null ? "새 알림 프리셋" : CheckUnnamed(current.Name))}에 추가"))
         {
             return;
         }
