@@ -126,7 +126,7 @@ public sealed class CollectablesWindow : M3PanelWindow
         if (!config.AutoTurnInCollectables && !string.IsNullOrWhiteSpace(config.AutoTurnInHardFailReason))
         {
             M3Widgets.Banner("##collectables_hard_fail",
-                $"Auto turnins were disabled after a collectables failure: {config.AutoTurnInHardFailReason}", M3Severity.Error,
+                $"소장품 납품 중 오류가 발생해 자동 납품을 비활성화했습니다: {config.AutoTurnInHardFailReason}", M3Severity.Error,
                 FontAwesomeIcon.ExclamationCircle);
             ImGui.Dummy(new Vector2(0f, M3.Space1));
         }
@@ -168,7 +168,7 @@ public sealed class CollectablesWindow : M3PanelWindow
         var turnInsAvailable = CollectableTurnInRequirements.IsAvailable;
         var previousHardFailReason = config.AutoTurnInHardFailReason;
         SettingRows.PluginSwitch("소장품 자동 납품",
-            turnInsAvailable ? "Lets Auto-Gather and Vulcan queues run collectable turn-ins automatically." : CollectableTurnInRequirements.UnavailableHelpText,
+            turnInsAvailable ? "자동 채집 및 Vulcan 대기열에서 소장품을 자동으로 납품합니다." : CollectableTurnInRequirements.UnavailableHelpText,
             config.AutoTurnInCollectables, v =>
             {
                 config.AutoTurnInCollectables = v;
@@ -185,13 +185,13 @@ public sealed class CollectablesWindow : M3PanelWindow
             }, true, turnInsAvailable || config.AutoTurnInCollectables, RequiredCollectablePlugins);
 
         SettingRows.Switch("납품 후 상인 구매 목록 실행",
-            "Runs the selected buy list after turn-ins, or during scrip-cap recovery if space must be cleared.",
+            "납품 후 선택한 구매 목록을 실행합니다. 화폐 보유 한도에 도달해 공간을 확보해야 할 때도 실행합니다.",
             config.BuyAfterEachCollect, v => config.BuyAfterEachCollect = v);
         SettingRows.Switch("Vulcan 대기열 납품 후 귀환",
-            "After a queue is interrupted for collectables, return home before crafting resumes.",
+            "소장품 납품으로 대기열이 중단된 경우 제작을 재개하기 전에 귀환합니다.",
             HomeNavigationHelper.ShouldReturnHomeAfterCollectables(), v => GatherBuddy.Config.AutoGatherConfig.GoHomeWhenIdle = v);
         SettingRows.Switch("인벤토리 가득 참 기준 사용",
-            "Turn in when your inventory fills up, instead of after carrying a number of collectables.",
+            "소장품 보유 수량이 아니라 인벤토리가 가득 찼을 때 납품합니다.",
             config.UseInventoryFullThreshold, v => config.UseInventoryFullThreshold = v);
 
         using var sub = M3SubGroup.Begin();
@@ -210,7 +210,7 @@ public sealed class CollectablesWindow : M3PanelWindow
     private static void DrawRouteCard(IReadOnlyList<CollectableTurnInRouteOption> routes, CollectableTurnInRouteOption? selectedRoute)
     {
         using var card = M3Card.Begin("collectables_route", "납품 경로", FontAwesomeIcon.Route, M3.AccentFor(2), M3CardStyle.Filled,
-            "Where collectables runs go to turn in.");
+            "소장품 납품을 진행할 장소입니다.");
 
         if (routes.Count == 0)
         {
@@ -237,7 +237,7 @@ public sealed class CollectablesWindow : M3PanelWindow
         }
 
         var supporting = selectedRoute != null
-            ? $"NPC: {selectedRoute.Vendor.Name} · Territory: {selectedRoute.ZoneName} · Source: {selectedRoute.Location.Source}"
+            ? $"NPC: {selectedRoute.Vendor.Name} · 지역: {selectedRoute.ZoneName} · 출처: {selectedRoute.Location.Source}"
             : "소장품을 납품할 장소를 선택하세요.";
         var previous = index;
         if (M3Widgets.RowCombo("선호 납품 경로", ref index, routes.Count, i => routes[i].DisplayName, supporting, search: routes.Count > 8)
@@ -259,9 +259,9 @@ public sealed class CollectablesWindow : M3PanelWindow
         VendorBuyListDefinition? selectedCraftingList)
     {
         using var card = M3Card.Begin("collectables_purchase", "구매 목록", FontAwesomeIcon.ShoppingCart, M3.AccentFor(0), M3CardStyle.Filled,
-            "The vendor buy lists that collectables runs spend scrips on.");
+            "소장품 납품 중 화폐를 사용해 구매할 상인 목록입니다.");
 
-        SettingRows.Number("화폐 비축량", "Keep at least this many of each scrip when buy lists spend scrips.",
+        SettingRows.Number("화폐 비축량", "구매 목록에서 화폐를 사용할 때 각 화폐를 최소한 이 수량만큼 남깁니다.",
             config.ReserveScripAmount, 0, 4000, v => config.ReserveScripAmount = v, 50);
 
         if (VendorBuyListManager.Lists.Count == 0)
@@ -270,9 +270,9 @@ public sealed class CollectablesWindow : M3PanelWindow
             return;
         }
 
-        DrawPurchaseList("채집 구매 목록", "For Auto-Gather runs and gathering manual turn-ins.", config.GatheringPurchaseListId,
+        DrawPurchaseList("채집 구매 목록", "자동 채집 및 채집 수동 납품에 사용합니다.", config.GatheringPurchaseListId,
             id => config.GatheringPurchaseListId = id, selectedGatheringList);
-        DrawPurchaseList("제작 구매 목록", "For Vulcan queue runs and crafting manual turn-ins.", config.CraftingPurchaseListId,
+        DrawPurchaseList("제작 구매 목록", "Vulcan 대기열 및 제작 수동 납품에 사용합니다.", config.CraftingPurchaseListId,
             id => config.CraftingPurchaseListId = id, selectedCraftingList);
     }
 
@@ -293,8 +293,8 @@ public sealed class CollectablesWindow : M3PanelWindow
 
         var active = VendorBuyListManager.ActiveList;
         using var sub = M3SubGroup.Begin();
-        if (M3Widgets.RowButton($"Use the active vendor list##{label}_active", "활성 목록 사용",
-                active != null ? $"The active list is {active.Name}." : "There is no active vendor list.", M3ButtonStyle.Text, FontAwesomeIcon.ArrowLeft,
+        if (M3Widgets.RowButton($"활성 상인 목록 사용##{label}_active", "활성 목록 사용",
+                active != null ? $"활성 목록: {active.Name}" : "활성화된 상인 목록이 없습니다.", M3ButtonStyle.Text, FontAwesomeIcon.ArrowLeft,
                 active != null && active.Id != selectedListId)
          && active != null)
         {
@@ -306,7 +306,7 @@ public sealed class CollectablesWindow : M3PanelWindow
     private static string GetPurchaseListSummary(VendorBuyListDefinition selectedList)
     {
         var pendingCount = VendorBuyListManager.GetPendingEntryCount(selectedList);
-        return $"{selectedList.Entries.Count} entry(s) · {pendingCount} pending with current inventory";
+        return $"항목 {selectedList.Entries.Count}개 · 현재 인벤토리 기준 대기 {pendingCount}개";
     }
 
     private static void DrawStatusCard(VendorBuyListDefinition? selectedGatheringList, VendorBuyListDefinition? selectedCraftingList)
@@ -335,14 +335,14 @@ public sealed class CollectablesWindow : M3PanelWindow
         if (selectedGatheringList == null)
         {
             ImGui.Dummy(new Vector2(0f, M3.Space1));
-            M3Widgets.Banner("##collectables_no_gathering_list", "Select a gathering purchase list for Auto-Gather and gathering manual turn-ins.",
+            M3Widgets.Banner("##collectables_no_gathering_list", "자동 채집 및 채집 수동 납품에 사용할 채집 구매 목록을 선택하세요.",
                 M3Severity.Warning, FontAwesomeIcon.ExclamationTriangle);
         }
 
         if (selectedCraftingList == null)
         {
             ImGui.Dummy(new Vector2(0f, M3.Space1));
-            M3Widgets.Banner("##collectables_no_crafting_list", "Select a crafting purchase list for Vulcan and crafting manual turn-ins.",
+            M3Widgets.Banner("##collectables_no_crafting_list", "Vulcan 및 제작 수동 납품에 사용할 제작 구매 목록을 선택하세요.",
                 M3Severity.Warning, FontAwesomeIcon.ExclamationTriangle);
         }
     }
@@ -350,7 +350,7 @@ public sealed class CollectablesWindow : M3PanelWindow
     private static void DrawSetupGuide()
     {
         using var dialog = M3Dialog.Begin(SetupGuideDialogId, "소장품 setup guide",
-            "Build the scrip purchase list in Vulcan's Vendors page, then assign it here so collectables runs know what to buy after turn-ins.",
+            "Vulcan의 상인 페이지에서 화폐 구매 목록을 만든 다음 여기에 지정하세요. 소장품 납품 후 구매할 항목을 결정하는 데 사용됩니다.",
             FontAwesomeIcon.QuestionCircle, 600f);
         if (!dialog.IsOpen)
         {
@@ -359,9 +359,9 @@ public sealed class CollectablesWindow : M3PanelWindow
 
         var width = ImGui.GetContentRegionAvail().X;
         ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + width);
-        GuideStep("1. Build the purchase list in Vulcan Vendors",
+        GuideStep("1. Vulcan의 상인 페이지에서 구매 목록 만들기",
             "Vulcan 열기, switch to the Vendors page, search for the scrip item you want, set the quantity, then use the + button to add it to the active vendor list. "
-          + "Right-click the + button to make a new list or add the item to another list.");
+          + "+ 버튼을 우클릭해 새 목록을 만들거나 아이템을 다른 목록에 추가하세요.");
         GuideStep("2. Review the list in Vendor Buy Lists",
             "상인 구매 목록 열기 to rename the list, adjust target quantities, and confirm the vendor route if an item has several NPCs.");
         GuideStep("3. Assign the list in 소장품",
