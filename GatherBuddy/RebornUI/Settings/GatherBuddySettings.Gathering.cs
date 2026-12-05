@@ -44,7 +44,7 @@ internal sealed partial class GatherBuddySettings
                     "같은 맵에 있고 선택한 에테라이트보다 목표 지점에 더 가까우면 순간이동을 건너뜁니다.",
                     () => Config.SkipTeleportIfClose, v => Config.SkipTeleportIfClose = v),
                 Toggle("게임 내 우클릭 메뉴 추가", "게임 내 채집 가능 아이템의 우클릭 메뉴에 '채집' 항목을 추가합니다.",
-                    () => Config.AddIngameContextMenus, SetContextMenus, "right-click")),
+                    () => Config.AddIngameContextMenus, SetContextMenus, "마우스 오른쪽 클릭")),
             new M3SettingsGroup("set_names", "장비 세트", FontAwesomeIcon.Tshirt, "장비 변경에 사용됩니다. 각 장비 세트의 이름 또는 번호를 입력합니다.",
                 Custom("광부 set name", () => SettingRows.Text("광부 set", "광부 장비 세트의 이름 또는 번호입니다.",
                     Config.MinerSetName, v => Config.MinerSetName = v, "광부", 15)),
