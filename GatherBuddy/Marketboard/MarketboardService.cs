@@ -63,7 +63,7 @@ public sealed class MarketboardService : IDisposable
     {
         lock (_lock)
         {
-            return _names.TryGetValue(itemId, out var n) ? n : $"Item #{itemId}";
+            return _names.TryGetValue(itemId, out var n) ? n : $"아이템 #{itemId}";
         }
     }
 
