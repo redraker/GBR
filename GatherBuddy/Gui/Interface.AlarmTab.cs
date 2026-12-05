@@ -262,7 +262,7 @@ public partial class Interface
 
     private static void DrawGroupData(AlarmGroup group, int idx)
     {
-        if (Ui.CommitField("##groupName"", "이름", group.Name, out var newName, SetInputWidth, 64))
+        if (Ui.CommitField("##groupName", "이름", group.Name, out var newName, SetInputWidth, 64))
         {
             _plugin.AlarmManager.ChangeGroupName(idx, newName);
         }
@@ -276,7 +276,7 @@ public partial class Interface
         ImGui.SameLine(0, M3.Space3);
         var enabled = group.Enabled;
         Ui.CenterInRow(M3TextField.Height, M3Widgets.SwitchSize().Y);
-        if (M3Widgets.Switch("##groupEnabled"", ref enabled) && enabled != group.Enabled)
+        if (M3Widgets.Switch("##groupEnabled", ref enabled) && enabled != group.Enabled)
         {
             _plugin.AlarmManager.ToggleGroup(idx);
         }
@@ -309,7 +309,7 @@ public partial class Interface
                     }
                 }
 
-                if (M3Widgets.Checkbox("##allEnabled"", ref allEnabled, mixed: !allEnabled && anyEnabled))
+                if (M3Widgets.Checkbox("##allEnabled", ref allEnabled, mixed: !allEnabled && anyEnabled))
                 {
                     for (var j = 0; j < group.Alarms.Count; ++j)
                     {
@@ -466,7 +466,7 @@ public partial class Interface
             }
             else
             {
-                M3Widgets.EmptyState("##noAlarms"", "선택한 알림 그룹이 없습니다.", "목록 아래의 + 버튼으로 그룹을 추가하세요.", FontAwesomeIcon.Bell);
+                M3Widgets.EmptyState("##noAlarms", "선택한 알림 그룹이 없습니다.", "목록 아래의 + 버튼으로 그룹을 추가하세요.", FontAwesomeIcon.Bell);
             }
         });
     }
