@@ -123,13 +123,13 @@ public partial class VulcanWindow
                 ImGui.TextUnformatted(Name);
             }
 
-            M3Text.Draw($"Level {Level} {JobAbbreviation}, makes {Recipe.AmountResult}, recipe {Recipe.RowId}", M3TextStyle.Muted);
+            M3Text.Draw($"레벨 {Level} {JobAbbreviation}, 결과물 {Recipe.AmountResult}개, 레시피 {Recipe.RowId}", M3TextStyle.Muted);
             M3Widgets.Divider(4f);
 
             var directIngredients = RecipeManager.GetIngredients(Recipe);
             if (directIngredients.Count > 0)
             {
-                M3Widgets.SectionLabel("Ingredients");
+                M3Widgets.SectionLabel("재료");
                 var itemSheet = Dalamud.GameData.GetExcelSheet<Item>();
                 var size = iconSize.Y * 0.75f;
                 foreach (var (itemId, needed) in directIngredients)
@@ -149,7 +149,7 @@ public partial class VulcanWindow
             }
             else
             {
-                M3Text.Draw("No materials required", M3TextStyle.Faint);
+                M3Text.Draw("필요한 재료 없음", M3TextStyle.Faint);
             }
 
             var settings = GatherBuddy.RecipeBrowserSettings.Get(Recipe.RowId);
@@ -159,7 +159,7 @@ public partial class VulcanWindow
             }
 
             M3Widgets.Divider(4f);
-            M3Widgets.SectionLabel("Craft settings");
+            M3Widgets.SectionLabel("제작 설정");
             var sheet = Dalamud.GameData.GetExcelSheet<Item>();
             if (sheet == null)
             {
@@ -174,10 +174,10 @@ public partial class VulcanWindow
                 }
             }
 
-            Setting("Food", settings.FoodItemId);
-            Setting("Medicine", settings.MedicineItemId);
-            Setting("Manual", settings.ManualItemId);
-            Setting("Squadron manual", settings.SquadronManualItemId);
+            Setting("음식", settings.FoodItemId);
+            Setting("약품", settings.MedicineItemId);
+            Setting("제작 지침서", settings.ManualItemId);
+            Setting("소대 제작 지침서", settings.SquadronManualItemId);
         }
         private static unsafe int GetInventoryCount(uint itemId)
         {
