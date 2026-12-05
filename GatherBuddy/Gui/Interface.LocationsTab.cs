@@ -18,7 +18,7 @@ namespace GatherBuddy.Gui;
 
 public partial class Interface
 {
-    private sealed class LocationTable : Table<ILocation>
+    private sealed class 위치Table : Table<I위치>
     {
         private static float _nameColumnWidth;
         private static float _territoryColumnWidth;
@@ -35,42 +35,42 @@ public partial class Interface
                 return;
             }
 
-            _nameColumnWidth = MaxTextWidth(_plugin.LocationManager.AllLocations, static l => l.Name) / ImGuiHelpers.GlobalScale;
-            _territoryColumnWidth = MaxTextWidth(_plugin.LocationManager.AllLocations, static l => l.Territory.Name) / ImGuiHelpers.GlobalScale;
-            _aetheryteColumnWidth = MaxTextWidth(GatherBuddy.GameData.Aetherytes.Values, static a => a.Name) / ImGuiHelpers.GlobalScale;
+            _nameColumnWidth = MaxTextWidth(_plugin.위치Manager.All장소, static l => l.이름) / ImGuiHelpers.GlobalScale;
+            _territoryColumnWidth = MaxTextWidth(_plugin.위치Manager.All장소, static l => l.Territory.이름) / ImGuiHelpers.GlobalScale;
+            _aetheryteColumnWidth = MaxTextWidth(GatherBuddy.GameData.에테라이트s.Values, static a => a.이름) / ImGuiHelpers.GlobalScale;
             _coordColumnWidth = TextWidth("X-Coord") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
             _radiusColumnWidth = TextWidth("Radius") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
             _levelColumnWidth = TextWidth("Level") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
             _typeColumnWidth = MaxTextWidth(Enum.GetValues<GatheringType>(), static t => t.ToString()) / ImGuiHelpers.GlobalScale;
         }
 
-        private static readonly NameColumn _nameColumn = new() { Label = "Name" };
+        private static readonly 이름Column _nameColumn = new() { Label = "이름" };
         private static readonly TypeColumn _typeColumn = new() { Label = "Type" };
         private static readonly TerritoryColumn _territoryColumn = new() { Label = "Territory" };
         private static readonly LevelColumn _levelColumn = new() { Label = "Level" };
-        private static readonly AetheryteColumn _aetheryteColumn = new() { Label = "Aetheryte" };
+        private static readonly 에테라이트Column _aetheryteColumn = new() { Label = "에테라이트" };
         private static readonly XCoordColumn _xCoordColumn = new() { Label = "X-Coord" };
         private static readonly YCoordColumn _yCoordColumn = new() { Label = "Y-Coord" };
         private static readonly RadiusColumn _radiusColumn = new() { Label = "Radius" };
         private static readonly MarkerColumn _markerColumn = new() { Label = "Markers" };
         private static readonly ItemColumn _itemColumn = new() { Label = "Items" };
 
-        private sealed class NameColumn : ColumnString<ILocation>
+        private sealed class 이름Column : ColumnString<I위치>
         {
-            public NameColumn()
+            public 이름Column()
                 => Flags |= ImGuiTableColumnFlags.NoHide | ImGuiTableColumnFlags.NoReorder;
 
-            public override string ToName(ILocation location)
-                => location.Name;
+            public override string To이름(I위치 location)
+                => location.이름;
 
             public override float Width
                 => _nameColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ILocation item, int _)
-                => Ui.RowText(ToName(item), M3Widgets.ComboHeight);
+            public override void DrawColumn(I위치 item, int _)
+                => Ui.RowText(To이름(item), M3Widgets.ComboHeight);
         }
 
-        private sealed class TypeColumn : ColumnFlags<JobFlags, ILocation>
+        private sealed class TypeColumn : ColumnFlags<JobFlags, I위치>
         {
             public TypeColumn()
             {
@@ -84,27 +84,27 @@ public partial class Interface
             }
 
             public override JobFlags FilterValue
-                => GatherBuddy.Config.LocationFilter;
+                => GatherBuddy.Config.위치Filter;
 
             protected override void SetValue(JobFlags value, bool enable)
             {
                 var val = enable
-                    ? GatherBuddy.Config.LocationFilter | value
-                    : GatherBuddy.Config.LocationFilter & ~value;
-                if (val != GatherBuddy.Config.LocationFilter)
+                    ? GatherBuddy.Config.위치Filter | value
+                    : GatherBuddy.Config.위치Filter & ~value;
+                if (val != GatherBuddy.Config.위치Filter)
                 {
-                    GatherBuddy.Config.LocationFilter = val;
-                    GatherBuddy.Config.Save();
+                    GatherBuddy.Config.위치Filter = val;
+                    GatherBuddy.Config.저장();
                 }
             }
 
-            public override void DrawColumn(ILocation location, int _)
+            public override void DrawColumn(I위치 location, int _)
                 => Ui.RowText(location.GatheringType.ToString(), M3Widgets.ComboHeight);
 
-            public override int Compare(ILocation a, ILocation b)
+            public override int Compare(I위치 a, I위치 b)
                 => a.GatheringType.CompareTo(b.GatheringType);
 
-            public override bool FilterFunc(ILocation location)
+            public override bool FilterFunc(I위치 location)
             {
                 return location.GatheringType switch
                 {
@@ -122,41 +122,41 @@ public partial class Interface
                 => _typeColumnWidth * ImGuiHelpers.GlobalScale;
         }
 
-        private sealed class TerritoryColumn : ColumnString<ILocation>
+        private sealed class TerritoryColumn : ColumnString<I위치>
         {
-            public override string ToName(ILocation location)
-                => location.Territory.Name;
+            public override string To이름(I위치 location)
+                => location.Territory.이름;
 
             public override float Width
                 => _territoryColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ILocation item, int _)
-                => Ui.RowText(ToName(item), M3Widgets.ComboHeight);
+            public override void DrawColumn(I위치 item, int _)
+                => Ui.RowText(To이름(item), M3Widgets.ComboHeight);
         }
 
-        private sealed class LevelColumn() : ColumnNumber<ILocation>(ComparisonMethod.LessEqual)
+        private sealed class LevelColumn() : ColumnNumber<I위치>(ComparisonMethod.LessEqual)
         {
-            public override int ToValue(ILocation item)
+            public override int ToValue(I위치 item)
                 => (item as GatheringNode)?.Level ?? 1;
 
             public override float Width
                 => _levelColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ILocation item, int _)
-                => Ui.RightAligned(ToName(item), rowHeight: M3Widgets.ComboHeight);
+            public override void DrawColumn(I위치 item, int _)
+                => Ui.RightAligned(To이름(item), rowHeight: M3Widgets.ComboHeight);
         }
 
-        private sealed class ItemColumn : ColumnString<ILocation>
+        private sealed class ItemColumn : ColumnString<I위치>
         {
             public ItemColumn()
                 => Flags |= ImGuiTableColumnFlags.WidthStretch;
 
-            public override string ToName(ILocation location)
+            public override string To이름(I위치 location)
             {
                 var names = new List<string>();
                 foreach (var gatherable in location.Gatherables)
                 {
-                    names.Add(gatherable.Name[GatherBuddy.Language]);
+                    names.추가(gatherable.이름[GatherBuddy.Language]);
                 }
 
                 return string.Join(", ", names);
@@ -165,60 +165,60 @@ public partial class Interface
             public override float Width
                 => 0;
 
-            public override void DrawColumn(ILocation item, int _)
-                => Ui.RowText(ToName(item), M3Widgets.ComboHeight);
+            public override void DrawColumn(I위치 item, int _)
+                => Ui.RowText(To이름(item), M3Widgets.ComboHeight);
         }
 
-        private sealed class AetheryteColumn : ColumnString<ILocation>
+        private sealed class 에테라이트Column : ColumnString<I위치>
         {
-            private readonly List<Aetheryte> _aetherytes = [.. GatherBuddy.GameData.Aetherytes.Values];
+            private readonly List<에테라이트> _aetherytes = [.. GatherBuddy.GameData.에테라이트s.Values];
 
-            public override string ToName(ILocation location)
-                => location.ClosestAetheryte?.Name ?? "None";
+            public override string To이름(I위치 location)
+                => location.Closest에테라이트?.이름 ?? "None";
 
             public override float Width
                 => _aetheryteColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ILocation location, int _)
+            public override void DrawColumn(I위치 location, int _)
             {
-                var overwritten = location.DefaultAetheryte != location.ClosestAetheryte;
-                var index = location.ClosestAetheryte == null ? -1 : _aetherytes.IndexOf(location.ClosestAetheryte);
-                if (M3Widgets.Combo("##aetheryte", ref index, _aetherytes.Count, i => _aetherytes[i].Name, ImGui.GetContentRegionAvail().X, "None",
+                var overwritten = location.Default에테라이트 != location.Closest에테라이트;
+                var index = location.Closest에테라이트 == null ? -1 : _aetherytes.IndexOf(location.Closest에테라이트);
+                if (M3Widgets.Combo("##aetheryte", ref index, _aetherytes.Count, i => _aetherytes[i].이름, ImGui.GetContentRegionAvail().X, "None",
                         search: true))
                 {
-                    _plugin.LocationManager.SetAetheryte(location, _aetherytes[index]);
+                    _plugin.위치Manager.Set에테라이트(location, _aetherytes[index]);
                 }
 
                 if (overwritten)
                 {
                     MarkChanged();
-                    M3Tooltip.Hovered($"Right-click to restore default. ({location.DefaultAetheryte?.Name ?? "None"})");
+                    M3Tooltip.Hovered($"Right-click to restore default. ({location.Default에테라이트?.이름 ?? "None"})");
                     if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                     {
-                        _plugin.LocationManager.SetAetheryte(location, location.DefaultAetheryte);
+                        _plugin.위치Manager.Set에테라이트(location, location.Default에테라이트);
                     }
                 }
             }
         }
 
-        private sealed class XCoordColumn : ColumnString<ILocation>
+        private sealed class XCoordColumn : ColumnString<I위치>
         {
-            public override string ToName(ILocation location)
+            public override string To이름(I위치 location)
                 => (location.IntegralXCoord / 100f).ToString("0.00", CultureInfo.InvariantCulture);
 
             public override float Width
                 => _coordColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ILocation location, int _)
+            public override void DrawColumn(I위치 location, int _)
             {
                 var overwritten = location.DefaultXCoord != location.IntegralXCoord;
-                using var color = ImRaii.PushColor(ImGuiCol.FrameBg, ColorId.ChangedLocationBg.Value(), overwritten);
+                using var color = ImRaii.PushColor(ImGuiCol.FrameBg, ColorId.Changed위치Bg.Value(), overwritten);
                 Ui.CenterInRow(M3Widgets.ComboHeight, ImGui.GetFrameHeight());
                 var x = location.IntegralXCoord / 100f;
                 ImGui.SetNextItemWidth(-1);
                 if (ImGui.DragFloat("##x", ref x, 0.05f, 1f, 42f, "%.2f", ImGuiSliderFlags.AlwaysClamp))
                 {
-                    _plugin.LocationManager.SetXCoord(location, (int)(x * 100f + 0.5f));
+                    _plugin.위치Manager.SetXCoord(location, (int)(x * 100f + 0.5f));
                 }
 
                 if (overwritten)
@@ -226,33 +226,33 @@ public partial class Interface
                     M3Tooltip.Hovered($"Right-click to restore default. ({location.DefaultXCoord / 100f:0.00})");
                     if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                     {
-                        _plugin.LocationManager.SetXCoord(location, location.DefaultXCoord);
+                        _plugin.위치Manager.SetXCoord(location, location.DefaultXCoord);
                     }
                 }
             }
 
-            public override int Compare(ILocation a, ILocation b)
+            public override int Compare(I위치 a, I위치 b)
                 => a.IntegralXCoord.CompareTo(b.IntegralXCoord);
         }
 
-        private sealed class YCoordColumn : ColumnString<ILocation>
+        private sealed class YCoordColumn : ColumnString<I위치>
         {
-            public override string ToName(ILocation location)
+            public override string To이름(I위치 location)
                 => location.IntegralYCoord.ToString("0.00", CultureInfo.InvariantCulture);
 
             public override float Width
                 => _coordColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ILocation location, int _)
+            public override void DrawColumn(I위치 location, int _)
             {
                 var overwritten = location.DefaultYCoord != location.IntegralYCoord;
-                using var color = ImRaii.PushColor(ImGuiCol.FrameBg, ColorId.ChangedLocationBg.Value(), overwritten);
+                using var color = ImRaii.PushColor(ImGuiCol.FrameBg, ColorId.Changed위치Bg.Value(), overwritten);
                 Ui.CenterInRow(M3Widgets.ComboHeight, ImGui.GetFrameHeight());
                 var y = location.IntegralYCoord / 100f;
                 ImGui.SetNextItemWidth(-1);
                 if (ImGui.DragFloat("##y", ref y, 0.05f, 1f, 42f, "%.2f", ImGuiSliderFlags.AlwaysClamp))
                 {
-                    _plugin.LocationManager.SetYCoord(location, (int)(y * 100f + 0.5f));
+                    _plugin.위치Manager.SetYCoord(location, (int)(y * 100f + 0.5f));
                 }
 
                 if (overwritten)
@@ -260,33 +260,33 @@ public partial class Interface
                     M3Tooltip.Hovered($"Right-click to restore default. ({location.DefaultYCoord / 100f:0.00})");
                     if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                     {
-                        _plugin.LocationManager.SetYCoord(location, location.DefaultYCoord);
+                        _plugin.위치Manager.SetYCoord(location, location.DefaultYCoord);
                     }
                 }
             }
 
-            public override int Compare(ILocation a, ILocation b)
+            public override int Compare(I위치 a, I위치 b)
                 => a.IntegralYCoord.CompareTo(b.IntegralYCoord);
         }
 
-        private sealed class RadiusColumn : ColumnString<ILocation>
+        private sealed class RadiusColumn : ColumnString<I위치>
         {
-            public override string ToName(ILocation location)
+            public override string To이름(I위치 location)
                 => location.Radius.ToString();
 
             public override float Width
                 => _radiusColumnWidth * ImGuiHelpers.GlobalScale;
 
-            public override void DrawColumn(ILocation location, int _)
+            public override void DrawColumn(I위치 location, int _)
             {
                 var overwritten = location.DefaultRadius != location.Radius;
-                using var color = ImRaii.PushColor(ImGuiCol.FrameBg, ColorId.ChangedLocationBg.Value(), overwritten);
+                using var color = ImRaii.PushColor(ImGuiCol.FrameBg, ColorId.Changed위치Bg.Value(), overwritten);
                 Ui.CenterInRow(M3Widgets.ComboHeight, ImGui.GetFrameHeight());
                 ImGui.SetNextItemWidth(-1);
                 int radius = location.Radius;
                 if (ImGui.DragInt("##radius", ref radius, 0.1f, 0, IMarkable.RadiusMax))
                 {
-                    _plugin.LocationManager.SetRadius(location, Math.Clamp((ushort)radius, (ushort)0, IMarkable.RadiusMax));
+                    _plugin.위치Manager.SetRadius(location, Math.Clamp((ushort)radius, (ushort)0, IMarkable.RadiusMax));
                 }
 
                 if (overwritten)
@@ -294,12 +294,12 @@ public partial class Interface
                     M3Tooltip.Hovered($"Right-click to restore default. ({location.DefaultRadius})");
                     if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                     {
-                        _plugin.LocationManager.SetRadius(location, location.DefaultRadius);
+                        _plugin.위치Manager.SetRadius(location, location.DefaultRadius);
                     }
                 }
             }
 
-            public override int Compare(ILocation a, ILocation b)
+            public override int Compare(I위치 a, I위치 b)
                 => a.Radius.CompareTo(b.Radius);
         }
 
@@ -310,9 +310,9 @@ public partial class Interface
             Any = 0x02,
         }
 
-        private sealed class MarkerColumn : ColumnFlags<MarkerFlags, ILocation>
+        private sealed class MarkerColumn : ColumnFlags<MarkerFlags, I위치>
         {
-            public override int Compare(ILocation lhs, ILocation rhs)
+            public override int Compare(I위치 lhs, I위치 rhs)
             {
                 if (lhs.Markers.CountSet != rhs.Markers.CountSet)
                 {
@@ -364,13 +364,13 @@ public partial class Interface
             }
 
 
-            public override bool FilterFunc(ILocation item)
+            public override bool FilterFunc(I위치 item)
                 => FilterValue.HasFlag(item.Markers.CountSet == 0 ? MarkerFlags.None : MarkerFlags.Any);
 
             public override float Width
                 => ImGui.GetFrameHeight() * 2 + ImGui.GetStyle().ItemSpacing.X + Table.ArrowWidth;
 
-            public override void DrawColumn(ILocation location, int id)
+            public override void DrawColumn(I위치 location, int id)
             {
                 using var _ = ImRaii.PushId(id);
                 var markers = GatherBuddy.WaymarkManager.GetWaymarks();
@@ -388,18 +388,18 @@ public partial class Interface
                 }
 
                 Ui.CenterInRow(M3Widgets.ComboHeight, ImGui.GetFrameHeight());
-                if (M3Widgets.IconButton("##store", FontAwesomeIcon.Map, tt, diameter: ImGui.GetFrameHeight(), enabled: markerCount > 0 && !invalid))
+                if (M3Widgets.IconButton("##store", FontAwesomeIcon.지도, tt, diameter: ImGui.GetFrameHeight(), enabled: markerCount > 0 && !invalid))
                 {
-                    _plugin.LocationManager.SetMarkers(location, markers);
+                    _plugin.위치Manager.SetMarkers(location, markers);
                 }
 
                 ImGui.SameLine();
                 tt = locationCount == 0
                     ? "No markers stored for this location."
-                    : $"Remove the stored markers for this location:\n\n{FormatMarkers(location.Markers)}";
+                    : $"제거 the stored markers for this location:\n\n{FormatMarkers(location.Markers)}";
                 if (M3Widgets.IconButton("##remove", FontAwesomeIcon.Trash, tt, diameter: ImGui.GetFrameHeight(), enabled: locationCount > 0))
                 {
-                    _plugin.LocationManager.SetMarkers(location, WaymarkSet.None);
+                    _plugin.위치Manager.SetMarkers(location, WaymarkSet.None);
                 }
             }
 
@@ -408,7 +408,7 @@ public partial class Interface
                 var lines = new List<string>(WaymarkSet.Count);
                 foreach (var marker in markers)
                 {
-                    lines.Add(float.IsNaN(marker.X) ? " - " : $"{marker.X:F2} - {marker.Y:F2} - {marker.Z:F2}");
+                    lines.추가(float.IsNaN(marker.X) ? " - " : $"{marker.X:F2} - {marker.Y:F2} - {marker.Z:F2}");
                 }
 
                 return string.Join("\n", lines);
@@ -416,20 +416,20 @@ public partial class Interface
         }
 
         private static void MarkChanged()
-            => ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), ColorId.ChangedLocationBg.Value(), M3.ShapeExtraSmall,
+            => ImGui.GetWindowDrawList().추가Rect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), ColorId.Changed위치Bg.Value(), M3.ShapeExtraSmall,
                 ImDrawFlags.None, MathF.Max(1f, 1.5f * M3.Scale));
 
-        public LocationTable()
-            : base("##LocationTable", _plugin.LocationManager.AllLocations, _nameColumn,
+        public 위치Table()
+            : base("##위치Table", _plugin.위치Manager.All장소, _nameColumn,
                 _typeColumn, _aetheryteColumn, _xCoordColumn, _yCoordColumn, _radiusColumn, _markerColumn, _territoryColumn, _levelColumn, _itemColumn)
         { }
     }
 
-    private readonly LocationTable _locationTable;
+    private readonly 위치Table _locationTable;
 
-    private void DrawLocationsPage()
+    private void Draw장소Page()
     {
-        using var id = ImRaii.PushId("Locations");
+        using var id = ImRaii.PushId("장소");
         _locationTable.Draw(ImGui.GetFrameHeightWithSpacing());
     }
 }
