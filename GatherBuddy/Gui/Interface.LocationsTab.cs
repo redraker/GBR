@@ -38,22 +38,22 @@ public partial class Interface
             _nameColumnWidth = MaxTextWidth(_plugin.LocationManager.AllLocations, static l => l.Name) / ImGuiHelpers.GlobalScale;
             _territoryColumnWidth = MaxTextWidth(_plugin.LocationManager.AllLocations, static l => l.Territory.Name) / ImGuiHelpers.GlobalScale;
             _aetheryteColumnWidth = MaxTextWidth(GatherBuddy.GameData.Aetherytes.Values, static a => a.Name) / ImGuiHelpers.GlobalScale;
-            _coordColumnWidth = TextWidth("X-Coord") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
-            _radiusColumnWidth = TextWidth("Radius") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
-            _levelColumnWidth = TextWidth("Level") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
+            _coordColumnWidth = TextWidth("X 좌표") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
+            _radiusColumnWidth = TextWidth("반경") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
+            _levelColumnWidth = TextWidth("레벨") / ImGuiHelpers.GlobalScale + Table.ArrowWidth;
             _typeColumnWidth = MaxTextWidth(Enum.GetValues<GatheringType>(), static t => t.ToString()) / ImGuiHelpers.GlobalScale;
         }
 
         private static readonly NameColumn _nameColumn = new() { Label = "이름" };
-        private static readonly TypeColumn _typeColumn = new() { Label = "Type" };
-        private static readonly TerritoryColumn _territoryColumn = new() { Label = "Territory" };
-        private static readonly LevelColumn _levelColumn = new() { Label = "Level" };
+        private static readonly TypeColumn _typeColumn = new() { Label = "유형" };
+        private static readonly TerritoryColumn _territoryColumn = new() { Label = "지역" };
+        private static readonly LevelColumn _levelColumn = new() { Label = "레벨" };
         private static readonly AetheryteColumn _aetheryteColumn = new() { Label = "에테라이트" };
-        private static readonly XCoordColumn _xCoordColumn = new() { Label = "X-Coord" };
-        private static readonly YCoordColumn _yCoordColumn = new() { Label = "Y-Coord" };
-        private static readonly RadiusColumn _radiusColumn = new() { Label = "Radius" };
-        private static readonly MarkerColumn _markerColumn = new() { Label = "Markers" };
-        private static readonly ItemColumn _itemColumn = new() { Label = "Items" };
+        private static readonly XCoordColumn _xCoordColumn = new() { Label = "X 좌표" };
+        private static readonly YCoordColumn _yCoordColumn = new() { Label = "Y 좌표" };
+        private static readonly RadiusColumn _radiusColumn = new() { Label = "반경" };
+        private static readonly MarkerColumn _markerColumn = new() { Label = "표식" };
+        private static readonly ItemColumn _itemColumn = new() { Label = "아이템" };
 
         private sealed class NameColumn : ColumnString<ILocation>
         {
@@ -223,7 +223,7 @@ public partial class Interface
 
                 if (overwritten)
                 {
-                    M3Tooltip.Hovered($"Right-click to restore default. ({location.DefaultXCoord / 100f:0.00})");
+                    M3Tooltip.Hovered($"우클릭하면 기본값으로 복원됩니다. ({location.DefaultXCoord / 100f:0.00})");
                     if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                     {
                         _plugin.LocationManager.SetXCoord(location, location.DefaultXCoord);
@@ -257,7 +257,7 @@ public partial class Interface
 
                 if (overwritten)
                 {
-                    M3Tooltip.Hovered($"Right-click to restore default. ({location.DefaultYCoord / 100f:0.00})");
+                    M3Tooltip.Hovered($"우클릭하면 기본값으로 복원됩니다. ({location.DefaultYCoord / 100f:0.00})");
                     if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                     {
                         _plugin.LocationManager.SetYCoord(location, location.DefaultYCoord);
@@ -291,7 +291,7 @@ public partial class Interface
 
                 if (overwritten)
                 {
-                    M3Tooltip.Hovered($"Right-click to restore default. ({location.DefaultRadius})");
+                    M3Tooltip.Hovered($"우클릭하면 기본값으로 복원됩니다. ({location.DefaultRadius})");
                     if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                     {
                         _plugin.LocationManager.SetRadius(location, location.DefaultRadius);
@@ -377,14 +377,14 @@ public partial class Interface
                 var markerCount = markers.CountSet;
                 var locationCount = location.Markers.CountSet;
                 var invalid = Dalamud.ClientState.TerritoryType != location.Territory.Id;
-                var tt = invalid ? "Not in the correct zone for this location." :
-                    markerCount == 0 ? "No markers set that could be stored for this location." :
-                                       $"Store the currently placed markers for this location:\n\n{FormatMarkers(markers)}";
+                var tt = invalid ? "이 장소에 해당하는 지역에 있지 않습니다." :
+                    markerCount == 0 ? "이 장소에 저장할 수 있는 표식이 설정되어 있지 않습니다." :
+                                       $"현재 배치된 표식을 이 장소에 저장합니다:\n\n{FormatMarkers(markers)}";
 
                 if (locationCount > 0)
                 {
                     tt +=
-                        $"\n\nMarkers stored for this location:\n\n{FormatMarkers(location.Markers)}";
+                        $"\n\n이 장소에 저장된 표식:\n\n{FormatMarkers(location.Markers)}";
                 }
 
                 Ui.CenterInRow(M3Widgets.ComboHeight, ImGui.GetFrameHeight());
@@ -395,7 +395,7 @@ public partial class Interface
 
                 ImGui.SameLine();
                 tt = locationCount == 0
-                    ? "No markers stored for this location."
+                    ? "이 장소에 저장된 표식이 없습니다."
                     : $"제거 the stored markers for this location:\n\n{FormatMarkers(location.Markers)}";
                 if (M3Widgets.IconButton("##remove", FontAwesomeIcon.Trash, tt, diameter: ImGui.GetFrameHeight(), enabled: locationCount > 0))
                 {
