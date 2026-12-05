@@ -15,7 +15,7 @@ internal sealed partial class GatherBuddySettings
     private M3SettingsPage BuildInterfacePage()
         => new(InterfacePageId, "인터페이스 설정", FontAwesomeIcon.Palette, "테마, 창, 오버레이 및 색상을 설정합니다",
             new M3SettingsGroup("theme", "테마", FontAwesomeIcon.Palette, "모든 GatherBuddy Reborn 및 Vulcan 창에 적용됩니다.",
-                Custom("Accent color color theme scheme", DrawAccentColor),
+                Custom("강조 색상 색상 테마 구성", DrawAccentColor),
                 Custom("글자 크기 scale font", () => SettingRows.Slider("글자 크기", "Dalamud 자체 글꼴 크기에 추가로 적용되는 글자 크기 배율입니다.",
                     Config.UiTextScale, 0.75f, 2f, "%.2fx", v => Config.UiTextScale = MathF.Round(v, 2), 0.05f)),
                 Custom("컨트롤 크기 element scale buttons switches", () => SettingRows.Slider("컨트롤 크기",
@@ -36,13 +36,13 @@ internal sealed partial class GatherBuddySettings
             new M3SettingsGroup("main_window", "메인 창", FontAwesomeIcon.WindowMaximize, null,
                 Toggle("시작 시 열기", "게임을 시작할 때 GatherBuddy 창을 표시합니다.",
                     () => Config.OpenOnStart, v => Config.OpenOnStart = v, "open config ui on start"),
-                Toggle("Esc 키로 메인 창 닫기", "Pressing Escape while the main window is focused closes it.",
+                Toggle("Esc 키로 메인 창 닫기", "메인 창에 포커스가 있을 때 Esc 키를 누르면 창을 닫습니다.",
                     () => Config.CloseOnEscape, v => Config.CloseOnEscape = v),
                 Toggle("창 위치 고정", "메인 창을 이동할 수 없도록 고정합니다.",
                     () => Config.MainWindowLockPosition, v => Config.MainWindowLockPosition = v, "lock config ui movement"),
                 Toggle("창 크기 고정", "메인 창의 크기를 변경할 수 없도록 고정합니다.",
                     () => Config.MainWindowLockResize, v => Config.MainWindowLockResize = v, "lock config ui size"),
-                Custom("메인 인터페이스 열기 단축키", () => SettingRows.Hotkey("Hotkey to open the main window",
+                Custom("메인 인터페이스 열기 단축키", () => SettingRows.Hotkey("메인 창 열기 단축키",
                     "GatherBuddy 메인 창을 열거나 닫습니다.", Config.MainInterfaceHotkey, v => Config.MainInterfaceHotkey = v)),
                 Toggle("날씨 페이지에 이름 표시", "마우스를 올렸을 때만 이름을 표시하는 대신 날씨 표에 날씨 이름을 표시합니다.",
                     () => Config.ShowWeatherNames, v => Config.ShowWeatherNames = v, "weather tab"),
@@ -50,7 +50,7 @@ internal sealed partial class GatherBuddySettings
                     () => Config.ShowStatusLine, v => Config.ShowStatusLine = v),
                 Toggle("GatherClippy 버튼 숨기기", "채집 아이템 및 물고기 페이지에서 GatherClippy 버튼을 영구적으로 숨깁니다.",
                     () => Config.HideClippy, v => Config.HideClippy = v),
-                Int("Upcoming windows uptime count", "How many gathering windows the upcoming uptimes tooltip lists.",
+                Int("Upcoming windows uptime count", "예정된 출현 시간 툴팁에 표시할 채집 창의 개수입니다.",
                     () => Config.UpcomingUptimesCount, v => Config.UpcomingUptimesCount = (ushort)v, 1, 100)),
             new M3SettingsGroup("fish_timer", "낚시 타이머", FontAwesomeIcon.Stopwatch, null,
                 Toggle("낚시 기록 보관", "낚시 기록을 컴퓨터에 저장합니다. 낚시 타이머가 입질 시간을 계산하는 데 사용합니다.",
@@ -73,10 +73,10 @@ internal sealed partial class GatherBuddySettings
                     () => Config.ShowFishTimerUptimes, v => Config.ShowFishTimerUptimes = v),
                 Custom("낚시 타이머 bite time scale seconds", DrawBiteTimeScale),
                 Custom("낚시 타이머 interval separators", () => SettingRows.Slider("낚시 타이머 interval separators",
-                    "How many interval lines, with their seconds, the timer shows. 0 turns them off.",
+                    "타이머에 표시할 간격 줄과 초 단위 수입니다. 0으로 설정하면 표시하지 않습니다.",
                     Config.ShowSecondIntervals, 0, 16, v => Config.ShowSecondIntervals = (byte)v)),
                 Custom("낚시 타이머 interval rounding digits", () => SettingRows.Slider("낚시 타이머 interval rounding",
-                    "Round the interval seconds to this many digits after the decimal point. 0 shows whole numbers.",
+                    "간격의 초 단위를 소수점 이하 지정한 자릿수로 반올림합니다. 0이면 정수로 표시합니다.",
                     Config.SecondIntervalsRounding, 0, 3, v => Config.SecondIntervalsRounding = v)),
                 Toggle("획득 알림 팝업 숨기기", "낚은 물고기의 크기, 수량 및 품질을 표시하는 팝업을 숨깁니다.",
                     () => Config.HideFishSizePopup, v => Config.HideFishSizePopup = v),
@@ -87,18 +87,18 @@ internal sealed partial class GatherBuddySettings
             new M3SettingsGroup("fish_stats", "낚시 통계", FontAwesomeIcon.ChartBar, null,
                 Toggle("낚시 통계 활성화", "로컬 낚시 기록을 수집하고 통계를 표시하는 페이지를 추가합니다. 현재 시험 중입니다.",
                     () => Config.EnableFishStats, v => Config.EnableFishStats = v),
-                Toggle("Copy time stats when reporting", "Add the minimum and maximum times when copying a report.",
+                Toggle("보고서에 시간 통계 복사", "보고서를 복사할 때 최소 및 최대 시간을 포함합니다.",
                     () => Config.EnableReportTime, v => Config.EnableReportTime = v),
-                Toggle("Copy size stats when reporting", "Add the minimum and maximum sizes when copying a report.",
+                Toggle("보고서에 크기 통계 복사", "보고서를 복사할 때 최소 및 최대 크기를 포함합니다.",
                     () => Config.EnableReportSize, v => Config.EnableReportSize = v),
-                Toggle("Copy multi hook stats when reporting", "Add stats about multi-hook yields when copying a report.",
+                Toggle("보고서에 다중 갈고리 낚기 통계 복사", "보고서를 복사할 때 다중 갈고리 낚기의 획득량 통계를 포함합니다.",
                     () => Config.EnableReportMulti, v => Config.EnableReportMulti = v),
                 Toggle("그래프 활성화", "낚시터를 볼 때 보고서 데이터를 그래프로 표시합니다. 실험적인 기능입니다.",
                     () => Config.EnableFishStatsGraphs, v => Config.EnableFishStatsGraphs = v)),
             new M3SettingsGroup("gather_window", "채집 창", FontAwesomeIcon.ListUl, "고정한 아이템과 출현 시간을 표시하는 작은 창입니다.",
                 Toggle("채집 창 표시", "고정한 채집 아이템과 출현 시간을 작은 창에 표시합니다.",
                     () => Config.ShowGatherWindow, v => Config.ShowGatherWindow = v),
-                Toggle("Anchor gather window to bottom left", "창이 아래쪽이 아닌 위쪽을 기준으로 확장 및 축소됩니다.",
+                Toggle("채집 창을 왼쪽 아래에 고정", "창이 아래쪽이 아닌 위쪽을 기준으로 확장 및 축소됩니다.",
                     () => Config.GatherWindowBottomAnchor, v => Config.GatherWindowBottomAnchor = v),
                 Toggle("채집 창 표시 timers", "채집 창에 아이템의 출현 시간을 표시합니다.",
                     () => Config.ShowGatherWindowTimers, v => Config.ShowGatherWindowTimers = v),
@@ -113,7 +113,7 @@ internal sealed partial class GatherBuddySettings
                     () => Config.HideGatherWindowCompletedItems, v => Config.HideGatherWindowCompletedItems = v),
                 Toggle("임무 중 채집 창 숨기기", "임무 중 채집 창을 숨깁니다.",
                     () => Config.HideGatherWindowInDuty, v => Config.HideGatherWindowInDuty = v),
-                Custom("Only show gather window if holding key hotkey to hold", () =>
+                Custom("단축키를 누르는 동안에만 채집 창 표시", () =>
                 {
                     SettingRows.Switch("키를 누르는 동안에만 채집 창 표시", "아래 키를 누르고 있는 동안에만 채집 창을 표시합니다.",
                         Config.OnlyShowGatherWindowHoldingKey, v => Config.OnlyShowGatherWindowHoldingKey = v);
@@ -128,7 +128,7 @@ internal sealed partial class GatherBuddySettings
                 }),
                 Toggle("채집 창 위치 고정", "채집 창을 드래그할 수 없도록 고정합니다.",
                     () => Config.LockGatherWindow, v => Config.LockGatherWindow = v),
-                Custom("채집 창 열기 단축키", () => SettingRows.Hotkey("Hotkey to open the gather window",
+                Custom("채집 창 열기 단축키", () => SettingRows.Hotkey("채집 창 열기 단축키",
                     "채집 창을 열거나 닫습니다.", Config.GatherWindowHotkey, v => Config.GatherWindowHotkey = v)),
                 Custom("우클릭으로 아이템 삭제 시 보조 키", () => SettingRows.Modifier("우클릭으로 아이템 삭제 시 보조 키",
                     "채집 창의 아이템을 우클릭할 때 이 키를 누르고 있으면 해당 아이템을 제거합니다.",
@@ -162,13 +162,13 @@ internal sealed partial class GatherBuddySettings
                 })),
             new M3SettingsGroup("colors", "색상", FontAwesomeIcon.PaintBrush, "색상 used in tables, the gather window and chat messages.",
                 Custom($"색상 colors {string.Join(' ', Array.ConvertAll(ColorIds, c => c.Data().Name))}", DrawColors),
-                Custom("Names in chat commands in chat arguments in chat alarm message in chat palette", DrawChatColors)));
+                Custom("채팅 명령 이름 / 채팅 인수 / 채팅 알림 메시지 / 채팅 팔레트", DrawChatColors)));
 
     private static void DrawAccentColor()
     {
         var accent = Config.UiAccentColor;
-        if (M3Widgets.RowColorChoices("Accent color", ref accent, MaterialUI.AccentPresets,
-                "The whole color scheme is built from this one color. Pick a preset, or the last swatch for your own color."))
+        if (M3Widgets.RowColorChoices("강조 색상", ref accent, MaterialUI.AccentPresets,
+                "전체 색상 구성은 이 색상을 기준으로 만들어집니다. 프리셋을 선택하거나 마지막 색상 견본에서 직접 색상을 지정하세요."))
         {
             Config.UiAccentColor = accent with { W = 1f };
             Config.Save();
@@ -224,11 +224,11 @@ internal sealed partial class GatherBuddySettings
 
     private static void DrawChatColors()
     {
-        M3Widgets.SectionLabel("Chat colors");
-        DrawPaletteColor("Names in chat", Config.SeColorNames, Configuration.DefaultSeColorNames, i => Config.SeColorNames = i);
-        DrawPaletteColor("Commands in chat", Config.SeColorCommands, Configuration.DefaultSeColorCommands, i => Config.SeColorCommands = i);
-        DrawPaletteColor("Arguments in chat", Config.SeColorArguments, Configuration.DefaultSeColorArguments, i => Config.SeColorArguments = i);
-        DrawPaletteColor("Alarm message in chat", Config.SeColorAlarm, Configuration.DefaultSeColorAlarm, i => Config.SeColorAlarm = i);
+        M3Widgets.SectionLabel("채팅 색상");
+        DrawPaletteColor("채팅의 이름", Config.SeColorNames, Configuration.DefaultSeColorNames, i => Config.SeColorNames = i);
+        DrawPaletteColor("채팅의 명령어", Config.SeColorCommands, Configuration.DefaultSeColorCommands, i => Config.SeColorCommands = i);
+        DrawPaletteColor("채팅의 인수", Config.SeColorArguments, Configuration.DefaultSeColorArguments, i => Config.SeColorArguments = i);
+        DrawPaletteColor("채팅의 알림 메시지", Config.SeColorAlarm, Configuration.DefaultSeColorAlarm, i => Config.SeColorAlarm = i);
     }
 
     private static void DrawPaletteColor(string label, int current, int defaultIndex, Action<int> setter)
@@ -240,7 +240,7 @@ internal sealed partial class GatherBuddySettings
         var canReset = current != defaultIndex && colors.ContainsKey(defaultIndex);
         var controlSize = new Vector2(swatch + (canReset ? M3.Space1 + resetSize : 0f), MathF.Max(swatch, resetSize));
 
-        var row = M3SettingRow.Begin(label, "Click the swatch to pick a colour, right-click it to clear.", controlSize);
+        var row = M3SettingRow.Begin(label, "색상 견본을 클릭해 색상을 선택하고 우클릭해 초기화합니다.", controlSize);
         var origin = row.ControlPosition;
         var popupId = $"##palette_{label}";
 
@@ -271,7 +271,7 @@ internal sealed partial class GatherBuddySettings
         if (hovered)
         {
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-            M3Tooltip.Show(hasColor ? $"Color {current}" : "No color");
+            M3Tooltip.Show(hasColor ? $"색상 {current}" : "색상 없음");
         }
 
         if (ImGui.IsItemClicked(ImGuiMouseButton.Right) && current != -1)
@@ -283,7 +283,7 @@ internal sealed partial class GatherBuddySettings
         if (canReset)
         {
             ImGui.SetCursorScreenPos(origin + new Vector2(swatch + M3.Space1, (controlSize.Y - resetSize) * 0.5f));
-            if (M3Widgets.IconButton($"##palette_reset_{label}", FontAwesomeIcon.Undo, "Reset to default", diameter: resetSize))
+            if (M3Widgets.IconButton($"##palette_reset_{label}", FontAwesomeIcon.Undo, "기본값으로 초기화", diameter: resetSize))
             {
                 setter(defaultIndex);
                 Config.Save();
@@ -332,7 +332,7 @@ internal sealed partial class GatherBuddySettings
 
             if (ImGui.IsItemHovered())
             {
-                M3Tooltip.Show($"Color {index}");
+                M3Tooltip.Show($"색상 {index}");
             }
         }
 
