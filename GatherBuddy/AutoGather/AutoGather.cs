@@ -390,7 +390,7 @@ namespace GatherBuddy.AutoGather
 
                 if ((now - _fishingApproachLastProgressTime).TotalSeconds > GatherBuddy.Config.AutoGatherConfig.NavResetThreshold)
                 {
-                    FailFishingApproach(target, $"no destination progress for {(now - _fishingApproachLastProgressTime).TotalSeconds:F1}s", "Fishing route stalled twice, finding a nearby spot...", true, false);
+                    FailFishingApproach(target, $"no destination progress for {(now - _fishingApproachLastProgressTime).TotalSeconds:F1}s", "낚시 경로가 두 번 막혔습니다. 주변의 다른 지점을 찾습니다...", true, false);
                     return false;
                 }
 
@@ -402,7 +402,7 @@ namespace GatherBuddy.AutoGather
                 return true;
             }
 
-            FailFishingApproach(target, $"path stopped {distance:F1}y from destination", "Fishing route stopped short twice, finding a nearby spot...", true, false);
+            FailFishingApproach(target, $"path stopped {distance:F1}y from destination", "낚시 경로가 목적지에 도달하기 전에 두 번 중단되었습니다. 주변의 다른 지점을 찾습니다...", true, false);
             return false;
         }
 
@@ -1357,7 +1357,7 @@ namespace GatherBuddy.AutoGather
                 GatherBuddy.Log.Verbose($"Addons: {selectStringAddon}, {talkAddon}, {selectYesNoAddon}, {contentsFinderConfirmAddon}");
                 if (dutyNpc != null && dutyNpc.Position.DistanceToPlayer() > 3)
                 {
-                    AutoStatus = "Moving to Diadem NPC...";
+                    AutoStatus = "디아뎀 NPC로 이동하는 중...";
                     var point = VNavmesh.Query.Mesh.NearestPoint(dutyNpc.Position, 10, 10000).GetValueOrDefault(dutyNpc.Position);
                     if (CurrentDestination != point || !isPathing && !isPathGenerating)
                     {
@@ -1439,7 +1439,7 @@ namespace GatherBuddy.AutoGather
                 var needsLifestream = territoryId == 478 || territoryId == 129 || territoryId == 128 || territoryId == 132 || territoryId == 133 || territoryId == 130 || territoryId == 131;
                 if (needsLifestream && !Lifestream.Enabled)
                 {
-                    AutoStatus = $"Install Lifestream or teleport to {next.Location.Territory.Name} manually";
+                    AutoStatus = $"Lifestream을 설치하거나 {next.Location.Territory.Name}(으)로 직접 순간이동하세요.";
                 }
                 else
                 {
@@ -1945,7 +1945,7 @@ namespace GatherBuddy.AutoGather
                     }
                     else if ((DateTime.Now - firstAttempt).TotalSeconds > 5)
                     {
-                        FailFishingApproach(fish, "failed to dismount for more than 5s", "Can't land here, recovering before selecting a nearby spot...", false, true);
+                        FailFishingApproach(fish, "failed to dismount for more than 5s", "이곳에는 착륙할 수 없습니다. 주변 위치를 선택하기 전에 복구를 진행합니다...", false, true);
                         return;
                     }
 
@@ -1982,7 +1982,7 @@ namespace GatherBuddy.AutoGather
                 var timeSinceArrival = (DateTime.Now - _fishingSpotArrivalTime[fish]).TotalSeconds;
                 if (timeSinceArrival < 1.0)
                 {
-                    AutoStatus = $"Waiting to check Cast ({1.0 - timeSinceArrival:F1}s)...";
+                    AutoStatus = $"낚시 가능 여부를 확인하기 위해 기다리는 중 ({1.0 - timeSinceArrival:F1}초)...";
                     return;
                 }
 
@@ -2011,7 +2011,7 @@ namespace GatherBuddy.AutoGather
                     var attemptCount = _jiggleAttempts.GetValueOrDefault(fish, 0);
                     if (attemptCount >= 3)
                     {
-                        FailFishingApproach(fish, $"Cast remained unavailable after {attemptCount} jiggle attempts", "Too many jiggle attempts, finding a nearby spot...", false, false);
+                        FailFishingApproach(fish, $"Cast remained unavailable after {attemptCount} jiggle attempts", "위치 조정 시도가 너무 많습니다. 주변의 다른 지점을 찾습니다...", false, false);
                         return;
                     }
 
@@ -2224,7 +2224,7 @@ namespace GatherBuddy.AutoGather
                 }
                 else
                 {
-                    AutoStatus = $"Moving to next Diadem node ({Vector3.Distance(player, nextNode.Position):F0}y)...";
+                    AutoStatus = $"다음 디아뎀 채집 지점으로 이동하는 중 ({Vector3.Distance(player, nextNode.Position):F0}y)...";
                     var pos = nextNode.Position;
                     if (TryWindmireJump(ref pos))
                     {
@@ -2257,7 +2257,7 @@ namespace GatherBuddy.AutoGather
                     }
                 }
 
-                AutoStatus = $"Moving to next Diadem node ({Vector3.Distance(player, pos):F0}y)...";
+                AutoStatus = $"다음 디아뎀 채집 지점으로 이동하는 중 ({Vector3.Distance(player, pos):F0}y)...";
 
                 var jump = TryWindmireJump(ref pos);
                 Navigate(pos, ShouldFly(pos), direct: jump, nodeId: nodeId);
@@ -2452,7 +2452,7 @@ namespace GatherBuddy.AutoGather
             {
                 if (mapMarker == null)
                 {
-                    AutoStatus = "지도 표식이 나타나기를 기다리는 중..." + (gracePeriod > 0 ? $" (grace period: {gracePeriod / RealTime.MillisecondsPerSecond}s)" : "");
+                    AutoStatus = "지도 표식이 나타나기를 기다리는 중..." + (gracePeriod > 0 ? $" (유예 시간: {gracePeriod / RealTime.MillisecondsPerSecond}초)" : "");
                     return;
                 }
 
@@ -3074,7 +3074,7 @@ namespace GatherBuddy.AutoGather
                         AutoRetainer.EnableMultiMode?.Invoke();
                         _autoRetainerMultiModeEnabled = true;
                     }
-                    AutoStatus = $"Waiting for retainers ({closestTime.Value}s remaining)...";
+                    AutoStatus = $"집사가 준비되기를 기다리는 중 (남은 시간: {closestTime.Value}초)...";
                     return true;
                 }
                 else
@@ -3096,7 +3096,7 @@ namespace GatherBuddy.AutoGather
                             {
                                 if (Lifestream.IsBusy != null && Lifestream.IsBusy())
                                 {
-                                    AutoStatus = $"Waiting for character change to complete...";
+                                    AutoStatus = "캐릭터 변경이 완료되기를 기다리는 중...";
                                     return true;
                                 }
 
@@ -3108,7 +3108,7 @@ namespace GatherBuddy.AutoGather
                                         var charName = parts[0];
                                         var worldName = parts[1];
 
-                                        AutoStatus = $"Relogging to {charName}@{worldName}...";
+                                        AutoStatus = $"{charName}@{worldName}(으)로 재접속하는 중...";
 
                                         var errorCode = Lifestream.ChangeCharacter(charName, worldName);
                                         if (errorCode == 0)
@@ -3137,7 +3137,7 @@ namespace GatherBuddy.AutoGather
                             {
                                 if (!Player.Available || !Player.Interactable)
                                 {
-                                    AutoStatus = "Waiting for player to be ready...";
+                                    AutoStatus = "플레이어가 준비되기를 기다리는 중...";
                                     return true;
                                 }
 
