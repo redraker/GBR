@@ -3,7 +3,7 @@
   "Name": "GatherBuddy Reborn",
   "InternalName": "GatherbuddyReborn",
   "RepoUrl": "https://github.com/FFXIV-CombatReborn/GatherBuddyReborn",
-  "Description": "Adds commands to simplify gathering by finding nodes and fish and their locations via item name and a UI to keep track of special uptime and weather conditions. Also automatically gathers items based on these conditions using lists that you specify. Automated gathering requires vnavmesh.",
+  "Description": "아이템 이름으로 채집 지점과 물고기 및 위치를 찾고, 특수 출현 시간과 날씨를 추적해 채집을 간편하게 합니다. 사용자가 지정한 목록에 따라 조건에 맞는 아이템을 자동으로 채집할 수도 있습니다. 자동 채집 기능에는 vnavmesh가 필요합니다.",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 13,
   "TestingDalamudApiLevel": 13,
@@ -23,6 +23,6 @@
   ],
   "IsTestingExclusive": false,
   "IconUrl": "https://raw.githubusercontent.com/FFXIV-CombatReborn/RebornAssets/main/IconAssets/GBR_Icon.png",
-  "Punchline": "Simplify Gathering and Fishing to the extreme.",
+  "Punchline": "채집과 낚시를 더욱 간편하게!",
   "AcceptsFeedback": true
 }
