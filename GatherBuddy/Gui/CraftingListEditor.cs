@@ -852,7 +852,7 @@ public class CraftingListEditor
         const string teamCraftLabel = "TeamCraft 링크 복사";
         var flow = new M3Flow(M3.Space1, width);
         flow.Next(M3Widgets.ButtonWidth(FontAwesomeIcon.Copy, exportLabel));
-        if (M3Widgets.Button("##export목록", exportLabel, M3ButtonStyle.Text, FontAwesomeIcon.Copy,
+        if (M3Widgets.Button("##exportList"", exportLabel, M3ButtonStyle.Text, FontAwesomeIcon.Copy,
                 tooltip: "GatherBuddy 목록 내보내기 문자열을 클립보드에 복사합니다."))
         {
             VulcanWindow.CopyListExport(_list);
