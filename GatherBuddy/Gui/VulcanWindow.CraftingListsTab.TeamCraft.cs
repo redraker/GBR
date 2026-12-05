@@ -12,34 +12,34 @@ namespace GatherBuddy.Gui;
 
 public partial class VulcanWindow
 {
-    internal static RebornUI.HostedPanelWindow CreateTeamCraftImportWindow()
-        => new("GatherBuddyTeamCraftImport", "TeamCraft Import", new Vector2(540f, 500f), new Vector2(420f, 400f), bodyScrolls: false);
+    internal static RebornUI.HostedPanelWindow CreateTeamCraft가져오기Window()
+        => new("GatherBuddyTeamCraft가져오기", "TeamCraft 가져오기", new Vector2(540f, 500f), new Vector2(420f, 400f), bodyScrolls: false);
 
-    private void OpenTeamCraftImport()
+    private void OpenTeamCraft가져오기()
     {
-        _teamCraftImportError = null;
-        GatherBuddy.TeamCraftImportWindow?.Show(this, DrawTeamCraftImport);
+        _teamCraft가져오기Error = null;
+        GatherBuddy.TeamCraft가져오기Window?.Show(this, DrawTeamCraft가져오기);
     }
 
-    private void DrawTeamCraftImport()
+    private void DrawTeamCraft가져오기()
     {
-        M3Text.Draw("Open your list on TeamCraft, copy the 'Final Items' section with 'Copy as Text', and paste it below. Precrafts are added automatically.",
+        M3Text.Draw("TeamCraft에서 목록을 열고 '최종 아이템' 항목을 '텍스트로 복사'한 다음 아래에 붙여 넣으세요. 사전 제작 아이템은 자동으로 추가됩니다.",
             M3TextStyle.Muted, true);
         ImGui.Dummy(new Vector2(0f, M3.Space1));
         var footerHeight = M3Widgets.ButtonHeight + M3.Space3 + ImGui.GetStyle().ItemSpacing.Y;
-        using (var content = ImRaii.Child("##teamCraftImportContent", new Vector2(0, -footerHeight), false))
+        using (var content = ImRaii.Child("##teamCraft가져오기Content", new Vector2(0, -footerHeight), false))
         {
             if (content)
             {
-                DrawTeamCraftImportForm();
+                DrawTeamCraft가져오기Form();
             }
         }
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
-        if (M3Widgets.Button("##teamCraftImport", "Import", M3ButtonStyle.Filled, FontAwesomeIcon.FileImport,
+        if (M3Widgets.Button("##teamCraft가져오기", "가져오기", M3ButtonStyle.Filled, FontAwesomeIcon.File가져오기,
                 enabled: !string.IsNullOrWhiteSpace(_teamCraftFinalItems)))
         {
-            var importedList = ParseTeamCraftImport(_teamCraftEphemeral);
+            var importedList = ParseTeamCraft가져오기(_teamCraftEphemeral);
             if (importedList != null)
             {
                 DisposeListEditor();
@@ -53,61 +53,61 @@ public partial class VulcanWindow
                 GatherBuddy.CraftingTreeWindow?.SetEditor(_listEditor);
                 _deferEditorDraw = true;
 
-                ResetTeamCraftImportState();
+                ResetTeamCraft가져오기State();
                 OpenToCraftingLists();
-                M3Snackbar.Show($"Imported {importedList.Name} from TeamCraft.", severity: M3Severity.Success);
+                M3Snackbar.Show($"가져오기ed {importedList.Name} from TeamCraft.", severity: M3Severity.Success);
                 GatherBuddy.Log.Information($"[VulcanWindow] Successfully imported TeamCraft list: {importedList.Name}");
             }
             else
             {
-                _teamCraftImportError = "None of those items have a recipe. Check that you copied the 'Final Items' section.";
+                _teamCraft가져오기Error = "해당 아이템에 레시피가 없습니다. '최종 아이템' 항목을 복사했는지 확인하세요.";
             }
         }
 
         ImGui.SameLine();
-        if (M3Widgets.Button("##teamCraftCancel", "Cancel", M3ButtonStyle.Text))
+        if (M3Widgets.Button("##teamCraft취소", "취소", M3ButtonStyle.Text))
         {
-            ResetTeamCraftImportState();
+            ResetTeamCraft가져오기State();
         }
     }
 
-    private void DrawTeamCraftImportForm()
+    private void DrawTeamCraft가져오기Form()
     {
         var width = ImGui.GetContentRegionAvail().X;
-        M3Text.Draw("List name", M3TextStyle.Label);
-        M3TextField.Draw("##ImportListName", "Imported from TeamCraft", ref _teamCraftListName, width, 256);
+        M3Text.Draw("목록 이름", M3TextStyle.Label);
+        M3TextField.Draw("##가져오기ListName", "가져오기ed from TeamCraft", ref _teamCraftListName, width, 256);
         ImGui.Dummy(new Vector2(0f, M3.Space1));
         M3Widgets.RowSwitch("Ephemeral##teamCraftEphemeral", ref _teamCraftEphemeral, EphemeralSupporting);
 
-        M3Text.Draw("Final items", M3TextStyle.Label);
-        var errorHeight = _teamCraftImportError != null ? ImGui.GetTextLineHeight() * 2f + 32f * M3.Scale : 0f;
+        M3Text.Draw("최종 아이템", M3TextStyle.Label);
+        var errorHeight = _teamCraft가져오기Error != null ? ImGui.GetTextLineHeight() * 2f + 32f * M3.Scale : 0f;
         var finalItemsHeight = Math.Max(VulcanUiScaling.Scaled(150f), ImGui.GetContentRegionAvail().Y - errorHeight);
         if (ImGui.InputTextMultiline("##FinalItems", ref _teamCraftFinalItems, 500000, new Vector2(-1, finalItemsHeight)))
         {
-            _teamCraftImportError = null;
+            _teamCraft가져오기Error = null;
         }
 
-        if (_teamCraftImportError != null)
+        if (_teamCraft가져오기Error != null)
         {
             ImGui.Dummy(new Vector2(0f, M3.Space1));
-            M3Widgets.Banner("##teamCraftImportError", _teamCraftImportError, M3Severity.Error, FontAwesomeIcon.ExclamationCircle);
+            M3Widgets.Banner("##teamCraft가져오기Error", _teamCraft가져오기Error, M3Severity.Error, FontAwesomeIcon.ExclamationCircle);
         }
     }
 
-    private void ResetTeamCraftImportState()
+    private void ResetTeamCraft가져오기State()
     {
         _teamCraftListName = string.Empty;
         _teamCraftFinalItems = string.Empty;
         _teamCraftEphemeral = false;
-        _teamCraftImportError = null;
-        GatherBuddy.TeamCraftImportWindow?.Hide(this);
+        _teamCraft가져오기Error = null;
+        GatherBuddy.TeamCraft가져오기Window?.Hide(this);
     }
 
-    private CraftingListDefinition? ParseTeamCraftImport(bool ephemeral = false)
+    private CraftingListDefinition? ParseTeamCraft가져오기(bool ephemeral = false)
     {
         if (string.IsNullOrWhiteSpace(_teamCraftFinalItems))
         {
-            GatherBuddy.Log.Warning("[VulcanWindow] TeamCraft import: Final items field is empty");
+            GatherBuddy.Log.Warning("[VulcanWindow] TeamCraft import: 최종 아이템 field is empty");
             return null;
         }
 
@@ -121,7 +121,7 @@ public partial class VulcanWindow
         }
 
         var listName = string.IsNullOrWhiteSpace(_teamCraftListName)
-            ? "Imported from TeamCraft"
+            ? "가져오기ed from TeamCraft"
             : _teamCraftListName;
 
         var newList = GatherBuddy.CraftingListManager.CreateNewList(listName, ephemeral);
