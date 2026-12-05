@@ -430,12 +430,12 @@ public partial class Interface
             {
                 var s = new AlarmGroup.Config(current!).ToBase64();
                 ImGui.SetClipboardText(s);
-                Communicator.PrintClipboardMessage("Alarm Group ", current!.Name);
+                Communicator.PrintClipboardMessage("알림 그룹 ", current!.Name);
             }
             catch (Exception e)
             {
                 GatherBuddy.Log.Error($"알림 그룹 {current!.Name}을 클립보드에 복사하지 못했습니다:\n{e}");
-                Communicator.PrintClipboardMessage("Alarm Group ", current!.Name, e);
+                Communicator.PrintClipboardMessage("알림 그룹 ", current!.Name, e);
             }
         }
 
