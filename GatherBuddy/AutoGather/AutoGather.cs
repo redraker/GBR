@@ -1865,7 +1865,7 @@ namespace GatherBuddy.AutoGather
                     if (!positionData.HasValue)
                     {
                         Communicator.PrintError(
-                            $"No alternate position data for fishing spot {fish.FishingSpot.Name}. Auto-Fishing cannot continue.");
+                            $"낚시터 {fish.FishingSpot.Name}의 대체 위치 데이터가 없습니다. 자동 낚시를 계속할 수 없습니다.");
                         AbortAutoGather();
                         return;
                     }
@@ -1910,7 +1910,7 @@ namespace GatherBuddy.AutoGather
                 if (!positionData.HasValue)
                 {
                     Communicator.PrintError(
-                        $"No alternate position data for fishing spot {fish.FishingSpot.Name}. Auto-Fishing cannot continue.");
+                        $"낚시터 {fish.FishingSpot.Name}의 대체 위치 데이터가 없습니다. 자동 낚시를 계속할 수 없습니다.");
                     AbortAutoGather();
                     return;
                 }
