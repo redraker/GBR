@@ -18,7 +18,7 @@ namespace GatherBuddy.Gui;
 
 public class CraftingMaterialsWindow : M3PanelWindow
 {
-    public const string WindowId = "재료###제작ing재료";
+    public const string WindowId = "재료###CraftingMaterials"";
     private const uint MobDropIconId = 60041u;
 
     private const string PreferVendorsTooltip =
@@ -194,7 +194,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
 
         _windowNameListName = listName;
-        WindowName = listName == null ? WindowId : $"재료 — {listName}###제작ing재료";
+        WindowName = listName == null ? WindowId : $"재료 — {listName}###CraftingMaterials"";
     }
 
     protected override void DrawContents()
