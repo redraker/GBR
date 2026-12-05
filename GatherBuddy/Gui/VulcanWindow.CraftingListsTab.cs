@@ -299,7 +299,7 @@ public partial class VulcanWindow
         var isHighlighted = _previewList?.ID == list.ID;
         using var node = M3Tree.Node($"##list_{list.ID}", list.Name, isHighlighted, true,
             list.Ephemeral ? FontAwesomeIcon.HourglassHalf : FontAwesomeIcon.ClipboardList,
-            tooltip: list.Ephemeral ? $"{list.Name}\nEphemeral: deleted after crafting completes." : null,
+            tooltip: list.Ephemeral ? $"{list.Name}\n임시 목록: 제작 완료 후 삭제됩니다." : null,
             trailing: list.Recipes.Count.ToString());
         if (node.Clicked)
         {
@@ -507,7 +507,7 @@ public partial class VulcanWindow
         }
 
         var recipeCount = list.Recipes.Count;
-        var details = $"{recipeCount} {(recipeCount == 1 ? "레시피" : "레시피")} · Created {list.CreatedAt.ToLocalTime():yyyy-MM-dd}";
+        var details = $"{recipeCount} {(recipeCount == 1 ? "레시피" : "레시피")} · 생성일 {list.CreatedAt.ToLocalTime():yyyy-MM-dd}";
         if (!string.IsNullOrEmpty(list.FolderPath))
         {
             details = $"{CraftingListManager.FormatFolderPath(list.FolderPath)} · {details}";
@@ -652,7 +652,7 @@ public partial class VulcanWindow
             ImGui.TextWrapped(CraftingListManager.GetFolderDisplayName(folderPath));
         }
 
-        M3Text.Draw($"{CraftingListManager.FormatFolderPath(folderPath)} · {entries.Count} {(entries.Count == 1 ? "목록" : "목록")} in this folder tree",
+        M3Text.Draw($"{CraftingListManager.FormatFolderPath(folderPath)} · {entries.Count} {(entries.Count == 1 ? "목록" : "목록")} 폴더 트리 내",
             M3TextStyle.Muted, true);
         ImGui.Dummy(new Vector2(0f, M3.Space1));
 
