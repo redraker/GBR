@@ -143,7 +143,7 @@ public partial class VulcanWindow
             filtered프로젝트s = matches;
         }
 
-        M3Text.Draw(filtered프로젝트s.Count == 1 ? "프로젝트 1개" : $"프로젝트 {filteredProjects.Count}개", M3TextStyle.Faint);
+        M3Text.Draw(filtered프로젝트s.Count == 1 ? "프로젝트 1개" : $"프로젝트 {filtered프로젝트s.Count}개", M3TextStyle.Faint);
         using var list = ImRaii.Child("##Workshop프로젝트sList", new Vector2(-1, -1), false);
         if (!list)
         {
@@ -166,7 +166,7 @@ public partial class VulcanWindow
                 _selectedWorkshop범위 = project;
             }
 
-            M3Tooltip.Hovered($"{project.ProjectName}\n구성 요소 {project.Components.Count}개, 단계 {project.PhaseCount}개");
+            M3Tooltip.Hovered($"{project.프로젝트Name}\n구성 요소 {project.Components.Count}개, 단계 {project.단계Count}개");
         }
     }
 
@@ -197,7 +197,7 @@ public partial class VulcanWindow
         {
             var isSelected = _selectedWorkshop범위 is Workshop구성 요소Node selected구성 요소 && selected구성 요소.구성 요소Id == part.구성 요소Id;
             using var node = M3Tree.Node($"##workshop구성 요소_{part.구성 요소Id}", part.DisplayName, isSelected, part.단계s.Count == 0, FontAwesomeIcon.Cube,
-                defaultOpen: true, tooltip: $"단계 {part.Phases.Count}개, 레시피가 있는 납품 아이템 {part.CraftableRequirementCount}개",
+                defaultOpen: true, tooltip: $"단계 {part.단계s.Count}개, 레시피가 있는 납품 아이템 {part.CraftableRequirementCount}개",
                 trailing: part.단계s.Count > 0 ? part.단계s.Count.ToString() : null);
             if (node.Clicked || node.DoubleClicked)
             {
@@ -281,7 +281,7 @@ public partial class VulcanWindow
                 ImGui.TextUnformatted(scope.DisplayName);
             }
 
-            M3Text.Draw(scope.Kind == Workshop범위Kind.프로젝트 ? scopeLabel : $"{scopeLabel} - {scope.ProjectName}", M3TextStyle.Muted);
+            M3Text.Draw(scope.Kind == Workshop범위Kind.프로젝트 ? scopeLabel : $"{scopeLabel} - {scope.프로젝트Name}", M3TextStyle.Muted);
         }
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
