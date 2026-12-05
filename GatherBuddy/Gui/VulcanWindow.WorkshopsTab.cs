@@ -435,7 +435,7 @@ public partial class VulcanWindow
     {
         var scope = _selectedWorkshopScope;
         using var dialog = M3Dialog.Begin(WorkshopAddToListPopupId, "제작 목록에 추가",
-            scope == null ? "선택된 공방 항목이 없습니다." : $"{scope.DisplayName}, {scope.Kind.ToString().ToLowerInvariant()}, ×{Math.Max(1, _workshopLoopCount)}",
+            scope == null ? "선택된 공방 항목이 없습니다." : $"{scope.DisplayName}, {scope.Kind switch { WorkshopScopeKind.Project => "프로젝트", WorkshopScopeKind.Part => "구성 요소", WorkshopScopeKind.Phase => "단계", _ => "항목" }}, ×{Math.Max(1, _workshopLoopCount)}",
             FontAwesomeIcon.FolderPlus, 460f);
         if (!dialog.IsOpen)
         {
