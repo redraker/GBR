@@ -297,7 +297,7 @@ public static class Communicator
         SeStringBuilder NodeReplace(SeStringBuilder builder, string s)
             => s.ToLowerInvariant() switch
             {
-                "{alarm}" => builder.AddColoredText(alarm.Name.Any() ? $"[{alarm.Name}]" : "[Alarm]", GatherBuddy.Config.SeColorNames),
+                "{alarm}" => builder.AddColoredText(alarm.Name.Any() ? $"[{alarm.Name}]" : "[알림]", GatherBuddy.Config.SeColorNames),
                 "{item}" => builder.AddFullItemLink(alarm.Item.ItemId, alarm.Item.Name[GatherBuddy.Language]),
                 "{offset}" => builder.AddText(alarm.SecondOffset.ToString()),
                 "{delaystring}" => builder.DelayString(uptime),
