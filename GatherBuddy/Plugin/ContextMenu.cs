@@ -35,7 +35,7 @@ public class ContextMenu : IDisposable
             IsEnabled = true,
             IsReturn = false,
             PrefixChar = 'G',
-            Name = "Gather Manually",
+            Name = "수동으로 채집",
             OnClicked = OnClick,
             IsSubmenu = false,
             PrefixColor = 42,
@@ -46,7 +46,7 @@ public class ContextMenu : IDisposable
             IsEnabled = true,
             IsReturn = false,
             PrefixChar = 'G',
-            Name = "Add to Auto-Gather List",
+            Name = "자동 채집 목록에 추가",
             OnClicked = OnClickAuto,
             IsSubmenu = false,
             PrefixColor = 42,
@@ -57,7 +57,7 @@ public class ContextMenu : IDisposable
             IsEnabled = true,
             IsReturn = false,
             PrefixChar = 'V',
-            Name = "Add to Crafting List",
+            Name = "제작 목록에 추가",
             OnClicked = OnClickCrafting,
             IsSubmenu = true,
             PrefixColor = 42,
@@ -68,7 +68,7 @@ public class ContextMenu : IDisposable
             IsEnabled = true,
             IsReturn = false,
             PrefixChar = 'V',
-            Name = "Open in Vulcan",
+            Name = "Vulcan에서 열기",
             OnClicked = OnClickVulcanRecipe,
             IsSubmenu = false,
             PrefixColor = 42,
@@ -79,7 +79,7 @@ public class ContextMenu : IDisposable
             IsEnabled = true,
             IsReturn = false,
             PrefixChar = 'V',
-            Name = "Add to Vendor Buy List",
+            Name = "상인 구매 목록에 추가",
             OnClicked = OnClickVendorBuyList,
             IsSubmenu = true,
             PrefixColor = 42,
@@ -185,7 +185,7 @@ public class ContextMenu : IDisposable
         {
             new()
             {
-                Name = "Create New List...",
+                Name = "새 목록 만들기...",
                 PrefixChar = 'C',
                 PrefixColor = 42,
                 OnClicked = _ => OpenCreateCraftingListPopup(recipe.Value.RowId),
@@ -232,7 +232,7 @@ public class ContextMenu : IDisposable
             {
                 var moreItem = new MenuItem
                 {
-                    Name = $"({allLists.Count - maxLists} more lists...)",
+                    Name = $"(그 외 목록 {allLists.Count - maxLists}개...)",
                     IsEnabled = false
                 };
                 menuItems.Add(moreItem);
