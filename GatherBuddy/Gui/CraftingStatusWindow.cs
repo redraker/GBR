@@ -183,7 +183,7 @@ public class CraftingStatusWindow : M3Window
         }
 
         ImGui.SameLine();
-        if (M3Widgets.Button("##craft_stop", "중지", M3ButtonStyle.Danger, FontAwesomeIcon.Stop, tooltip: "중지 the crafting queue."))
+        if (M3Widgets.Button("##craft_stop", "중지", M3ButtonStyle.Danger, FontAwesomeIcon.Stop, tooltip: "제작 대기열을 중지합니다."))
         {
             CraftingGatherBridge.StopQueue();
         }
