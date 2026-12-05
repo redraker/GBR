@@ -130,7 +130,7 @@ namespace GatherBuddy.AutoGather
                         // Check perception requirement before interacting with node
                         if (DiscipleOfLand.Perception < targetItem.GatheringData.PerceptionReq)
                         {
-                            Communicator.PrintError($"Insufficient Perception to gather this item. Required: {targetItem.GatheringData.PerceptionReq}, current: {DiscipleOfLand.Perception}");
+                            Communicator.PrintError($"아이템을 채집하기 위한 감별력이 부족합니다. 필요: {targetItem.GatheringData.PerceptionReq}, 현재: {DiscipleOfLand.Perception}");
                             AbortAutoGather();
                             return;
                         }
@@ -544,7 +544,7 @@ namespace GatherBuddy.AutoGather
                 && nodeId.HasValue
                 && AutoOffsets.TryGetRandomOffset(nodeId.Value, destination, player, out var offset))
             {
-                GatherBuddy.Log.Debug($"Using auto-offset for node {nodeId.Value}: {offset}. Distance to node: {Vector2.Distance(offset.ToVector2(), destination.ToVector2()):F2}y, angle: {Math.Acos(Vector2.Dot(Vector2.Normalize((player - destination).ToVector2()), Vector2.Normalize((offset - destination).ToVector2()))) * 180.0 / Math.PI:F1}�");
+                GatherBuddy.Log.Debug($"Using auto-offset for node {nodeId.Value}: {offset}. Distance to node: {Vector2.Distance(offset.ToVector2(), destination.ToVector2()):F2}y, angle: {Math.Acos(Vector2.Dot(Vector2.Normalize((player - destination).ToVector2()), Vector2.Normalize((offset - destination).ToVector2()))) * 180.0 / Math.PI:F1}°");
                 return offset;
             }
 
@@ -607,7 +607,7 @@ namespace GatherBuddy.AutoGather
             var aetheryte = FindClosestAetheryte(location);
             if (aetheryte == null)
             {
-                Communicator.PrintError("Couldn't find an attuned aetheryte to teleport to.");
+                Communicator.PrintError("이동할 수 있는 등록된 에테라이트를 찾지 못했습니다.");
                 return false;
             }
 
