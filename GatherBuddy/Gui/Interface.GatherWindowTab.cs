@@ -31,13 +31,13 @@ public partial class Interface
             { }
 
             protected override bool Filtered(int idx)
-                => Filter.Length != 0 && !Items[idx].Name.Contains(Filter, StringComparison.InvariantCultureIgnoreCase);
+                => Filter.Length != 0 && !Items[idx].이름.Contains(Filter, StringComparison.InvariantCultureIgnoreCase);
 
             protected override bool OnDraw(int idx)
-                => ListRow(CheckUnnamed(Items[idx].Name), idx == CurrentIdx, !Items[idx].Enabled);
+                => ListRow(CheckUnnamed(Items[idx].이름), idx == CurrentIdx, !Items[idx].활성화);
 
-            protected override string NameOf(GatherWindowPreset item)
-                => item.Name;
+            protected override string 이름Of(GatherWindowPreset item)
+                => item.이름;
 
             protected override bool OnDelete(int idx)
             {
@@ -49,7 +49,7 @@ public partial class Interface
             {
                 _plugin.GatherWindowManager.AddPreset(new GatherWindowPreset()
                 {
-                    Name = name,
+                    이름 = name,
                 });
                 return true;
             }
@@ -62,7 +62,7 @@ public partial class Interface
                 }
 
                 GatherWindowPreset.FromConfig(cfg, out var preset);
-                preset.Name = name;
+                preset.이름 = name;
                 _plugin.GatherWindowManager.AddPreset(preset);
                 return true;
             }
@@ -75,7 +75,7 @@ public partial class Interface
                 }
 
                 var preset = _plugin.GatherWindowManager.Presets[idx].Clone();
-                preset.Name = name;
+                preset.이름 = name;
                 _plugin.GatherWindowManager.AddPreset(preset);
                 return true;
             }
@@ -117,20 +117,20 @@ public partial class Interface
             {
                 var s = new GatherWindowPreset.Config(current!).ToBase64();
                 ImGui.SetClipboardText(s);
-                Communicator.PrintClipboardMessage("Gather window preset ", current!.Name);
+                Communicator.PrintClipboardMessage("Gather window preset ", current!.이름);
             }
             catch (Exception e)
             {
-                Communicator.PrintClipboardMessage("Gather window preset ", current!.Name, e);
+                Communicator.PrintClipboardMessage("Gather window preset ", current!.이름, e);
             }
         }
 
         row.Next(M3Widgets.ButtonHeight, M3.Space1);
-        if (M3Widgets.Button("##alarms", "Make alarms", M3ButtonStyle.Text, FontAwesomeIcon.Bell, enabled: current != null,
-                tooltip: "Create a new alarm group from this gather window preset."))
+        if (M3Widgets.Button("##alarms", "알림 만들기", M3ButtonStyle.Text, FontAwesomeIcon.Bell, enabled: current != null,
+                tooltip: "이 채집 창 프리셋으로 새 알림 그룹을 만듭니다."))
         {
             _plugin.AlarmManager.AddGroup(new AlarmGroup(current!));
-            M3Snackbar.Show("Created an alarm group.");
+            M3Snackbar.Show("알림 그룹을 만들었습니다.");
         }
 
         row.Next(ImGui.GetFrameHeight(), M3.Space2);
@@ -145,28 +145,28 @@ public partial class Interface
     private void DrawGatherWindowPreset(GatherWindowPreset preset)
     {
         using var presetId = ImRaii.PushId(RuntimeHelpers.GetHashCode(preset));
-        if (Ui.CommitField("##presetName", "Name", preset.Name, out var newName, SetInputWidth, 64))
+        if (Ui.CommitField("##preset이름", "이름", preset.이름, out var new이름, SetInputWidth, 64))
         {
-            _plugin.GatherWindowManager.ChangeName(preset, newName);
+            _plugin.GatherWindowManager.Change이름(preset, new이름);
         }
 
         ImGui.SameLine(0, M3.Space2);
-        if (Ui.CommitField("##presetDesc", "Description", preset.Description, out var newDesc, 2 * SetInputWidth, 128))
+        if (Ui.CommitField("##presetDesc", "설명", preset.설명, out var newDesc, 2 * SetInputWidth, 128))
         {
-            _plugin.GatherWindowManager.ChangeDescription(preset, newDesc);
+            _plugin.GatherWindowManager.Change설명(preset, newDesc);
         }
 
         ImGui.SameLine(0, M3.Space3);
-        var enabled = preset.Enabled;
+        var enabled = preset.활성화;
         Ui.CenterInRow(M3TextField.Height, M3Widgets.SwitchSize().Y);
-        if (M3Widgets.Switch("##presetEnabled", ref enabled) && enabled != preset.Enabled)
+        if (M3Widgets.Switch("##preset활성화", ref enabled) && enabled != preset.활성화)
         {
             _plugin.GatherWindowManager.TogglePreset(preset);
         }
 
-        M3Tooltip.Hovered("Show this preset's items in the gather window.");
+        M3Tooltip.Hovered("채집 창에 이 프리셋의 아이템을 표시합니다.");
         ImGui.SameLine(0, M3.Space2);
-        Ui.RowText(enabled ? "Enabled" : "Disabled", M3TextField.Height, M3TextStyle.Muted);
+        Ui.RowText(enabled ? "활성화" : "비활성화", M3TextField.Height, M3TextStyle.Muted);
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
         M3Widgets.SectionLabel($"Items ({preset.Items.Count})");
@@ -177,7 +177,7 @@ public partial class Interface
             var item = preset.Items[i];
             using (ImRaii.Group())
             {
-                if (M3Widgets.IconButton("##delete", FontAwesomeIcon.Trash, "Remove this item from the preset", diameter: M3Widgets.ComboHeight))
+                if (M3Widgets.IconButton("##delete", FontAwesomeIcon.Trash, "프리셋에서 이 아이템 제거", diameter: M3Widgets.ComboHeight))
                 {
                     _plugin.GatherWindowManager.RemoveItem(preset, i--);
                     continue;
@@ -191,7 +191,7 @@ public partial class Interface
                 }
             }
 
-            _gatherWindowCache.Selector.CreateDropSource(new GatherWindowDragDropData(preset, item, i), item.Name[GatherBuddy.Language]);
+            _gatherWindowCache.Selector.CreateDropSource(new GatherWindowDragDropData(preset, item, i), item.이름[GatherBuddy.Language]);
 
             var localIdx = i;
             _gatherWindowCache.Selector.CreateDropTarget<GatherWindowDragDropData>(d
@@ -201,7 +201,7 @@ public partial class Interface
         var newItem = GatherGroupCache.AllGatherables[_gatherWindowCache.NewGatherableIdx];
         var contained = preset.Items.Contains(newItem);
         if (M3Widgets.IconButton("##add", FontAwesomeIcon.Plus,
-                contained ? "This item is already in the preset." : "Add this item at the end of the preset", M3ButtonStyle.Tonal,
+                contained ? "이 아이템은 이미 프리셋에 있습니다." : "이 아이템을 프리셋 끝에 추가", M3ButtonStyle.Tonal,
                 diameter: M3Widgets.ComboHeight, enabled: !contained))
         {
             _plugin.GatherWindowManager.AddItem(preset, newItem);
@@ -217,7 +217,7 @@ public partial class Interface
         _gatherWindowCache.Selector.Draw(SelectorWidth);
         ImGui.SameLine(0, M3.Space2);
 
-        ItemDetailsWindow.Draw("Preset Details", DrawGatherWindowPresetHeaderLine, () =>
+        ItemDetailsWindow.Draw("프리셋 상세 정보", DrawGatherWindowPresetHeaderLine, () =>
         {
             if (_gatherWindowCache.Selector.Current != null)
             {
@@ -225,7 +225,7 @@ public partial class Interface
             }
             else
             {
-                M3Widgets.EmptyState("##noPreset", "No preset selected", "Add a preset with the plus button below the list.", FontAwesomeIcon.ListUl);
+                M3Widgets.EmptyState("##noPreset", "선택한 프리셋이 없습니다.", "목록 아래의 + 버튼으로 프리셋을 추가하세요.", FontAwesomeIcon.ListUl);
             }
         });
     }
