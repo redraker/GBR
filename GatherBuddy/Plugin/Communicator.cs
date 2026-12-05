@@ -196,7 +196,7 @@ public static class Communicator
     {
         if (item == null)
         {
-            Print("Could not find item corresponding to \"", name, GatherBuddy.Config.SeColorNames, "\".");
+            Print("\"", name, GatherBuddy.Config.SeColorNames, "\"에 해당하는 아이템을 찾을 수 없습니다.");
             GatherBuddy.Log.Verbose($"Could not find item corresponding to \"{name}\".");
             return;
         }
