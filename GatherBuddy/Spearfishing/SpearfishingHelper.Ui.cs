@@ -198,7 +198,7 @@ public partial class SpearfishingHelper : Window
     {
         var oldOpen = _isOpen;
 
-        _addon = (AddonSpearFishing*)RaptureAtkUnitManager.Instance()->GetAddonByName("SpearFishing");
+        _addon = (AddonSpearFishing*)RaptureAtkUnitManager.Instance()->GetAddonByName("작살 채집");
         _isOpen = _addon != null && _addon->WindowNode != null;
         if (!_isOpen)
         {
