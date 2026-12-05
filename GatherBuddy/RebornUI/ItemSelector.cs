@@ -201,7 +201,7 @@ public class ItemSelector<T>
         => ImGui.GetIO().KeyCtrl;
 
     protected virtual string DeleteButtonTooltip()
-        => "선택한 항목을 삭제합니다. 클릭할 때 Ctrl 키를 누르고 있으세요.";
+        => "선택한 항목을 삭제하려면 클릭하는 동안 Ctrl 키를 누르세요.";
 
     protected static bool ListRow(string label, bool selected, bool dimmed = false)
     {
