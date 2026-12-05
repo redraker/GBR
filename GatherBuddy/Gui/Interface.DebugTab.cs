@@ -1285,8 +1285,8 @@ public partial class Interface
             var text = new StringBuilder();
             if (tr != null)
             {
-                text.AppendLine($"Touched: {tr.Touched}");
-                text.AppendLine($"HasUnhidden: {tr.HasUnhidden}");
+                text.AppendLine($"접근됨: {tr.Touched}");
+                text.AppendLine($"숨겨지지 않은 항목 있음: {tr.HasUnhidden}");
                 text.AppendLine($"내구도: {tr.IntegrityRemaining}/{tr.IntegrityMax}");
                 text.Append($"간이 채집: {(!tr.QuickGatheringAllowed ? "허용되지 않음" : "")} 허용");
                 if (tr.QuickGatheringAllowed)
@@ -1309,9 +1309,9 @@ public partial class Interface
                         text.AppendLine(" 비어 있음;");
                         continue;
                     }
-                    text.Append($" {(!n.IsEmpty ? n.Item.Name[GatherBuddy.Language] : "None")};");
+                    text.Append($" {(!n.IsEmpty ? n.Item.Name[GatherBuddy.Language] : "없음")};");
                     //if (!n.Enabled) text.Append(" disabled;");
-                    text.Append($" level: {n.ItemLevel}; yield: {n.Yield}{(n.HasGivingLandBuff ? "+?" : "")}; chance: {n.GatherChance}; boon: {n.BoonChance};");
+                    text.Append($" 레벨: {n.ItemLevel}; 획득량: {n.Yield}{(n.HasGivingLandBuff ? "+?" : "")}; 획득 확률: {n.GatherChance}; 추가 획득 확률: {n.BoonChance};");
                     if (n.IsHidden)
                     {
                         text.Append(" 숨겨짐;");
