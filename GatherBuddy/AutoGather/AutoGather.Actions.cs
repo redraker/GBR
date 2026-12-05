@@ -497,7 +497,7 @@ namespace GatherBuddy.AutoGather
 
                                     return task.IsCompleted;
                                 });
-                                AutoStatus = "Calculating best action sequence...";
+                                AutoStatus = "최적의 행동 순서를 계산하는 중입니다...";
                                 return;
                             }
                         }
