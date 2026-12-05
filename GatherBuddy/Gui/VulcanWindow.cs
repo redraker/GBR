@@ -105,7 +105,7 @@ public partial class VulcanWindow : M3ShellWindow, IDisposable
         AddPage(new M3Page("macros", "매크로", FontAwesomeIcon.Scroll, SectionSolvers,
             "나만의 제작 매크로를 관리합니다", Panels(DrawMacrosPage), false));
         AddPage(new M3Page("standard_solver", "표준 계산기", FontAwesomeIcon.Cogs, SectionSolvers,
-            "How the dynamic 표준 계산기 behaves", DrawStandardSolverPage));
+            "동적 표준 계산기의 작동 방식을 확인합니다", DrawStandardSolverPage));
         AddPage(new M3Page("solutions", "해결 결과", FontAwesomeIcon.Lightbulb, SectionSolvers,
             "저장된 Raphael 계산 결과", Panels(DrawSolutionsPage), false));
 
