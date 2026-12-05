@@ -244,7 +244,7 @@ public partial class Interface
 
                     var bgf = Classify(
                         static r => r.Flags.HasFlag(Effects.BigGameFishing),
-                        "BGF");
+                        "대물 낚시");
 
 
                     string Format((string label, List<ushort> sizes, Dictionary<Effects, int> effects, int count) group)
