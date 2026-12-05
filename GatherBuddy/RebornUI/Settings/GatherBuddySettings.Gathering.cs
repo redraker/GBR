@@ -1,5 +1,5 @@
 using Dalamud.Interface;
-using GatherBuddy.알림;
+using GatherBuddy.Alarms;
 using GatherBuddy.Config;
 using GatherBuddy.Gui;
 using GatherBuddy.RebornUI.Settings;
@@ -14,7 +14,7 @@ internal sealed partial class GatherBuddySettings
     private const string ChatNote = "이 메시지는 채널과 관계없이 자신의 채팅 로그에만 표시되며 다른 사람에게는 보이지 않습니다.";
 
     private static readonly string[] PreferredJobLabels = ["선호 없음", "광부", "원예가"];
-    private static readonly GatheringType[] PreferredJobs = [GatheringType.Multiple, GatheringType.광부, GatheringType.원예가];
+    private static readonly GatheringType[] PreferredJobs = [GatheringType.Multiple, GatheringType.Miner, GatheringType.Botanist];
 
     private static readonly M3Segment[] AetheryteSegments =
     [
@@ -47,17 +47,17 @@ internal sealed partial class GatherBuddySettings
                     () => Config.AddIngameContextMenus, SetContextMenus, "right-click")),
             new M3SettingsGroup("set_names", "장비 세트", FontAwesomeIcon.Tshirt, "장비 변경에 사용됩니다. 각 장비 세트의 이름 또는 번호를 입력합니다.",
                 Custom("광부 set name", () => SettingRows.Text("광부 set", "광부 장비 세트의 이름 또는 번호입니다.",
-                    Config.광부SetName, v => Config.광부SetName = v, "광부", 15)),
+                    Config.MinerSetName, v => Config.MinerSetName = v, "광부", 15)),
                 Custom("원예가 set name", () => SettingRows.Text("원예가 set", "원예가 장비 세트의 이름 또는 번호입니다.",
-                    Config.원예가SetName, v => Config.원예가SetName = v, "원예가", 15)),
+                    Config.BotanistSetName, v => Config.BotanistSetName = v, "원예가", 15)),
                 Custom("낚시꾼 세트 이름", () => SettingRows.Text("낚시꾼 세트", "낚시꾼 장비 세트의 이름 또는 번호입니다.",
                     Config.FisherSetName, v => Config.FisherSetName = v, "Fisher", 15))),
             new M3SettingsGroup("alarms", "알림", FontAwesomeIcon.Bell, null,
-                Toggle("알림 활성화", "모든 알림을 켜거나 끕니다.", () => Config.알림Enabled, Set알림Enabled),
+                Toggle("알림 활성화", "모든 알림을 켜거나 끕니다.", () => Config.AlarmsEnabled, SetAlarmsEnabled),
                 Toggle("알림 활성화 in duty", "임무 중에도 알림이 울리도록 합니다.",
-                    () => Config.알림InDuty, v => Config.알림InDuty = v),
+                    () => Config.AlarmsInDuty, v => Config.AlarmsInDuty = v),
                 Toggle("알림 활성화 only in-game", "캐릭터에 접속해 있을 때만 알림이 울리도록 합니다.",
-                    () => Config.알림OnlyWhenLoggedIn, v => Config.알림OnlyWhenLoggedIn = v),
+                    () => Config.AlarmsOnlyWhenLoggedIn, v => Config.AlarmsOnlyWhenLoggedIn = v),
                 Custom("날씨 변경 알림 sound", () => DrawAlarmSound("날씨 변경 알림",
                     "일반적인 날씨 변경 시 에오르제아 시간 8시간마다 재생되는 소리입니다.", Config.WeatherAlarm, AlarmManager.SetWeatherAlarm)),
                 Custom("에오르제아 시각 변경 알림 sound", () => DrawAlarmSound("에오르제아 시각 변경 알림",
@@ -126,7 +126,7 @@ internal sealed partial class GatherBuddySettings
         }
     }
 
-    private void Set알림Enabled(bool enabled)
+    private void SetAlarmsEnabled(bool enabled)
     {
         if (enabled)
         {
