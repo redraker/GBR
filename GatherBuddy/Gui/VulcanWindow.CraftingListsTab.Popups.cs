@@ -10,7 +10,7 @@ namespace GatherBuddy.Gui;
 public partial class VulcanWindow
 {
     private const string CreateListDialogId = "새 제작 목록###gbr_create_crafting_list";
-    private const string CreateFolderDialogId = "새 제작 목록 folder###gbr_create_crafting_folder";
+    private const string CreateFolderDialogId = "새 제작 폴더###gbr_create_crafting_folder";
     private const string ImportListDialogId = "제작 목록 가져오기###gbr_import_crafting_list";
     private const string EphemeralSupporting = "제작 완료 후 이 목록을 자동으로 삭제합니다. 나중에 목록 편집기에서 끌 수 있습니다.";
 
@@ -106,7 +106,7 @@ public partial class VulcanWindow
         _deferEditorDraw = true;
         ClearImportListState();
         ImGui.CloseCurrentPopup();
-        M3Snackbar.Show($"가져오기ed {imported.Name}.", severity: M3Severity.Success);
+        M3Snackbar.Show($"{imported.Name}을(를) 가져왔습니다.", severity: M3Severity.Success);
     }
 
     private void ClearImportListState()
@@ -211,7 +211,7 @@ public partial class VulcanWindow
         var isAvailable = GatherBuddy.CraftingListManager.IsFolderNameAvailable(_newFolderName, _newFolderParentPath);
         if (!string.IsNullOrWhiteSpace(_newFolderName) && !isAvailable)
         {
-            M3Text.Draw("폴더 이름s must be unique within the current location and cannot contain / or \\.", M3TextStyle.Error, true);
+            M3Text.Draw("폴더 이름은 현재 위치에서 중복될 수 없으며 / 또는 \\ 문자를 포함할 수 없습니다.", M3TextStyle.Error, true);
         }
 
         var pressed = M3Dialog.Actions(
