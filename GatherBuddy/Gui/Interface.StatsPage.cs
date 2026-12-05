@@ -62,7 +62,7 @@ public partial class Interface
     {
         var copyStatsString = GenerateSpotReport();
         M3Widgets.CopyButton("##copyStats", copyStatsString, "보고서 복사", "복사 완료", tooltip: copyStatsString,
-            snackbar: $"복사 완료 the fish stats for {CosmicHandler(_selectedSpot)}.");
+            snackbar: $"{CosmicHandler(_selectedSpot)} 낚시 통계를 복사했습니다.");
     }
 
     private string GenerateSpotReport()
@@ -293,7 +293,7 @@ public partial class Interface
                         Format(bgf),
                     };
 
-                    sb.AppendLine("- 크기s: " + string.Join(" | ", sizeParts));
+                    sb.AppendLine("- 크기별 통계: " + string.Join(" | ", sizeParts));
                 }
 
                 if (GatherBuddy.Config.EnableReportMulti)
