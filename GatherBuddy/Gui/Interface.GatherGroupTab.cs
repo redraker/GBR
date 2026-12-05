@@ -395,7 +395,7 @@ public partial class Interface
         }
 
         ImGui.TableNextColumn();
-        if (DrawGatherableCombo("##newItem"", ref idx, SetInputWidth * 1.25f))
+        if (DrawGatherableCombo("##newItem", ref idx, SetInputWidth * 1.25f))
         {
             _gatherGroupCache.NewItemIdx = idx;
         }
@@ -412,7 +412,7 @@ public partial class Interface
 
     private static void DrawNameField(TimedGroup group)
     {
-        if (!Ui.CommitField("##groupName"", "이름", group.Name, out var newName, SetInputWidth, 64))
+        if (!Ui.CommitField("##groupName", "이름", group.Name, out var newName, SetInputWidth, 64))
         {
             return;
         }
