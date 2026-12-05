@@ -19,7 +19,7 @@ public partial class VulcanWindow
     private bool _mbRequestFocus = false;
     private List<uint> _mbHistorySnapshot = [];
     private List<uint> _mbFilteredSnapshot = [];
-    private string _mb검색 = string.Empty;
+    private string _mbSearch = string.Empty;
     private bool _mbFilterDirty = true;
     private DateTime _mbHistoryRefresh = DateTime.MinValue;
     private List<string> _mbScopeOptions = [];
@@ -85,7 +85,7 @@ public partial class VulcanWindow
     private void RefreshScopeOptions(MarketboardService svc)
     {
         var dc = MarketboardService.GetDataCenter();
-        var worlds = MarketboardService.GetDc월드s();
+        var worlds = MarketboardService.GetDcWorlds();
         var otherDcs = svc.GetOtherDcs();
 
         var opts = new List<string>(1 + worlds.Count + otherDcs.Count);
@@ -106,18 +106,18 @@ public partial class VulcanWindow
     private void UpdateFilteredHistory(MarketboardService svc)
     {
         _mbFilterDirty = false;
-        if (string.IsNullOrWhiteSpace(_mb검색))
+        if (string.IsNullOrWhiteSpace(_mbSearch))
         {
             _mbFilteredSnapshot = [with(_mbHistorySnapshot)];
             return;
         }
-        var search = _mb검색;
+        var search = _mbSearch;
         _mbFilteredSnapshot = _mbHistorySnapshot.FindAll(id => svc.GetItemName(id).Contains(search, StringComparison.OrdinalIgnoreCase));
     }
 
     private void DrawMarketboardHistoryList(MarketboardService svc)
     {
-        if (M3Widgets.검색Field("##mbsearch", "검색", ref _mb검색, ImGui.GetContentRegionAvail().X))
+        if (M3Widgets.SearchField("##mbsearch", "검색", ref _mbSearch, ImGui.GetContentRegionAvail().X))
         {
             _mbFilterDirty = true;
         }
@@ -126,7 +126,7 @@ public partial class VulcanWindow
         if (_mbHistorySnapshot.Count == 0)
         {
             M3Widgets.EmptyState("##mbEmpty", "조회 기록이 없습니다", "재료 창에서 아이템을 우클릭하면 가격을 조회할 수 있습니다.",
-                FontAwesomeIcon.검색);
+                FontAwesomeIcon.Search);
             return;
         }
 
@@ -157,7 +157,7 @@ public partial class VulcanWindow
                 ? ("...", M3.Scheme.Warning)
                 : svc.HasError(itemId, dcScope) || data == null
                     ? ("N/A", M3Text.ColorOf(M3TextStyle.Faint))
-                    : ($"{data.Min가격:N0}g", M3.Scheme.Success);
+                    : ($"{data.MinPrice:N0}g", M3.Scheme.Success);
 
             if (Ui.IconListRow($"##mb_{itemId}", svc.GetItemIcon(itemId), name, _mbSelectedItemId == itemId, iconSize, status, statusColor))
             {
@@ -273,7 +273,7 @@ public partial class VulcanWindow
         M3Text.Draw($"업데이트: {ageText}", M3TextStyle.Faint);
     }
 
-    private static void DrawListingTable(List<MarketListing> listings, bool show월드)
+    private static void DrawListingTable(List<MarketListing> listings, bool showWorld)
     {
         var nq = new List<MarketListing>(listings.Count);
         var hq = new List<MarketListing>();
@@ -282,14 +282,14 @@ public partial class VulcanWindow
             (listing.IsHq ? hq : nq).Add(listing);
         }
 
-        DrawListingSection("일반 품질", nq, hq.Count > 0 ? 10 : 20, show월드, M3.Scheme.OnSurface);
+        DrawListingSection("일반 품질", nq, hq.Count > 0 ? 10 : 20, showWorld, M3.Scheme.OnSurface);
         if (hq.Count > 0)
         {
-            DrawListingSection("고품질", hq, 10, show월드, M3.Scheme.Info);
+            DrawListingSection("고품질", hq, 10, showWorld, M3.Scheme.Info);
         }
     }
 
-    private static void DrawListingSection(string label, List<MarketListing> items, int maxCount, bool show월드, Vector4 priceColor)
+    private static void DrawListingSection(string label, List<MarketListing> items, int maxCount, bool showWorld, Vector4 priceColor)
     {
         M3Widgets.SectionLabel(label);
         if (items.Count == 0)
@@ -299,7 +299,7 @@ public partial class VulcanWindow
         }
 
         using var style = M3Table.PushStyle();
-        using var table = ImRaii.Table($"##mb{label}tbl", show월드 ? 3 : 2, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.RowBg | ImGuiTableFlags.PadOuterX,
+        using var table = ImRaii.Table($"##mb{label}tbl", showWorld ? 3 : 2, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.RowBg | ImGuiTableFlags.PadOuterX,
             new Vector2(-1, 0));
         if (!table)
         {
@@ -308,7 +308,7 @@ public partial class VulcanWindow
 
         ImGui.TableSetupColumn("가격", ImGuiTableColumnFlags.WidthFixed, VulcanUiScaling.Scaled(130f));
         ImGui.TableSetupColumn("수량", ImGuiTableColumnFlags.WidthFixed, VulcanUiScaling.Scaled(70f));
-        if (show월드)
+        if (showWorld)
         {
             ImGui.TableSetupColumn("월드", ImGuiTableColumnFlags.WidthStretch, 1f);
         }
@@ -318,7 +318,7 @@ public partial class VulcanWindow
         M3Table.Header("가격", center: false);
         ImGui.TableNextColumn();
         M3Table.Header("수량", center: false);
-        if (show월드)
+        if (showWorld)
         {
             ImGui.TableNextColumn();
             M3Table.Header("월드", center: false);
@@ -329,13 +329,13 @@ public partial class VulcanWindow
         {
             var l = items[i];
             ImGui.TableNextColumn();
-            Ui.Text($"{l.가격PerUnit:N0}길", i == 0 ? M3.Scheme.Tertiary : priceColor);
+            Ui.Text($"{l.PricePerUnit:N0}길", i == 0 ? M3.Scheme.Tertiary : priceColor);
             ImGui.TableNextColumn();
-            Ui.Text($"×{l.수량}", M3.Scheme.OnSurfaceVariant);
-            if (show월드)
+            Ui.Text($"×{l.Quantity}", M3.Scheme.OnSurfaceVariant);
+            if (showWorld)
             {
                 ImGui.TableNextColumn();
-                Ui.Text(l.월드Name, M3.Scheme.OnSurfaceVariant);
+                Ui.Text(l.WorldName, M3.Scheme.OnSurfaceVariant);
             }
         }
     }
