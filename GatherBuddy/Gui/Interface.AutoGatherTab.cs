@@ -27,7 +27,7 @@ public partial class Interface
 {
     private record class AutoGatherListsDragDropData(AutoGatherList List, IGatherable Item, int ItemIdx)
     {
-        public static string Label => "AutoGatherList아이템";
+        public static string Label => "AutoGatherListItem";
     }
 
     private class AutoGatherListsCache : IDisposable
