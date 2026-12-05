@@ -14,14 +14,14 @@ public sealed partial class VendorBuyListManager
         if (IsBusy)
         {
             GatherBuddy.Log.Debug("[VendorBuyListManager] Ignoring TeamCraft vendor import because the manager is busy.");
-            return new TeamCraftImportResult(null, "Vendor lists cannot be modified while a purchase is running.", null);
+            return new TeamCraftImportResult(null, "구매 작업이 실행 중일 때는 상인 구매 목록을 수정할 수 없습니다.", null);
         }
 
         EnsureVendorCachesAvailable();
         if (!VendorShopResolver.IsInitialized)
         {
             GatherBuddy.Log.Debug("[VendorBuyListManager] TeamCraft vendor import requested before vendor data finished loading.");
-            return new TeamCraftImportResult(null, "Vendor data is still loading.", null);
+            return new TeamCraftImportResult(null, "상인 데이터를 불러오는 중입니다.", null);
         }
 
         VendorBuyListDefinition? destinationList = null;
@@ -31,7 +31,7 @@ public sealed partial class VendorBuyListManager
             if (destinationList == null)
             {
                 GatherBuddy.Log.Debug($@"[VendorBuyListManager] TeamCraft vendor import requested for missing vendor list {destinationListId.Value}.");
-                return new TeamCraftImportResult(null, "The selected vendor list no longer exists.", null);
+                return new TeamCraftImportResult(null, "선택한 상인 구매 목록이 더 이상 존재하지 않습니다.", null);
             }
 
             GatherBuddy.Log.Debug($@"[VendorBuyListManager] TeamCraft vendor import will update existing vendor list '{destinationList.Name}'.");
@@ -41,7 +41,7 @@ public sealed partial class VendorBuyListManager
         if (parsedLines.Count == 0)
         {
             GatherBuddy.Log.Debug("[VendorBuyListManager] TeamCraft vendor import contained no parsable vendor lines.");
-            return new TeamCraftImportResult(null, "No TeamCraft vendor items were found in the pasted text.", null);
+            return new TeamCraftImportResult(null, "붙여 넣은 내용에서 TeamCraft 상인 아이템을 찾을 수 없습니다.", null);
         }
 
         var resolvedEntries = new List<(VendorShopEntry Entry, VendorNpc Vendor, uint TargetQuantity)>();
@@ -64,8 +64,8 @@ public sealed partial class VendorBuyListManager
         if (resolvedEntries.Count == 0)
         {
             var errorMessage = unresolvedItems.Count == 1
-                ? $"Could not resolve '{unresolvedItems[0]}' in the vendor data."
-                : $"Could not resolve any of the {unresolvedItems.Count:N0} pasted items in the vendor data.";
+                ? $"상인 데이터에서 '{unresolvedItems[0]}'을(를) 찾을 수 없습니다."
+                : $"붙여 넣은 아이템 {unresolvedItems.Count:N0}개를 상인 데이터에서 찾을 수 없습니다.";
             GatherBuddy.Log.Debug($"[VendorBuyListManager] TeamCraft vendor import failed: {errorMessage}");
             return new TeamCraftImportResult(null, errorMessage, null);
         }
@@ -75,7 +75,7 @@ public sealed partial class VendorBuyListManager
         if (list == null)
         {
             var listName = string.IsNullOrWhiteSpace(newListName)
-                ? "Imported from TeamCraft"
+                ? "TeamCraft에서 가져옴"
                 : newListName.Trim();
             list = CreateList(listName, false);
             createdList = true;
@@ -103,7 +103,7 @@ public sealed partial class VendorBuyListManager
                 GatherBuddy.Config.Save();
             }
             GatherBuddy.Log.Debug("[VendorBuyListManager] TeamCraft vendor import produced no importable entries after resolution.");
-            return new TeamCraftImportResult(null, "No supported vendor routes were available for the pasted items.", null);
+            return new TeamCraftImportResult(null, "붙여 넣은 아이템을 구매할 수 있는 상인 경로가 없습니다.", null);
         }
 
         GatherBuddy.Config.ActiveVendorBuyListId = list.Id;
@@ -111,8 +111,8 @@ public sealed partial class VendorBuyListManager
 
         var warning = BuildTeamCraftImportWarning(unresolvedItems);
         _statusText = warning == null
-            ? $"Imported {importedEntryCount:N0} TeamCraft vendor item(s) into '{list.Name}'."
-            : $"Imported {importedEntryCount:N0} TeamCraft vendor item(s) into '{list.Name}'. {warning}";
+            ? $"TeamCraft 상인 아이템 {importedEntryCount:N0}개를 '{list.Name}'에 가져왔습니다."
+            : $"TeamCraft 상인 아이템 {importedEntryCount:N0}개를 '{list.Name}'에 가져왔습니다. {warning}";
         GatherBuddy.Log.Information($"[VendorBuyListManager] {_statusText}");
         return new TeamCraftImportResult(list, null, warning);
     }
