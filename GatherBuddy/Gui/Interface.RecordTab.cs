@@ -242,6 +242,16 @@ public partial class Interface
             None = 0x10,
         }
 
+        private static string GetBiteTypeLabel(BiteType type)
+            => type switch
+            {
+                BiteType.Weak => "약한 입질",
+                BiteType.Strong => "강한 입질",
+                BiteType.Legendary => "전설의 입질",
+                BiteType.None => "없음",
+                _ => "알 수 없음",
+            };
+
         private sealed class BiteTypeHeader : ColumnFlags<TugTypeFilter, FishRecord>
         {
             public BiteTypeHeader()
@@ -254,7 +264,7 @@ public partial class Interface
                 => lhs.Tug.CompareTo(rhs.Tug);
 
             public override void DrawColumn(FishRecord item, int idx)
-                => ImGui.Text(item.Tug.ToString());
+                => ImGui.Text(GetBiteTypeLabel(item.Tug));
 
             private TugTypeFilter _filter;
 
