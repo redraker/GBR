@@ -23,7 +23,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
     private const string PreferVendorsTooltip =
         "기본 우선순위:\n"
-      + "  채집 > 낚시 > 증서(Scrip) > 드롭 아이템 > 제작 > 상인 > 만물상 화폐(Tomes) > 기타\n\n"
+      + "  채집 > 낚시 > 제작·채집 화폐 > 드롭 아이템 > 제작 > 상인 > 알라그 석판 > 기타\n\n"
       + "활성화하면 길로 구매할 수 있는 상인이 채집, 낚시, 드롭 아이템 및 제작보다 우선됩니다.\n"
       + "길 상점에서도 판매하는 아이템에 적용됩니다.";
 
@@ -1351,7 +1351,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         if (dropInfo.MobCount > MaxMobsShown)
         {
             var remainingMobCount = dropInfo.MobCount - MaxMobsShown;
-            lines.Add($"외 몬스터 {remainingMobCount}마리");
+            lines.Add($"그 외 몬스터 {remainingMobCount}마리");
         }
 
         lines.Add("클릭하면 지도 표식 및 순간이동 메뉴가 표시됩니다.");
