@@ -1,7 +1,7 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
-using GatherBuddy.제작 중;
+using GatherBuddy.Crafting;
 using GatherBuddy.RebornUI;
 using RebornMaterial;
 using System;
@@ -10,27 +10,27 @@ using System.Numerics;
 
 namespace GatherBuddy.Gui;
 
-public class 제작 중StatusWindow : M3Window
+public class CraftingStatusWindow : M3Window
 {
-    private 제작 중QueueProcessor? _queueProcessor;
+    private CraftingQueueProcessor? _queueProcessor;
     private bool? _pendingCollapseState = null;
     private bool _requestFocus = false;
-    private IReadOnlyList<제작 중ListItem>? _cachedEstimateQueue = null;
-    private 제작 중ListConsumableSettings? _cachedEstimateConsumables = null;
+    private IReadOnlyList<CraftingListItem>? _cachedEstimateQueue = null;
+    private CraftingListConsumableSettings? _cachedEstimateConsumables = null;
     private long[] _cachedRemainingEstimatesByIndex = [];
     private int _cachedEstimateQueueCount = -1;
     private int _cachedEstimateActionDelayMs = -1;
 
-    public 제작 중StatusWindow()
+    public CraftingStatusWindow()
         : base("제작 상태###GatherBuddy제작 중Status", ImGuiWindowFlags.AlwaysAutoResize)
     {
         IsOpen = false;
-        Show닫기Button = true;
-        Respect닫기Hotkey = true;
+        ShowCloseButton = true;
+        RespectCloseHotkey = true;
         SizeCondition = ImGuiCond.Appearing;
     }
 
-    public void SetQueueProcessor(제작 중QueueProcessor? processor)
+    public void SetQueueProcessor(CraftingQueueProcessor? processor)
     {
         _queueProcessor = processor;
         ResetRemainingEstimateCache();
@@ -98,8 +98,8 @@ public class 제작 중StatusWindow : M3Window
         var currentIndex = _queueProcessor.CurrentQueueIndex;
         var totalCount = _queueProcessor.QueueCount;
         var currentItem = _queueProcessor.CurrentRecipeItem;
-        var complete = currentState == 제작 중QueueProcessor.QueueState.완료;
-        var paused = _queueProcessor.일시 정지d;
+        var complete = currentState == CraftingQueueProcessor.QueueState.Complete;
+        var paused = _queueProcessor.Paused;
 
         var scale = M3.Scale;
         var width = 300f * scale;
@@ -124,10 +124,10 @@ public class 제작 중StatusWindow : M3Window
         M3Widgets.LinearProgress(new Vector2(width, 6f * scale), fraction);
         M3Text.Draw(complete ? $"전체 제작 {totalCount}회 완료" : $"제작 {done} / {totalCount}", M3TextStyle.Muted);
 
-        if (paused && !string.IsNullOrWhiteSpace(_queueProcessor.일시 정지Reason))
+        if (paused && !string.IsNullOrWhiteSpace(_queueProcessor.PauseReason))
         {
             ImGui.Dummy(new Vector2(0f, M3.Space1));
-            M3Text.Draw(_queueProcessor.일시 정지Reason, M3TextStyle.Warning, true);
+            M3Text.Draw(_queueProcessor.PauseReason, M3TextStyle.Warning, true);
         }
 
         if (currentItem != null)
@@ -145,7 +145,7 @@ public class 제작 중StatusWindow : M3Window
         if (ShouldShowRemainingEstimate(currentState))
         {
             var remainingMs = GetRemainingEstimate(currentIndex);
-            M3Text.Draw($"About {제작 중TimeEstimator.FormatDuration(remainingMs)} left", M3TextStyle.Muted);
+            M3Text.Draw($"About {CraftingTimeEstimator.FormatDuration(remainingMs)} left", M3TextStyle.Muted);
             M3Tooltip.Hovered("Estimate based on the active craft path for each queue item. Macros, Standard Solver, and Progress Only are simulated, "
               + "while Raphael uses cached solution length when available and falls back to a provisional default until ready. "
               + "Excludes time spent gathering, repairing, or switching jobs.");
@@ -174,18 +174,18 @@ public class 제작 중StatusWindow : M3Window
         {
             if (M3Widgets.Button("##craft_resume", "재개", M3ButtonStyle.Filled, FontAwesomeIcon.Play))
             {
-                _queueProcessor.재개();
+                _queueProcessor.Resume();
             }
         }
-        else if (M3Widgets.Button("##craft_pause", "일시 정지", M3ButtonStyle.Tonal, FontAwesomeIcon.일시 정지))
+        else if (M3Widgets.Button("##craft_pause", "일시 정지", M3ButtonStyle.Tonal, FontAwesomeIcon.Pause))
         {
-            _queueProcessor.일시 정지();
+            _queueProcessor.Pause();
         }
 
         ImGui.SameLine();
-        if (M3Widgets.Button("##craft_stop", "중지", M3ButtonStyle.Danger, FontAwesomeIcon.중지, tooltip: "중지 the crafting queue."))
+        if (M3Widgets.Button("##craft_stop", "중지", M3ButtonStyle.Danger, FontAwesomeIcon.Stop, tooltip: "중지 the crafting queue."))
         {
-            제작 중GatherBridge.중지Queue();
+            CraftingGatherBridge.StopQueue();
         }
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
@@ -207,20 +207,20 @@ public class 제작 중StatusWindow : M3Window
         }
     }
 
-    private static (string Label, Vector4 Tone, FontAwesomeIcon Icon) DescribeState(제작 중QueueProcessor.QueueState state, bool paused)
+    private static (string Label, Vector4 Tone, FontAwesomeIcon Icon) DescribeState(CraftingQueueProcessor.QueueState state, bool paused)
     {
-        if (paused && state != 제작 중QueueProcessor.QueueState.완료)
+        if (paused && state != CraftingQueueProcessor.QueueState.Complete)
         {
-            return ("일시 정지d", M3.Severity(M3Severity.Warning), FontAwesomeIcon.일시 정지);
+            return ("일시 정지d", M3.Severity(M3Severity.Warning), FontAwesomeIcon.Pause);
         }
 
         var label = GetStateDisplayName(state);
         return state switch
         {
-            제작 중QueueProcessor.QueueState.완료 => (label, M3.Severity(M3Severity.Success), FontAwesomeIcon.CheckCircle),
-            제작 중QueueProcessor.QueueState.제작 중 => (label, M3.Scheme.Primary, FontAwesomeIcon.Hammer),
-            제작 중QueueProcessor.QueueState.ReadyForCraft => (label, M3.Scheme.Primary, FontAwesomeIcon.Hammer),
-            제작 중QueueProcessor.QueueState.대기 중 => (label, M3.Scheme.Outline, FontAwesomeIcon.None),
+            CraftingQueueProcessor.QueueState.Complete => (label, M3.Severity(M3Severity.Success), FontAwesomeIcon.CheckCircle),
+            CraftingQueueProcessor.QueueState.Crafting => (label, M3.Scheme.Primary, FontAwesomeIcon.Hammer),
+            CraftingQueueProcessor.QueueState.ReadyForCraft => (label, M3.Scheme.Primary, FontAwesomeIcon.Hammer),
+            CraftingQueueProcessor.QueueState.Idle => (label, M3.Scheme.Outline, FontAwesomeIcon.None),
             _ => (label, M3.Severity(M3Severity.Info), FontAwesomeIcon.HourglassHalf),
         };
     }
@@ -271,7 +271,7 @@ public class 제작 중StatusWindow : M3Window
         return _cachedRemainingEstimatesByIndex[safeIndex];
     }
 
-    private static long[] BuildRemainingEstimates(IReadOnlyList<제작 중ListItem> queue, int actionDelayMs, 제작 중ListConsumableSettings? consumables)
+    private static long[] BuildRemainingEstimates(IReadOnlyList<CraftingListItem> queue, int actionDelayMs, CraftingListConsumableSettings? consumables)
     {
         if (queue.Count == 0)
         {
@@ -282,42 +282,42 @@ public class 제작 중StatusWindow : M3Window
         long remainingMs = 0;
         for (var i = queue.Count - 1; i >= 0; i--)
         {
-            remainingMs += 제작 중TimeEstimator.EstimateItemMs(queue[i], actionDelayMs, consumables);
+            remainingMs += CraftingTimeEstimator.EstimateItemMs(queue[i], actionDelayMs, consumables);
             remainingByIndex[i] = remainingMs;
         }
 
         return remainingByIndex;
     }
 
-    private static bool ShouldShowRemainingEstimate(제작 중QueueProcessor.QueueState state)
+    private static bool ShouldShowRemainingEstimate(CraftingQueueProcessor.QueueState state)
     {
-        return state == 제작 중QueueProcessor.QueueState.ReadyForCraft
-            || state == 제작 중QueueProcessor.QueueState.제작 중;
+        return state == CraftingQueueProcessor.QueueState.ReadyForCraft
+            || state == CraftingQueueProcessor.QueueState.Crafting;
     }
 
-    private static bool ShouldRetainRemainingEstimateCache(제작 중QueueProcessor.QueueState state)
+    private static bool ShouldRetainRemainingEstimateCache(CraftingQueueProcessor.QueueState state)
     {
-        return state == 제작 중QueueProcessor.QueueState.ReadyForCraft
-            || state == 제작 중QueueProcessor.QueueState.제작 중
-            || state == 제작 중QueueProcessor.QueueState.WaitingForJobSwitch
-            || state == 제작 중QueueProcessor.QueueState.Repairing
-            || state == 제작 중QueueProcessor.QueueState.ExtractingMateria;
+        return state == CraftingQueueProcessor.QueueState.ReadyForCraft
+            || state == CraftingQueueProcessor.QueueState.Crafting
+            || state == CraftingQueueProcessor.QueueState.WaitingForJobSwitch
+            || state == CraftingQueueProcessor.QueueState.Repairing
+            || state == CraftingQueueProcessor.QueueState.ExtractingMateria;
     }
 
-    private static string GetStateDisplayName(제작 중QueueProcessor.QueueState state)
+    private static string GetStateDisplayName(CraftingQueueProcessor.QueueState state)
     {
         return state switch
         {
-            제작 중QueueProcessor.QueueState.대기 중 => "대기 중",
-            제작 중QueueProcessor.QueueState.NavigatingToRetainerBell => "집사 호출 종으로 이동 중",
-            제작 중QueueProcessor.QueueState.WaitingForGather => "재료 채집 중",
-            제작 중QueueProcessor.QueueState.WaitingForJobSwitch => "직업 변경 중",
-            제작 중QueueProcessor.QueueState.Repairing => "장비 수리 중",
-            제작 중QueueProcessor.QueueState.ExtractingMateria => "마테리아 추출 중",
-            제작 중QueueProcessor.QueueState.WaitingForRaphaelSolution => "Raphael 계산 중",
-            제작 중QueueProcessor.QueueState.ReadyForCraft => "제작 준비 완료",
-            제작 중QueueProcessor.QueueState.제작 중 => "제작 중",
-            제작 중QueueProcessor.QueueState.완료 => "완료",
+            CraftingQueueProcessor.QueueState.Idle => "대기 중",
+            CraftingQueueProcessor.QueueState.NavigatingToRetainerBell => "집사 호출 종으로 이동 중",
+            CraftingQueueProcessor.QueueState.WaitingForGather => "재료 채집 중",
+            CraftingQueueProcessor.QueueState.WaitingForJobSwitch => "직업 변경 중",
+            CraftingQueueProcessor.QueueState.Repairing => "장비 수리 중",
+            CraftingQueueProcessor.QueueState.ExtractingMateria => "마테리아 추출 중",
+            CraftingQueueProcessor.QueueState.WaitingForRaphaelSolution => "Raphael 계산 중",
+            CraftingQueueProcessor.QueueState.ReadyForCraft => "제작 준비 완료",
+            CraftingQueueProcessor.QueueState.Crafting => "제작 중",
+            CraftingQueueProcessor.QueueState.Complete => "완료",
             _ => "알 수 없음"
         };
     }
@@ -368,7 +368,7 @@ public class 제작 중StatusWindow : M3Window
         return (currentCraftNumber, totalCrafts);
     }
 
-    private 제작 중ListItem? GetQueueItemAt(int index)
+    private CraftingListItem? GetQueueItemAt(int index)
     {
         if (_queueProcessor == null || index < 0 || index >= _queueProcessor.QueueCount)
         {
