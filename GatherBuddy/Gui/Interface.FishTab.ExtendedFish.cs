@@ -343,10 +343,10 @@ public partial class Interface
             var seconds = intuition % RealTime.SecondsPerMinute;
             if (seconds == 0)
             {
-                return minutes == 1 ? "Intuition for 1 Minute" : string.Intern($"Intuition for {minutes} Minutes");
+                return minutes == 1 ? "직감 지속 시간: 1분" : string.Intern($"직감 지속 시간: {minutes}분");
             }
 
-            return string.Intern($"Intuition for {minutes}:{seconds:D2} Minutes");
+            return string.Intern($"직감 지속 시간: {minutes}:{seconds:D2}");
         }
 
         public ExtendedFish(Fish data)
@@ -376,17 +376,17 @@ public partial class Interface
                 Aetherytes = '\0' + Aetherytes;
             }
 
-            Patch = string.Intern($"Patch {Data.Patch.ToVersionString()}");
-            FishType = Data.OceanFish ? "Ocean Fish" :
-                Data.IsSpearFish ? "Spearfishing" :
-                Data.IsBigFish ? "Big Fish" : "Regular Fish";
+            Patch = string.Intern($"패치 {Data.Patch.ToVersionString()}");
+            FishType = Data.OceanFish ? "먼바다 낚시 물고기" :
+                Data.IsSpearFish ? "작살 채집" :
+                Data.IsBigFish ? "대물" : "일반 물고기";
 
             Time = !Data.FishRestrictions.HasFlag(FishRestrictions.Time)
-                ? "Always Up"
+                ? "항상 출현"
                 : Data.OceanFish
                     ? PrintOceanTime(Data.OceanTime)
                     : Data.Interval.AlwaysUp()
-                        ? "Unknown Uptime"
+                        ? "출현 시간 알 수 없음"
                         : string.Intern(Data.Interval.PrintHours());
 
             UptimePercent = SetUptime(Data);
@@ -411,13 +411,13 @@ public partial class Interface
         {
             return time switch
             {
-                OceanTime.Sunset => "Sunset",
-                OceanTime.Sunset | OceanTime.Night => "Sunset or Night",
-                OceanTime.Sunset | OceanTime.Day => "Sunset or Day",
-                OceanTime.Night => "Night",
-                OceanTime.Night | OceanTime.Day => "Day or Night",
-                OceanTime.Day => "Day",
-                _ => "Unknown Uptime",
+                OceanTime.Sunset => "해질녘",
+                OceanTime.Sunset | OceanTime.Night => "해질녘 또는 밤",
+                OceanTime.Sunset | OceanTime.Day => "해질녘 또는 낮",
+                OceanTime.Night => "밤",
+                OceanTime.Night | OceanTime.Day => "낮 또는 밤",
+                OceanTime.Day => "낮",
+                _ => "출현 시간 알 수 없음",
             };
         }
 
@@ -434,20 +434,20 @@ public partial class Interface
         {
             if (!fish.Data.FishRestrictions.HasFlag(FishRestrictions.Weather))
             {
-                Ui.Framed("No weather restrictions", ColorId.HeaderWeather.Value());
+                Ui.Framed("날씨 조건 없음", ColorId.HeaderWeather.Value());
                 return;
             }
 
             if (fish.WeatherIcons.Length == 0 && fish.TransitionIcons.Length == 0)
             {
-                Ui.Framed("Unknown weather restrictions", ColorId.HeaderWeather.Value());
+                Ui.Framed("날씨 조건 알 수 없음", ColorId.HeaderWeather.Value());
                 return;
             }
 
             using var style = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemSpacing / 2);
             if (fish.TransitionIcons.Length > 0)
             {
-                AlignTextToSize(fish.TransitionIcons.Length > 1 ? "Requires one of" : "Requires", weatherIconSize);
+                AlignTextToSize(fish.TransitionIcons.Length > 1 ? "다음 중 하나 필요" : "필요 조건:", weatherIconSize);
                 style.Push(ImGuiStyleVar.ItemSpacing, Vector2.One * ImGuiHelpers.GlobalScale);
                 foreach (var w in fish.TransitionIcons)
                 {
@@ -465,11 +465,11 @@ public partial class Interface
                 style.Pop();
 
                 ImGui.SameLine();
-                AlignTextToSize(fish.WeatherIcons.Length > 1 ? "followed by one of" : "followed by", weatherIconSize);
+                AlignTextToSize(fish.WeatherIcons.Length > 1 ? "이후 다음 중 하나" : "이후", weatherIconSize);
                 if (fish.WeatherIcons.Length == 0)
                 {
                     ImGui.SameLine();
-                    AlignTextToSize(" Anything", weatherIconSize);
+                    AlignTextToSize(" 모든 날씨", weatherIconSize);
                 }
                 else
                 {
@@ -490,7 +490,7 @@ public partial class Interface
             }
             else if (fish.WeatherIcons.Length > 0)
             {
-                AlignTextToSize(fish.WeatherIcons.Length > 1 ? "Requires one of" : "Requires", weatherIconSize);
+                AlignTextToSize(fish.WeatherIcons.Length > 1 ? "다음 중 하나 필요" : "필요 조건:", weatherIconSize);
                 style.Push(ImGuiStyleVar.ItemSpacing, Vector2.One * ImGuiHelpers.GlobalScale);
                 foreach (var w in fish.WeatherIcons)
                 {
@@ -511,7 +511,7 @@ public partial class Interface
         {
             if (fish.Bait.Length == 0)
             {
-                Ui.Framed("Unknown catch method", M3.Scheme.ErrorContainer);
+                Ui.Framed("낚시 방법 알 수 없음", M3.Scheme.ErrorContainer);
                 return;
             }
 
@@ -688,7 +688,7 @@ public partial class Interface
         {
             if (fish.Data.Points > 0)
             {
-                Ui.Framed($"Worth {fish.Data.Points} points", M3.Scheme.SuccessContainer);
+                Ui.Framed($"점수 {fish.Data.Points}점", M3.Scheme.SuccessContainer);
             }
         }
 
@@ -708,7 +708,7 @@ public partial class Interface
                 PrintName(this);
             }
 
-            Ui.Framed($"Item ID: {Data.ItemId}", M3.Scheme.SurfaceContainerHigh);
+            Ui.Framed($"아이템 ID: {Data.ItemId}", M3.Scheme.SurfaceContainerHigh);
             PrintTime(this);
             PrintWeather(this, weatherIconSize);
             PrintBait(this, territory, iconSize, smallIconSize);
