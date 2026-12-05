@@ -567,7 +567,7 @@ public partial class VulcanWindow
         }
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
-        DrawIngredientSectionHeader("전체 materials, with precrafts", showRetainer);
+        DrawIngredientSectionHeader("하위 제작 재료를 포함한 전체 재료", showRetainer);
         foreach (var (itemId, needed) in GetSortedResolvedIngredients(r))
         {
             if (itemSheet != null && itemSheet.TryGetRow(itemId, out var item))
