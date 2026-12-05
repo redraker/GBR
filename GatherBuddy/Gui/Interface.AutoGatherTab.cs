@@ -212,8 +212,8 @@ public partial class Interface
 
         row.Next(ImGui.GetFrameHeight(), M3.Space2);
         M3Widgets.HelpMarker(
-            "If the config option to sort by location is not selected, items are gathered in the order of the enabled lists, then in the order of items in each list, "
-          + "but timed nodes and fish are always prioritized.\n"
+            "장소별 정렬 옵션을 선택하지 않으면 활성화된 목록의 순서와 각 목록 안의 아이템 순서대로 채집합니다. "
+          + "단, 시간 제한 채집 지점과 물고기는 항상 우선 채집합니다.\n"
           + "트리에서 목록을 드래그해 순서를 바꾸거나 폴더 위에 놓아 폴더에 넣으세요.\n"
           + "아이템의 핸들을 드래그해 순서를 바꾸거나 트리의 다른 목록에 놓아 이동하세요.\n"
           + "채집 창에서 Ctrl 키를 누른 채 아이템을 우클릭하면 해당 아이템이 속한 목록에서 삭제됩니다.");
@@ -362,7 +362,7 @@ public partial class Interface
         row.NextText(enabled ? "활성화" : "비활성화", M3TextStyle.Muted, M3.Space2);
         row.Next(checkboxHeight, M3.Space3 * 2);
         DrawAutoGatherListOption("대체 목록##list",
-            "아이템s from fallback lists won't be auto-gathered on their own.\n"
+            "대체 목록의 아이템은 단독으로 자동 채집되지 않습니다.\n"
           + "일반 목록의 아이템이 채집 지점에 없거나 필요한 수량을 모두 채집했다면\n"
           + "해당 지점에 대체 목록의 아이템이 있을 경우 대신 채집합니다.",
             list.Fallback, v => _plugin.AutoGatherListsManager.SetFallback(list, v));
