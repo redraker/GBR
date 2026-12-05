@@ -293,6 +293,9 @@ public partial class Interface
                     _ => _filter.HasFlag(TugTypeFilter.Unknown),
                 };
 
+            protected override string[] Names
+                => ["약한 입질", "강한 입질", "전설의 입질", "알 수 없음", "없음"];
+
             public override float Width
                 => 60 * ImGuiHelpers.GlobalScale;
         }
@@ -360,6 +363,9 @@ public partial class Interface
                     HookSet.None => _filter.HasFlag(HookSetFilter.None),
                     _ => _filter.HasFlag(HookSetFilter.Unknown),
                 };
+
+            protected override string[] Names
+                => ["일반", "정밀", "강력", "더블", "트리플", "알 수 없음", "별빛", "없음"];
 
             public override float Width
                 => 75 * ImGuiHelpers.GlobalScale;
