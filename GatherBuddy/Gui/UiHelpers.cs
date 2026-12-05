@@ -63,7 +63,19 @@ public partial class Interface
         var builder = new StringBuilder();
         if (loc is GatheringNode node)
         {
-            builder.Append(loc.Territory.Name).Append('\n').Append(loc.GatheringType).Append('\n').Append(node.Times.PrintHours()).Append('\n');
+            builder.Append(loc.Territory.Name).Append('\n').Append(loc.GatheringType switch
+            {
+                GatheringType.Mining => "광맥 채굴",
+                GatheringType.Quarrying => "채석",
+                GatheringType.Logging => "벌목",
+                GatheringType.Harvesting => "수확",
+                GatheringType.Spearfishing => "작살 채집",
+                GatheringType.Botanist => "원예가",
+                GatheringType.Miner => "광부",
+                GatheringType.Fisher => "어부",
+                GatheringType.Multiple => "여러 직업",
+                _ => "알 수 없음",
+            }).Append('\n').Append(node.Times.PrintHours()).Append('\n');
         }
 
         var first = true;
@@ -122,7 +134,7 @@ public partial class Interface
 
         if (uptimeDependency)
         {
-            M3Badge.Draw("Depends on another fish's uptime", M3.Scheme.Warning);
+            M3Badge.Draw("다른 물고기의 출현 시간에 따라 결정됩니다.", M3.Scheme.Warning);
         }
 
         if (!displayNextWindow)
@@ -173,7 +185,7 @@ public partial class Interface
             ImGui.TableNextColumn();
             if (previousStartDate is null || previousStartDate.Value.Date != startDate.Date)
             {
-                ImGui.TextUnformatted(startDate.ToString("yyyy-MM-dd (ddd)", CultureInfo.InvariantCulture));
+                ImGui.TextUnformatted(startDate.ToString("yyyy-MM-dd (ddd)", CultureInfo.GetCultureInfo("ko-KR")));
                 previousStartDate = startDate;
             }
 
@@ -181,7 +193,7 @@ public partial class Interface
             ImGui.TextUnformatted(startDate.ToString("HH:mm", CultureInfo.InvariantCulture));
 
             ImGui.TableNextColumn();
-            ImGui.TextUnformatted(now < time.Start ? new TimeInterval(now, time.Start).DurationString(true) : "Active");
+            ImGui.TextUnformatted(now < time.Start ? new TimeInterval(now, time.Start).DurationString(true) : "진행 중");
 
             ImGui.TableNextColumn();
             ImGui.TextUnformatted(time.DurationString(true));
