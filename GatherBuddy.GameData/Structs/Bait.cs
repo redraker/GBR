@@ -8,9 +8,9 @@ public class Bait : IComparable<Bait>
 {
     public const uint FishingTackleRow = 30;
 
-    public static Bait Unknown { get; } = new(0, "Unknown", 60027);
+    public static Bait Unknown { get; } = new(0, "알 수 없음", 60027);
 
-    public readonly string Name = "Unknown";
+    public readonly string Name = "알 수 없음";
     public uint Id { get; private set; }
     public ushort Icon { get; private set; }
 
