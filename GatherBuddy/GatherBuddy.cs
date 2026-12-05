@@ -243,7 +243,7 @@ public partial class GatherBuddy : IDalamudPlugin
             {
                 Log.Error("First Party GatherBuddy detected. Please uninstall it to use this version.");
                 Communicator.PrintError(
-                    "[GatherBuddy Reborn] First Party GatherBuddy detected. Please uninstall it and restart your game to use this version.");
+                    "[GatherBuddy Reborn] 기존 GatherBuddy 플러그인이 감지되었습니다. 이 버전을 사용하려면 기존 플러그인을 제거한 뒤 게임을 다시 시작하세요.");
                 break;
             }
         }
