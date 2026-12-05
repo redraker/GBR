@@ -441,7 +441,7 @@ public partial class VulcanWindow
         var list = _pendingDeleteListId is int listId ? GatherBuddy.CraftingListManager.GetListByID(listId) : null;
         var supporting = list == null
             ? "이 목록은 더 이상 존재하지 않습니다."
-            : $"{list.Name} and its {list.Recipes.Count} {(list.Recipes.Count == 1 ? "레시피" : "레시피")} will be removed. This can't be undone.";
+            : $"{list.Name} 및 레시피 {list.Recipes.Count}개가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.";
         using var dialog = M3Dialog.Begin(DeleteListDialogId, "이 목록을 삭제할까요?", supporting, FontAwesomeIcon.Trash);
         if (!dialog.IsOpen)
         {
