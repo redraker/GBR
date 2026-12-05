@@ -15,13 +15,13 @@ namespace GatherBuddy.DataImport
         {
             if (args.Length == 0)
             {
-                throw new ArgumentException("Please provide the path to the input JSON file.");
+                throw new ArgumentException("입력 JSON 파일의 경로를 지정하세요.");
             }
 
             var input = args[0];
             if (!File.Exists(input))
             {
-                throw new FileNotFoundException("Input file not found.", input);
+                throw new FileNotFoundException("입력 파일을 찾을 수 없습니다.", input);
             }
 
             var output = Path.Combine(OutputPath, FishRecordsFile);
@@ -92,29 +92,29 @@ namespace GatherBuddy.DataImport
             var trimmedFromNew = finalRecords.Count - trimmedFromOld;
 
             Console.WriteLine("======================================");
-            Console.WriteLine("        GatherBuddy Data Importer     ");
+            Console.WriteLine("        GatherBuddy 데이터 가져오기 도구     ");
             Console.WriteLine("======================================");
-            Console.WriteLine($"Input file: {input}");
-            Console.WriteLine($"Output file (relative): {output}");
+            Console.WriteLine($"입력 파일: {input}");
+            Console.WriteLine($"출력 파일(상대 경로): {output}");
             Console.WriteLine();
-            Console.WriteLine($"Old records loaded: {oldFishRecords.Count}");
-            Console.WriteLine($"New records loaded: {newEntries.Count}");
-            Console.WriteLine($"New records with sortTimestamp == 0: {newZeroSortCount}");
-            Console.WriteLine($"Merged total (before trimming): {allEntries.Count}");
-            Console.WriteLine($"Trimmed total (after trimming): {finalRecords.Count}");
-            Console.WriteLine($"Unique FishingSpots: {finalRecords.Select(r => r.FishingSpot).Distinct().Count()}");
-            Console.WriteLine($"Trimmed from OLD file: {trimmedFromOld}");
-            Console.WriteLine($"Trimmed from NEW file: {trimmedFromNew}");
+            Console.WriteLine($"기존 기록 불러옴: {oldFishRecords.Count}");
+            Console.WriteLine($"새 기록 불러옴: {newEntries.Count}");
+            Console.WriteLine($"정렬 타임스탬프가 0인 새 기록: {newZeroSortCount}");
+            Console.WriteLine($"병합된 전체 기록(정리 전): {allEntries.Count}");
+            Console.WriteLine($"정리 후 전체 기록: {finalRecords.Count}");
+            Console.WriteLine($"고유 낚시터 수: {finalRecords.Select(r => r.FishingSpot).Distinct().Count()}");
+            Console.WriteLine($"기존 파일에서 유지된 기록: {trimmedFromOld}");
+            Console.WriteLine($"새 파일에서 유지된 기록: {trimmedFromNew}");
             Console.WriteLine("======================================");
             Console.WriteLine();
 
             var fullOutputPath = Path.GetFullPath(output);
-            Console.WriteLine($"Writing file to: {fullOutputPath}");
+            Console.WriteLine($"파일 저장 위치: {fullOutputPath}");
 
             Directory.CreateDirectory(OutputPath);
             File.WriteAllText(output, JsonConvert.SerializeObject(finalRecords, Formatting.Indented));
 
-            Console.WriteLine("Write completed successfully!");
+            Console.WriteLine("파일을 성공적으로 저장했습니다!");
             Console.WriteLine("======================================");
         }
 
