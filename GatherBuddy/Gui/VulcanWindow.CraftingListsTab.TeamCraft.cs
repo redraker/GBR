@@ -77,7 +77,7 @@ public partial class VulcanWindow
         M3Text.Draw("목록 이름", M3TextStyle.Label);
         M3TextField.Draw("##가져오기ListName", "가져오기ed from TeamCraft", ref _teamCraftListName, width, 256);
         ImGui.Dummy(new Vector2(0f, M3.Space1));
-        M3Widgets.RowSwitch("Ephemeral##teamCraftEphemeral", ref _teamCraftEphemeral, EphemeralSupporting);
+        M3Widgets.RowSwitch("임시##teamCraftEphemeral", ref _teamCraftEphemeral, EphemeralSupporting);
 
         M3Text.Draw("최종 아이템", M3TextStyle.Label);
         var errorHeight = _teamCraftImportError != null ? ImGui.GetTextLineHeight() * 2f + 32f * M3.Scale : 0f;
