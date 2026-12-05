@@ -1077,7 +1077,7 @@ public class CraftingListEditor
 
         var canAdd = _selectedRecipe != null;
         var tooltip = canAdd
-            ? $"Add {_recipeLabels.GetValueOrDefault(_selectedRecipe!.Value.RowId, "it")} x{_searchQuantity} to the list"
+            ? $"{_recipeLabels.GetValueOrDefault(_selectedRecipe!.Value.RowId, "아이템")} x{_searchQuantity}개를 목록에 추가"
             : "먼저 레시피를 선택하세요";
         var clicked = M3Widgets.Button("##addRecipeBtn", "목록에 추가", M3ButtonStyle.Filled, FontAwesomeIcon.Plus, enabled: canAdd, tooltip: tooltip);
         if (!clicked && canAdd && ImGui.IsItemHovered() && ImGui.IsMouseReleased(ImGuiMouseButton.Left))
