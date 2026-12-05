@@ -243,7 +243,7 @@ public class Executor
         };
         if (classJobId == 0)
         {
-            Communicator.PrintError("No job type associated with location ", _location.Name, GatherBuddy.Config.SeColorArguments, ".");
+            Communicator.PrintError("다음 장소에 해당하는 직업 유형이 없습니다: ", _location.Name, GatherBuddy.Config.SeColorArguments, ".");
             return;
         }
 
@@ -278,7 +278,7 @@ public class Executor
             if (!GearsetStatsReader.TryResolveExistingGearsetIndex(gearsetModule, classJobId, preferredName, out var gearsetIndex,
                     out var gearsetName))
             {
-                Communicator.PrintError("No saved gear set for ", job.ToString(), GatherBuddy.Config.SeColorArguments, " found.");
+                Communicator.PrintError("다음 직업의 저장된 장비 세트를 찾을 수 없습니다: ", job.ToString(), GatherBuddy.Config.SeColorArguments, ".");
                 Dalamud.Framework.Update -= DoGearChangeOnArrival;
                 return;
             }
@@ -500,14 +500,14 @@ public class Executor
     {
         if (territory.Aetherytes.Count == 0)
         {
-            Communicator.PrintError(string.Empty, territory.Name, GatherBuddy.Config.SeColorArguments, " has no valid aetheryte.");
+            Communicator.PrintError(territory.Name, GatherBuddy.Config.SeColorArguments, "에 유효한 에테라이트가 없습니다.");
             return;
         }
 
         var aetheryte = territory.Aetherytes.FirstOrDefault(a => Teleporter.IsAttuned(a.Id));
         if (aetheryte == null)
         {
-            Communicator.PrintError("Not attuned to any aetheryte in ", territory.Name, GatherBuddy.Config.SeColorArguments, ".");
+            Communicator.PrintError(territory.Name, GatherBuddy.Config.SeColorArguments, "의 에테라이트에 아직 등록하지 않았습니다.");
             return;
         }
 
