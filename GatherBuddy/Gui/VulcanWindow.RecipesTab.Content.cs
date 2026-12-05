@@ -450,14 +450,14 @@ public partial class VulcanWindow
     {
         GatherBuddy.Log.Information($"=== Recipe Properties for {recipe.Name} ===");
         GatherBuddy.Log.Information($"Recipe.RowId: {recipe.Recipe.RowId}");
-        GatherBuddy.Log.Information($"Recipe.퀘스트.RowId: {recipe.Recipe.Quest.RowId}");
+        GatherBuddy.Log.Information($"Recipe.Quest.RowId: {recipe.Recipe.Quest.RowId}");
         GatherBuddy.Log.Information($"Recipe.IsSecondary: {recipe.Recipe.IsSecondary}");
         GatherBuddy.Log.Information($"Recipe.Is전문 제작: {recipe.Recipe.IsExpert}");
         GatherBuddy.Log.Information($"Recipe.SecretRecipeBook.RowId: {recipe.Recipe.SecretRecipeBook.RowId}");
         GatherBuddy.Log.Information($"Recipe.CanQuickSynth: {recipe.Recipe.CanQuickSynth}");
         GatherBuddy.Log.Information($"Recipe.CanHq: {recipe.Recipe.CanHq}");
         GatherBuddy.Log.Information($"Recipe.IsSpecializationRequired: {recipe.Recipe.IsSpecializationRequired}");
-        GatherBuddy.Log.Information($"Recipe.난이도Factor: {recipe.Recipe.DifficultyFactor}");
+        GatherBuddy.Log.Information($"Recipe.DifficultyFactor: {recipe.Recipe.DifficultyFactor}");
         GatherBuddy.Log.Information($"Recipe.QualityFactor: {recipe.Recipe.QualityFactor}");
         GatherBuddy.Log.Information($"Recipe.Recipe레벨Table.RowId: {recipe.Recipe.RecipeLevelTable.RowId}");
         GatherBuddy.Log.Information($"Recipe.RecipeNotebookList.RowId: {recipe.Recipe.RecipeNotebookList.RowId}");
