@@ -84,13 +84,13 @@ public partial class VulcanWindow
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
         var hasLists = GatherBuddy.CraftingListManager.Lists.Count > 0;
-        const string description = "Adds to a crafting list every recipe the filters show that you haven't crafted yet.";
-        if (M3Widgets.Button("##bulkAdd", _filteredUncraftedRecipeCount == 1 ? "1개 목록에 추가" : $"Add {_filteredUncraftedRecipeCount} to a list",
+        const string description = "필터에 표시된 레시피 중 아직 제작하지 않은 모든 항목을 제작 목록에 추가합니다.";
+        if (M3Widgets.Button("##bulkAdd", _filteredUncraftedRecipeCount == 1 ? "1개 목록에 추가" : $"미제작 레시피 {_filteredUncraftedRecipeCount}개를 목록에 추가",
                 M3ButtonStyle.Tonal, FontAwesomeIcon.FolderPlus, ImGui.GetContentRegionAvail().X, _filteredUncraftedRecipeCount > 0 && hasLists,
                 !hasLists
-                    ? $"{description}\n\nCreate a crafting list first."
+                    ? $"{description}\n\n먼저 제작 목록을 만드세요."
                     : _filteredUncraftedRecipeCount == 0
-                        ? $"{description}\n\nNo uncrafted recipes match the filters."
+                        ? $"{description}\n\n필터에 일치하는 미제작 레시피가 없습니다."
                         : description))
         {
             _bulkAddFilteredListSearch = string.Empty;
@@ -127,7 +127,7 @@ public partial class VulcanWindow
     private void DrawBulkAddDialog()
     {
         using var dialog = M3Dialog.Begin(BulkAddRecipesDialogId, "레시피를 목록에 추가",
-            $"Adds the {_filteredUncraftedRecipeCount} uncrafted recipes the filters show to the list you pick.", FontAwesomeIcon.FolderPlus, 420f);
+            $"필터에 표시된 미제작 레시피 {_filteredUncraftedRecipeCount}개를 선택한 목록에 추가합니다.", FontAwesomeIcon.FolderPlus, 420f);
         if (!dialog.IsOpen)
         {
             return;
@@ -197,8 +197,8 @@ public partial class VulcanWindow
 
         GatherBuddy.CraftingListManager.SaveList(list);
         RefreshOpenCraftingList(list.ID);
-        GatherBuddy.Log.Information($"[VulcanWindow] Added {addedCount} filtered uncrafted recipes to list '{list.Name}'");
-        Communicator.Print($"Added {addedCount} filtered uncrafted recipe(s) to '{list.Name}'.");
+        GatherBuddy.Log.Information($"[VulcanWindow] 필터에 일치하는 미제작 레시피 {addedCount}개를 목록 '{list.Name}'에 추가했습니다");
+        Communicator.Print($"필터에 일치하는 미제작 레시피 {addedCount}개를 '{list.Name}'에 추가했습니다.");
     }
 
     private void DrawResultsList()
@@ -217,7 +217,7 @@ public partial class VulcanWindow
         };
         var rowTop = ImGui.GetCursorScreenPos().Y;
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + (M3Widgets.ButtonHeight - ImGui.GetTextLineHeight()) * 0.5f);
-        M3Text.Draw($"{_filteredRecipes.Count} recipes", M3TextStyle.Muted);
+        M3Text.Draw($"레시피 {_filteredRecipes.Count}개", M3TextStyle.Muted);
         var sortWidth = M3Widgets.ButtonWidth(FontAwesomeIcon.Sort, sortLabel);
         ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), ImGui.GetContentRegionMax().X - sortWidth - M3Widgets.IconButtonSize - M3.Space1));
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, rowTop));
@@ -378,7 +378,7 @@ public partial class VulcanWindow
             _craftSettingsPopup.Open(recipe.Recipe.RowId, recipe.Name);
         }
 
-        if (M3Menu.Item("##debug", "레시피 속성 로그 기록", FontAwesomeIcon.Bug, tooltip: "Writes the recipe's data to the Dalamud log, for troubleshooting."))
+        if (M3Menu.Item("##debug", "레시피 속성 로그 기록", FontAwesomeIcon.Bug, tooltip: "문제 해결을 위해 레시피 데이터를 Dalamud 로그에 기록합니다."))
         {
             LogRecipeProperties(recipe);
         }
@@ -391,8 +391,8 @@ public partial class VulcanWindow
         M3Widgets.NumberField("##ContextQty", ref _contextMenuAddQuantity, width, 1, 1, 9999);
         M3Widgets.SectionLabel("새 목록");
         var createEnter = Ui.TextField("##NewListName", "목록 이름", ref _contextMenuNewListName, width, 128).SubmittedWithEnter;
-        M3Widgets.LabeledCheckbox("Ephemeral##ctxNewListEphemeral", ref _contextMenuNewListEphemeral,
-            tooltip: "Delete the list once crafting completes. You can change this later in the list editor.");
+        M3Widgets.LabeledCheckbox("임시##ctxNewListEphemeral", ref _contextMenuNewListEphemeral,
+            tooltip: "제작 완료 후 목록을 삭제합니다. 나중에 목록 편집기에서 변경할 수 있습니다.");
         var canCreate = !string.IsNullOrWhiteSpace(_contextMenuNewListName);
         if ((M3Widgets.Button("##createAndAdd", "만들고 추가", M3ButtonStyle.Tonal, FontAwesomeIcon.Plus, width, canCreate) || createEnter) && canCreate)
         {
@@ -402,7 +402,7 @@ public partial class VulcanWindow
             RaphaelAssessmentService.QueueWarmupForAddedListRecipe(recipe.Recipe.RowId, newList);
             RefreshOpenCraftingList(newList.ID);
             GatherBuddy.Log.Information($"[VulcanWindow] Created list '{newList.Name}' and added {recipe.Name} x{_contextMenuAddQuantity}");
-            M3Snackbar.Show($"Created {newList.Name} with {recipe.Name} ×{_contextMenuAddQuantity}.");
+            M3Snackbar.Show($"{recipe.Name} ×{_contextMenuAddQuantity}개가 포함된 {newList.Name}을 만들었습니다.");
             M3Menu.Close();
         }
 
@@ -442,7 +442,7 @@ public partial class VulcanWindow
             RaphaelAssessmentService.QueueWarmupForAddedListRecipe(recipe.Recipe.RowId, list);
             RefreshOpenCraftingList(list.ID);
             GatherBuddy.Log.Information($"Added {recipe.Name} x{_contextMenuAddQuantity} to crafting list '{list.Name}'");
-            M3Snackbar.Show($"Added {recipe.Name} ×{_contextMenuAddQuantity} to {list.Name}.");
+            M3Snackbar.Show($"{recipe.Name} ×{_contextMenuAddQuantity}개를 {list.Name}에 추가했습니다.");
         }
     }
 
@@ -550,14 +550,14 @@ public partial class VulcanWindow
         {
             M3Widgets.RowValue("난이도", $"{(int)(lt.Difficulty * r.DifficultyFactor / 100)}");
             M3Widgets.RowValue("내구도", $"{(int)(lt.Durability * r.DurabilityFactor / 100)}");
-            M3Widgets.RowValue("Max quality", $"{(int)(lt.Quality * r.QualityFactor / 100)}");
-            M3Widgets.RowValue("You can craft", craftable.ToString(), color: craftable > 0 ? M3.Scheme.Success : M3.Scheme.Error);
-            M3Widgets.RowValue("In your bags", resultHq > 0 ? $"{resultNq} + {resultHq} HQ" : $"{resultNq}");
+            M3Widgets.RowValue("최대 품질", $"{(int)(lt.Quality * r.QualityFactor / 100)}");
+            M3Widgets.RowValue("제작 가능", craftable.ToString(), color: craftable > 0 ? M3.Scheme.Success : M3.Scheme.Error);
+            M3Widgets.RowValue("소지품", resultHq > 0 ? $"{resultNq} + {resultHq} HQ" : $"{resultNq}");
         }
 
         var itemSheet = Dalamud.GameData.GetExcelSheet<Item>();
         var showRetainer = AllaganTools.Enabled;
-        DrawIngredientSectionHeader("Ingredients", showRetainer);
+        DrawIngredientSectionHeader("재료", showRetainer);
         foreach (var (itemId, needed) in directIngredients)
         {
             if (itemSheet != null && itemSheet.TryGetRow(itemId, out var item))
@@ -582,17 +582,17 @@ public partial class VulcanWindow
             using var card = M3Card.Begin("##recipeSettings", "제작 설정", FontAwesomeIcon.Cog, M3.AccentFor(2));
             if (settings.FoodItemId.HasValue && itemSheet.TryGetRow(settings.FoodItemId.Value, out var food))
             {
-                M3Widgets.RowValue("Food", food.Name.ExtractText());
+                M3Widgets.RowValue("음식", food.Name.ExtractText());
             }
 
             if (settings.MedicineItemId.HasValue && itemSheet.TryGetRow(settings.MedicineItemId.Value, out var medicine))
             {
-                M3Widgets.RowValue("Medicine", medicine.Name.ExtractText());
+                M3Widgets.RowValue("약품", medicine.Name.ExtractText());
             }
 
             if (settings.ManualItemId.HasValue && itemSheet.TryGetRow(settings.ManualItemId.Value, out var manual))
             {
-                M3Widgets.RowValue("Manual", manual.Name.ExtractText());
+                M3Widgets.RowValue("수첩", manual.Name.ExtractText());
             }
         }
 
@@ -606,8 +606,8 @@ public partial class VulcanWindow
             raphaelAssessment = new RaphaelAssessment(
                 RaphaelAssessmentState.Unavailable,
                 RaphaelAssessmentOutcome.None,
-                "Raphael validation is unavailable.",
-                "No usable stats are available for this recipe.");
+                "Raphael 검증을 사용할 수 없습니다.",
+                "이 레시피에 사용할 수 있는 능력치가 없습니다.");
         }
 
         var tone = GetRaphaelAssessmentColor(raphaelAssessment);
