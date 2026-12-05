@@ -513,7 +513,7 @@ public sealed partial class VendorBuyListManager : IDisposable
             EnsureVendorCachesAvailable();
             _statusText = VendorNpcLocationCache.IsInitializing
                 ? "상인 위치 데이터를 불러오는 중입니다."
-                : "Vendor location data is not ready yet.";
+                : "상인 위치 데이터가 아직 준비되지 않았습니다.";
             return StartResult.LocationDataLoading;
         }
 
@@ -1421,7 +1421,7 @@ public sealed partial class VendorBuyListManager : IDisposable
             _currentExecutionVendor = null;
         }
 
-        SkipEntryForCurrentRun(entry, $"Failed to start vendor purchase for {entry.ItemName}. Skipping it for the current run.", true);
+        SkipEntryForCurrentRun(entry, $"{entry.ItemName} 구매를 시작하지 못해 이번 실행에서는 건너뜁니다.", true);
         return false;
     }
 
@@ -1433,7 +1433,7 @@ public sealed partial class VendorBuyListManager : IDisposable
                 FailCurrentRun(errorMessage);
                 break;
             case PurchaseContextResolutionResult.SkippableFailure:
-                SkipEntryForCurrentRun(entry, $"{errorMessage} Skipping it for the current run.", true);
+                SkipEntryForCurrentRun(entry, $"{errorMessage} 이번 실행에서는 해당 항목을 건너뜁니다.", true);
                 break;
         }
     }
@@ -1448,7 +1448,7 @@ public sealed partial class VendorBuyListManager : IDisposable
         var list = GetExecutionList();
         if (list == null)
         {
-            FailCurrentRun("The active vendor list is no longer available.");
+            FailCurrentRun("활성화된 상인 구매 목록을 더 이상 사용할 수 없습니다.");
             return SameVendorContinuationResult.Failed;
         }
 
@@ -1537,7 +1537,7 @@ public sealed partial class VendorBuyListManager : IDisposable
             vendor = null!;
             location = null!;
             errorMessage = VendorNpcLocationCache.IsInitializing
-                ? "Vendor location data is still loading."
+                ? "상인 위치 데이터를 불러오는 중입니다."
                 : "Vendor location data is not ready yet.";
             return PurchaseContextResolutionResult.RetryableFailure;
         }
@@ -1549,7 +1549,7 @@ public sealed partial class VendorBuyListManager : IDisposable
             liveEntry = null!;
             vendor = null!;
             location = null!;
-            errorMessage = $"Could not resolve {entry.ItemName} in the {DescribeShopType(entry.ShopType)} vendor data.";
+            errorMessage = $"상인 데이터에서 {entry.ItemName}의 판매 정보를 찾을 수 없습니다. (상점 유형: {DescribeShopType(entry.ShopType)})";
             return PurchaseContextResolutionResult.SkippableFailure;
         }
 
@@ -1631,7 +1631,7 @@ public sealed partial class VendorBuyListManager : IDisposable
                     }
                 }
 
-                BeginShopCloseTransition($"Continuing the vendor list after partially purchasing {result.ItemName}.");
+                BeginShopCloseTransition($"{result.ItemName}의 일부 수량을 구매했습니다. 상인 구매 목록을 계속 진행합니다.");
                 break;
             case VendorPurchaseManager.CompletionState.Skipped:
                 if (_activeEntryId is { } skippedEntryId && TryFindEntry(skippedEntryId, out _, out var skippedEntry) && skippedEntry != null)
@@ -1653,11 +1653,11 @@ public sealed partial class VendorBuyListManager : IDisposable
                     }
                 }
 
-                BeginShopCloseTransition($"Skipping {result.ItemName} and continuing the vendor list.");
+                BeginShopCloseTransition($"{result.ItemName}을(를) 건너뛰고 상인 구매 목록을 계속 진행합니다.");
                 break;
             case VendorPurchaseManager.CompletionState.Cancelled:
                 ResetExecutionState();
-                BeginShopCloseTransition("Leaving vendor interaction.");
+                BeginShopCloseTransition("상인과의 대화를 종료합니다.");
                 break;
             case VendorPurchaseManager.CompletionState.Failed:
                 if (_activeEntryId is { } activeEntryId && TryFindEntry(activeEntryId, out _, out var failedEntry) && failedEntry != null)
@@ -1730,9 +1730,9 @@ public sealed partial class VendorBuyListManager : IDisposable
     private static string DescribeShopType(VendorShopType shopType)
         => shopType switch
         {
-            VendorShopType.GilShop => "gil-shop",
-            VendorShopType.SpecialCurrency => "special-currency",
-            VendorShopType.GrandCompanySeals => "grand-company",
-            _ => "vendor",
+            VendorShopType.GilShop => "길 상점",
+            VendorShopType.SpecialCurrency => "특수 화폐 상점",
+            VendorShopType.GrandCompanySeals => "총사령부 보급 상점",
+            _ => "상인",
         };
 }
