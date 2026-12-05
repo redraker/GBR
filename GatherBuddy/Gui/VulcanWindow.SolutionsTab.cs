@@ -72,9 +72,9 @@ public partial class VulcanWindow
         }
 
         SameRow(ImGui.GetFrameHeight(), M3.Space2);
-        M3Badge.Draw($"Active {coordinator.ActiveSolves}", coordinator.ActiveSolves > 0 ? M3.Scheme.Success : M3.Scheme.Outline, "현재 실행 중인 계산");
+        M3Badge.Draw($"계산 중 {coordinator.ActiveSolves}개", coordinator.ActiveSolves > 0 ? M3.Scheme.Success : M3.Scheme.Outline, "현재 실행 중인 계산");
         SameRow(ImGui.GetFrameHeight(), M3.Space1);
-        M3Badge.Draw($"Pending {coordinator.PendingSolves}", coordinator.PendingSolves > 0 ? M3.Scheme.Warning : M3.Scheme.Outline, "대기열에서 기다리는 계산");
+        M3Badge.Draw($"대기 중 {coordinator.PendingSolves}개", coordinator.PendingSolves > 0 ? M3.Scheme.Warning : M3.Scheme.Outline, "대기열에서 기다리는 계산");
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
 
@@ -96,7 +96,7 @@ public partial class VulcanWindow
             M3Widgets.EmptyState("##noSolutions", _solutionsList.Count == 0 ? "캐시된 계산 결과가 없습니다" : "일치하는 항목이 없습니다",
                 _solutionsList.Count == 0
                     ? "Raphael 계산기로 제작 대기열을 시작하면 계산 결과가 생성됩니다."
-                    : "No solutions match your search.", FontAwesomeIcon.Lightbulb);
+                    : "검색 조건에 맞는 계산 결과가 없습니다.", FontAwesomeIcon.Lightbulb);
             return;
         }
 
@@ -130,7 +130,7 @@ public partial class VulcanWindow
                 _selectedSolutionKey = solution.Key;
             }
 
-            M3Tooltip.Hovered($"{name}\n레벨 {req.레벨}, {req.작업 숙련도}/{req.가공 숙련도}/{req.CP}, {solution.ActionIds.Count} steps");
+            M3Tooltip.Hovered($"{name}\n레벨 {req.Level}, 작업 숙련도/가공 숙련도/CP {req.Craftsmanship}/{req.Control}/{req.CP}, 기술 {solution.ActionIds.Count}개");
         }, iconSize + M3.Space2 + ImGui.GetStyle().ItemSpacing.Y);
     }
     private void DrawSolutionDetail()
@@ -181,7 +181,7 @@ public partial class VulcanWindow
             M3Widgets.RowValue("초기 품질", req.InitialQuality.ToString());
         }
 
-        M3Widgets.SectionLabel($"Actions ({solution.ActionIds.Count})");
+        M3Widgets.SectionLabel($"기술 ({solution.ActionIds.Count})");
         var actionIconSize = VulcanUiScaling.Scaled(24f);
         using var actions = ImRaii.Child("##solActions", new Vector2(-1, ImGui.GetContentRegionAvail().Y), false);
         for (var i = 0; i < solution.ActionIds.Count; i++)
@@ -226,10 +226,10 @@ public partial class VulcanWindow
         }
         catch (Exception ex)
         {
-            GatherBuddy.Log.Debug($"[SolutionsTab] Failed to get item info for recipe {recipeId}: {ex.Message}");
+            GatherBuddy.Log.Debug($"[SolutionsTab] 레시피 {recipeId}의 아이템 정보를 가져오지 못했습니다: {ex.Message}");
         }
 
-        var fallback = ($"Recipe {recipeId}", 0u);
+        var fallback = ($"레시피 {recipeId}", 0u);
         _solutionItemCache[recipeId] = fallback;
         return fallback;
     }
