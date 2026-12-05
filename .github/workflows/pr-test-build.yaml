@@ -1,5 +1,8 @@
 name: Pull Request Test Build
 on:
+  push:
+    branches:
+      - translation/korean-full
   pull_request:
     branches:
       - main
@@ -27,6 +30,7 @@ jobs:
 
       - name: Build Plugin
         run: dotnet build --no-restore -c Release Gatherbuddy/Gatherbuddy.csproj --output .\build
+
       - name: Build raphael-cli from raphael-rs
         run: |
           git clone https://github.com/KonaeAkira/raphael-rs.git raphael-rs-temp
@@ -40,3 +44,11 @@ jobs:
           cd ..
           Remove-Item -Recurse -Force raphael-rs-temp
           Write-Host "Successfully built and copied raphael-cli.exe"
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GatherBuddy-Korean-TestBuild
+          path: .\build\
+          if-no-files-found: error
+          retention-days: 14
