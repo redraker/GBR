@@ -20,25 +20,25 @@ public partial class Interface
         private const string TreeDragDropLabel = "AutoGatherListTreeNode";
         private const string NewListDialogId = "##agNewList";
         private const string NewFolderDialogId = "##agNewFolder";
-        private const string 가져오기DialogId = "##ag가져오기";
-        private const string 이름 변경FolderDialogId = "##ag이름 변경Folder";
-        private const string 삭제FolderDialogId = "##ag삭제Folder";
+        private const string ImportDialogId = "##ag가져오기";
+        private const string RenameFolderDialogId = "##ag이름 변경Folder";
+        private const string DeleteFolderDialogId = "##ag삭제Folder";
         private const string BaitResultDialogId = "##agBaitResult";
 
         private sealed record BaitBuyListGenerationResult(
             bool VendorDataReady,
-            IReadOnlyList<string> AllBait이름s,
+            IReadOnlyList<string> AllBaitNames,
             IReadOnlyList<VendorBuyListManager.VendorTargetRequest> Targets,
-            IReadOnlyList<string> SkippedBait이름s);
+            IReadOnlyList<string> SkippedBaitNames);
 
-        private sealed record BaitBuyListResultPopupState(string Summary, IReadOnlyList<string> SkippedBait이름s);
+        private sealed record BaitBuyListResultPopupState(string Summary, IReadOnlyList<string> SkippedBaitNames);
 
         private BaitBuyListResultPopupState? _baitBuyListResultPopup;
         private bool _openBaitResult;
 
         private AutoGatherList? _selected;
         private string _search = string.Empty;
-        private string _dialog이름 = string.Empty;
+        private string _dialogName = string.Empty;
         private FileSystem<AutoGatherList>.Folder? _dialogFolder;
         private FileSystem<AutoGatherList>.IPath? _dragged;
 
@@ -111,19 +111,19 @@ public partial class Interface
         {
             if (M3Widgets.IconButton("##agAddList", FontAwesomeIcon.Plus, "새 자동 채집 목록 만들기", M3ButtonStyle.Tonal))
             {
-                Open이름Dialog(NewListDialogId, FileSystem.Root, string.Empty);
+                OpenNameDialog(NewListDialogId, FileSystem.Root, string.Empty);
             }
 
             ImGui.SameLine(0, M3.Space1);
             if (M3Widgets.IconButton("##agAddFolder", FontAwesomeIcon.FolderPlus, "새 폴더 만들기"))
             {
-                Open이름Dialog(NewFolderDialogId, FileSystem.Root, string.Empty);
+                OpenNameDialog(NewFolderDialogId, FileSystem.Root, string.Empty);
             }
 
             ImGui.SameLine(0, M3.Space1);
             if (M3Widgets.IconButton("##ag가져오기", FontAwesomeIcon.Paste, "클립보드에서 자동 채집 목록 가져오기"))
             {
-                Open이름Dialog(가져오기DialogId, FileSystem.Root, string.Empty);
+                OpenNameDialog(ImportDialogId, FileSystem.Root, string.Empty);
             }
         }
 
@@ -131,7 +131,7 @@ public partial class Interface
             => _search.Length > 0;
 
         private bool Matches(AutoGatherList list)
-            => list.이름.Contains(_search, StringComparison.OrdinalIgnoreCase);
+            => list.Name.Contains(_search, StringComparison.OrdinalIgnoreCase);
 
         private bool FolderMatches(FileSystem<AutoGatherList>.Folder folder)
         {
@@ -166,7 +166,7 @@ public partial class Interface
 
         private void DrawFolder(FileSystem<AutoGatherList>.Folder folder)
         {
-            var id = $"##folder_{folder.이름}";
+            var id = $"##folder_{folder.Name}";
             if (Searching)
             {
                 M3Tree.SetOpen(id, true);
@@ -174,7 +174,7 @@ public partial class Interface
 
             var lists = folder.CountLeaves();
             var open = M3Tree.IsOpen(id);
-            using var node = M3Tree.Node(id, folder.이름, icon: open ? FontAwesomeIcon.FolderOpen : FontAwesomeIcon.Folder,
+            using var node = M3Tree.Node(id, folder.Name, icon: open ? FontAwesomeIcon.FolderOpen : FontAwesomeIcon.Folder,
                 trailing: lists.ToString());
             _rows[folder] = _row++;
             DrawDragSource(folder);
@@ -189,10 +189,10 @@ public partial class Interface
         private void DrawLeaf(FileSystem<AutoGatherList>.Leaf leaf)
         {
             var list = leaf.Value;
-            using var node = M3Tree.Node($"##list_{leaf.이름}", CheckUnnamed(list.이름), ReferenceEquals(list, _selected), true,
-                list.활성화d ? FontAwesomeIcon.CheckCircle : FontAwesomeIcon.Circle,
-                color: list.활성화d ? null : M3Text.ColorOf(M3TextStyle.Faint),
-                tooltip: $"{CheckUnnamed(list.이름)}\n{(list.활성화d ? "활성화d" : "비활성화d")}{(list.Fallback ? ", fallback" : string.Empty)}\n"
+            using var node = M3Tree.Node($"##list_{leaf.Name}", CheckUnnamed(list.Name), ReferenceEquals(list, _selected), true,
+                list.Enabled ? FontAwesomeIcon.CheckCircle : FontAwesomeIcon.Circle,
+                color: list.Enabled ? null : M3Text.ColorOf(M3TextStyle.Faint),
+                tooltip: $"{CheckUnnamed(list.Name)}\n{(list.활성화d ? "Enabled" : "Disabled")}{(list.Fallback ? ", fallback" : string.Empty)}\n"
                   + $"{list.Items.Count} items\nDouble-click to {(list.활성화d ? "disable" : "enable")} it.",
                 trailing: list.Items.Count.ToString());
             _rows[leaf] = _row++;
@@ -221,7 +221,7 @@ public partial class Interface
 
             _dragged = path;
             ImGui.SetDragDropPayload(TreeDragDropLabel, []);
-            ImGui.TextUnformatted(path is FileSystem<AutoGatherList>.Leaf leaf ? $"Moving {CheckUnnamed(leaf.Value.이름)}" : $"Moving folder {path.이름}");
+            ImGui.TextUnformatted(path is FileSystem<AutoGatherList>.Leaf leaf ? $"Moving {CheckUnnamed(leaf.Value.Name)}" : $"Moving folder {path.Name}");
         }
 
         private static bool IsDropping(string label)
@@ -254,7 +254,7 @@ public partial class Interface
                         var fromAbove = _rows.TryGetValue(moved, out var from) && _rows.TryGetValue(target, out var to) && from < to;
                         if (!ReferenceEquals(moved.Parent, target.Parent) && !Manager.MoveToFolder(moved, target.Parent))
                         {
-                            M3Snackbar.Show($"{target.Parent.Full이름()} already holds a list named {moved.이름}.", severity: M3Severity.Error);
+                            M3Snackbar.Show($"{target.Parent.FullName()} already holds a list named {moved.Name}.", severity: M3Severity.Error);
                             break;
                         }
 
@@ -317,21 +317,21 @@ public partial class Interface
 
             if (!Manager.MoveToFolder(path, folder))
             {
-                M3Snackbar.Show($"{(folder.IsRoot ? "The top level" : folder.이름)} already holds something named {path.이름}.", severity: M3Severity.Error);
+                M3Snackbar.Show($"{(folder.IsRoot ? "The top level" : folder.이름)} already holds something named {path.Name}.", severity: M3Severity.Error);
             }
         }
 
         private void DrawLeafMenu(FileSystem<AutoGatherList>.Leaf leaf)
         {
             var list = leaf.Value;
-            using var menu = M3Menu.BeginContext($"##listMenu_{leaf.이름}");
+            using var menu = M3Menu.BeginContext($"##listMenu_{leaf.Name}");
             if (!menu.IsOpen)
             {
                 return;
             }
 
-            M3Menu.Heading(CheckUnnamed(list.이름));
-            if (M3Menu.Item("##toggle", list.활성화d ? "비활성화" : "활성화", list.활성화d ? FontAwesomeIcon.Pause : FontAwesomeIcon.Play))
+            M3Menu.Heading(CheckUnnamed(list.Name));
+            if (M3Menu.Item("##toggle", list.Enabled ? "비활성화" : "활성화", list.Enabled ? FontAwesomeIcon.Pause : FontAwesomeIcon.Play))
             {
                 Manager.ToggleList(list);
             }
@@ -350,7 +350,7 @@ public partial class Interface
             if (M3Menu.Item("##duplicate", "복제", FontAwesomeIcon.Clone))
             {
                 var clone = list.Clone();
-                clone.이름 = $"{list.이름} (Copy)";
+                clone.Name = $"{list.Name} (Copy)";
                 Manager.AddList(clone, leaf.Parent);
             }
 
@@ -359,11 +359,11 @@ public partial class Interface
                 try
                 {
                     ImGui.SetClipboardText(new AutoGatherList.Config(list).ToBase64());
-                    Communicator.PrintClipboardMessage("자동 채집 목록", list.이름);
+                    Communicator.PrintClipboardMessage("자동 채집 목록", list.Name);
                 }
                 catch (Exception e)
                 {
-                    Communicator.PrintClipboardMessage("자동 채집 목록", list.이름, e);
+                    Communicator.PrintClipboardMessage("자동 채집 목록", list.Name, e);
                 }
             }
 
@@ -372,8 +372,8 @@ public partial class Interface
             if (M3Menu.Item("##delete", "삭제", FontAwesomeIcon.Trash))
             {
                 var folder = leaf.Parent;
-                Manager.삭제List(list);
-                M3Snackbar.Show($"삭제d {CheckUnnamed(list.이름)}.", "실행 취소", () =>
+                Manager.DeleteList(list);
+                M3Snackbar.Show($"삭제d {CheckUnnamed(list.Name)}.", "실행 취소", () =>
                     Manager.AddList(list, FileSystem.Root.Contains(folder) ? folder : FileSystem.Root), M3Snackbar.LongDuration);
             }
         }
@@ -403,7 +403,7 @@ public partial class Interface
             for (var i = 0; i < folders.Count; ++i)
             {
                 var folder = folders[i];
-                if (!ReferenceEquals(folder, leaf.Parent) && M3Menu.Item($"##folder{i}", folder.Full이름(), FontAwesomeIcon.Folder))
+                if (!ReferenceEquals(folder, leaf.Parent) && M3Menu.Item($"##folder{i}", folder.FullName(), FontAwesomeIcon.Folder))
                 {
                     MoveInto(leaf, folder);
                 }
@@ -412,42 +412,42 @@ public partial class Interface
 
         private void DrawFolderMenu(FileSystem<AutoGatherList>.Folder folder)
         {
-            using var menu = M3Menu.BeginContext($"##folderMenu_{folder.이름}");
+            using var menu = M3Menu.BeginContext($"##folderMenu_{folder.Name}");
             if (!menu.IsOpen)
             {
                 return;
             }
 
-            M3Menu.Heading(folder.이름);
+            M3Menu.Heading(folder.Name);
             if (M3Menu.Item("##newList", "여기에 새 목록 만들기", FontAwesomeIcon.Plus))
             {
-                Open이름Dialog(NewListDialogId, folder, string.Empty);
+                OpenNameDialog(NewListDialogId, folder, string.Empty);
             }
 
             if (M3Menu.Item("##newFolder", "하위 폴더 만들기", FontAwesomeIcon.FolderPlus))
             {
-                Open이름Dialog(NewFolderDialogId, folder, string.Empty);
+                OpenNameDialog(NewFolderDialogId, folder, string.Empty);
             }
 
             if (M3Menu.Item("##rename", "이름 변경", FontAwesomeIcon.Pen))
             {
-                Open이름Dialog(이름 변경FolderDialogId, folder, folder.이름);
+                OpenNameDialog(RenameFolderDialogId, folder, folder.Name);
             }
 
             M3Menu.Divider();
             if (M3Menu.Item("##delete", "삭제 folder", FontAwesomeIcon.Trash))
             {
                 _dialogFolder = folder;
-                _openDialog = 삭제FolderDialogId;
+                _openDialog = DeleteFolderDialogId;
             }
         }
 
         private string? _openDialog;
 
-        private void Open이름Dialog(string dialogId, FileSystem<AutoGatherList>.Folder folder, string name)
+        private void OpenNameDialog(string dialogId, FileSystem<AutoGatherList>.Folder folder, string name)
         {
             _dialogFolder = folder;
-            _dialog이름 = name;
+            _dialogName = name;
             _openDialog = dialogId;
         }
 
@@ -465,21 +465,21 @@ public partial class Interface
                 _openBaitResult = false;
             }
 
-            Draw이름Dialog(NewListDialogId, "새 자동 채집 목록", FontAwesomeIcon.Plus, "만들기", name =>
+            DrawNameDialog(NewListDialogId, "새 자동 채집 목록", FontAwesomeIcon.Plus, "만들기", name =>
             {
-                var list = new AutoGatherList { 이름 = name };
+                var list = new AutoGatherList { Name = name };
                 Manager.AddList(list, Attached(_dialogFolder));
                 _selected = list;
             });
-            Draw이름Dialog(NewFolderDialogId, "새 폴더", FontAwesomeIcon.FolderPlus, "만들기", name => Manager.만들기Folder(name, Attached(_dialogFolder)));
-            Draw이름Dialog(이름 변경FolderDialogId, "이름 변경 folder", FontAwesomeIcon.Pen, "이름 변경", name =>
+            DrawNameDialog(NewFolderDialogId, "새 폴더", FontAwesomeIcon.FolderPlus, "만들기", name => Manager.CreateFolder(name, Attached(_dialogFolder)));
+            DrawNameDialog(RenameFolderDialogId, "이름 변경 folder", FontAwesomeIcon.Pen, "이름 변경", name =>
             {
                 if (_dialogFolder != null && FileSystem.Root.Contains(_dialogFolder))
                 {
-                    Manager.이름 변경Folder(_dialogFolder, name);
+                    Manager.RenameFolder(_dialogFolder, name);
                 }
             });
-            Draw이름Dialog(가져오기DialogId, "클립보드에서 가져오기", FontAwesomeIcon.Paste, "가져오기", name =>
+            DrawNameDialog(ImportDialogId, "클립보드에서 가져오기", FontAwesomeIcon.Paste, "가져오기", name =>
             {
                 string clipboard;
                 try
@@ -498,18 +498,18 @@ public partial class Interface
                 }
 
                 AutoGatherList.FromConfig(cfg, out var list);
-                list.이름 = name;
+                list.Name = name;
                 Manager.AddList(list);
                 _selected = list;
             });
-            Draw삭제FolderDialog();
+            DrawDeleteFolderDialog();
             DrawBaitBuyListResultDialog();
         }
 
         private static FileSystem<AutoGatherList>.Folder Attached(FileSystem<AutoGatherList>.Folder? folder)
             => folder != null && FileSystem.Root.Contains(folder) ? folder : FileSystem.Root;
 
-        private void Draw이름Dialog(string id, string headline, FontAwesomeIcon icon, string confirm, Action<string> onConfirm)
+        private void DrawNameDialog(string id, string headline, FontAwesomeIcon icon, string confirm, Action<string> onConfirm)
         {
             using var dialog = M3Dialog.Begin(id, headline, null, icon);
             if (!dialog.IsOpen)
@@ -522,8 +522,8 @@ public partial class Interface
                 ImGui.SetKeyboardFocusHere();
             }
 
-            M3Widgets.TextField("##name", "이름", ref _dialog이름, ImGui.GetContentRegionAvail().X, 128);
-            var name = _dialog이름.Trim();
+            M3Widgets.TextField("##name", "이름", ref _dialogName, ImGui.GetContentRegionAvail().X, 128);
+            var name = _dialogName.Trim();
             var submit = name.Length > 0 && ImGui.IsKeyPressed(ImGuiKey.Enter);
             var pressed = M3Dialog.Actions(
             [
@@ -537,18 +537,18 @@ public partial class Interface
 
             if (submit)
             {
-                ImGui.닫기CurrentPopup();
+                ImGui.CloseCurrentPopup();
             }
 
             onConfirm(name);
-            _dialog이름 = string.Empty;
+            _dialogName = string.Empty;
         }
 
-        private void Draw삭제FolderDialog()
+        private void DrawDeleteFolderDialog()
         {
             var folder = _dialogFolder;
             var lists = folder?.CountLeaves() ?? 0;
-            using var dialog = M3Dialog.Begin(삭제FolderDialogId, $"삭제 {folder?.이름 ?? "folder"}?",
+            using var dialog = M3Dialog.Begin(DeleteFolderDialogId, $"삭제 {folder?.이름 ?? "folder"}?",
                 lists == 0 ? "폴더가 비어 있습니다." : lists == 1 ? "폴더 안의 목록도 함께 삭제됩니다." : $"The {lists} lists in it are deleted too.",
                 FontAwesomeIcon.Trash, 380f);
             if (!dialog.IsOpen)
@@ -564,7 +564,7 @@ public partial class Interface
              && folder != null
              && FileSystem.Root.Contains(folder))
             {
-                Manager.삭제Folder(folder);
+                Manager.DeleteFolder(folder);
             }
         }
 
@@ -573,14 +573,14 @@ public partial class Interface
             var vendorBuyListManager = GatherBuddy.VendorBuyListManager;
             var vendorBuyListWindow = GatherBuddy.VendorBuyListWindow;
             var result = BuildVendorBuyListGenerationResult(list, vendorBuyListManager);
-            var canOpenMenu = vendorBuyListManager != null && vendorBuyListWindow != null && result.VendorDataReady && result.AllBait이름s.Count > 0;
+            var canOpenMenu = vendorBuyListManager != null && vendorBuyListWindow != null && result.VendorDataReady && result.AllBaitNames.Count > 0;
 
             using var sub = M3Menu.BeginSub("##baitBuyList", "미끼 구매 목록 만들기", FontAwesomeIcon.ShoppingCart, canOpenMenu);
             if (!canOpenMenu)
             {
                 M3Tooltip.Hovered(vendorBuyListManager == null || vendorBuyListWindow == null
                     ? "상인 구매 목록을 사용할 수 없습니다."
-                    : result.AllBait이름s.Count == 0
+                    : result.AllBaitNames.Count == 0
                         ? "이 자동 채집 목록에서 직접 사용하는 미끼를 찾지 못했습니다."
                         : VendorShopResolver.IsInitializing
                             ? "상인 데이터를 불러오는 중입니다."
@@ -594,7 +594,7 @@ public partial class Interface
 
             if (M3Menu.Item("##createNew", "만들기 a new buy list", FontAwesomeIcon.Plus, result.Targets.Count > 0))
             {
-                Open만들기VendorBuyListPopup(list, result, vendorBuyListWindow!);
+                OpenCreateVendorBuyListPopup(list, result, vendorBuyListWindow!);
             }
 
             using (var existing = M3Menu.BeginSub("##addExisting", "구매 목록에 추가", FontAwesomeIcon.ListUl,
@@ -605,15 +605,15 @@ public partial class Interface
                     var index = 0;
                     foreach (var buyList in VendorBuyListManager.GetListsByCreation(true))
                     {
-                        if (M3Menu.Item($"##buyList{index++}", buyList.이름))
+                        if (M3Menu.Item($"##buyList{index++}", buyList.Name))
                         {
-                            AddTargetsToVendorBuyList(list, buyList.Id, buyList.이름, result, vendorBuyListManager!);
+                            AddTargetsToVendorBuyList(list, buyList.Id, buyList.Name, result, vendorBuyListManager!);
                         }
                     }
                 }
             }
 
-            if (result.SkippedBait이름s.Count > 0)
+            if (result.SkippedBaitNames.Count > 0)
             {
                 M3Menu.Divider();
                 if (M3Menu.Item("##skipped", "상인이 판매하지 않는 미끼 표시", FontAwesomeIcon.InfoCircle))
@@ -638,21 +638,21 @@ public partial class Interface
 
             sortedBaits.Sort(static (lhs, rhs) =>
             {
-                var order = StringComparer.OrdinalIgnoreCase.Compare(lhs.Bait.이름, rhs.Bait.이름);
+                var order = StringComparer.OrdinalIgnoreCase.Compare(lhs.Bait.Name, rhs.Bait.Name);
                 return order != 0 ? order : lhs.Index.CompareTo(rhs.Index);
             });
             var baits = sortedBaits.ConvertAll(static entry => entry.Bait);
-            var bait이름s = baits.ConvertAll(static bait => bait.이름);
+            var baitNames = baits.ConvertAll(static bait => bait.Name);
 
             if (vendorBuyListManager == null)
             {
-                return new BaitBuyListGenerationResult(false, bait이름s, [], []);
+                return new BaitBuyListGenerationResult(false, baitNames, [], []);
             }
 
             VendorShopResolver.InitializeAsync();
             if (!VendorShopResolver.IsInitialized)
             {
-                return new BaitBuyListGenerationResult(false, bait이름s, [], []);
+                return new BaitBuyListGenerationResult(false, baitNames, [], []);
             }
 
             var targets = new List<VendorBuyListManager.VendorTargetRequest>();
@@ -665,65 +665,65 @@ public partial class Interface
                 }
                 else
                 {
-                    skippedBaits.Add(bait.이름);
+                    skippedBaits.Add(bait.Name);
                 }
             }
 
-            return new BaitBuyListGenerationResult(true, bait이름s, targets, skippedBaits);
+            return new BaitBuyListGenerationResult(true, baitNames, targets, skippedBaits);
         }
 
-        private void Open만들기VendorBuyListPopup(AutoGatherList sourceList, BaitBuyListGenerationResult result,
+        private void OpenCreateVendorBuyListPopup(AutoGatherList sourceList, BaitBuyListGenerationResult result,
             VendorBuyListWindow vendorBuyListWindow)
         {
-            var list이름 = string.IsNullOrWhiteSpace(sourceList.이름)
+            var listName = string.IsNullOrWhiteSpace(sourceList.Name)
                 ? "자동 채집 미끼"
-                : $"{sourceList.이름} Baits";
+                : $"{sourceList.Name} Baits";
             GatherBuddy.Log.Debug(
-                $"[AutoGatherListSelector] Creating a new vendor buy list '{list이름}' from auto-gather list '{sourceList.이름}' with {result.Targets.Count:N0} bait target(s) and {result.SkippedBait이름s.Count:N0} skipped bait(s).");
-            if (!vendorBuyListWindow.Open만들기ListPopup(list이름, result.Targets))
+                $"[AutoGatherListSelector] Creating a new vendor buy list '{listName}' from auto-gather list '{sourceList.Name}' with {result.Targets.Count:N0} bait target(s) and {result.SkippedBaitNames.Count:N0} skipped bait(s).");
+            if (!vendorBuyListWindow.OpenCreateListPopup(listName, result.Targets))
             {
                 GatherBuddy.Log.Debug(
-                    $"[AutoGatherListSelector] Unable to create vendor buy list '{list이름}' from auto-gather list '{sourceList.이름}'.");
+                    $"[AutoGatherListSelector] Unable to create vendor buy list '{listName}' from auto-gather list '{sourceList.Name}'.");
                 return;
             }
 
-            OpenSkippedBaitPopup(sourceList, result, $"만들기d vendor buy list '{list이름}'");
+            OpenSkippedBaitPopup(sourceList, result, $"만들기d vendor buy list '{listName}'");
         }
 
-        private void AddTargetsToVendorBuyList(AutoGatherList sourceList, Guid listId, string list이름,
+        private void AddTargetsToVendorBuyList(AutoGatherList sourceList, Guid listId, string listName,
             BaitBuyListGenerationResult result, VendorBuyListManager vendorBuyListManager)
         {
             GatherBuddy.Log.Debug(
-                $"[AutoGatherListSelector] Adding {result.Targets.Count:N0} bait target(s) from auto-gather list '{sourceList.이름}' to vendor buy list '{list이름}' with {result.SkippedBait이름s.Count:N0} skipped bait(s).");
+                $"[AutoGatherListSelector] Adding {result.Targets.Count:N0} bait target(s) from auto-gather list '{sourceList.Name}' to vendor buy list '{listName}' with {result.SkippedBaitNames.Count:N0} skipped bait(s).");
             if (vendorBuyListManager.TrySetTargets(listId, result.Targets, selectList: true, openWindow: true, announce: true) == 0)
             {
                 GatherBuddy.Log.Debug(
-                    $"[AutoGatherListSelector] Unable to add bait targets from auto-gather list '{sourceList.이름}' to vendor buy list '{list이름}'.");
+                    $"[AutoGatherListSelector] Unable to add bait targets from auto-gather list '{sourceList.Name}' to vendor buy list '{listName}'.");
                 return;
             }
 
-            OpenSkippedBaitPopup(sourceList, result, $"Updated vendor buy list '{list이름}'");
+            OpenSkippedBaitPopup(sourceList, result, $"Updated vendor buy list '{listName}'");
         }
 
         private void OpenSkippedBaitPopup(AutoGatherList sourceList, BaitBuyListGenerationResult result, string? actionPrefix = null)
         {
-            if (result.SkippedBait이름s.Count == 0)
+            if (result.SkippedBaitNames.Count == 0)
             {
                 return;
             }
 
-            var sourceList이름 = string.IsNullOrWhiteSpace(sourceList.이름)
+            var sourceListName = string.IsNullOrWhiteSpace(sourceList.Name)
                 ? "this auto-gather list"
-                : $"'{sourceList.이름}'";
-            var baitLabel = result.SkippedBait이름s.Count == 1 ? "bait was" : "baits were";
-            var requirementText = result.SkippedBait이름s.Count == 1
+                : $"'{sourceList.Name}'";
+            var baitLabel = result.SkippedBaitNames.Count == 1 ? "bait was" : "baits were";
+            var requirementText = result.SkippedBaitNames.Count == 1
                 ? "It needs to be crafted or obtained outside the vendor system."
                 : "They need to be crafted or obtained outside the vendor system.";
             var summary = actionPrefix == null
-                ? $"The following {baitLabel} not added from {sourceList이름}. {requirementText}"
-                : $"{actionPrefix} from {sourceList이름}. The following {baitLabel} not added. {requirementText}";
+                ? $"The following {baitLabel} not added from {sourceListName}. {requirementText}"
+                : $"{actionPrefix} from {sourceListName}. The following {baitLabel} not added. {requirementText}";
 
-            _baitBuyListResultPopup = new BaitBuyListResultPopupState(summary, result.SkippedBait이름s);
+            _baitBuyListResultPopup = new BaitBuyListResultPopupState(summary, result.SkippedBaitNames);
             _openBaitResult = true;
         }
 
@@ -738,14 +738,14 @@ public partial class Interface
 
             if (state != null)
             {
-                var height = Math.Clamp(state.SkippedBait이름s.Count * ImGui.GetTextLineHeightWithSpacing() + M3.Space3 * 2,
+                var height = Math.Clamp(state.SkippedBaitNames.Count * ImGui.GetTextLineHeightWithSpacing() + M3.Space3 * 2,
                     80f * M3.Scale, 220f * M3.Scale);
                 using var list = M3Panel.Begin("##skippedBaits", new Vector2(ImGui.GetContentRegionAvail().X, height), fill: VulcanUiStyle.PanelBackground);
                 if (list)
                 {
-                    foreach (var bait이름 in state.SkippedBait이름s)
+                    foreach (var baitName in state.SkippedBaitNames)
                     {
-                        M3Text.Bullet(bait이름);
+                        M3Text.Bullet(baitName);
                     }
                 }
             }
