@@ -174,7 +174,7 @@ public partial class Interface
             private readonly List<Aetheryte> _aetherytes = [.. GatherBuddy.GameData.Aetherytes.Values];
 
             public override string ToName(ILocation location)
-                => location.ClosestAetheryte?.Name ?? "None";
+                => location.ClosestAetheryte?.Name ?? "없음";
 
             public override float Width
                 => _aetheryteColumnWidth * ImGuiHelpers.GlobalScale;
@@ -183,7 +183,7 @@ public partial class Interface
             {
                 var overwritten = location.DefaultAetheryte != location.ClosestAetheryte;
                 var index = location.ClosestAetheryte == null ? -1 : _aetherytes.IndexOf(location.ClosestAetheryte);
-                if (M3Widgets.Combo("##aetheryte", ref index, _aetherytes.Count, i => _aetherytes[i].Name, ImGui.GetContentRegionAvail().X, "None",
+                if (M3Widgets.Combo("##aetheryte", ref index, _aetherytes.Count, i => _aetherytes[i].Name, ImGui.GetContentRegionAvail().X, "없음",
                         search: true))
                 {
                     _plugin.LocationManager.SetAetheryte(location, _aetherytes[index]);
@@ -192,7 +192,7 @@ public partial class Interface
                 if (overwritten)
                 {
                     MarkChanged();
-                    M3Tooltip.Hovered($"Right-click to restore default. ({location.DefaultAetheryte?.Name ?? "None"})");
+                    M3Tooltip.Hovered($"우클릭하면 기본값으로 복원됩니다. ({location.DefaultAetheryte?.Name ?? "없음"})");
                     if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                     {
                         _plugin.LocationManager.SetAetheryte(location, location.DefaultAetheryte);
