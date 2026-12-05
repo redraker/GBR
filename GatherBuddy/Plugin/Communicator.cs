@@ -249,7 +249,7 @@ public static class Communicator
     {
         PrintError(new SeStringBuilder().AddText($"{itemType} 이름의 일부 또는 전체를 입력하세요. ")
             .AddColoredText("alarm", GatherBuddy.Config.SeColorArguments)
-            .AddText(" or ")
+            .AddText(" 또는 ")
             .AddColoredText("next", GatherBuddy.Config.SeColorArguments)
             .AddText(" 대상: ")
             .AddColoredText(command, GatherBuddy.Config.SeColorCommands)
