@@ -99,7 +99,7 @@ public unsafe partial class AutoGather
             return true;
         }
 
-        AutoStatus = "Repairing...";
+        AutoStatus = "장비 수리 중...";
         StopNavigation();
 
         var delay = (int)GatherBuddy.Config.AutoGatherConfig.ExecutionDelay;
@@ -180,7 +180,7 @@ public unsafe partial class AutoGather
             return true;
         }
 
-        AutoStatus = "Repairing...";
+        AutoStatus = "장비 수리 중...";
         _lastRepairTime = DateTime.Now;
         var delay = (int)GatherBuddy.Config.AutoGatherConfig.ExecutionDelay;
 
