@@ -622,7 +622,7 @@ public partial class Interface
                 => lhs.Data.FishId.CompareTo(rhs.Data.FishId);
 
             public override void DrawColumn(ExtendedFish item, int _)
-                => Ui.RightAligned($"{item.Data.FishId}{(item.Data.IsSpear물고기 ? " (sf)" : string.Empty)}");
+                => Ui.RightAligned($"{item.Data.FishId}{(item.Data.IsSpearFish ? " (sf)" : string.Empty)}");
         }
 
 
