@@ -1177,7 +1177,7 @@ public partial class VulcanWindow
         var buyListManager = GatherBuddy.VendorBuyListManager;
         if (buyListManager == null)
         {
-            DrawVendorIconButton($"vendor_add_disabled_{row.IdSuffix}", FontAwesomeIcon.Plus, VendorBuyListButtonColor, "상인 buy list manager unavailable", true);
+            DrawVendorIconButton($"vendor_add_disabled_{row.IdSuffix}", FontAwesomeIcon.Plus, VendorBuyListButtonColor, "상인 구매 목록 관리자를 사용할 수 없습니다.", true);
             return;
         }
 
