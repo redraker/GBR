@@ -25,8 +25,8 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         ulong AvailableAmount,
         ulong RequiredAmount);
 
-    public const string WindowId = "상인 구매 목록###VendorBuyListWindow"";
-    private const string ListNameDialogId = "상인 구매 목록 Name###VendorBuyListNamePopup"";
+    public const string WindowId = "상인 구매 목록###VendorBuyListWindow";
+    private const string ListNameDialogId = "상인 구매 목록 이름###VendorBuyListNamePopup";
     private const float HoldToConfirmSeconds = 0.6f;
 
     private static readonly M3PluginRequirement[] RequiredVendorAutomationPlugins =
@@ -887,7 +887,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         var selectedLabel = GetVendorNpcDisplayLabel(vendorOptions, selectedVendor);
         var current = selectedVendor;
         var index = vendorOptions.IndexOf(o => VendorPreferenceHelper.MatchesVendor(o.Npc, current.Npc));
-        if (M3Widgets.Combo($"##vendorBuyListVendor_{entry.Id}"", ref index, vendorOptions.Count, i => GetVendorNpcDisplayLabel(vendorOptions, vendorOptions[i]),
+        if (M3Widgets.Combo($"##vendorBuyListVendor_{entry.Id}", ref index, vendorOptions.Count, i => GetVendorNpcDisplayLabel(vendorOptions, vendorOptions[i]),
                 ImGui.GetContentRegionAvail().X, selectedLabel, enabled: !(isActive || manager.IsBusy),
                 tooltip: $"{selectedLabel}\n상인 {vendorOptions.Count}명이 판매합니다. 구매할 상인을 선택하세요.")
          && index >= 0
