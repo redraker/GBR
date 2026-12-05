@@ -165,7 +165,7 @@ public partial class Interface
                 [
                     new BaitOrder
                     {
-                        Name    = string.Intern($"{fish.Size.ToName()} and {fish.Speed.ToName()}"),
+                        Name    = string.Intern($"{fish.Size.ToName()} 및 {fish.Speed.ToName()}"),
                         Fish    = null,
                         Icon    = Icons.FromSize(fish.Size),
                         Bite    = Bites.Unknown,
