@@ -21,7 +21,7 @@ namespace GatherBuddy.Gui;
 
 public partial class Interface
 {
-    private const string AutomaticallyGenerated = "Automatically generated from context menu.";
+    private const string AutomaticallyGenerated = "우클릭 메뉴에서 자동 생성되었습니다.";
 
     private void DrawAddAlarm(IGatherable item)
     {
@@ -297,8 +297,8 @@ public partial class Interface
                 _plugin.AutoGatherListsManager.SetActiveItems();
             }
 
-            GatherBuddy.Log.Information($"[GatherUI] Added {added} {lower} to auto-gather list '{list.Name}'.");
-            M3Snackbar.Show(added == 1 ? $"Added 1 item to {CheckUnnamed(list.Name)}." : $"Added {added} items to {CheckUnnamed(list.Name)}.");
+            GatherBuddy.Log.Information($"[GatherUI] {added}개의 {lower}을 자동 채집 목록 '{list.Name}'에 추가했습니다.");
+            M3Snackbar.Show(added == 1 ? $"{CheckUnnamed(list.Name)}에 아이템 1개를 추가했습니다." : $"{CheckUnnamed(list.Name)}에 아이템 {added}개를 추가했습니다.");
         }
 
         return true;
