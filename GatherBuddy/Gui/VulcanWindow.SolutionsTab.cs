@@ -130,7 +130,7 @@ public partial class VulcanWindow
                 _selectedSolutionKey = solution.Key;
             }
 
-            M3Tooltip.Hovered($"{name}\n레벨 {req.Level}, 작업 숙련도/가공 숙련도/CP {req.Craftsmanship}/{req.Control}/{req.CP}, 기술 {solution.ActionIds.Count}개");
+            M3Tooltip.Hovered($"{name}\n레벨 {req.레벨}, 작업 숙련도/가공 숙련도/CP {req.작업 숙련도}/{req.가공 숙련도}/{req.CP}, 기술 {solution.ActionIds.Count}개");
         }, iconSize + M3.Space2 + ImGui.GetStyle().ItemSpacing.Y);
     }
     private void DrawSolutionDetail()
