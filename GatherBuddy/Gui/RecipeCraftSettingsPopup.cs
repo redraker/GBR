@@ -65,7 +65,7 @@ public class RecipeCraftSettingsPopup
 
     private string Subtitle
         => _editingList == null ? _recipeName
-            : _isPrecraftMode ? $"{_recipeName} · precraft in {_editingList.Name}"
+            : _isPrecraftMode ? $"{_recipeName} · {_editingList.Name}의 사전 제작"
             : $"{_recipeName} · {_editingList.Name}";
 
     private readonly List<IngredientData> _ingredients = [];
@@ -559,27 +559,27 @@ public class RecipeCraftSettingsPopup
             return;
         }
 
-        var details = $"Progress: {_validationResult.FinalProgress}/{_validationResult.RequiredProgress}\n"
-          + $"Quality: {_validationResult.FinalQuality}\n"
-          + $"Remaining durability: {_validationResult.FinalDurability}";
+        var details = $"작업량: {_validationResult.FinalProgress}/{_validationResult.RequiredProgress}\n"
+          + $"품질: {_validationResult.FinalQuality}\n"
+          + $"남은 내구도: {_validationResult.FinalDurability}";
         if (_validationResult.IsValid)
         {
-            M3Badge.Draw("검증: 통과", M3.Scheme.Success, "The macro completes the craft.\n" + details
+            M3Badge.Draw("검증: 통과", M3.Scheme.Success, "매크로가 제작을 완료합니다.\n" + details
               + (_validationResult.SkippedConditionGatedCount > 0
-                    ? $"\nSkipped {_validationResult.SkippedConditionGatedCount} condition-gated actions"
+                    ? $"\n조건부 기술 {_validationResult.SkippedConditionGatedCount}개 건너뜀"
                     : string.Empty));
             return;
         }
 
         var (color, label) = _validationResult.Failure switch
         {
-            MacroValidationFailure.CPExhausted => (M3.Scheme.Error, "fails, CP runs out"),
-            MacroValidationFailure.DurabilityFailed => (M3.Scheme.Error, "fails, durability breaks"),
-            MacroValidationFailure.InsufficientProgress => (M3.Scheme.Warning, "warning, not enough progress"),
-            MacroValidationFailure.ActionUnusable => (M3.Scheme.Warning, "warning, an action can't be used"),
-            _ => (M3.Scheme.Error, "fails"),
+            MacroValidationFailure.CPExhausted => (M3.Scheme.Error, "실패: CP 부족"),
+            MacroValidationFailure.DurabilityFailed => (M3.Scheme.Error, "실패: 내구도 소진"),
+            MacroValidationFailure.InsufficientProgress => (M3.Scheme.Warning, "경고: 작업량 부족"),
+            MacroValidationFailure.ActionUnusable => (M3.Scheme.Warning, "경고: 사용할 수 없는 기술"),
+            _ => (M3.Scheme.Error, "실패"),
         };
-        M3Badge.Draw($"Validation: {label} at step {_validationResult.FailedAtStep}", color, details);
+        M3Badge.Draw($"검증: {_validationResult.FailedAtStep}단계에서 {label}", color, details);
     }
 
     private static readonly M3Segment[] MacroModeSegments = [new("목록 설정 따르기", FontAwesomeIcon.LevelDownAlt, "목록의 선택 사용"), new("개별 설정", FontAwesomeIcon.Check)];
@@ -705,7 +705,7 @@ public class RecipeCraftSettingsPopup
             SolverOverrideMode.StandardSolver => "표준 계산기",
             SolverOverrideMode.RaphaelSolver => "Raphael 계산기",
             SolverOverrideMode.ProgressOnlySolver => "진행도 우선",
-            _ when !string.IsNullOrEmpty(macroId) => allMacros.Find(m => m.Id == macroId)?.Name ?? "(macro not found)",
+            _ when !string.IsNullOrEmpty(macroId) => allMacros.Find(m => m.Id == macroId)?.Name ?? "(매크로를 찾을 수 없음)",
             _ => "기본값, 계산기 사용",
         };
 
@@ -1053,7 +1053,7 @@ public class RecipeCraftSettingsPopup
             return item.Name.ExtractText();
         }
 
-        return "Unknown";
+        return "알 수 없음";
     }
 
     private void LoadIngredients()
@@ -1146,13 +1146,13 @@ public class RecipeCraftSettingsPopup
         }
 
         var recipe = RecipeManager.GetRecipe(_recipeId);
-        var subtitle = recipe.HasValue ? $"Starting quality {CalculateCurrentQuality(recipe.Value)} of {CalculateMaxQuality(recipe.Value)}" : null;
+        var subtitle = recipe.HasValue ? $"시작 품질 {CalculateCurrentQuality(recipe.Value)} / {CalculateMaxQuality(recipe.Value)}" : null;
         using var card = M3Card.Begin("##craft재료s", "재료 품질", FontAwesomeIcon.Gem, M3.AccentFor(2), subtitle: subtitle);
         M3Widgets.LabeledCheckbox("일반 품질 우선##ingredientNQ", ref _useAllNQ,
-            tooltip: "Use NQ materials by default, falling back to HQ only when there isn't enough NQ.\nThe HQ amounts below still apply.");
+            tooltip: "기본적으로 일반 품질(NQ) 재료를 사용하고, 수량이 부족할 때만 고품질(HQ) 재료를 사용합니다.\n아래의 HQ 수량 설정은 계속 적용됩니다.");
         if (_editingList is { UseAllHQ: true })
         {
-            M3Text.Draw("The list uses all HQ by default. Change the amounts below to override it for this item.", M3TextStyle.Muted, true);
+            M3Text.Draw("목록에서는 기본적으로 모든 재료를 HQ로 사용합니다. 이 아이템에만 적용할 값은 아래에서 변경하세요.", M3TextStyle.Muted, true);
         }
 
         using var style = M3Table.PushStyle();
