@@ -435,7 +435,7 @@ public partial class Interface
             }
 
             M3Menu.Divider();
-            if (M3Menu.Item("##delete", "삭제 folder", FontAwesomeIcon.Trash))
+            if (M3Menu.Item("##delete", "폴더 삭제", FontAwesomeIcon.Trash))
             {
                 _dialogFolder = folder;
                 _openDialog = DeleteFolderDialogId;
@@ -592,7 +592,7 @@ public partial class Interface
                 return;
             }
 
-            if (M3Menu.Item("##createNew", "만들기 a new buy list", FontAwesomeIcon.Plus, result.Targets.Count > 0))
+            if (M3Menu.Item("##createNew", "새 구매 목록 만들기", FontAwesomeIcon.Plus, result.Targets.Count > 0))
             {
                 OpenCreateVendorBuyListPopup(list, result, vendorBuyListWindow!);
             }
