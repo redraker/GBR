@@ -85,11 +85,11 @@ public class GatherWindow : Window
     {
         var sb = new StringBuilder();
         sb.Append(loc == null
-            ? "Unknown Location\nUnknown Territory\nUnknown Aetheryte\n"
+            ? "알 수 없는 장소\n알 수 없는 지역\n알 수 없는 에테라이트\n"
             : $"{loc.Name}\n{loc.Territory.Name}\n{loc.ClosestAetheryte?.Name ?? "No Aetheryte"}\n");
 
         sb.Append(time.Equals(TimeInterval.Always)
-            ? "Always Up"
+            ? "항상 출현"
             : $"{time.Start}\n{time.End}\n{time.DurationString()}\n{TimeInterval.DurationString(time.Start > GatherBuddy.Time.ServerTime ? time.Start : time.End, GatherBuddy.Time.ServerTime, false)}");
 
         return sb.ToString();
@@ -241,11 +241,11 @@ public class GatherWindow : Window
                 }
                 else if (item is Gatherable)
                 {
-                    _plugin.Executor.GatherItemByName("next");
+                    _plugin.Executor.GatherItemByName("다음");
                 }
                 else
                 {
-                    _plugin.Executor.GatherFishByName("next");
+                    _plugin.Executor.GatherFishByName("다음");
                 }
             }
 
@@ -472,7 +472,7 @@ public class GatherWindow : Window
     {
         var colorId = GatherBuddy.AutoGather.Enabled ? ColorId.GatherWindowAvailable.Value() : ColorId.GatherWindowText.Value();
         using var color = ImRaii.PushColor(ImGuiCol.Text, colorId);
-        if (ImGui.Selectable($"Auto-Gather: {GatherBuddy.AutoGather.AutoStatus}###toggle-button"))
+        if (ImGui.Selectable($"자동 채집: {GatherBuddy.AutoGather.AutoStatus}###toggle-button"))
         {
             GatherBuddy.AutoGather.Enabled = !GatherBuddy.AutoGather.Enabled;
         }
@@ -483,11 +483,11 @@ public class GatherWindow : Window
         color.Pop();
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip("Click to enable/disable auto-gather. Right click to toggle interface");
+            ImGui.SetTooltip("클릭하면 자동 채집을 켜거나 끕니다. 우클릭하면 인터페이스를 전환합니다.");
         }
         if (GatherBuddy.AutoGather.CurrentRequestedTarget is { } target)
         {
-            ImGui.Text($"Target: {target.Name[GatherBuddy.Language]}");
+            ImGui.Text($"목표: {target.Name[GatherBuddy.Language]}");
         }
 
         using var table = ImRaii.Table("##table", GatherBuddy.Config.ShowGatherWindowTimers ? 2 : 1);
