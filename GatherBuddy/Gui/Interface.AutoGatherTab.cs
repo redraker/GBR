@@ -337,7 +337,7 @@ public partial class Interface
     private void DrawAutoGatherList(AutoGatherList list)
     {
         using var listId = ImRaii.PushId(RuntimeHelpers.GetHashCode(list));
-        if (Ui.CommitField("##listName"", "이름", list.Name, out var newName, SetInputWidth, 64))
+        if (Ui.CommitField("##listName", "이름", list.Name, out var newName, SetInputWidth, 64))
         {
             _plugin.AutoGatherListsManager.ChangeName(list, newName);
         }
@@ -353,7 +353,7 @@ public partial class Interface
         var checkboxHeight = Ui.LabeledCheckboxHeight;
         var row = new Ui.Row(MathF.Max(switchHeight, checkboxHeight));
         row.Place(switchHeight);
-        if (M3Widgets.Switch("##listEnabled"", ref enabled) && enabled != list.Enabled)
+        if (M3Widgets.Switch("##listEnabled", ref enabled) && enabled != list.Enabled)
         {
             _plugin.AutoGatherListsManager.ToggleList(list);
         }
@@ -380,7 +380,7 @@ public partial class Interface
 
         ImGui.Dummy(new Vector2(0, M3.Space1));
         var itemFilter = _autoGatherListsCache.ItemFilter;
-        if (M3Widgets.SearchField("##autoGatherItemFilter"", "아이템 검색", ref itemFilter, 220f * M3.Scale))
+        if (M3Widgets.SearchField("##autoGatherItemFilter", "아이템 검색", ref itemFilter, 220f * M3.Scale))
         {
             _autoGatherListsCache.ItemFilter = itemFilter;
         }
@@ -470,7 +470,7 @@ public partial class Interface
 
             wantWidth = MathF.Ceiling(Ui.ActiveNumberFieldWidth(ref _autoGatherListsCache.ActiveQuantityInputId, wantWidth, true));
 
-            using (var table = ImRaii.Table("##autoGatherItems"", AutoGatherItemColumns.Length,
+            using (var table = ImRaii.Table("##autoGatherItems", AutoGatherItemColumns.Length,
                        ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.RowBg | ImGuiTableFlags.PadOuterX | ImGuiTableFlags.ScrollX))
             {
                 if (table)
@@ -501,7 +501,7 @@ public partial class Interface
                                 }
                             }
 
-                            if (M3Widgets.Checkbox("##allEnabled"", ref allEnabled, mixed: !allEnabled && anyEnabled))
+                            if (M3Widgets.Checkbox("##allEnabled", ref allEnabled, mixed: !allEnabled && anyEnabled))
                             {
                                 _plugin.AutoGatherListsManager.ChangeEnabled(list, [.. list.Items], allEnabled);
                             }
@@ -582,7 +582,7 @@ public partial class Interface
                     ImGui.TableNextColumn();
                     ImGui.TableNextColumn();
                     var idx = _autoGatherListsCache.NewGatherableIdx;
-                    if (DrawFilteredGatherableCombo("##newItem"", ref idx, "아이템 추가", comboWidth))
+                    if (DrawFilteredGatherableCombo("##newItem", ref idx, "아이템 추가", comboWidth))
                     {
                         _autoGatherListsCache.NewGatherableIdx = idx;
                         _plugin.AutoGatherListsManager.AddItem(list, gatherables[idx]);
