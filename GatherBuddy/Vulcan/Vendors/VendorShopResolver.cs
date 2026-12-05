@@ -1240,7 +1240,7 @@ public static class VendorShopResolver
         var currencyItemId = GetGrandCompanySealCurrencyItemId(grandCompanyId);
         return currencyItemId != 0 && itemSheet.TryGetRow(currencyItemId, out var currencyItem)
             ? currencyItem.Name.ExtractText()
-            : "GC Seals";
+            : "총사령부 인장";
     }
 
     private static int GetGrandCompanyRankTabIndex(uint requiredGrandCompanyRank)
