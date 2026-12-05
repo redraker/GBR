@@ -14,13 +14,13 @@ public static class HomeNavigationHelper
         error = null;
         if (Dalamud.Conditions[ConditionFlag.BoundByDuty])
         {
-            error = "Cannot return home while bound by duty.";
+            error = "임무 수행 중에는 귀환할 수 없습니다.";
             return false;
         }
 
         if (!Lifestream.Enabled)
         {
-            error = "Lifestream is not available.";
+            error = "Lifestream을 사용할 수 없습니다.";
             return false;
         }
 
