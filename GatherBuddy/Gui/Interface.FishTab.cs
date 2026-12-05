@@ -182,7 +182,7 @@ public partial class Interface
             {
                 Flags |= ImGuiTableColumnFlags.NoReorder;
                 SetFlags(FishFilter.AlreadyCaught, FishFilter.Uncaught, FishFilter.NotInLog);
-                SetNames("이미 낚음", "미획득", "Not In 도감");
+                SetNames("이미 낚음", "미획득", "도감에 없음");
             }
 
             public override float Width
@@ -468,7 +468,7 @@ public partial class Interface
             public CollectibleColumn()
             {
                 SetFlags(FishFilter.Collectible, FishFilter.NotCollectible);
-                SetNames("소장품", "Not 소장품");
+                SetNames("소장품", "소장품 아님");
             }
 
             public override float Width
