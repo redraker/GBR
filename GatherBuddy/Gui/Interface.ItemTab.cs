@@ -84,7 +84,7 @@ public partial class Interface
             private static readonly string[] FilterNames =
             [
                 "레벨링",
-                "Non-레벨링",
+                "비레벨링",
             ];
 
             public LevelingColumn()
@@ -370,7 +370,7 @@ public partial class Interface
                 "이미 채집함",
                 "미채집",
                 "추적 안 함",
-                "도감 State Unavailable",
+                "도감 상태 확인 불가",
             ];
 
             public GatheredColumn()
