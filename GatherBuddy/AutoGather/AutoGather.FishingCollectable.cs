@@ -14,6 +14,7 @@ namespace GatherBuddy.AutoGather
             "収集価値",
             "收藏价值",
             "收藏價值",
+            "소장 가치",
             "Sammlerwert",
             "Valeur de collection"
         ];
