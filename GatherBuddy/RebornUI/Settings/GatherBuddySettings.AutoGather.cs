@@ -37,7 +37,7 @@ internal sealed partial class GatherBuddySettings
                     () => AutoCfg.LandingDistance, v => AutoCfg.LandingDistance = v, 0f, 50f, 0.5f, unit: "y"),
                 Toggle("탈것 탑승 중 이동", "탈것을 호출하는 동안 다음 채집 지점으로 경로 탐색을 시작합니다.",
                     () => AutoCfg.MoveWhileMounting, v => AutoCfg.MoveWhileMounting = v),
-                Custom("채집 완료 시 소리 재생 honk playback volume", () =>
+                Custom("채집 완료 시 소리 재생", () =>
                 {
                     SettingRows.Switch("채집 완료 시 소리 재생",
                         "목록의 목표를 모두 달성해 자동 채집이 종료될 때 소리를 재생합니다.",
@@ -144,7 +144,7 @@ internal sealed partial class GatherBuddySettings
 
                     using var sub = M3SubGroup.Begin();
                     SettingRows.Number("AutoRetainer 대기 기준",
-                        "How many 초 before a retainer venture completes GBR should pause and wait for multi-mode.",
+                        "집사 임무 완료까지 남은 시간이 이 값 이하가 되면 GBR이 일시 정지하고 다중 모드 실행을 기다립니다.",
                         AutoCfg.AutoRetainerMultiModeThreshold, 0, 3600, v => AutoCfg.AutoRetainerMultiModeThreshold = v, 10, "s");
                     SettingRows.Switch("시간제 채집 지점 이후 집사 처리",
                         "현재 및 다음 시간제 채집 지점의 채집이 끝난 후 집사를 처리하도록 대기합니다.",
@@ -165,11 +165,11 @@ internal sealed partial class GatherBuddySettings
                 Custom("Lifestream 명령어 auto", () => SettingRows.Text("Lifestream 명령어",
                     "대기 중이거나 채집 완료 시 사용할 명령어입니다. '/li'는 포함하지 마세요. GBR은 입력값을 검증하지 않으므로 변경에 주의하세요.",
                     AutoCfg.LifestreamCommand, v => AutoCfg.LifestreamCommand = string.IsNullOrEmpty(v) ? "auto" : v, "auto", 100)),
-                Float("경로 막힘 감지 초기화 시간", "The time in 초 before the navigation system resets if you are stuck.",
+                Float("경로 막힘 감지 초기화 시간", "이동 중 막힌 상태가 지속되면 경로 탐색 시스템을 초기화하기까지 기다리는 시간입니다.",
                     () => AutoCfg.NavResetCooldown, v => AutoCfg.NavResetCooldown = v, 0.1f, 10f, 0.1f, unit: "s"),
-                Float("경로 막힘 판단 시간", "The time in 초 before the navigation system considers you stuck.",
+                Float("경로 막힘 판단 시간", "경로 탐색 시스템이 플레이어를 막힌 상태로 판단하기까지 기다리는 시간입니다.",
                     () => AutoCfg.NavResetThreshold, v => AutoCfg.NavResetThreshold = v, 0.1f, 10f, 0.1f, unit: "s"),
-                Int("시간제 채집 지점 사전 감지", "How many 초 before a node is actually up GBR should consider it up.",
+                Int("시간제 채집 지점 사전 감지", "채집 지점이 실제로 출현하기 전에 GBR이 미리 출현한 것으로 간주할 시간입니다.",
                     () => AutoCfg.TimedNodePrecog, v => AutoCfg.TimedNodePrecog = v, 0, 600, 5, "s", "초"),
                 Int("실행 지연", "각 행동의 실행을 지정한 시간만큼 지연합니다.",
                     () => (int)AutoCfg.ExecutionDelay, v => AutoCfg.ExecutionDelay = (uint)Math.Clamp(v, 0, 10000), 0, 10000, 50, "ms", "밀리초"),
@@ -178,9 +178,9 @@ internal sealed partial class GatherBuddySettings
                     () => AutoCfg.DoGathering, v => AutoCfg.DoGathering = v, "이동만 수행"),
                 Toggle("지도 표식 이동 비활성화", "지도 표식을 사용해 이동할지 설정합니다(시간제 채집 지점만 해당).",
                     () => AutoCfg.DisableFlagPathing, v => AutoCfg.DisableFlagPathing = v, "지도 깃발"),
-                Toggle("vnavmesh 경로 탐색 사용", "vnavmesh 경로 탐색 사용 to move your character automatically.",
+                Toggle("vnavmesh 경로 탐색 사용", "vnavmesh 경로 탐색을 사용해 캐릭터를 자동으로 이동합니다.",
                     () => AutoCfg.UseNavigation, v => AutoCfg.UseNavigation = v),
-                Toggle("걷기 강제", "걷기 강제 to nodes instead of using mounts.",
+                Toggle("걷기 강제", "탈것을 사용하지 않고 채집 지점까지 걸어서 이동합니다.",
                     () => AutoCfg.ForceWalking, v => AutoCfg.ForceWalking = v),
                 Toggle("무작위 착지 위치 비활성화",
                     "GBR은 플레이어가 채집한 위치를 수집하고 그중 한 곳에 무작위로 착지합니다. "
