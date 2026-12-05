@@ -142,7 +142,7 @@ public partial class Interface
         public readonly string DefaultGroupTooltip =
                 "기본 제공 채집 그룹이 삭제되거나 변경된 경우 기본 상태로 복원합니다.\n"
               + "Ctrl 키를 누른 채 적용하세요. 기본 그룹:\n\t- "
-              + $"{string.Join("\n\t- ", GroupData.DefaultGroups.ConvertAll(g => g.이름))}";
+              + $"{string.Join("\n\t- ", GroupData.DefaultGroups.ConvertAll(g => g.Name))}";
         public int NewItemIdx = 0;
 
         private bool _itemPerMinuteDirty = true;
