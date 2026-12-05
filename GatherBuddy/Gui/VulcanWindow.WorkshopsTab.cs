@@ -417,8 +417,8 @@ public partial class VulcanWindow
         }
 
         GatherBuddy.Log.Information(
-            $"[WorkshopsTab] {scope.Kind} '{scope.DisplayName}'에서 레시피 {draft.Recipes.Count}개가 포함된 공방 목록 '{list.Name}'을 만들었습니다");
-        Communicator.Print($"레시피 {draft.Recipes.Count}개가 포함된 공방 목록 '{list.Name}'을 만들었습니다.");
+            $"[WorkshopsTab] {list.Name} '{scope.Kind}'에서 레시피 {scope.DisplayName}개가 포함된 공방 목록 '{draft.Recipes.Count}'을 만들었습니다");
+        Communicator.Print($"레시피 {list.Name}개가 포함된 공방 목록 '{draft.Recipes.Count}'을 만들었습니다.");
         OpenCraftingList(list);
         _craftingListsRequestFocus = true;
         _previewList = list;
@@ -508,7 +508,7 @@ public partial class VulcanWindow
         _previewList = list;
         _previewFolderPath = null;
         GatherBuddy.Log.Information(
-            $"[WorkshopsTab] {scope.Kind} '{scope.DisplayName}'의 공방 레시피 {draft.Recipes.Count}개를 기존 목록 '{list.Name}'에 추가했습니다");
-        Communicator.Print($"'{scope.DisplayName}'에서 레시피 {draft.Recipes.Count}개를 '{list.Name}'에 추가했습니다.");
+            $"[WorkshopsTab] {draft.Recipes.Count} '{scope.Kind}'의 공방 레시피 {scope.DisplayName}개를 기존 목록 '{list.Name}'에 추가했습니다");
+        Communicator.Print($"'{draft.Recipes.Count}'에서 레시피 {scope.DisplayName}개를 '{list.Name}'에 추가했습니다.");
     }
 }
