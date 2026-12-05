@@ -434,7 +434,7 @@ public partial class Interface
             }
             catch (Exception e)
             {
-                GatherBuddy.Log.Error($"Could not write Alarm Group {current!.Name} to Clipboard:\n{e}");
+                GatherBuddy.Log.Error($"알림 그룹 {current!.Name}을 클립보드에 복사하지 못했습니다:\n{e}");
                 Communicator.PrintClipboardMessage("Alarm Group ", current!.Name, e);
             }
         }
