@@ -10,39 +10,39 @@ namespace GatherBuddy.Gui;
 
 public sealed partial class VendorBuyListWindow
 {
-    private string _teamCraft가져오기ListName = string.Empty;
-    private string _teamCraft가져오기Text = string.Empty;
-    private string? _teamCraft가져오기Error;
-    private bool _teamCraft가져오기IntoExistingList;
-    private Guid? _teamCraft가져오기TargetListId;
-    private bool _focusTeamCraft가져오기ListName;
+    private string _teamCraftImportListName = string.Empty;
+    private string _teamCraftImportText = string.Empty;
+    private string? _teamCraftImportError;
+    private bool _teamCraftImportIntoExistingList;
+    private Guid? _teamCraftImportTargetListId;
+    private bool _focusTeamCraftImportListName;
 
-    internal static RebornUI.HostedPanelWindow CreateTeamCraft가져오기Window()
+    internal static RebornUI.HostedPanelWindow CreateTeamCraftImportWindow()
         => new("GatherBuddyVendorTeamCraft가져오기", "상인 TeamCraft 가져오기", new Vector2(540f, 480f), new Vector2(420f, 380f), bodyScrolls: false);
 
-    private void OpenTeamCraft가져오기Window(VendorBuyListManager manager)
+    private void OpenTeamCraftImportWindow(VendorBuyListManager manager)
     {
-        _teamCraft가져오기ListName = "가져오기ed from TeamCraft";
-        _teamCraft가져오기Text = string.Empty;
-        _teamCraft가져오기Error = null;
-        _teamCraft가져오기IntoExistingList = false;
-        _teamCraft가져오기TargetListId = GetDefaultTeamCraft가져오기TargetListId(manager);
-        _focusTeamCraft가져오기ListName = true;
-        GatherBuddy.VendorTeamCraft가져오기Window?.Show(this, DrawTeamCraft가져오기);
+        _teamCraftImportListName = "가져오기ed from TeamCraft";
+        _teamCraftImportText = string.Empty;
+        _teamCraftImportError = null;
+        _teamCraftImportIntoExistingList = false;
+        _teamCraftImportTargetListId = GetDefaultTeamCraftImportTargetListId(manager);
+        _focusTeamCraftImportListName = true;
+        GatherBuddy.VendorTeamCraftImportWindow?.Show(this, DrawTeamCraftImport);
     }
 
-    private void ResetTeamCraft가져오기WindowState()
+    private void ResetTeamCraftImportWindowState()
     {
-        _teamCraft가져오기ListName = string.Empty;
-        _teamCraft가져오기Text = string.Empty;
-        _teamCraft가져오기Error = null;
-        _teamCraft가져오기IntoExistingList = false;
-        _teamCraft가져오기TargetListId = null;
-        _focusTeamCraft가져오기ListName = false;
-        GatherBuddy.VendorTeamCraft가져오기Window?.Hide(this);
+        _teamCraftImportListName = string.Empty;
+        _teamCraftImportText = string.Empty;
+        _teamCraftImportError = null;
+        _teamCraftImportIntoExistingList = false;
+        _teamCraftImportTargetListId = null;
+        _focusTeamCraftImportListName = false;
+        GatherBuddy.VendorTeamCraftImportWindow?.Hide(this);
     }
 
-    private void DrawTeamCraft가져오기()
+    private void DrawTeamCraftImport()
     {
         var manager = GatherBuddy.VendorBuyListManager;
         if (manager == null)
@@ -52,71 +52,71 @@ public sealed partial class VendorBuyListWindow
 
         M3Text.Draw("아래에 TeamCraft 또는 Allagan Tools 목록을 붙여 넣으세요. 목록에 '상인' 항목이 있으면 해당 항목만 사용합니다.", M3TextStyle.Muted, true);
         ImGui.Dummy(new Vector2(0f, M3.Space1));
-        NormalizeTeamCraft가져오기TargetListId(manager);
+        NormalizeTeamCraftImportTargetListId(manager);
         var footerHeight = M3Widgets.ButtonHeight + M3.Space3 + ImGui.GetStyle().ItemSpacing.Y;
         using (var content = ImRaii.Child("##vendorTeamCraft가져오기Content", new Vector2(0, -footerHeight), false))
         {
             if (content)
             {
-                DrawTeamCraft가져오기Form(manager);
+                DrawTeamCraftImportForm(manager);
             }
         }
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
-        var selectedTargetList = _teamCraft가져오기IntoExistingList
-            ? GetTeamCraft가져오기TargetList(manager)
+        var selectedTargetList = _teamCraftImportIntoExistingList
+            ? GetTeamCraftImportTargetList(manager)
             : null;
-        var can가져오기 = !string.IsNullOrWhiteSpace(_teamCraft가져오기Text) && !(_teamCraft가져오기IntoExistingList && selectedTargetList == null);
-        if (M3Widgets.Button("##vendorTeamCraft가져오기", "가져오기", M3ButtonStyle.Filled, FontAwesomeIcon.File가져오기, enabled: can가져오기))
+        var canImport = !string.IsNullOrWhiteSpace(_teamCraftImportText) && !(_teamCraftImportIntoExistingList && selectedTargetList == null);
+        if (M3Widgets.Button("##vendorTeamCraft가져오기", "가져오기", M3ButtonStyle.Filled, FontAwesomeIcon.FileImport, enabled: canImport))
         {
-            var result = manager.가져오기TeamCraftList(
-                _teamCraft가져오기Text,
-                _teamCraft가져오기IntoExistingList ? _teamCraft가져오기TargetListId : null,
-                _teamCraft가져오기ListName);
+            var result = manager.ImportTeamCraftList(
+                _teamCraftImportText,
+                _teamCraftImportIntoExistingList ? _teamCraftImportTargetListId : null,
+                _teamCraftImportListName);
             if (result.List != null)
             {
-                ResetTeamCraft가져오기WindowState();
+                ResetTeamCraftImportWindowState();
             }
             else
             {
-                _teamCraft가져오기Error = result.Error;
+                _teamCraftImportError = result.Error;
             }
         }
 
         ImGui.SameLine();
         if (M3Widgets.Button("##vendorTeamCraft취소", "취소", M3ButtonStyle.Text))
         {
-            ResetTeamCraft가져오기WindowState();
+            ResetTeamCraftImportWindowState();
         }
     }
 
-    private static readonly M3Segment[] TeamCraft대상Segments =
+    private static readonly M3Segment[] TeamCraftDestinationSegments =
     [
         new("새 목록", FontAwesomeIcon.Plus),
         new("기존 목록", FontAwesomeIcon.ListUl),
     ];
 
-    private void DrawTeamCraft가져오기Form(VendorBuyListManager manager)
+    private void DrawTeamCraftImportForm(VendorBuyListManager manager)
     {
         var width = ImGui.GetContentRegionAvail().X;
         if (VendorBuyListManager.Lists.Count > 0)
         {
             M3Text.Draw("대상", M3TextStyle.Label);
-            var destination = _teamCraft가져오기IntoExistingList ? 1 : 0;
-            var clicked = M3Widgets.SegmentedButtons("##vendorTeamCraft대상", TeamCraft대상Segments, destination);
+            var destination = _teamCraftImportIntoExistingList ? 1 : 0;
+            var clicked = M3Widgets.SegmentedButtons("##vendorTeamCraft대상", TeamCraftDestinationSegments, destination);
             if (clicked >= 0 && clicked != destination)
             {
-                _teamCraft가져오기IntoExistingList = clicked == 1;
-                _teamCraft가져오기Error = null;
-                _focusTeamCraft가져오기ListName = clicked == 0;
+                _teamCraftImportIntoExistingList = clicked == 1;
+                _teamCraftImportError = null;
+                _focusTeamCraftImportListName = clicked == 0;
             }
 
             ImGui.Dummy(new Vector2(0f, M3.Space1));
         }
 
-        if (_teamCraft가져오기IntoExistingList)
+        if (_teamCraftImportIntoExistingList)
         {
-            var selectedList = GetTeamCraft가져오기TargetList(manager);
+            var selectedList = GetTeamCraftImportTargetList(manager);
             var lists = VendorBuyListManager.Lists;
             var index = -1;
             for (var i = 0; selectedList != null && i < lists.Count; ++i)
@@ -133,36 +133,36 @@ public sealed partial class VendorBuyListWindow
                     lists.Count > 8)
              && index >= 0 && index < lists.Count)
             {
-                _teamCraft가져오기TargetListId = lists[index].Id;
-                _teamCraft가져오기Error = null;
+                _teamCraftImportTargetListId = lists[index].Id;
+                _teamCraftImportError = null;
             }
         }
         else
         {
             M3Text.Draw("목록 이름", M3TextStyle.Label);
-            if (_focusTeamCraft가져오기ListName)
+            if (_focusTeamCraftImportListName)
             {
                 ImGui.SetKeyboardFocusHere();
-                _focusTeamCraft가져오기ListName = false;
+                _focusTeamCraftImportListName = false;
             }
 
-            M3TextField.Draw("##vendorTeamCraft가져오기ListName", "가져오기ed from TeamCraft", ref _teamCraft가져오기ListName, width, 128);
+            M3TextField.Draw("##vendorTeamCraft가져오기ListName", "가져오기ed from TeamCraft", ref _teamCraftImportListName, width, 128);
         }
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
         M3Text.Draw("상인 아이템", M3TextStyle.Label);
-        var errorHeight = _teamCraft가져오기Error != null ? ImGui.GetTextLineHeight() * 2f + 32f * M3.Scale : 0f;
+        var errorHeight = _teamCraftImportError != null ? ImGui.GetTextLineHeight() * 2f + 32f * M3.Scale : 0f;
         var vendorItemsHeight = Math.Max(VulcanUiScaling.Scaled(150f), ImGui.GetContentRegionAvail().Y - errorHeight);
-        ImGui.InputTextMultiline("##vendorTeamCraft가져오기Text", ref _teamCraft가져오기Text, 500000, new Vector2(-1, vendorItemsHeight));
+        ImGui.InputTextMultiline("##vendorTeamCraft가져오기Text", ref _teamCraftImportText, 500000, new Vector2(-1, vendorItemsHeight));
 
-        if (_teamCraft가져오기Error != null)
+        if (_teamCraftImportError != null)
         {
             ImGui.Dummy(new Vector2(0f, M3.Space1));
-            M3Widgets.Banner("##vendorTeamCraft가져오기Error", _teamCraft가져오기Error, M3Severity.Error, FontAwesomeIcon.ExclamationCircle);
+            M3Widgets.Banner("##vendorTeamCraft가져오기Error", _teamCraftImportError, M3Severity.Error, FontAwesomeIcon.ExclamationCircle);
         }
     }
 
-    private static Guid? GetDefaultTeamCraft가져오기TargetListId(VendorBuyListManager manager)
+    private static Guid? GetDefaultTeamCraftImportTargetListId(VendorBuyListManager manager)
     {
         var activeListId = VendorBuyListManager.ActiveList?.Id;
         if (activeListId.HasValue)
@@ -175,40 +175,40 @@ public sealed partial class VendorBuyListWindow
             : null;
     }
 
-    private void NormalizeTeamCraft가져오기TargetListId(VendorBuyListManager manager)
+    private void NormalizeTeamCraftImportTargetListId(VendorBuyListManager manager)
     {
         if (VendorBuyListManager.Lists.Count == 0)
         {
-            _teamCraft가져오기IntoExistingList = false;
-            _teamCraft가져오기TargetListId = null;
+            _teamCraftImportIntoExistingList = false;
+            _teamCraftImportTargetListId = null;
             return;
         }
 
-        if (_teamCraft가져오기TargetListId.HasValue)
+        if (_teamCraftImportTargetListId.HasValue)
         {
             foreach (var list in VendorBuyListManager.Lists)
             {
-                if (list.Id == _teamCraft가져오기TargetListId.Value)
+                if (list.Id == _teamCraftImportTargetListId.Value)
                 {
                     return;
                 }
             }
         }
 
-        _teamCraft가져오기TargetListId = GetDefaultTeamCraft가져오기TargetListId(manager);
+        _teamCraftImportTargetListId = GetDefaultTeamCraftImportTargetListId(manager);
     }
 
-    private VendorBuyListDefinition? GetTeamCraft가져오기TargetList(VendorBuyListManager manager)
+    private VendorBuyListDefinition? GetTeamCraftImportTargetList(VendorBuyListManager manager)
     {
-        NormalizeTeamCraft가져오기TargetListId(manager);
-        if (!_teamCraft가져오기TargetListId.HasValue)
+        NormalizeTeamCraftImportTargetListId(manager);
+        if (!_teamCraftImportTargetListId.HasValue)
         {
             return null;
         }
 
         foreach (var list in VendorBuyListManager.Lists)
         {
-            if (list.Id == _teamCraft가져오기TargetListId.Value)
+            if (list.Id == _teamCraftImportTargetListId.Value)
             {
                 return list;
             }
