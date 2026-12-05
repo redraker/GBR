@@ -27,7 +27,7 @@ public partial class VulcanWindow
             M3TextStyle.Muted, true);
         ImGui.Dummy(new Vector2(0f, M3.Space1));
         var footerHeight = M3Widgets.ButtonHeight + M3.Space3 + ImGui.GetStyle().ItemSpacing.Y;
-        using (var content = ImRaii.Child("##teamCraftImportContent"", new Vector2(0, -footerHeight), false))
+        using (var content = ImRaii.Child("##teamCraftImportContent", new Vector2(0, -footerHeight), false))
         {
             if (content)
             {
@@ -36,7 +36,7 @@ public partial class VulcanWindow
         }
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
-        if (M3Widgets.Button("##teamCraftImport"", "가져오기", M3ButtonStyle.Filled, FontAwesomeIcon.FileImport,
+        if (M3Widgets.Button("##teamCraftImport", "가져오기", M3ButtonStyle.Filled, FontAwesomeIcon.FileImport,
                 enabled: !string.IsNullOrWhiteSpace(_teamCraftFinalItems)))
         {
             var importedList = ParseTeamCraftImport(_teamCraftEphemeral);
@@ -65,7 +65,7 @@ public partial class VulcanWindow
         }
 
         ImGui.SameLine();
-        if (M3Widgets.Button("##teamCraftCancel"", "취소", M3ButtonStyle.Text))
+        if (M3Widgets.Button("##teamCraftCancel", "취소", M3ButtonStyle.Text))
         {
             ResetTeamCraftImportState();
         }
@@ -75,7 +75,7 @@ public partial class VulcanWindow
     {
         var width = ImGui.GetContentRegionAvail().X;
         M3Text.Draw("목록 이름", M3TextStyle.Label);
-        M3TextField.Draw("##ImportListName"", "가져오기ed from TeamCraft", ref _teamCraftListName, width, 256);
+        M3TextField.Draw("##ImportListName", "TeamCraft에서 가져옴", ref _teamCraftListName, width, 256);
         ImGui.Dummy(new Vector2(0f, M3.Space1));
         M3Widgets.RowSwitch("임시##teamCraftEphemeral", ref _teamCraftEphemeral, EphemeralSupporting);
 
@@ -90,7 +90,7 @@ public partial class VulcanWindow
         if (_teamCraftImportError != null)
         {
             ImGui.Dummy(new Vector2(0f, M3.Space1));
-            M3Widgets.Banner("##teamCraftImportError"", _teamCraftImportError, M3Severity.Error, FontAwesomeIcon.ExclamationCircle);
+            M3Widgets.Banner("##teamCraftImportError", _teamCraftImportError, M3Severity.Error, FontAwesomeIcon.ExclamationCircle);
         }
     }
 
@@ -121,7 +121,7 @@ public partial class VulcanWindow
         }
 
         var listName = string.IsNullOrWhiteSpace(_teamCraftListName)
-            ? "가져오기ed from TeamCraft"
+            ? "TeamCraft에서 가져옴"
             : _teamCraftListName;
 
         var newList = GatherBuddy.CraftingListManager.CreateNewList(listName, ephemeral);
