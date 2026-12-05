@@ -147,7 +147,7 @@ public partial class Interface
 
     private readonly AlarmCache _alarmCache;
 
-    private static readonly string[] AlarmColumns = ["##delete", "이름", "On", "아이템", "몇 초 전 알림", "채팅", "소리", "장소", "다음"];
+    private static readonly string[] AlarmColumns = ["##delete", "이름", "활성화", "아이템", "몇 초 전 알림", "채팅", "소리", "장소", "다음"];
 
     private static float AlarmItemWidth
         => SetInputWidth * 1.15f;
