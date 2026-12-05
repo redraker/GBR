@@ -1,6 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using GatherBuddy.Alarms;
+using GatherBuddy.알림;
 using GatherBuddy.Config;
 using GatherBuddy.GatherHelper;
 using GatherBuddy.Plugin;
@@ -19,10 +19,10 @@ namespace GatherBuddy.Gui;
 public partial class Interface
 {
     private static string CheckUnnamed(string name)
-        => name.Length > 0 ? name : "<Unnamed>";
+        => name.Length > 0 ? name : "<이름 없음>";
 
     private static string CheckUndescribed(string desc)
-        => desc.Length > 0 ? desc : "<No Description>";
+        => desc.Length > 0 ? desc : "<설명 없음>";
 
     private class AlarmWindowDragDropData(AlarmGroup group, Alarm alarm, int idx)
     {
@@ -33,18 +33,18 @@ public partial class Interface
 
     private class AlarmCache(AlarmManager manager)
     {
-        public sealed class AlarmSelector(AlarmManager manager) : ItemSelector<AlarmGroup>(manager.Alarms, Flags.All)
+        public sealed class AlarmSelector(AlarmManager manager) : 아이템Selector<AlarmGroup>(manager.알림, Flags.All)
         {
             private readonly AlarmManager _manager = manager;
 
             protected override bool Filtered(int idx)
-                => Filter.Length != 0 && !Items[idx].Name.Contains(Filter, StringComparison.InvariantCultureIgnoreCase);
+                => Filter.Length != 0 && !아이템s[idx].이름.Contains(Filter, StringComparison.InvariantCultureIgnoreCase);
 
             protected override bool OnDraw(int idx)
-                => ListRow(CheckUnnamed(Items[idx].Name), idx == CurrentIdx, !Items[idx].Enabled);
+                => ListRow(CheckUnnamed(아이템s[idx].이름), idx == CurrentIdx, !아이템s[idx].활성화);
 
-            protected override string NameOf(AlarmGroup item)
-                => item.Name;
+            protected override string 이름Of(AlarmGroup item)
+                => item.이름;
 
             protected override bool OnDelete(int idx)
             {
@@ -67,7 +67,7 @@ public partial class Interface
 
                 var alarms = new List<Alarm>();
                 var configAlarmCount = 0;
-                foreach (var alarmConfig in configGroup.Alarms)
+                foreach (var alarmConfig in configGroup.알림)
                 {
                     configAlarmCount++;
                     if (Alarm.FromConfig(alarmConfig, out var alarm) && alarm != null)
@@ -78,15 +78,15 @@ public partial class Interface
 
                 var group = new AlarmGroup()
                 {
-                    Name = name,
-                    Description = configGroup.Description,
-                    Enabled = false,
-                    Alarms = alarms,
+                    이름 = name,
+                    설명 = configGroup.설명,
+                    활성화 = false,
+                    알림 = alarms,
                 };
 
-                if (group.Alarms.Count < configAlarmCount)
+                if (group.알림.Count < configAlarmCount)
                 {
-                    GatherBuddy.Log.Warning("Invalid alarms skipped");
+                    GatherBuddy.Log.Warning("잘못된 알림은 건너뜀");
                 }
 
                 _manager.AddGroup(group);
@@ -95,8 +95,8 @@ public partial class Interface
 
             protected override bool OnDuplicate(string name, int idx)
             {
-                var group = _manager.Alarms[idx].Clone();
-                group.Name = name;
+                var group = _manager.알림[idx].Clone();
+                group.이름 = name;
                 _manager.AddGroup(group);
                 return true;
             }
@@ -108,7 +108,7 @@ public partial class Interface
                     return;
                 }
 
-                var group = _plugin.AlarmManager.Alarms[idx];
+                var group = _plugin.AlarmManager.알림[idx];
                 _plugin.AlarmManager.DeleteAlarm(obj.Group, obj.AlarmIdx);
                 _plugin.AlarmManager.AddAlarm(group, obj.Alarm);
             }
@@ -120,94 +120,94 @@ public partial class Interface
             }
         }
 
-        public static readonly Sounds[] SoundIds = Array.FindAll(Enum.GetValues<Sounds>(), s => s != Sounds.Unknown);
+        public static readonly 소리s[] 소리Ids = Array.FindAll(Enum.GetValues<소리s>(), s => s != 소리s.Unknown);
 
-        public static readonly string[] SoundIdNames = Array.ConvertAll(SoundIds, s => s == Sounds.None ? "No Sound" : $"Sound {s.ToIdx()}");
+        public static readonly string[] 소리Id이름s = Array.ConvertAll(소리Ids, s => s == 소리s.None ? "소리 없음" : $"소리 {s.ToIdx()}");
 
         public readonly AlarmSelector Selector = new(manager);
 
-        public string NewName = string.Empty;
-        public int NewItemIdx;
-        public bool NewEnabled;
+        public string New이름 = string.Empty;
+        public int New아이템Idx;
+        public bool New활성화;
         public bool NewPrintMessage;
-        public int NewSoundIdx;
+        public int New소리Idx;
         public int NewSecondOffset;
         public uint ActiveOffsetInputId;
 
         public Alarm CreateAlarm()
-            => new(GatherBuddy.UptimeManager.TimedGatherables[NewItemIdx])
+            => new(GatherBuddy.UptimeManager.TimedGatherables[New아이템Idx])
             {
-                Enabled = NewEnabled,
+                활성화 = New활성화,
                 SecondOffset = NewSecondOffset,
                 PrintMessage = NewPrintMessage,
-                Name = NewName,
-                SoundId = SoundIds[NewSoundIdx],
+                이름 = New이름,
+                소리Id = 소리Ids[New소리Idx],
             };
     }
 
     private readonly AlarmCache _alarmCache;
 
-    private static readonly string[] AlarmColumns = ["##delete", "Name", "On", "Item", "Seconds early", "Chat", "Sound", "Location", "Next"];
+    private static readonly string[] AlarmColumns = ["##delete", "이름", "On", "아이템", "몇 초 전 알림", "채팅", "소리", "장소", "다음"];
 
-    private static float AlarmItemWidth
+    private static float Alarm아이템Width
         => SetInputWidth * 1.15f;
 
-    private static float AlarmSoundWidth
+    private static float Alarm소리Width
         => 120 * M3.Scale;
 
-    private static bool DrawTimedItemCombo(string id, ref int index)
+    private static bool DrawTimed아이템Combo(string id, ref int index)
     {
         var items = GatherBuddy.UptimeManager.TimedGatherables;
-        return M3Widgets.Combo(id, ref index, items.Length, i => items[i].Name[GatherBuddy.Language], AlarmItemWidth, "Choose an item", true);
+        return M3Widgets.Combo(id, ref index, items.Length, i => items[i].이름[GatherBuddy.Language], Alarm아이템Width, "아이템 선택", true);
     }
 
     private void DrawAlarmInfo(ref int alarmIdx, AlarmGroup group, float offsetWidth)
     {
-        var alarm = group.Alarms[alarmIdx];
+        var alarm = group.알림[alarmIdx];
         using var id = ImRaii.PushId(alarmIdx);
 
         var rowHeight = M3Widgets.NumberFieldHeight;
-        ImGui.TableNextRow();
-        ImGui.TableNextColumn();
+        ImGui.Table다음Row();
+        ImGui.Table다음Column();
         Ui.CenterInRow(rowHeight, ImGui.GetFrameHeight());
-        if (M3Widgets.IconButton("##delete", FontAwesomeIcon.Trash, "Delete this alarm", diameter: ImGui.GetFrameHeight()))
+        if (M3Widgets.IconButton("##delete", FontAwesomeIcon.Trash, "이 알림 삭제", diameter: ImGui.GetFrameHeight()))
         {
             _plugin.AlarmManager.DeleteAlarm(group, alarmIdx--);
             return;
         }
 
-        ImGui.TableNextColumn();
-        var name = alarm.Name;
+        ImGui.Table다음Column();
+        var name = alarm.이름;
         if (M3TextField.Draw("##name", CheckUnnamed(string.Empty), ref name, SetInputWidth, 64))
         {
-            _plugin.AlarmManager.ChangeAlarmName(group, alarmIdx, name);
+            _plugin.AlarmManager.ChangeAlarm이름(group, alarmIdx, name);
         }
 
-        M3Tooltip.Hovered("Names are optional and can be used in the alarm message that is printed to chat.");
+        M3Tooltip.Hovered("이름s are optional and can be used in the alarm message that is printed to chat.");
 
-        ImGui.TableNextColumn();
+        ImGui.Table다음Column();
         Ui.CenterInRow(rowHeight, M3Widgets.CheckboxHitSize().Y);
-        var enabled = alarm.Enabled;
-        if (M3Widgets.Checkbox("##enabled", ref enabled) && enabled != alarm.Enabled)
+        var enabled = alarm.활성화;
+        if (M3Widgets.Checkbox("##enabled", ref enabled) && enabled != alarm.활성화)
         {
             _plugin.AlarmManager.ToggleAlarm(group, alarmIdx);
         }
 
-        M3Tooltip.Hovered("Enable this alarm.");
+        M3Tooltip.Hovered("이 알림을 활성화합니다.");
 
-        ImGui.TableNextColumn();
+        ImGui.Table다음Column();
         Ui.CenterInRow(rowHeight, M3Widgets.ComboHeight);
-        var itemIdx = alarm.Item.InternalLocationId - 1;
-        if (DrawTimedItemCombo("##item", ref itemIdx))
+        var itemIdx = alarm.아이템.Internal장소Id - 1;
+        if (DrawTimed아이템Combo("##item", ref itemIdx))
         {
-            _plugin.AlarmManager.ChangeAlarmItem(group, alarmIdx, GatherBuddy.UptimeManager.TimedGatherables[itemIdx]);
+            _plugin.AlarmManager.ChangeAlarm아이템(group, alarmIdx, GatherBuddy.UptimeManager.TimedGatherables[itemIdx]);
         }
 
-        _alarmCache.Selector.CreateDropSource(new AlarmWindowDragDropData(group, alarm, alarmIdx), alarm.Item.Name[GatherBuddy.Language]);
+        _alarmCache.Selector.CreateDropSource(new AlarmWindowDragDropData(group, alarm, alarmIdx), alarm.아이템.이름[GatherBuddy.Language]);
         var localIdx = alarmIdx;
         _alarmCache.Selector.CreateDropTarget<AlarmWindowDragDropData>(d => _plugin.AlarmManager.MoveAlarm(group, d.AlarmIdx, localIdx));
 
-        ImGui.TableNextColumn();
+        ImGui.Table다음Column();
         var secondOffset = alarm.SecondOffset;
         var prevActiveId = ImGuiP.GetActiveID();
         if (M3Widgets.NumberField("##offset", ref secondOffset, offsetWidth, 10, 0, RealTime.SecondsPerDay, "s"))
@@ -217,9 +217,9 @@ public partial class Interface
 
         Ui.TrackActiveInput(ref _alarmCache.ActiveOffsetInputId, prevActiveId);
 
-        M3Tooltip.Hovered("Trigger this alarm this many seconds before the item is next available.");
+        M3Tooltip.Hovered("아이템을 다시 획득할 수 있기 지정한 초 전에 알림을 울립니다.");
 
-        ImGui.TableNextColumn();
+        ImGui.Table다음Column();
         Ui.CenterInRow(rowHeight, M3Widgets.CheckboxHitSize().Y);
         var printMessage = alarm.PrintMessage;
         if (M3Widgets.Checkbox("##print", ref printMessage))
@@ -227,25 +227,25 @@ public partial class Interface
             _plugin.AlarmManager.ChangeAlarmMessage(group, alarmIdx, printMessage);
         }
 
-        M3Tooltip.Hovered("Print a chat message when this alarm is triggered.");
+        M3Tooltip.Hovered("알림이 울릴 때 채팅 메시지를 출력합니다.");
 
-        ImGui.TableNextColumn();
+        ImGui.Table다음Column();
         Ui.CenterInRow(rowHeight, M3Widgets.ComboHeight);
-        var soundIdx = Array.IndexOf(AlarmCache.SoundIds, alarm.SoundId);
-        if (M3Widgets.Combo("##sound", ref soundIdx, AlarmCache.SoundIdNames, AlarmSoundWidth, tooltip: "The sound played when this alarm is triggered."))
+        var soundIdx = Array.IndexOf(AlarmCache.소리Ids, alarm.소리Id);
+        if (M3Widgets.Combo("##sound", ref soundIdx, AlarmCache.소리Id이름s, Alarm소리Width, tooltip: "알림이 울릴 때 재생할 소리입니다."))
         {
-            _plugin.AlarmManager.ChangeAlarmSound(group, alarmIdx, AlarmCache.SoundIds[soundIdx]);
-            AlarmManager.PreviewAlarm(AlarmCache.SoundIds[soundIdx]);
+            _plugin.AlarmManager.ChangeAlarm소리(group, alarmIdx, AlarmCache.소리Ids[soundIdx]);
+            AlarmManager.PreviewAlarm(AlarmCache.소리Ids[soundIdx]);
         }
 
-        ImGui.TableNextColumn();
+        ImGui.Table다음Column();
         Ui.CenterInRow(rowHeight, M3Widgets.ComboHeight);
-        if (DrawLocationInput(alarm.Item, alarm.PreferLocation, out var newLocation))
+        if (Draw장소Input(alarm.아이템, alarm.Prefer장소, out var new장소))
         {
-            _plugin.AlarmManager.ChangeAlarmLocation(group, alarmIdx, newLocation);
+            _plugin.AlarmManager.ChangeAlarm장소(group, alarmIdx, new장소);
         }
 
-        ImGui.TableNextColumn();
+        ImGui.Table다음Column();
         var (_, time) = AlarmManager.GetUptime(alarm);
         var now = GatherBuddy.Time.ServerTime.AddSeconds(alarm.SecondOffset);
         var size = new Vector2(150 * M3.Scale, ImGui.GetFrameHeight());
@@ -256,71 +256,71 @@ public partial class Interface
         }
         else
         {
-            Ui.Framed("Triggered now", ColorId.ChangedLocationBg.Value(), size);
+            Ui.Framed("지금 알림 테스트", ColorId.Changed장소Bg.Value(), size);
         }
     }
 
     private static void DrawGroupData(AlarmGroup group, int idx)
     {
-        if (Ui.CommitField("##groupName", "Name", group.Name, out var newName, SetInputWidth, 64))
+        if (Ui.CommitField("##group이름", "이름", group.이름, out var new이름, SetInputWidth, 64))
         {
-            _plugin.AlarmManager.ChangeGroupName(idx, newName);
+            _plugin.AlarmManager.ChangeGroup이름(idx, new이름);
         }
 
         ImGui.SameLine(0, M3.Space2);
-        if (Ui.CommitField("##groupDesc", "Description", group.Description, out var newDesc, 2 * SetInputWidth, 128))
+        if (Ui.CommitField("##groupDesc", "설명", group.설명, out var newDesc, 2 * SetInputWidth, 128))
         {
-            _plugin.AlarmManager.ChangeGroupDescription(idx, newDesc);
+            _plugin.AlarmManager.ChangeGroup설명(idx, newDesc);
         }
 
         ImGui.SameLine(0, M3.Space3);
-        var enabled = group.Enabled;
+        var enabled = group.활성화;
         Ui.CenterInRow(M3TextField.Height, M3Widgets.SwitchSize().Y);
-        if (M3Widgets.Switch("##groupEnabled", ref enabled) && enabled != group.Enabled)
+        if (M3Widgets.Switch("##group활성화", ref enabled) && enabled != group.활성화)
         {
             _plugin.AlarmManager.ToggleGroup(idx);
         }
 
-        M3Tooltip.Hovered("Enable this alarm group. Only the alarms in it that are enabled themselves count as active.");
+        M3Tooltip.Hovered("이 알림 그룹을 활성화합니다. 그룹 안에서 개별적으로 활성화된 알림만 작동합니다.");
         ImGui.SameLine(0, M3.Space2);
-        Ui.RowText(enabled ? "Enabled" : "Disabled", M3TextField.Height, M3TextStyle.Muted);
+        Ui.RowText(enabled ? "활성화" : "비활성화", M3TextField.Height, M3TextStyle.Muted);
     }
 
     private static void DrawAlarmTableHeader(AlarmGroup group)
     {
-        var headerHeight = group.Alarms.Count > 0 ? M3Widgets.CheckboxHitSize().Y : 0f;
-        ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
+        var headerHeight = group.알림.Count > 0 ? M3Widgets.CheckboxHitSize().Y : 0f;
+        ImGui.Table다음Row(ImGuiTableRowFlags.Headers);
         for (var i = 0; i < AlarmColumns.Length; ++i)
         {
-            ImGui.TableNextColumn();
-            if (i == 2 && group.Alarms.Count > 0)
+            ImGui.Table다음Column();
+            if (i == 2 && group.알림.Count > 0)
             {
-                var allEnabled = true;
-                var anyEnabled = false;
-                foreach (var alarm in group.Alarms)
+                var all활성화 = true;
+                var any활성화 = false;
+                foreach (var alarm in group.알림)
                 {
-                    if (alarm.Enabled)
+                    if (alarm.활성화)
                     {
-                        anyEnabled = true;
+                        any활성화 = true;
                     }
                     else
                     {
-                        allEnabled = false;
+                        all활성화 = false;
                     }
                 }
 
-                if (M3Widgets.Checkbox("##allEnabled", ref allEnabled, mixed: !allEnabled && anyEnabled))
+                if (M3Widgets.Checkbox("##all활성화", ref all활성화, mixed: !all활성화 && any활성화))
                 {
-                    for (var j = 0; j < group.Alarms.Count; ++j)
+                    for (var j = 0; j < group.알림.Count; ++j)
                     {
-                        if (group.Alarms[j].Enabled != allEnabled)
+                        if (group.알림[j].활성화 != all활성화)
                         {
                             _plugin.AlarmManager.ToggleAlarm(group, j);
                         }
                     }
                 }
 
-                M3Tooltip.Hovered("Enable all alarms, or disable all alarms.");
+                M3Tooltip.Hovered("모든 알림을 켜거나 끕니다.");
                 continue;
             }
 
@@ -335,16 +335,16 @@ public partial class Interface
     {
         using var style = M3Table.PushStyle();
         var offsetWidth = MathF.Max(
-            MathF.Ceiling(M3Text.Measure("Seconds early", M3TextStyle.Label).X),
+            MathF.Ceiling(M3Text.Measure("몇 초 전 알림", M3TextStyle.Label).X),
             M3Widgets.NumberFieldWidth(_alarmCache.NewSecondOffset.ToString(CultureInfo.InvariantCulture), true, "s"));
-        for (var i = 0; i < group.Alarms.Count; ++i)
+        for (var i = 0; i < group.알림.Count; ++i)
         {
-            offsetWidth = MathF.Max(offsetWidth, M3Widgets.NumberFieldWidth(group.Alarms[i].SecondOffset.ToString(CultureInfo.InvariantCulture), true, "s"));
+            offsetWidth = MathF.Max(offsetWidth, M3Widgets.NumberFieldWidth(group.알림[i].SecondOffset.ToString(CultureInfo.InvariantCulture), true, "s"));
         }
 
         offsetWidth = MathF.Ceiling(Ui.ActiveNumberFieldWidth(ref _alarmCache.ActiveOffsetInputId, offsetWidth, true, "s"));
         var onHeaderWidth = MathF.Ceiling(M3Text.Measure("On", M3TextStyle.Label).X);
-        var chatHeaderWidth = MathF.Ceiling(M3Text.Measure("Chat", M3TextStyle.Label).X);
+        var chatHeaderWidth = MathF.Ceiling(M3Text.Measure("채팅", M3TextStyle.Label).X);
         var checkboxWidth = M3Widgets.CheckboxHitSize().X;
 
         using var table = ImRaii.Table("##alarms", AlarmColumns.Length, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.NoKeepColumnsVisible
@@ -360,40 +360,40 @@ public partial class Interface
         }
 
         DrawAlarmTableHeader(group);
-        for (var i = 0; i < group.Alarms.Count; ++i)
+        for (var i = 0; i < group.알림.Count; ++i)
         {
             DrawAlarmInfo(ref i, group, offsetWidth);
         }
 
         using var id = ImRaii.PushId(-1);
         var rowHeight = M3Widgets.NumberFieldHeight;
-        ImGui.TableNextRow();
-        ImGui.TableNextColumn();
+        ImGui.Table다음Row();
+        ImGui.Table다음Column();
         Ui.CenterInRow(rowHeight, ImGui.GetFrameHeight());
-        if (M3Widgets.IconButton("##add", FontAwesomeIcon.Plus, "Add this alarm", M3ButtonStyle.Tonal, diameter: ImGui.GetFrameHeight()))
+        if (M3Widgets.IconButton("##add", FontAwesomeIcon.Plus, "이 알림 추가", M3ButtonStyle.Tonal, diameter: ImGui.GetFrameHeight()))
         {
             _plugin.AlarmManager.AddAlarm(group, _alarmCache.CreateAlarm());
         }
 
-        ImGui.TableNextColumn();
-        M3TextField.Draw("##name", "Name of the new alarm", ref _alarmCache.NewName, SetInputWidth, 64);
-        ImGui.TableNextColumn();
+        ImGui.Table다음Column();
+        M3TextField.Draw("##name", "이름 of the new alarm", ref _alarmCache.New이름, SetInputWidth, 64);
+        ImGui.Table다음Column();
         Ui.CenterInRow(rowHeight, M3Widgets.CheckboxHitSize().Y);
-        M3Widgets.Checkbox("##enabled", ref _alarmCache.NewEnabled);
+        M3Widgets.Checkbox("##enabled", ref _alarmCache.New활성화);
         if (onHeaderWidth > checkboxWidth)
         {
             ImGui.SameLine(0f, 0f);
             ImGui.Dummy(new Vector2(onHeaderWidth - checkboxWidth, 0f));
         }
 
-        ImGui.TableNextColumn();
+        ImGui.Table다음Column();
         Ui.CenterInRow(rowHeight, M3Widgets.ComboHeight);
-        DrawTimedItemCombo("##item", ref _alarmCache.NewItemIdx);
-        ImGui.TableNextColumn();
+        DrawTimed아이템Combo("##item", ref _alarmCache.New아이템Idx);
+        ImGui.Table다음Column();
         var prevNewOffsetActiveId = ImGuiP.GetActiveID();
         M3Widgets.NumberField("##offset", ref _alarmCache.NewSecondOffset, offsetWidth, 10, 0, RealTime.SecondsPerDay, "s");
         Ui.TrackActiveInput(ref _alarmCache.ActiveOffsetInputId, prevNewOffsetActiveId);
-        ImGui.TableNextColumn();
+        ImGui.Table다음Column();
         Ui.CenterInRow(rowHeight, M3Widgets.CheckboxHitSize().Y);
         M3Widgets.Checkbox("##print", ref _alarmCache.NewPrintMessage);
         if (chatHeaderWidth > checkboxWidth)
@@ -402,13 +402,13 @@ public partial class Interface
             ImGui.Dummy(new Vector2(chatHeaderWidth - checkboxWidth, 0f));
         }
 
-        ImGui.TableNextColumn();
+        ImGui.Table다음Column();
         Ui.CenterInRow(rowHeight, M3Widgets.ComboHeight);
-        M3Widgets.Combo("##sound", ref _alarmCache.NewSoundIdx, AlarmCache.SoundIdNames, AlarmSoundWidth);
-        ImGui.TableNextColumn();
-        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("Location", M3TextStyle.Label).X), 0f));
-        ImGui.TableNextColumn();
-        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("Next", M3TextStyle.Label).X), 0f));
+        M3Widgets.Combo("##sound", ref _alarmCache.New소리Idx, AlarmCache.소리Id이름s, Alarm소리Width);
+        ImGui.Table다음Column();
+        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("장소", M3TextStyle.Label).X), 0f));
+        ImGui.Table다음Column();
+        ImGui.Dummy(new Vector2(MathF.Ceiling(M3Text.Measure("다음", M3TextStyle.Label).X), 0f));
     }
 
     private void DrawAlarmInfo(AlarmGroup group, int idx)
@@ -424,41 +424,41 @@ public partial class Interface
         var current = _alarmCache.Selector.Current;
         var row = new Ui.Row(M3Widgets.ButtonHeight);
         row.Place(M3Widgets.IconButtonSize);
-        if (M3Widgets.IconButton("##copy", FontAwesomeIcon.Copy, "Copy this alarm group to your clipboard", enabled: current != null))
+        if (M3Widgets.IconButton("##copy", FontAwesomeIcon.Copy, "이 알림 그룹을 클립보드에 복사", enabled: current != null))
         {
             try
             {
                 var s = new AlarmGroup.Config(current!).ToBase64();
                 ImGui.SetClipboardText(s);
-                Communicator.PrintClipboardMessage("Alarm Group ", current!.Name);
+                Communicator.PrintClipboardMessage("Alarm Group ", current!.이름);
             }
             catch (Exception e)
             {
-                GatherBuddy.Log.Error($"Could not write Alarm Group {current!.Name} to Clipboard:\n{e}");
-                Communicator.PrintClipboardMessage("Alarm Group ", current!.Name, e);
+                GatherBuddy.Log.Error($"Could not write Alarm Group {current!.이름} to Clipboard:\n{e}");
+                Communicator.PrintClipboardMessage("Alarm Group ", current!.이름, e);
             }
         }
 
-        row.Next(M3Widgets.ButtonHeight, M3.Space1);
-        if (M3Widgets.Button("##preset", "Make gather window preset", M3ButtonStyle.Text, FontAwesomeIcon.ListUl, enabled: current != null,
-                tooltip: "Create a new gather window preset from this alarm group."))
+        row.다음(M3Widgets.ButtonHeight, M3.Space1);
+        if (M3Widgets.Button("##preset", "채집 창 프리셋 만들기", M3ButtonStyle.Text, FontAwesomeIcon.ListUl, enabled: current != null,
+                tooltip: "이 알림 그룹으로 새 채집 창 프리셋을 만듭니다."))
         {
             _plugin.GatherWindowManager.AddPreset(new GatherWindowPreset(current!));
-            M3Snackbar.Show("Created a gather window preset.");
+            M3Snackbar.Show("채집 창 프리셋을 만들었습니다.");
         }
 
-        row.Next(ImGui.GetFrameHeight(), M3.Space2);
-        M3Widgets.HelpMarker("Use /gather alarm to gather the last item alarm triggered.\n"
-          + "Use /gatherfish alarm to gather the last fish alarm triggered.");
+        row.다음(ImGui.GetFrameHeight(), M3.Space2);
+        M3Widgets.HelpMarker("마지막으로 울린 아이템 알림의 대상을 채집하려면 /gather alarm을 사용하세요.\n"
+          + "마지막으로 울린 물고기 알림의 대상을 낚으려면 /gatherfish alarm을 사용하세요.");
     }
 
     private void DrawAlarmPage()
     {
-        using var id = ImRaii.PushId("Alarms");
+        using var id = ImRaii.PushId("알림");
         _alarmCache.Selector.Draw(SelectorWidth);
         ImGui.SameLine(0, M3.Space2);
 
-        ItemDetailsWindow.Draw("Alarm Group Details", DrawAlarmGroupHeaderLine, () =>
+        아이템DetailsWindow.Draw("알림 그룹 상세 정보", DrawAlarmGroupHeaderLine, () =>
         {
             if (_alarmCache.Selector.Current != null)
             {
@@ -466,7 +466,7 @@ public partial class Interface
             }
             else
             {
-                M3Widgets.EmptyState("##noAlarms", "No alarm group selected", "Add a group with the plus button below the list.", FontAwesomeIcon.Bell);
+                M3Widgets.EmptyState("##no알림", "선택한 알림 그룹이 없습니다.", "목록 아래의 + 버튼으로 그룹을 추가하세요.", FontAwesomeIcon.Bell);
             }
         });
     }
