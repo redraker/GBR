@@ -712,8 +712,7 @@ public partial class Interface
 
         NextButton();
         if (M3Widgets.Button("##cleanup", "정리", M3ButtonStyle.Tonal, FontAwesomeIcon.Broom,
-                tooltip: "Delete all entries that were marked as invalid for some reason, as well as all entries that have a duplicate "
-                  + "(with the same content id and timestamp).\nUsually there are none.\nUse at your own risk, no backup is made."))
+                tooltip: "잘못된 것으로 표시된 기록과 콘텐츠 ID 및 타임스탬프가 동일한 중복 기록을 모두 삭제합니다.\n일반적으로 삭제할 기록은 없습니다.\n백업이 생성되지 않으므로 주의해서 사용하세요."))
         {
             _plugin.FishRecorder.RemoveDuplicates();
             _plugin.FishRecorder.RemoveInvalid();
