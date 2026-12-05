@@ -239,7 +239,7 @@ public partial class VulcanWindow
 
     private VendorDisplayRow BuildVendorDisplayRow(VendorShopEntry entry, bool locationCacheReady)
     {
-        var selectableNpcs = VendorDevExclusions.GetSelectableNpcs(entry.Npcs, "building the 상인s tab", entry.ItemName);
+        var selectableNpcs = VendorDevExclusions.GetSelectableNpcs(entry.Npcs, "building the vendors tab", entry.ItemName);
         var npcOptions = new List<VendorDisplayNpcOption>(selectableNpcs.Count);
         foreach (var npc in selectableNpcs)
         {
