@@ -76,7 +76,7 @@ public class CraftingListConsumablesPopup
             Save();
             if (_list != null)
             {
-                M3Snackbar.Show($"Saved the defaults for {_list.Name}.");
+                M3Snackbar.Show($"{_list.Name}의 기본값을 저장했습니다.");
             }
         }
 
@@ -90,7 +90,7 @@ public class CraftingListConsumablesPopup
     private void DrawListDefaults()
     {
         var allMacros = CraftingGameInterop.UserMacroLibrary.GetAllMacros();
-        using (M3Card.Begin("##listMacros", "매크로 또는 계산기", FontAwesomeIcon.Scroll, M3.AccentFor(0), subtitle: "Items and precrafts can still pick their own."))
+        using (M3Card.Begin("##listMacros", "매크로 또는 계산기", FontAwesomeIcon.Scroll, M3.AccentFor(0), subtitle: "아이템과 사전 제작 항목에는 별도의 설정을 지정할 수 있습니다."))
         {
             DrawMacroSelector("사전 제작", "##PrecraftMacro", ref _workingDefaultPrecraftMacroId, ref _workingDefaultPrecraftSolverOverride, allMacros);
             DrawMacroSelector("최종 제작", "##FinalMacro", ref _workingDefaultFinalMacroId, ref _workingDefaultFinalSolverOverride, allMacros);
@@ -99,7 +99,7 @@ public class CraftingListConsumablesPopup
         using (M3Card.Begin("##list소모품", "소모품", FontAwesomeIcon.Utensils, M3.AccentFor(1)))
         {
             M3Widgets.LabeledCheckbox("모든 재료를 고품질로 간주##ListUseAllHQ", ref _workingUseAllHQ,
-                tooltip: "Treat all HQ-capable ingredients as HQ by default, both for planning and for Raphael warmup.\nItem and precraft settings can still override this.");
+                tooltip: "계획 및 Raphael 사전 계산에서 HQ 제작이 가능한 모든 재료를 기본적으로 HQ로 간주합니다.\n아이템 및 사전 제작 설정에서 이 값을 재정의할 수 있습니다.");
 
             var foodItemId = _workingDefaults.FoodItemId;
             var foodHq = _workingDefaults.FoodHQ;
@@ -185,7 +185,7 @@ public class CraftingListConsumablesPopup
             SolverOverrideMode.StandardSolver => "표준 계산기",
             SolverOverrideMode.RaphaelSolver => "Raphael 계산기",
             SolverOverrideMode.ProgressOnlySolver => "진행도 우선",
-            _ when !string.IsNullOrEmpty(macroId) => allMacros.Find(m => m.Id == macroId)?.Name ?? "(macro not found)",
+            _ when !string.IsNullOrEmpty(macroId) => allMacros.Find(m => m.Id == macroId)?.Name ?? "(매크로를 찾을 수 없음)",
             _ => "기본값, 계산기 사용",
         };
 
@@ -437,7 +437,7 @@ public class CraftingListConsumablesPopup
             return item.Name.ExtractText();
         }
 
-        return "Unknown";
+        return "알 수 없음";
     }
 
     private static unsafe bool HasItemInInventory(uint itemId, bool hq)
