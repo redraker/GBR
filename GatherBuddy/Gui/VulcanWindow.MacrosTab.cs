@@ -99,7 +99,7 @@ public partial class VulcanWindow
                   + "1. Browsingway 플러그인을 설치합니다\\n"
                   + "2. /bw config 명령을 실행합니다\\n"
                   + "3. + 버튼을 눌러 새 오버레이를 만듭니다\\n"
-                  + "4. Command Name을 'teamcraft'로 설정합니다\\n"
+                  + "4. 명령 이름(Command Name)을 'teamcraft'로 설정합니다\\n"
                   + "5. 설정 창을 닫고 이 버튼을 클릭합니다\\n\\n"
                   + "웹 브라우저에서 https://ffxivteamcraft.com/community-rotations를 열어도 됩니다."))
         {
@@ -169,7 +169,7 @@ public partial class VulcanWindow
             FontAwesomeIcon.ExclamationTriangle);
         if (dialog.IsOpen)
         {
-            M3Dialog.Actions([new M3DialogAction("OK", M3ButtonStyle.Filled)]);
+            M3Dialog.Actions([new M3DialogAction("확인", M3ButtonStyle.Filled)]);
         }
     }
 
