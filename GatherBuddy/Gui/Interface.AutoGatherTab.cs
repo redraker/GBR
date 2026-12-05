@@ -25,9 +25,9 @@ namespace GatherBuddy.Gui;
 
 public partial class Interface
 {
-    private record class AutoGatherListsDragDropData(AutoGatherList List, IGatherable Item, int ItemIdx)
+    private record class AutoGatherListsDragDropData(AutoGatherList List, IGatherable 아이템, int 아이템Idx)
     {
-        public static string Label => "AutoGatherListItem";
+        public static string Label => "AutoGatherList아이템";
     }
 
     private class AutoGatherListsCache : IDisposable
@@ -35,7 +35,7 @@ public partial class Interface
         public AutoGatherListsCache()
         {
             UpdateGatherables();
-            WorldData.WorldLocationsChanged += UpdateGatherables;
+            WorldData.World장소sChanged += UpdateGatherables;
             _plugin.AutoGatherListsManager.ListOrderChanged += OnListOrderChanged;
         }
 
@@ -70,30 +70,30 @@ public partial class Interface
 
         private static ReadOnlyCollection<IGatherable> GenAllGatherables()
         {
-            var all = new List<(IGatherable Item, string Name, int Index)>();
-            var seenItemIds = new HashSet<uint>();
+            var all = new List<(IGatherable 아이템, string 이름, int Index)>();
+            var seen아이템Ids = new HashSet<uint>();
             foreach (var gatherable in GatherBuddy.GameData.Gatherables.Values)
             {
-                if (HasWorldPositions(gatherable) && seenItemIds.Add(gatherable.ItemId))
+                if (HasWorldPositions(gatherable) && seen아이템Ids.Add(gatherable.아이템Id))
                 {
-                    all.Add((gatherable, gatherable.Name[GatherBuddy.Language], all.Count));
+                    all.Add((gatherable, gatherable.이름[GatherBuddy.Language], all.Count));
                 }
             }
 
             foreach (var fish in GatherBuddy.GameData.Fishes.Values)
             {
-                if (seenItemIds.Add(fish.ItemId))
+                if (seen아이템Ids.Add(fish.아이템Id))
                 {
-                    all.Add((fish, fish.Name[GatherBuddy.Language], all.Count));
+                    all.Add((fish, fish.이름[GatherBuddy.Language], all.Count));
                 }
             }
 
             all.Sort(static (lhs, rhs) =>
             {
-                var order = string.Compare(lhs.Name, rhs.Name, StringComparison.CurrentCulture);
+                var order = string.Compare(lhs.이름, rhs.이름, StringComparison.CurrentCulture);
                 return order != 0 ? order : lhs.Index.CompareTo(rhs.Index);
             });
-            return all.ConvertAll(static entry => entry.Item).AsReadOnly();
+            return all.ConvertAll(static entry => entry.아이템).AsReadOnly();
         }
 
         private static bool HasWorldPositions(Gatherable gatherable)
@@ -141,13 +141,13 @@ public partial class Interface
 
         public void Dispose()
         {
-            WorldData.WorldLocationsChanged -= UpdateGatherables;
+            WorldData.World장소sChanged -= UpdateGatherables;
             _plugin.AutoGatherListsManager.ListOrderChanged -= OnListOrderChanged;
         }
 
         public int NewGatherableIdx;
-        public string ItemFilter = string.Empty;
-        public AutoGatherList? ItemFilterList;
+        public string 아이템Filter = string.Empty;
+        public AutoGatherList? 아이템FilterList;
         public uint ActiveQuantityInputId;
     }
 
@@ -159,7 +159,7 @@ public partial class Interface
     public static CraftingListDefinition? CurrentCraftingList
         => _plugin._vulcanWindow?.CurrentCraftingList;
 
-    private static readonly string[] AutoGatherItemColumns = ["##drag", "##delete", "On", "Item", "Have", "Want", "Location"];
+    private static readonly string[] AutoGather아이템Columns = ["##drag", "##delete", "On", "아이템", "보유량", "목표량", "장소"];
 
     private void DrawAutoGatherListsLine()
     {
@@ -171,19 +171,19 @@ public partial class Interface
             try
             {
                 ImGui.SetClipboardText(new AutoGatherList.Config(current!).ToBase64());
-                Communicator.PrintClipboardMessage("Auto-gather list ", current!.Name);
+                Communicator.PrintClipboardMessage("Auto-gather list ", current!.이름);
             }
             catch (Exception e)
             {
-                Communicator.PrintClipboardMessage("Auto-gather list ", current!.Name, e);
+                Communicator.PrintClipboardMessage("Auto-gather list ", current!.이름, e);
             }
         }
 
-        if (Reflection.ArtisanExporter.ArtisanAssemblyEnabled)
+        if (Reflection.ArtisanExporter.ArtisanAssembly활성화)
         {
             row.Next(M3Widgets.ButtonHeight, M3.Space1);
-            if (M3Widgets.Button("##artisan", "Import from Artisan", M3ButtonStyle.Text, FontAwesomeIcon.FileImport,
-                    tooltip: "Pick one of your Artisan lists to import into a new auto-gather list."))
+            if (M3Widgets.Button("##artisan", "Artisan에서 가져오기", M3ButtonStyle.Text, FontAwesomeIcon.FileImport,
+                    tooltip: "Artisan 목록 중 하나를 새 자동 채집 목록으로 가져옵니다."))
             {
                 M3Menu.Open("##artisanImport");
             }
@@ -191,10 +191,10 @@ public partial class Interface
             using var menu = M3Menu.Begin("##artisanImport");
             if (menu.IsOpen)
             {
-                M3Menu.Heading("Import an Artisan list");
-                foreach (var kvp in GatherBuddy.AutoGather.ArtisanExporter.GetArtisanListNames())
+                M3Menu.Heading("Artisan 목록 가져오기");
+                foreach (var kvp in GatherBuddy.AutoGather.ArtisanExporter.GetArtisanList이름s())
                 {
-                    if (M3Menu.Item($"##artisan{kvp.Key}", kvp.Value, FontAwesomeIcon.ClipboardList, tooltip: $"{kvp.Value} ({kvp.Key})"))
+                    if (M3Menu.아이템($"##artisan{kvp.Key}", kvp.Value, FontAwesomeIcon.ClipboardList, tooltip: $"{kvp.Value} ({kvp.Key})"))
                     {
                         Communicator.Print($"Importing '{kvp.Value}' from Artisan...");
                         GatherBuddy.AutoGather.ArtisanExporter.StartArtisanImport(kvp);
@@ -204,8 +204,8 @@ public partial class Interface
         }
 
         row.Next(M3Widgets.ButtonHeight, M3.Space1);
-        if (M3Widgets.Button("##teamcraft", "Import from TeamCraft", M3ButtonStyle.Text, FontAwesomeIcon.Paste, enabled: current != null,
-                tooltip: "Add the items of a TeamCraft list in your clipboard to this list."))
+        if (M3Widgets.Button("##teamcraft", "TeamCraft에서 가져오기", M3ButtonStyle.Text, FontAwesomeIcon.Paste, enabled: current != null,
+                tooltip: "클립보드에 복사한 TeamCraft 목록의 아이템을 이 목록에 추가합니다."))
         {
             ImportTeamCraftList(current!);
         }
@@ -218,7 +218,7 @@ public partial class Interface
           + "Drag items by their handle to rearrange them, or onto another list in the tree to move them there.\n"
           + "In the Gather Window, hold Control and right-click an item to delete it from the list it belongs to.");
         row.Next(M3Widgets.IconButtonSize, M3.Space1);
-        if (M3Widgets.IconButton("##discord", FontAwesomeIcon.Comments, "Open the Auto-Gather support Discord"))
+        if (M3Widgets.IconButton("##discord", FontAwesomeIcon.Comments, "자동 채집 지원 디스코드 열기"))
         {
             OpenDiscord();
         }
@@ -238,52 +238,52 @@ public partial class Interface
 
         if (string.IsNullOrEmpty(clipboardText))
         {
-            M3Snackbar.Show("Your clipboard is empty.", severity: M3Severity.Error);
+            M3Snackbar.Show("클립보드가 비어 있습니다.", severity: M3Severity.Error);
             return;
         }
 
         try
         {
             var matches = Regex.Matches(clipboardText, @"\b(\d+)x\s(.+)\b");
-            Dictionary<ReadOnlySeString, uint>? diademItems = null;
-            Lumina.Excel.ExcelSheet<Lumina.Excel.Sheets.Item>? itemSheet = null;
-            Dictionary<string, IGatherable> normalItems = [with(GatherBuddy.GameData.Gatherables.Count + GatherBuddy.GameData.Fishes.Count)];
-            foreach (var gatherableItem in GatherBuddy.GameData.Gatherables.Values)
+            Dictionary<ReadOnlySeString, uint>? diadem아이템s = null;
+            Lumina.Excel.ExcelSheet<Lumina.Excel.Sheets.아이템>? itemSheet = null;
+            Dictionary<string, IGatherable> normal아이템s = [with(GatherBuddy.GameData.Gatherables.Count + GatherBuddy.GameData.Fishes.Count)];
+            foreach (var gatherable아이템 in GatherBuddy.GameData.Gatherables.Values)
             {
-                normalItems[gatherableItem.Name[GatherBuddy.Language]] = gatherableItem;
+                normal아이템s[gatherable아이템.이름[GatherBuddy.Language]] = gatherable아이템;
             }
 
-            foreach (var fishItem in GatherBuddy.GameData.Fishes.Values)
+            foreach (var fish아이템 in GatherBuddy.GameData.Fishes.Values)
             {
-                normalItems[fishItem.Name[GatherBuddy.Language]] = fishItem;
+                normal아이템s[fish아이템.이름[GatherBuddy.Language]] = fish아이템;
             }
 
             var added = 0;
             foreach (Match match in matches)
             {
                 var quantity = uint.Parse(match.Groups[1].Value);
-                var itemName = match.Groups[2].Value;
+                var item이름 = match.Groups[2].Value;
 
-                if (normalItems.TryGetValue(itemName, out var item))
+                if (normal아이템s.TryGetValue(item이름, out var item))
                 {
-                    if (item.Locations.Count == 0)
+                    if (item.장소s.Count == 0)
                     {
                         continue;
                     }
                 }
                 else
                 {
-                    itemSheet ??= Dalamud.GameData.GetExcelSheet<Lumina.Excel.Sheets.Item>(GatherBuddy.Language);
-                    if (diademItems == null)
+                    itemSheet ??= Dalamud.GameData.GetExcelSheet<Lumina.Excel.Sheets.아이템>(GatherBuddy.Language);
+                    if (diadem아이템s == null)
                     {
-                        diademItems = new Dictionary<ReadOnlySeString, uint>(Diadem.ApprovedToRawItemIds.Count);
-                        foreach (var (approvedId, rawItemId) in Diadem.ApprovedToRawItemIds)
+                        diadem아이템s = new Dictionary<ReadOnlySeString, uint>(Diadem.ApprovedToRaw아이템Ids.Count);
+                        foreach (var (approvedId, raw아이템Id) in Diadem.ApprovedToRaw아이템Ids)
                         {
-                            diademItems[itemSheet.GetRow(approvedId).Name] = rawItemId;
+                            diadem아이템s[itemSheet.GetRow(approvedId).이름] = raw아이템Id;
                         }
                     }
 
-                    if (!diademItems.TryGetValue(itemName, out var rawId))
+                    if (!diadem아이템s.TryGetValue(item이름, out var rawId))
                     {
                         continue;
                     }
@@ -311,17 +311,17 @@ public partial class Interface
             }
 
             _plugin.AutoGatherListsManager.Save();
-            if (list.Enabled)
+            if (list.활성화)
             {
-                _plugin.AutoGatherListsManager.SetActiveItems();
+                _plugin.AutoGatherListsManager.SetActive아이템s();
             }
 
-            M3Snackbar.Show(added == 0 ? "No gatherable items were found in your clipboard." : $"Added {added} items from TeamCraft.",
+            M3Snackbar.Show(added == 0 ? "클립보드에서 채집 가능한 아이템을 찾지 못했습니다." : $"Added {added} items from TeamCraft.",
                 severity: added == 0 ? M3Severity.Warning : M3Severity.Neutral);
         }
         catch (Exception e)
         {
-            Communicator.PrintClipboardMessage("Error importing auto-gather list", e.ToString());
+            Communicator.PrintClipboardMessage("자동 채집 목록을 가져오는 중 오류가 발생했습니다.", e.ToString());
         }
     }
 
@@ -337,71 +337,71 @@ public partial class Interface
     private void DrawAutoGatherList(AutoGatherList list)
     {
         using var listId = ImRaii.PushId(RuntimeHelpers.GetHashCode(list));
-        if (Ui.CommitField("##listName", "Name", list.Name, out var newName, SetInputWidth, 64))
+        if (Ui.CommitField("##list이름", "이름", list.이름, out var new이름, SetInputWidth, 64))
         {
-            _plugin.AutoGatherListsManager.ChangeName(list, newName);
+            _plugin.AutoGatherListsManager.Change이름(list, new이름);
         }
 
         ImGui.SameLine(0, M3.Space2);
-        if (Ui.CommitField("##listDesc", "Description", list.Description, out var newDesc, 2 * SetInputWidth, 128))
+        if (Ui.CommitField("##listDesc", "설명", list.설명, out var newDesc, 2 * SetInputWidth, 128))
         {
-            _plugin.AutoGatherListsManager.ChangeDescription(list, newDesc);
+            _plugin.AutoGatherListsManager.Change설명(list, newDesc);
         }
 
-        var enabled = list.Enabled;
+        var enabled = list.활성화;
         var switchHeight = M3Widgets.SwitchSize().Y;
         var checkboxHeight = Ui.LabeledCheckboxHeight;
         var row = new Ui.Row(MathF.Max(switchHeight, checkboxHeight));
         row.Place(switchHeight);
-        if (M3Widgets.Switch("##listEnabled", ref enabled) && enabled != list.Enabled)
+        if (M3Widgets.Switch("##list활성화", ref enabled) && enabled != list.활성화)
         {
             _plugin.AutoGatherListsManager.ToggleList(list);
         }
 
-        M3Tooltip.Hovered("Gather the enabled items of this list.");
-        row.NextText(enabled ? "Enabled" : "Disabled", M3TextStyle.Muted, M3.Space2);
+        M3Tooltip.Hovered("이 목록에서 활성화된 아이템을 채집합니다.");
+        row.NextText(enabled ? "활성화" : "비활성화", M3TextStyle.Muted, M3.Space2);
         row.Next(checkboxHeight, M3.Space3 * 2);
-        DrawAutoGatherListOption("Fallback##list",
-            "Items from fallback lists won't be auto-gathered on their own.\n"
-          + "But if a node doesn't contain any items from regular lists, or you gathered enough of them,\n"
-          + "items from fallback lists are gathered instead if that node has them.",
+        DrawAutoGatherListOption("대체 목록##list",
+            "아이템s from fallback lists won't be auto-gathered on their own.\n"
+          + "일반 목록의 아이템이 채집 지점에 없거나 필요한 수량을 모두 채집했다면\n"
+          + "해당 지점에 대체 목록의 아이템이 있을 경우 대신 채집합니다.",
             list.Fallback, v => _plugin.AutoGatherListsManager.SetFallback(list, v));
         row.Next(checkboxHeight, M3.Space3);
-        DrawAutoGatherListOption("Remove completed##list",
-            "Remove enabled items from this list once your inventory reaches their quantity.",
-            list.RemoveCompletedItems, v => _plugin.AutoGatherListsManager.SetRemoveCompletedItems(list, v));
+        DrawAutoGatherListOption("목표 달성 시 제거##list",
+            "인벤토리 보유량이 목표 수량에 도달하면 활성화된 아이템을 목록에서 제거합니다.",
+            list.RemoveCompleted아이템s, v => _plugin.AutoGatherListsManager.SetRemoveCompleted아이템s(list, v));
 
-        if (!ReferenceEquals(_autoGatherListsCache.ItemFilterList, list))
+        if (!ReferenceEquals(_autoGatherListsCache.아이템FilterList, list))
         {
-            _autoGatherListsCache.ItemFilterList = list;
-            _autoGatherListsCache.ItemFilter = string.Empty;
+            _autoGatherListsCache.아이템FilterList = list;
+            _autoGatherListsCache.아이템Filter = string.Empty;
             _autoGatherListsCache.ActiveQuantityInputId = 0;
         }
 
         ImGui.Dummy(new Vector2(0, M3.Space1));
-        var itemFilter = _autoGatherListsCache.ItemFilter;
-        if (M3Widgets.SearchField("##autoGatherItemFilter", "Search items", ref itemFilter, 220f * M3.Scale))
+        var itemFilter = _autoGatherListsCache.아이템Filter;
+        if (M3Widgets.SearchField("##autoGather아이템Filter", "아이템 검색", ref itemFilter, 220f * M3.Scale))
         {
-            _autoGatherListsCache.ItemFilter = itemFilter;
+            _autoGatherListsCache.아이템Filter = itemFilter;
         }
 
-        M3Tooltip.Hovered("Filter items by name. Reordering is off while a search is active.");
+        M3Tooltip.Hovered("이름으로 아이템을 검색합니다. 검색 중에는 순서를 변경할 수 없습니다.");
 
-        var filterKeywords = _autoGatherListsCache.ItemFilter.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var filteringItems = filterKeywords.Length > 0;
-        var visibleItemIndices = new List<int>(list.Items.Count);
-        for (var i = 0; i < list.Items.Count; ++i)
+        var filterKeywords = _autoGatherListsCache.아이템Filter.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var filtering아이템s = filterKeywords.Length > 0;
+        var visible아이템Indices = new List<int>(list.아이템s.Count);
+        for (var i = 0; i < list.아이템s.Count; ++i)
         {
-            var itemName = list.Items[i].Name[GatherBuddy.Language].ToString();
-            if (Array.TrueForAll(filterKeywords, keyword => itemName.Contains(keyword, StringComparison.OrdinalIgnoreCase)))
+            var item이름 = list.아이템s[i].이름[GatherBuddy.Language].ToString();
+            if (Array.TrueForAll(filterKeywords, keyword => item이름.Contains(keyword, StringComparison.OrdinalIgnoreCase)))
             {
-                visibleItemIndices.Add(i);
+                visible아이템Indices.Add(i);
             }
         }
 
-        var visibleItems = visibleItemIndices.ConvertAll(index => list.Items[index]);
-        var rowTop = ImGui.GetItemRectMin().Y;
-        var rowHeight = ImGui.GetItemRectSize().Y;
+        var visible아이템s = visible아이템Indices.ConvertAll(index => list.아이템s[index]);
+        var rowTop = ImGui.Get아이템RectMin().Y;
+        var rowHeight = ImGui.Get아이템RectSize().Y;
 
         void SameRow(float height)
         {
@@ -410,103 +410,103 @@ public partial class Interface
         }
 
         SameRow(M3Widgets.IconButtonSize);
-        if (M3Widgets.IconButton("##enableVisible", FontAwesomeIcon.Check, "Enable the items shown", enabled: visibleItems.Count > 0))
+        if (M3Widgets.IconButton("##enableVisible", FontAwesomeIcon.Check, "표시된 아이템 활성화", enabled: visible아이템s.Count > 0))
         {
-            _plugin.AutoGatherListsManager.ChangeEnabled(list, visibleItems, true);
+            _plugin.AutoGatherListsManager.Change활성화(list, visible아이템s, true);
         }
 
         SameRow(M3Widgets.IconButtonSize);
-        if (M3Widgets.IconButton("##disableVisible", FontAwesomeIcon.Ban, "Disable the items shown", enabled: visibleItems.Count > 0))
+        if (M3Widgets.IconButton("##disableVisible", FontAwesomeIcon.Ban, "표시된 아이템 비활성화", enabled: visible아이템s.Count > 0))
         {
-            _plugin.AutoGatherListsManager.ChangeEnabled(list, visibleItems, false);
+            _plugin.AutoGatherListsManager.Change활성화(list, visible아이템s, false);
         }
 
         SameRow(ImGui.GetTextLineHeight());
-        M3Text.Draw(filteringItems ? $"{visibleItems.Count} of {list.Items.Count} items" : $"{list.Items.Count} items", M3TextStyle.Muted);
+        M3Text.Draw(filtering아이템s ? $"{visible아이템s.Count} of {list.아이템s.Count} items" : $"{list.아이템s.Count} items", M3TextStyle.Muted);
 
-        var excludedGatherables = new List<IGatherable>(list.Items.Count);
-        foreach (var listItem in list.Items)
+        var excludedGatherables = new List<IGatherable>(list.아이템s.Count);
+        foreach (var list아이템 in list.아이템s)
         {
-            if (listItem is Gatherable)
+            if (list아이템 is Gatherable)
             {
-                excludedGatherables.Add(listItem);
+                excludedGatherables.Add(list아이템);
             }
         }
 
         _autoGatherListsCache.SetExcludedGatherbales(excludedGatherables);
-        DrawAutoGatherItemTable(list, visibleItemIndices, filteringItems);
+        DrawAutoGather아이템Table(list, visible아이템Indices, filtering아이템s);
     }
 
     private bool DrawFilteredGatherableCombo(string id, ref int index, string emptyText, float width)
     {
         var gatherables = _autoGatherListsCache.FilteredGatherables;
-        return M3Widgets.Combo(id, ref index, gatherables.Count, i => gatherables[i].Name[GatherBuddy.Language], width, emptyText, true);
+        return M3Widgets.Combo(id, ref index, gatherables.Count, i => gatherables[i].이름[GatherBuddy.Language], width, emptyText, true);
     }
 
-    private void DrawAutoGatherItemTable(AutoGatherList list, List<int> visibleItemIndices, bool filteringItems)
+    private void DrawAutoGather아이템Table(AutoGatherList list, List<int> visible아이템Indices, bool filtering아이템s)
     {
         var gatherables = _autoGatherListsCache.FilteredGatherables;
-        int changeIndex = -1, changeItemIndex = -1, deleteIndex = -1;
+        int changeIndex = -1, change아이템Index = -1, deleteIndex = -1;
         var comboWidth = SetInputWidth * 1.25f;
         var rowHeight = M3Widgets.NumberFieldHeight;
 
         using (var style = M3Table.PushStyle())
         {
-            var haveWidth = MathF.Ceiling(M3Text.Measure("Have", M3TextStyle.Label).X);
-            var wantWidth = MathF.Max(MathF.Ceiling(M3Text.Measure("Want", M3TextStyle.Label).X), M3Widgets.NumberFieldWidth(true));
-            var haveTexts = new string[visibleItemIndices.Count];
-            var quantities = new int[visibleItemIndices.Count];
-            for (var rowIdx = 0; rowIdx < visibleItemIndices.Count; ++rowIdx)
+            var haveWidth = MathF.Ceiling(M3Text.Measure("보유량", M3TextStyle.Label).X);
+            var wantWidth = MathF.Max(MathF.Ceiling(M3Text.Measure("목표량", M3TextStyle.Label).X), M3Widgets.NumberFieldWidth(true));
+            var haveTexts = new string[visible아이템Indices.Count];
+            var quantities = new int[visible아이템Indices.Count];
+            for (var rowIdx = 0; rowIdx < visible아이템Indices.Count; ++rowIdx)
             {
-                var rowItem = list.Items[visibleItemIndices[rowIdx]];
-                var haveText = rowItem.GetTotalCount(list.UsesRetainerInventory).ToString("N0");
+                var row아이템 = list.아이템s[visible아이템Indices[rowIdx]];
+                var haveText = row아이템.GetTotalCount(list.UsesRetainerInventory).ToString("N0");
                 haveTexts[rowIdx] = haveText;
                 haveWidth = MathF.Max(haveWidth, MathF.Ceiling(ImGui.CalcTextSize(haveText).X));
 
-                var rowQuantity = list.Quantities.TryGetValue(rowItem, out var q) ? (int)q : 1;
+                var rowQuantity = list.Quantities.TryGetValue(row아이템, out var q) ? (int)q : 1;
                 quantities[rowIdx] = rowQuantity;
                 wantWidth = MathF.Max(wantWidth, M3Widgets.NumberFieldWidth(rowQuantity.ToString(CultureInfo.InvariantCulture), true));
             }
 
             wantWidth = MathF.Ceiling(Ui.ActiveNumberFieldWidth(ref _autoGatherListsCache.ActiveQuantityInputId, wantWidth, true));
 
-            using (var table = ImRaii.Table("##autoGatherItems", AutoGatherItemColumns.Length,
+            using (var table = ImRaii.Table("##autoGather아이템s", AutoGather아이템Columns.Length,
                        ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.RowBg | ImGuiTableFlags.PadOuterX | ImGuiTableFlags.ScrollX))
             {
                 if (table)
                 {
-                    foreach (var column in AutoGatherItemColumns)
+                    foreach (var column in AutoGather아이템Columns)
                     {
                         ImGui.TableSetupColumn(column);
                     }
 
-                    var headerHeight = list.Items.Count > 0 ? M3Widgets.CheckboxHitSize().Y : 0f;
+                    var headerHeight = list.아이템s.Count > 0 ? M3Widgets.CheckboxHitSize().Y : 0f;
                     ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
-                    foreach (var column in AutoGatherItemColumns)
+                    foreach (var column in AutoGather아이템Columns)
                     {
                         ImGui.TableNextColumn();
-                        if (column == "On" && list.Items.Count > 0)
+                        if (column == "On" && list.아이템s.Count > 0)
                         {
-                            var allEnabled = true;
-                            var anyEnabled = false;
-                            foreach (var listItem in list.Items)
+                            var all활성화 = true;
+                            var any활성화 = false;
+                            foreach (var list아이템 in list.아이템s)
                             {
-                                if (list.EnabledItems[listItem])
+                                if (list.활성화아이템s[list아이템])
                                 {
-                                    anyEnabled = true;
+                                    any활성화 = true;
                                 }
                                 else
                                 {
-                                    allEnabled = false;
+                                    all활성화 = false;
                                 }
                             }
 
-                            if (M3Widgets.Checkbox("##allEnabled", ref allEnabled, mixed: !allEnabled && anyEnabled))
+                            if (M3Widgets.Checkbox("##all활성화", ref all활성화, mixed: !all활성화 && any활성화))
                             {
-                                _plugin.AutoGatherListsManager.ChangeEnabled(list, [.. list.Items], allEnabled);
+                                _plugin.AutoGatherListsManager.Change활성화(list, [.. list.아이템s], all활성화);
                             }
 
-                            M3Tooltip.Hovered((allEnabled ? "Disable" : "Enable") + " all items in the list");
+                            M3Tooltip.Hovered((all활성화 ? "비활성화" : "활성화") + " 목록의 모든 아이템");
                         }
                         else if (!column.StartsWith("##"))
                         {
@@ -514,42 +514,42 @@ public partial class Interface
                         }
                     }
 
-                    for (var rowIdx = 0; rowIdx < visibleItemIndices.Count; ++rowIdx)
+                    for (var rowIdx = 0; rowIdx < visible아이템Indices.Count; ++rowIdx)
                     {
-                        var i = visibleItemIndices[rowIdx];
-                        var item = list.Items[i];
-                        using var id = ImRaii.PushId((int)item.ItemId);
+                        var i = visible아이템Indices[rowIdx];
+                        var item = list.아이템s[i];
+                        using var id = ImRaii.PushId((int)item.아이템Id);
 
                         ImGui.TableNextColumn();
-                        DrawAutoGatherItemHandle(list, item, i, filteringItems, rowHeight);
+                        DrawAutoGather아이템Handle(list, item, i, filtering아이템s, rowHeight);
 
                         ImGui.TableNextColumn();
                         Ui.CenterInRow(rowHeight, ImGui.GetFrameHeight());
-                        if (M3Widgets.IconButton("##delete", FontAwesomeIcon.Trash, "Remove this item from the list", diameter: ImGui.GetFrameHeight()))
+                        if (M3Widgets.IconButton("##delete", FontAwesomeIcon.Trash, "목록에서 이 아이템 제거", diameter: ImGui.GetFrameHeight()))
                         {
                             deleteIndex = i;
                         }
 
                         ImGui.TableNextColumn();
                         Ui.CenterInRow(rowHeight, M3Widgets.CheckboxHitSize().Y);
-                        var enabled = list.EnabledItems[item];
+                        var enabled = list.활성화아이템s[item];
                         if (M3Widgets.Checkbox("##enabled", ref enabled))
                         {
-                            _plugin.AutoGatherListsManager.ChangeEnabled(list, item, enabled);
+                            _plugin.AutoGatherListsManager.Change활성화(list, item, enabled);
                         }
 
                         ImGui.TableNextColumn();
                         Ui.CenterInRow(rowHeight, M3Widgets.ComboHeight);
                         var newIdx = -1;
-                        if (DrawFilteredGatherableCombo("##item", ref newIdx, item.Name[GatherBuddy.Language], comboWidth) && newIdx >= 0)
+                        if (DrawFilteredGatherableCombo("##item", ref newIdx, item.이름[GatherBuddy.Language], comboWidth) && newIdx >= 0)
                         {
                             changeIndex = i;
-                            changeItemIndex = newIdx;
+                            change아이템Index = newIdx;
                         }
 
                         ImGui.TableNextColumn();
                         Ui.RightAlignedFixed(haveTexts[rowIdx], haveWidth, rowHeight);
-                        M3Tooltip.Hovered(list.UsesRetainerInventory ? "In your inventory and retainers" : "In your inventory");
+                        M3Tooltip.Hovered(list.UsesRetainerInventory ? "인벤토리 및 집사 보유량" : "인벤토리 보유량");
 
                         ImGui.TableNextColumn();
                         var quantity = quantities[rowIdx];
@@ -563,9 +563,9 @@ public partial class Interface
 
                         ImGui.TableNextColumn();
                         Ui.CenterInRow(rowHeight, M3Widgets.ComboHeight);
-                        if (DrawLocationInput(item, list.PreferredLocations.GetValueOrDefault(item), out var newLoc))
+                        if (Draw장소Input(item, list.Preferred장소s.GetValueOrDefault(item), out var newLoc))
                         {
-                            _plugin.AutoGatherListsManager.ChangePreferredLocation(list, item, newLoc);
+                            _plugin.AutoGatherListsManager.ChangePreferred장소(list, item, newLoc);
                         }
                     }
 
@@ -573,19 +573,19 @@ public partial class Interface
                     ImGui.TableNextColumn();
                     ImGui.TableNextColumn();
                     Ui.CenterInRow(M3Widgets.ComboHeight, ImGui.GetFrameHeight());
-                    if (M3Widgets.IconButton("##add", FontAwesomeIcon.Plus, "Add the chosen item at the end of the list", M3ButtonStyle.Tonal,
+                    if (M3Widgets.IconButton("##add", FontAwesomeIcon.Plus, "선택한 아이템을 목록 끝에 추가", M3ButtonStyle.Tonal,
                             diameter: ImGui.GetFrameHeight(), enabled: _autoGatherListsCache.NewGatherableIdx < gatherables.Count))
                     {
-                        _plugin.AutoGatherListsManager.AddItem(list, gatherables[_autoGatherListsCache.NewGatherableIdx]);
+                        _plugin.AutoGatherListsManager.Add아이템(list, gatherables[_autoGatherListsCache.NewGatherableIdx]);
                     }
 
                     ImGui.TableNextColumn();
                     ImGui.TableNextColumn();
                     var idx = _autoGatherListsCache.NewGatherableIdx;
-                    if (DrawFilteredGatherableCombo("##newItem", ref idx, "Add an item", comboWidth))
+                    if (DrawFilteredGatherableCombo("##new아이템", ref idx, "아이템 추가", comboWidth))
                     {
                         _autoGatherListsCache.NewGatherableIdx = idx;
-                        _plugin.AutoGatherListsManager.AddItem(list, gatherables[idx]);
+                        _plugin.AutoGatherListsManager.Add아이템(list, gatherables[idx]);
                     }
 
                     ImGui.TableNextColumn();
@@ -597,33 +597,33 @@ public partial class Interface
             }
         }
 
-        if (visibleItemIndices.Count == 0 && list.Items.Count > 0)
+        if (visible아이템Indices.Count == 0 && list.아이템s.Count > 0)
         {
-            M3Text.Draw("No items match the search.", M3TextStyle.Faint);
+            M3Text.Draw("검색 결과가 없습니다.", M3TextStyle.Faint);
         }
 
         if (deleteIndex >= 0)
         {
-            _plugin.AutoGatherListsManager.RemoveItem(list, deleteIndex);
+            _plugin.AutoGatherListsManager.Remove아이템(list, deleteIndex);
         }
 
         if (changeIndex >= 0)
         {
-            _plugin.AutoGatherListsManager.ChangeItem(list, gatherables[changeItemIndex], changeIndex);
+            _plugin.AutoGatherListsManager.Change아이템(list, gatherables[change아이템Index], changeIndex);
         }
     }
 
-    private void DrawAutoGatherItemHandle(AutoGatherList list, IGatherable item, int index, bool filteringItems, float height)
+    private void DrawAutoGather아이템Handle(AutoGatherList list, IGatherable item, int index, bool filtering아이템s, float height)
     {
         var size = new Vector2(M3Draw.MeasureIcon(FontAwesomeIcon.GripVertical).X + M3.Space2, height);
         var min = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton("##handle", size);
-        var hovered = ImGui.IsItemHovered();
+        var hovered = ImGui.Is아이템Hovered();
         M3Draw.IconCentered(ImGui.GetWindowDrawList(), FontAwesomeIcon.GripVertical, min, min + size,
-            filteringItems ? M3Text.ColorOf(M3TextStyle.Faint) : hovered ? M3.Scheme.OnSurface : M3.Scheme.OnSurfaceVariant);
-        if (filteringItems)
+            filtering아이템s ? M3Text.ColorOf(M3TextStyle.Faint) : hovered ? M3.Scheme.OnSurface : M3.Scheme.OnSurfaceVariant);
+        if (filtering아이템s)
         {
-            M3Tooltip.Hovered("Clear the search to reorder items.");
+            M3Tooltip.Hovered("아이템 순서를 변경하려면 검색어를 지우세요.");
             return;
         }
 
@@ -636,30 +636,30 @@ public partial class Interface
         {
             if (source.Success)
             {
-                _autoGatherListsCache.Selector.DragDropItem = new AutoGatherListsDragDropData(list, item, index);
+                _autoGatherListsCache.Selector.DragDrop아이템 = new AutoGatherListsDragDropData(list, item, index);
                 ImGui.SetDragDropPayload(AutoGatherListsDragDropData.Label, []);
-                ImGui.TextUnformatted(item.Name[GatherBuddy.Language]);
+                ImGui.TextUnformatted(item.이름[GatherBuddy.Language]);
             }
         }
 
         using var target = ImRaii.DragDropTarget();
-        var dragDropData = _autoGatherListsCache.Selector.DragDropItem;
+        var dragDropData = _autoGatherListsCache.Selector.DragDrop아이템;
         if (target.Success && !ImGui.AcceptDragDropPayload(AutoGatherListsDragDropData.Label).IsNull && dragDropData != null)
         {
-            _plugin.AutoGatherListsManager.MoveItem(dragDropData.List, dragDropData.ItemIdx, index);
-            _autoGatherListsCache.Selector.DragDropItem = null;
+            _plugin.AutoGatherListsManager.Move아이템(dragDropData.List, dragDropData.아이템Idx, index);
+            _autoGatherListsCache.Selector.DragDrop아이템 = null;
         }
     }
 
     private static void DrawAutoGatherStatus()
     {
-        var enabled = GatherBuddy.AutoGather.Enabled;
+        var enabled = GatherBuddy.AutoGather.활성화;
         var status = GatherBuddy.AutoGather.AutoStatus;
-        var compact = GatherBuddy.Config.UiDescriptionTooltips;
-        if (M3Widgets.RowSwitch(compact ? $"Auto-Gather: {status}###auto_gather_enabled" : "Auto-Gather###auto_gather_enabled", ref enabled,
-                compact ? null : $"Status: {status}"))
+        var compact = GatherBuddy.Config.Ui설명Tooltips;
+        if (M3Widgets.RowSwitch(compact ? $"자동 채집: {status}###auto_gather_enabled" : "자동 채집###auto_gather_enabled", ref enabled,
+                compact ? null : $"상태: {status}"))
         {
-            GatherBuddy.AutoGather.Enabled = enabled;
+            GatherBuddy.AutoGather.활성화 = enabled;
         }
     }
 
@@ -668,10 +668,10 @@ public partial class Interface
         var scale = M3.Scale;
         var width = 8f * scale;
         ImGui.InvisibleButton(id, new Vector2(width, -1f));
-        var hovered = ImGui.IsItemHovered();
-        var active = ImGui.IsItemActive();
-        var min = ImGui.GetItemRectMin();
-        var max = ImGui.GetItemRectMax();
+        var hovered = ImGui.Is아이템Hovered();
+        var active = ImGui.Is아이템Active();
+        var min = ImGui.Get아이템RectMin();
+        var max = ImGui.Get아이템RectMax();
         var x = MathF.Round((min.X + max.X) * 0.5f);
         var s = M3.Scheme;
         ImGui.GetWindowDrawList().AddLine(new Vector2(x, min.Y + 4f * scale), new Vector2(x, max.Y - 4f * scale),
@@ -709,7 +709,7 @@ public partial class Interface
 
         ImGui.SameLine(0f, 0f);
 
-        ItemDetailsWindow.Draw("List Details", DrawAutoGatherListsLine, () =>
+        아이템DetailsWindow.Draw("목록 상세 정보", DrawAutoGatherListsLine, () =>
         {
             if (_autoGatherListsCache.Selector.Selected != null)
             {
@@ -717,7 +717,7 @@ public partial class Interface
             }
             else
             {
-                M3Widgets.EmptyState("##noList", "No list selected", "Pick a list on the left, or create one.", FontAwesomeIcon.Robot);
+                M3Widgets.EmptyState("##noList", "선택된 목록이 없습니다.", "왼쪽에서 목록을 선택하거나 새 목록을 만드세요.", FontAwesomeIcon.Robot);
             }
         });
     }
