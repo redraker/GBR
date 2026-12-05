@@ -295,7 +295,7 @@ public sealed partial class VendorBuyListManager
         var remainingCount = seenItems.Count - displayedItems.Count;
         var itemPreview = string.Join(", ", displayedItems);
         return remainingCount > 0
-            ? $"Skipped {unresolvedItems.Count:N0} item(s): {itemPreview}, and {remainingCount:N0} more."
+            ? $"항목 {unresolvedItems.Count:N0}개를 건너뛰었습니다: {itemPreview} 외 {remainingCount:N0}개."
             : $"Skipped {unresolvedItems.Count:N0} item(s): {itemPreview}.";
     }
 }
