@@ -206,7 +206,7 @@ public class ColumnFlags<T, TItem> : Column<TItem> where T : struct, Enum
         }
 
         var ret = false;
-        if (TableFilter.MenuCheckbox("Show all", ref all))
+        if (TableFilter.MenuCheckbox("모두 표시", ref all))
         {
             SetValue(AllFlags, all);
             ret = true;
@@ -301,9 +301,9 @@ public static class TableFilter
 {
     private static readonly M3Segment[] TriStateSegments =
     [
-        new("Any"),
-        new("Yes", FontAwesomeIcon.Check),
-        new("No", FontAwesomeIcon.Times),
+        new("무관"),
+        new("예", FontAwesomeIcon.Check),
+        new("아니요", FontAwesomeIcon.Times),
     ];
 
     public static float Height
