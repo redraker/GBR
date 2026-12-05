@@ -1114,7 +1114,7 @@ public partial class Interface
                 var secondsSinceWaiting = _lastAutoGatherWaitingTime > 0
                     ? (int)(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - _lastAutoGatherWaitingTime)
                     : -1;
-                ImGui.Text($"{(secondsSinceWaiting >= 0 ? $"{secondsSinceWaiting}s ago" : "없음")}");
+                ImGui.Text($"{(secondsSinceWaiting >= 0 ? $"{secondsSinceWaiting}초 전" : "없음")}");
 
                 // AutoGatherEnabledChanged event
                 ImGui.TableNextRow();
@@ -1144,7 +1144,7 @@ public partial class Interface
                 var secondsSinceEnabled = _lastAutoGatherEnabledChangedTime > 0
                     ? (int)(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - _lastAutoGatherEnabledChangedTime)
                     : -1;
-                ImGui.Text($"{(secondsSinceEnabled >= 0 ? $"{secondsSinceEnabled}s ago (value: {_lastAutoGatherEnabledValue})" : "없음")}");
+                ImGui.Text($"{(secondsSinceEnabled >= 0 ? $"{secondsSinceEnabled}초 전 (값: {_lastAutoGatherEnabledValue})" : "없음")}");
             }
         }
 
