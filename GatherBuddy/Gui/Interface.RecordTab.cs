@@ -624,7 +624,7 @@ public partial class Interface
         {
             var sb = new StringBuilder(Items.Count * 128);
             sb.Append(
-                "물고기\t물고기 ID\t입질\t미끼\t미끼 ID\t낚시터\t낚시터 ID\t입질 유형\t챔질\t시각\t에오르제아 시각\t날씨 전환\t날씨\t수량\t일름\t채집력\t감별력\t인내\t인내 II\t직감\t갈고리 낚기\t물고기의 눈\t밑밥\t진귀한 물고기\t동일한 미끼\t표층 강타\t소장품\t대물 낚시\t야심찬 미끼\t수수한 미끼\n");
+                "물고기\t물고기 ID\t지속 시간\t미끼\t미끼 ID\t낚시터\t낚시터 ID\t입질 유형\t챔질\t시각\t에오르제아 시각\t날씨 전환\t날씨\t수량\t크기\t채집력\t감별력\t인내\t인내 II\t직감\t갈고리 낚기\t물고기의 눈\t밑밥\t진귀한 물고기\t동일한 미끼\t표층 강타\t소장품\t대물 낚시\t야심찬 미끼\t수수한 미끼\n");
             var sortedRecords = new List<(FishRecord Record, int Index)>(Items.Count);
             foreach (var item in Items)
             {
