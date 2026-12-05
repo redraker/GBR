@@ -637,12 +637,12 @@ public class CraftingListManager
         var list = GetListByID(id);
         if (list == null)
         {
-            return (null, "The selected list no longer exists.");
+            return (null, "선택한 목록이 더 이상 존재하지 않습니다.");
         }
 
         if (list.Recipes.Count == 0)
         {
-            return (null, "The selected list contains no recipes.");
+            return (null, "선택한 목록에 레시피가 없습니다.");
         }
 
         const string baseUrl = "https://ffxivteamcraft.com/import/";
@@ -684,7 +684,7 @@ public class CraftingListManager
 
         if (orderedItemIds.Count == 0)
         {
-            return (null, "The selected list has no TeamCraft-exportable recipes.");
+            return (null, "선택한 목록에 TeamCraft로 내보낼 수 있는 레시피가 없습니다.");
         }
 
         var payload = string.Join(";", orderedItemIds.ConvertAll(itemId => $"{itemId},null,{exportedItemQuantities[itemId]}"));
@@ -701,15 +701,15 @@ public class CraftingListManager
             var source = JsonConvert.DeserializeObject<CraftingListDefinition>(json);
             if (source == null)
             {
-                return (null, "Failed to deserialize list data.");
+                return (null, "목록 데이터를 읽지 못했습니다.");
             }
 
             if (source.Recipes.Count == 0)
             {
-                return (null, "The exported list contains no recipes.");
+                return (null, "내보낸 목록에 레시피가 없습니다.");
             }
 
-            var name = string.IsNullOrWhiteSpace(source.Name) ? "Imported List" : source.Name;
+            var name = string.IsNullOrWhiteSpace(source.Name) ? "가져온 목록" : source.Name;
             var newList = CreateNewList(name);
             newList.Recipes = source.Recipes;
             newList.Consumables = source.Consumables;
@@ -731,12 +731,12 @@ public class CraftingListManager
         }
         catch (FormatException)
         {
-            return (null, "Clipboard text is not valid base64. Make sure you copied the full export string.");
+            return (null, "클립보드의 텍스트가 올바른 Base64 형식이 아닙니다. 내보내기 문자열 전체를 복사했는지 확인하세요.");
         }
         catch (Exception ex)
         {
             GatherBuddy.Log.Error($"[CraftingListManager] Import failed: {ex.Message}");
-            return (null, $"Import failed: {ex.Message}");
+            return (null, $"가져오기에 실패했습니다: {ex.Message}");
         }
     }
 
