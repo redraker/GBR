@@ -175,7 +175,7 @@ public partial class SpearfishingHelper : Window
                 maxNameWidth = nameWidth;
             }
 
-            var detailWidth = ImGui.CalcTextSize($"{fish.Name[GatherBuddy.Language]} ({fish.Size.ToName()} and {fish.Speed.ToName()})").X;
+            var detailWidth = ImGui.CalcTextSize($"{fish.Name[GatherBuddy.Language]} ({fish.Size.ToName()} 및 {fish.Speed.ToName()})").X;
             if (detailWidth > maxDetailWidth)
             {
                 maxDetailWidth = detailWidth;
