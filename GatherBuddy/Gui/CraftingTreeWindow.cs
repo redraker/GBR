@@ -15,7 +15,7 @@ namespace GatherBuddy.Gui;
 
 public class CraftingTreeWindow : M3PanelWindow
 {
-    public const string WindowId = "제작 트리###제작ingTree";
+    public const string WindowId = "제작 트리###CraftingTree"";
     private const int MaxRecursionDepth = 24;
     private const int MaxVendorsShown = 6;
 
@@ -138,7 +138,7 @@ public class CraftingTreeWindow : M3PanelWindow
         }
 
         _windowNameListName = listName;
-        WindowName = listName == null ? WindowId : $"제작ing Tree — {listName}###제작ingTree";
+        WindowName = listName == null ? WindowId : $"제작ing Tree — {listName}###CraftingTree"";
     }
 
     protected override void DrawContents()
