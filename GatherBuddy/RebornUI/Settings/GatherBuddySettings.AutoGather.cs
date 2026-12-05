@@ -40,7 +40,7 @@ internal sealed partial class GatherBuddySettings
                 Custom("채집 완료 시 소리 재생 honk playback volume", () =>
                 {
                     SettingRows.Switch("채집 완료 시 소리 재생",
-                        "Play a sound when auto-gathering shuts down because your list is complete.",
+                        "목록의 목표를 모두 달성해 자동 채집이 종료될 때 소리를 재생합니다.",
                         AutoCfg.HonkMode, v => AutoCfg.HonkMode = v);
                     if (!AutoCfg.HonkMode)
                     {
@@ -56,19 +56,19 @@ internal sealed partial class GatherBuddySettings
                     "Teleport to an upcoming timed node or fishing spot and wait at the aetheryte when there is nothing else to gather. "
                   + "This option has priority over going home when idle.",
                     () => AutoCfg.TeleportToNextNode, v => AutoCfg.TeleportToNextNode = v),
-                PluginToggle("채집 완료 후 귀환", "Uses the '/li auto' command to take you home when done gathering.",
+                PluginToggle("채집 완료 후 귀환", "채집이 끝나면 '/li auto' 명령을 사용해 귀환합니다.",
                     () => AutoCfg.GoHomeWhenDone, v => AutoCfg.GoHomeWhenDone = v, Lifestream),
-                PluginToggle("대기 중 귀환", "Uses the '/li auto' command to take you home when waiting for timed nodes.",
+                PluginToggle("대기 중 귀환", "시간제 채집 지점을 기다릴 때 '/li auto' 명령을 사용해 귀환합니다.",
                     () => AutoCfg.GoHomeWhenIdle, v => AutoCfg.GoHomeWhenIdle = v, Lifestream),
                 Toggle("대지의 은혜 재사용 대기시간 중이 아닐 때 크리스탈 채집",
-                    "Gather random crystals on any regular node when The Giving Land is available, regardless of the current target item.",
+                    "대지의 은혜를 사용할 수 있으면 현재 목표 아이템과 관계없이 일반 채집 지점에서 임의의 크리스탈을 채집합니다.",
                     () => AutoCfg.UseGivingLandOnCooldown, v => AutoCfg.UseGivingLandOnCooldown = v),
                 Toggle("대체 아이템에 기술 사용", "Use skills when gathering items from fallback presets.",
                     () => AutoCfg.UseSkillsForFallbackItems, v => AutoCfg.UseSkillsForFallbackItems = v),
                 Toggle("필요한 아이템이 없는 채집 지점 포기",
-                    "Stop gathering and abandon the node when you have gathered enough items, or if the node didn't have any needed items in the first place.",
+                    "필요한 수량을 모두 채집했거나 채집 지점에 필요한 아이템이 없다면 채집을 중단하고 해당 지점을 포기합니다.",
                     () => AutoCfg.AbandonNodes, v => AutoCfg.AbandonNodes = v),
-                Toggle("지도 아이템 항상 채집", "GBR will always grab maps first if it sees one in a node.",
+                Toggle("지도 아이템 항상 채집", "채집 지점에 지도가 있으면 GBR이 항상 먼저 채집합니다.",
                     () => AutoCfg.AlwaysGatherMaps, v => AutoCfg.AlwaysGatherMaps = v)),
             new M3SettingsGroup("fishing", "낚시", FontAwesomeIcon.Fish, null,
                 PluginToggle("AutoHook 전역 프리셋 사용",
@@ -111,15 +111,15 @@ internal sealed partial class GatherBuddySettings
                     }
 
                     using var sub = M3SubGroup.Begin();
-                    SettingRows.Slider("수리 기준", "The percentage of durability at which you will repair your gear.",
+                    SettingRows.Slider("수리 기준", "장비를 수리할 내구도 비율입니다.",
                         AutoCfg.RepairThreshold, 1, 100, v => AutoCfg.RepairThreshold = v);
                 }),
-                Toggle("마테리아 추출 활성화", "Automatically extract materia from items with a complete spiritbond.",
+                Toggle("마테리아 추출 활성화", "정신력 결속도가 100%인 아이템에서 자동으로 마테리아를 추출합니다.",
                     () => AutoCfg.DoMaterialize, v => AutoCfg.DoMaterialize = v),
                 Custom("정령의 분해 활성화 always reduce all items", () =>
                 {
                     SettingRows.Switch("정령의 분해 활성화",
-                        "Automatically perform aetherial reduction when idling, or if the number of free inventory slots drops below 20.",
+                        "대기 중이거나 인벤토리 빈 슬롯이 20개 미만으로 줄어들면 자동으로 정령의 분해를 실행합니다.",
                         AutoCfg.DoReduce, v => AutoCfg.DoReduce = v);
                     if (!AutoCfg.DoReduce)
                     {
@@ -135,7 +135,7 @@ internal sealed partial class GatherBuddySettings
                 Custom("AutoRetainer 다중 모드 대기 threshold 초 delay timed nodes", () =>
                 {
                     SettingRows.PluginSwitch("AutoRetainer 다중 모드 대기",
-                        "Pause GBR automatically when AutoRetainer has retainers to process during multi-mode.",
+                        "AutoRetainer가 다중 모드에서 처리할 집사가 있으면 GBR을 자동으로 일시 정지합니다.",
                         AutoCfg.AutoRetainerMultiMode, v => AutoCfg.AutoRetainerMultiMode = v, AutoRetainer);
                     if (!AutoCfg.AutoRetainerMultiMode)
                     {
@@ -155,15 +155,15 @@ internal sealed partial class GatherBuddySettings
                   + "Only fires while not pathing, with a 2 second cooldown between uses.",
                     () => AutoCfg.DiademAutoAetherCannon, v => AutoCfg.DiademAutoAetherCannon = v),
                 Toggle("디아뎀 윈드마이어 점프",
-                    "Allows the use of windmires for jumping between islands in the Diadem, when they give a significant distance advantage over normal movement.",
+                    "일반 이동보다 거리를 크게 단축할 수 있을 때 디아뎀의 섬 사이를 이동하기 위해 윈드마이어를 사용합니다.",
                     () => AutoCfg.DiademWindmireJumps, v => AutoCfg.DiademWindmireJumps = v),
                 Toggle("구름 낀 채집 지점 초기화를 위해 디아뎀 재입장",
-                    "After gathering umbral items from a clouded node, re-enter the instance to make the node reappear.",
+                    "구름 낀 채집 지점에서 움브랄 아이템을 채집한 후 인스턴스에 다시 입장해 지점을 재출현시킵니다.",
                     () => AutoCfg.DiademFarmCloudedNodes, v => AutoCfg.DiademFarmCloudedNodes = v),
                 Custom("아이템 정렬 방식 location none", () => SettingRows.Combo("아이템 정렬 방식",
-                    "What method to use when sorting items internally.", AutoCfg.SortingMethod, v => AutoCfg.SortingMethod = v)),
+                    "내부적으로 아이템을 정렬할 방식을 설정합니다.", AutoCfg.SortingMethod, v => AutoCfg.SortingMethod = v)),
                 Custom("Lifestream 명령어 auto", () => SettingRows.Text("Lifestream 명령어",
-                    "The command used when idling or done gathering. Do not include '/li'. Be careful when changing this; GBR does not validate it.",
+                    "대기 중이거나 채집 완료 시 사용할 명령어입니다. '/li'는 포함하지 마세요. GBR은 입력값을 검증하지 않으므로 변경에 주의하세요.",
                     AutoCfg.LifestreamCommand, v => AutoCfg.LifestreamCommand = string.IsNullOrEmpty(v) ? "auto" : v, "auto", 100)),
                 Float("경로 막힘 감지 초기화 시간", "The time in 초 before the navigation system resets if you are stuck.",
                     () => AutoCfg.NavResetCooldown, v => AutoCfg.NavResetCooldown = v, 0.1f, 10f, 0.1f, unit: "s"),
@@ -171,12 +171,12 @@ internal sealed partial class GatherBuddySettings
                     () => AutoCfg.NavResetThreshold, v => AutoCfg.NavResetThreshold = v, 0.1f, 10f, 0.1f, unit: "s"),
                 Int("시간제 채집 지점 사전 감지", "How many 초 before a node is actually up GBR should consider it up.",
                     () => AutoCfg.TimedNodePrecog, v => AutoCfg.TimedNodePrecog = v, 0, 600, 5, "s", "초"),
-                Int("실행 지연", "Delay executing each action by this amount.",
+                Int("실행 지연", "각 행동의 실행을 지정한 시간만큼 지연합니다.",
                     () => (int)AutoCfg.ExecutionDelay, v => AutoCfg.ExecutionDelay = (uint)Math.Clamp(v, 0, 10000), 0, 10000, 50, "ms", "milli초"),
                 Toggle("채집 창 상호작용 활성화",
-                    "Automatically gather items. Disable this for navigation-only mode; disabling it is unsupported.",
+                    "아이템을 자동으로 채집합니다. 이동 전용 모드에서는 끄세요. 비활성화 상태는 지원되지 않습니다.",
                     () => AutoCfg.DoGathering, v => AutoCfg.DoGathering = v, "nav only mode"),
-                Toggle("지도 표식 이동 비활성화", "Whether or not to navigate using map markers (timed nodes only).",
+                Toggle("지도 표식 이동 비활성화", "지도 표식을 사용해 이동할지 설정합니다(시간제 채집 지점만 해당).",
                     () => AutoCfg.DisableFlagPathing, v => AutoCfg.DisableFlagPathing = v, "flag"),
                 Toggle("vnavmesh 경로 탐색 사용", "vnavmesh 경로 탐색 사용 to move your character automatically.",
                     () => AutoCfg.UseNavigation, v => AutoCfg.UseNavigation = v),
