@@ -1059,7 +1059,7 @@ internal unsafe class RetainerTaskExecutor
             }
         }
         catch { }
-        return "Summoning Bell";
+        return "집사 호출 종";
     }
 
     private static string GetAddonText(uint rowId)
