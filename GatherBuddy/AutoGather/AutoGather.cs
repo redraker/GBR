@@ -2209,7 +2209,7 @@ namespace GatherBuddy.AutoGather
                     _diademPathIndex = (_diademPathIndex + 1) % path.Length;
                     if (prevIndex == _diademPathIndex)
                     {
-                        AbortAutoGather("창천의 이슈가르드 창공 지역의 모든 활성 채집 지점이 제외 목록에 등록되어 있습니다.");
+                        AbortAutoGather("디아뎀의 모든 활성 채집 지점이 제외 목록에 등록되어 있습니다.");
                     }
                 }
             }
