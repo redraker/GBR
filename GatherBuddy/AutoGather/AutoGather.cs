@@ -296,7 +296,7 @@ namespace GatherBuddy.AutoGather
                 _fishingApproachLastProgressTime = DateTime.Now;
                 _fishingApproachLastCheckTime = DateTime.MinValue;
                 _fishingApproachPathObserved = false;
-                AutoStatus = "Fishing route stalled, retrying the same spot...";
+                AutoStatus = "낚시 경로가 막혔습니다. 같은 위치에서 다시 시도합니다...";
                 return;
             }
 
@@ -438,7 +438,7 @@ namespace GatherBuddy.AutoGather
 
                 if (!value)
                 {
-                    AutoStatus = "Idle...";
+                    AutoStatus = "대기 중...";
                     TaskManager.Abort();
                     YesAlready.Unlock();
 
@@ -727,7 +727,7 @@ namespace GatherBuddy.AutoGather
             if (DiscipleOfLand.NextTreasureMapAllowance == DateTime.MinValue)
             {
                 //Wait for timer refresh
-                AutoStatus = "Refreshing timers...";
+                AutoStatus = "타이머를 새로 고치는 중...";
                 DiscipleOfLand.RefreshNextTreasureMapAllowance();
                 return;
             }
@@ -736,7 +736,7 @@ namespace GatherBuddy.AutoGather
             {
                 if (!Dalamud.Conditions[ConditionFlag.ExecutingGatheringAction])
                 {
-                    AutoStatus = "Player is busy...";
+                    AutoStatus = "플레이어가 다른 작업을 수행 중입니다...";
                 }
 
                 return;
@@ -747,7 +747,7 @@ namespace GatherBuddy.AutoGather
             {
                 if (GatherBuddy.CollectableManager?.IsRunning == true)
                 {
-                    AutoStatus = "Turning in collectables...";
+                    AutoStatus = "소장품을 납품하는 중...";
                     return;
                 }
 
@@ -769,7 +769,7 @@ namespace GatherBuddy.AutoGather
                 else if (HasCollectables())
                 {
                     GatherBuddy.Log.Information("[AutoGather] Inventory full with collectables - starting turn-in");
-                    AutoStatus = "Turning in collectables...";
+                    AutoStatus = "소장품을 납품하는 중...";
                     if (IsGathering)
                     {
                         CloseGatheringAddons();
@@ -825,7 +825,7 @@ namespace GatherBuddy.AutoGather
 
                 if (Player.Job == 18 /* FSH */)
                 {
-                    AutoStatus = "Fishing...";
+                    AutoStatus = "낚시 중...";
                     var fish = _currentGatherTarget.GetValueOrDefault();
                     var isSpearfishing = Dalamud.Targets.Target?.ObjectKind == ObjectKind.GatheringPoint;
 
@@ -857,7 +857,7 @@ namespace GatherBuddy.AutoGather
                     {
                         if (IsFishing && AutoHook.Enabled)
                         {
-                            AutoStatus = "Finishing current cast before switching target...";
+                            AutoStatus = "대상을 변경하기 전에 현재 낚시를 마무리하는 중...";
                             if (!_waitingForFishingToFinishAfterTargetChange)
                             {
                                 _waitingForFishingToFinishAfterTargetChange = true;
@@ -884,7 +884,7 @@ namespace GatherBuddy.AutoGather
                     return;
                 }
 
-                AutoStatus = "Gathering...";
+                AutoStatus = "채집 중...";
 
                 try
                 {
@@ -932,13 +932,13 @@ namespace GatherBuddy.AutoGather
             if (_advancedUnstuck.IsRunning || !FishingApproachOwnsRecovery && !_advancedUnstuck.Check(CurrentDestination, isPathing))
             {
                 StopNavigation();
-                AutoStatus = $"Advanced unstuck in progress!";
+                AutoStatus = "고급 끼임 탈출을 진행 중입니다!";
                 return;
             }
 
             if (isPathGenerating)
             {
-                AutoStatus = "Generating path...";
+                AutoStatus = "이동 경로를 생성하는 중...";
                 return;
             }
 
@@ -1049,13 +1049,13 @@ namespace GatherBuddy.AutoGather
 
                 if (GatherBuddy.CollectableManager?.IsRunning == true)
                 {
-                    AutoStatus = "Turning in collectables...";
+                    AutoStatus = "소장품을 납품하는 중...";
                     return;
                 }
 
                 if (HasCollectables())
                 {
-                    AutoStatus = "Turning in collectables...";
+                    AutoStatus = "소장품을 납품하는 중...";
                     GatherBuddy.CollectableManager?.Start(Collectables.CollectableRunSource.AutoGather);
                     return;
                 }
@@ -1131,7 +1131,7 @@ namespace GatherBuddy.AutoGather
                         _plugin.Ipc.AutoGatherWaiting();
                     }
 
-                    AutoStatus = "No available items to gather";
+                    AutoStatus = "채집할 수 있는 아이템이 없습니다.";
                     return;
                 }
             }
@@ -1153,20 +1153,20 @@ namespace GatherBuddy.AutoGather
 
             if (GatherBuddy.CollectableManager?.IsRunning == true)
             {
-                AutoStatus = "Turning in collectables...";
+                AutoStatus = "소장품을 납품하는 중...";
                 return;
             }
 
             if (HasCollectables())
             {
-                AutoStatus = "Turning in collectables...";
+                AutoStatus = "소장품을 납품하는 중...";
                 GatherBuddy.CollectableManager?.Start(Collectables.CollectableRunSource.AutoGather);
                 return;
             }
 
             if (!GatherBuddy.Config.AutoGatherConfig.UseNavigation)
             {
-                AutoStatus = "Waiting for Gathering Point... (No Nav Mode)";
+                AutoStatus = "채집 지점을 기다리는 중입니다... (내비게이션 모드 꺼짐)";
                 return;
             }
 
@@ -1184,11 +1184,11 @@ namespace GatherBuddy.AutoGather
                 {
                     if (Dalamud.Conditions[ConditionFlag.Gathering])
                     {
-                        AutoStatus = "Closing gathering window before teleport...";
+                        AutoStatus = "순간이동하기 전에 채집 창을 닫는 중...";
                         CloseGatheringAddons();
                         return;
                     }
-                    AutoStatus = "Using aethernet...";
+                    AutoStatus = "에테라이트 망을 이용하는 중...";
                     StopNavigation();
                     var name = string.Empty;
                     var territorySheet = Dalamud.GameData.GetExcelSheet<TerritoryType>();
@@ -1244,19 +1244,19 @@ namespace GatherBuddy.AutoGather
                                 AutoHook.SetPluginState?.Invoke(false);
                                 AutoHook.SetAutoStartFishing?.Invoke(false);
                             }
-                            AutoStatus = "Closing fishing before teleport...";
+                            AutoStatus = "순간이동하기 전에 낚시를 종료하는 중...";
                             QueueQuitFishingTasks();
                             return;
                         }
 
                         if (Dalamud.Conditions[ConditionFlag.Gathering])
                         {
-                            AutoStatus = "Closing gathering window before teleport...";
+                            AutoStatus = "순간이동하기 전에 채집 창을 닫는 중...";
                             CloseGatheringAddons();
                             return;
                         }
 
-                        AutoStatus = "Teleporting to housing ward...";
+                        AutoStatus = "주거 구역으로 순간이동하는 중...";
                         StopNavigation();
 
                         var wardCommand = targetTerritoryId switch
@@ -1304,7 +1304,7 @@ namespace GatherBuddy.AutoGather
                 {
                     if (aetheryte.Position.DistanceToPlayer() > 10)
                     {
-                        AutoStatus = "Moving to aetheryte...";
+                        AutoStatus = "에테라이트로 이동하는 중...";
                         if (!isPathing && !isPathGenerating)
                         {
                             Navigate(aetheryte.Position, false);
@@ -1314,11 +1314,11 @@ namespace GatherBuddy.AutoGather
                     {
                         if (Dalamud.Conditions[ConditionFlag.Gathering])
                         {
-                            AutoStatus = "Closing gathering window before teleport...";
+                            AutoStatus = "순간이동하기 전에 채집 창을 닫는 중...";
                             CloseGatheringAddons();
                             return;
                         }
-                        AutoStatus = "Teleporting...";
+                        AutoStatus = "순간이동하는 중...";
                         StopNavigation();
                         var xCoord = next.Location.DefaultXCoord;
                         var exit = xCoord < 2000 ? 91u : 92u;
@@ -1424,7 +1424,7 @@ namespace GatherBuddy.AutoGather
             {
                 if (!Lifestream.IsBusy())
                 {
-                    AutoStatus = "Teleporting...";
+                    AutoStatus = "순간이동하는 중...";
                     StopNavigation();
                     TaskManager.Enqueue(() => Lifestream.ExecuteCommand("firmament"));
                     TaskManager.Enqueue(() => !Lifestream.IsBusy(), 30000);
@@ -1443,7 +1443,7 @@ namespace GatherBuddy.AutoGather
                 }
                 else
                 {
-                    AutoStatus = "Manual teleporting required";
+                    AutoStatus = "수동으로 순간이동해야 합니다.";
                 }
 
                 return;
@@ -1452,7 +1452,7 @@ namespace GatherBuddy.AutoGather
             var housingWardTerritoriesCheck = new uint[] { 339, 340, 341, 649, 641 };
             if (housingWardTerritoriesCheck.Contains((uint)targetTerritoryId) && !Lifestream.Enabled)
             {
-                AutoStatus = "Install Lifestream to access housing wards";
+                AutoStatus = "주거 구역에 접근하려면 Lifestream을 설치하세요.";
                 return;
             }
 
@@ -1472,7 +1472,7 @@ namespace GatherBuddy.AutoGather
             {
                 if (Dalamud.Conditions[ConditionFlag.BoundByDuty] && !Diadem.IsInside)
                 {
-                    AutoStatus = "Can not teleport when bound by duty";
+                    AutoStatus = "임무 수행 중에는 순간이동할 수 없습니다.";
                     return;
                 }
                 else if (Diadem.IsInside)
@@ -1489,23 +1489,23 @@ namespace GatherBuddy.AutoGather
                  || Dalamud.Conditions[ConditionFlag.Mounting]
                  || Dalamud.Conditions[ConditionFlag.Mounting71])
                 {
-                    AutoStatus = "Waiting for current action to complete before teleport...";
+                    AutoStatus = "순간이동하기 전에 현재 행동이 끝나기를 기다리는 중...";
                     return;
                 }
 
                 if (TaskManager.IsBusy)
                 {
-                    AutoStatus = "Waiting for current tasks to complete before teleport...";
+                    AutoStatus = "순간이동하기 전에 현재 작업이 끝나기를 기다리는 중...";
                     return;
                 }
 
                 if (Environment.TickCount64 - _lastNodeInteractionTime < 5000)
                 {
-                    AutoStatus = "Waiting after recent node interaction before teleport...";
+                    AutoStatus = "최근 채집 지점과 상호작용했으므로 잠시 기다린 후 순간이동합니다...";
                     return;
                 }
 
-                AutoStatus = "Teleporting...";
+                AutoStatus = "순간이동하는 중...";
                 StopNavigation();
 
                 if (!MoveToTerritory(next.Location))
@@ -1556,7 +1556,7 @@ namespace GatherBuddy.AutoGather
                 return;
             }
 
-            AutoStatus = "Fell out of control loop unexpectedly. Please report this error.";
+            AutoStatus = "제어 루프가 예기치 않게 종료되었습니다. 이 오류를 제보해 주세요.";
             return;
         }
 
@@ -1593,7 +1593,7 @@ namespace GatherBuddy.AutoGather
             {
                 if (_advancedUnstuck.IsRunning)
                 {
-                    AutoStatus = "Fishing recovery in progress...";
+                    AutoStatus = "낚시 복구를 진행 중입니다...";
                     return;
                 }
 
@@ -1616,7 +1616,7 @@ namespace GatherBuddy.AutoGather
                             AutoHook.SetPluginState?.Invoke(false);
                             AutoHook.SetAutoStartFishing?.Invoke(false);
                         }
-                        AutoStatus = "Stopping fishing to change target...";
+                        AutoStatus = "대상을 변경하기 위해 낚시를 중단하는 중...";
                         QueueQuitFishingTasks();
                     }
 
@@ -1630,7 +1630,7 @@ namespace GatherBuddy.AutoGather
                         AutoHook.SetPluginState?.Invoke(false);
                         AutoHook.SetAutoStartFishing?.Invoke(false);
                     }
-                    AutoStatus = "Stopping fishing to change target...";
+                    AutoStatus = "대상을 변경하기 위해 낚시를 중단하는 중...";
                     QueueQuitFishingTasks();
                     return;
                 }
@@ -1698,7 +1698,7 @@ namespace GatherBuddy.AutoGather
                     }
                     else
                     {
-                        AutoStatus = "Waiting for correct Umbral weather";
+                        AutoStatus = "올바른 특수 날씨가 나타나기를 기다리는 중입니다.";
                     }
 
                     return;
@@ -1747,7 +1747,7 @@ namespace GatherBuddy.AutoGather
                     FishingSpotData[fish] = (newPos, newRot, DateTime.MaxValue);
                     SetFishingApproachPosition(fish, newPos);
 
-                    AutoStatus = "Fish detected! Relocating and waiting...";
+                    AutoStatus = "물고기가 감지되었습니다! 위치를 옮겨 기다리는 중...";
                     QueueQuitFishingTasks();
 
                     TaskManager.DelayNext(30000);
@@ -1762,7 +1762,7 @@ namespace GatherBuddy.AutoGather
                 {
                     GatherBuddy.Log.Warning($"[AutoGather] Persistent amiss (count: {_consecutiveAmissCount}) - teleporting out of zone to clear state...");
 
-                    AutoStatus = "Persistent amiss! Teleporting out to clear...";
+                    AutoStatus = "이상 상태가 지속됩니다! 초기화를 위해 다른 곳으로 순간이동합니다...";
                     QueueQuitFishingTasks();
 
                     TaskManager.Enqueue(() =>
@@ -1787,7 +1787,7 @@ namespace GatherBuddy.AutoGather
                         _processingFishingToast = false;
                         WentHome = false;
                         GatherBuddy.Log.Information("[AutoGather] Amiss cleared by zone teleport. Returning to fishing spot...");
-                        AutoStatus = "Returning to fishing spot...";
+                        AutoStatus = "낚시 지점으로 돌아가는 중...";
                         return true;
                     });
                 }
@@ -1831,7 +1831,7 @@ namespace GatherBuddy.AutoGather
                             AutoHook.SetAutoStartFishing?.Invoke(false);
                         }
 
-                        AutoStatus = "Fish wary - relocating...";
+                        AutoStatus = "물고기가 경계하고 있습니다. 위치를 옮기는 중...";
                         QueueQuitFishingTasks();
 
                         TaskManager.Enqueue(() =>
@@ -1886,7 +1886,7 @@ namespace GatherBuddy.AutoGather
                         AutoHook.SetAutoStartFishing?.Invoke(false);
                     }
 
-                    AutoStatus = "Stopping fishing to relocate to new spot...";
+                    AutoStatus = "새 낚시 지점으로 이동하기 위해 낚시를 중단하는 중...";
                     QueueQuitFishingTasks();
                     return;
                 }
@@ -1925,7 +1925,7 @@ namespace GatherBuddy.AutoGather
                 FishingSpotData[fish] = (newPos, newRot, DateTime.MaxValue);
                 SetFishingApproachPosition(fish, newPos);
 
-                AutoStatus = "Moving to new fishing spot...";
+                AutoStatus = "새 낚시 지점으로 이동하는 중...";
                 MoveToFishingSpot(newPos, newRot);
                 return;
             }
@@ -1950,7 +1950,7 @@ namespace GatherBuddy.AutoGather
                     }
 
                     EnqueueDismount();
-                    AutoStatus = "Dismounting...";
+                    AutoStatus = "탈것에서 내리는 중...";
                     return;
                 }
 
@@ -1964,13 +1964,13 @@ namespace GatherBuddy.AutoGather
                 {
                     TaskManager.Enqueue(() => SetRotation(fishingSpotData.Rotation));
                     _fishingSpotArrivalTime.Remove(fish);
-                    AutoStatus = "Adjusting rotation...";
+                    AutoStatus = "방향을 조정하는 중...";
                     return;
                 }
 
                 if (TaskManager.IsBusy)
                 {
-                    AutoStatus = "Waiting for rotation...";
+                    AutoStatus = "방향 조정이 끝나기를 기다리는 중...";
                     return;
                 }
 
@@ -2052,7 +2052,7 @@ namespace GatherBuddy.AutoGather
                     FishingSpotData[fish] = (newPos, newRotation, fishingSpotData.Expiration);
                     _lastJiggleTime = DateTime.Now;
 
-                    AutoStatus = "Adjusting position for Cast...";
+                    AutoStatus = "낚시를 위해 위치를 조정하는 중...";
                     MoveToFishingSpot(newPos, newRotation);
                     return;
                 }
@@ -2066,12 +2066,12 @@ namespace GatherBuddy.AutoGather
                 }
 
                 StopNavigation();
-                AutoStatus = "Fishing...";
+                AutoStatus = "낚시 중...";
                 DoFishingTasks(next);
                 return;
             }
 
-            AutoStatus = "Moving to fishing spot";
+            AutoStatus = "낚시 지점으로 이동하는 중...";
             if (!CheckFishingApproachProgress(fish, fishingSpotData.Position, isPathing, isPathGenerating))
             {
                 return;
@@ -2087,7 +2087,7 @@ namespace GatherBuddy.AutoGather
 
                 if (IsGathering || IsFishing || autoHookArmed)
                 {
-                    AutoStatus = "Stopping fishing to change target...";
+                    AutoStatus = "대상을 변경하기 위해 낚시를 중단하는 중...";
                     QueueQuitFishingTasks();
                     return;
                 }
@@ -2112,7 +2112,7 @@ namespace GatherBuddy.AutoGather
                 var currentWeather = EnhancedCurrentWeather.GetCurrentWeatherId();
                 if (next.Node.UmbralWeather.Id != currentWeather || _activeItemList.IsCloudedNodeConsumed)
                 {
-                    AutoStatus = "Waiting for correct Umbral weather";
+                    AutoStatus = "올바른 특수 날씨가 나타나기를 기다리는 중입니다.";
                     StopNavigation();
                     return true;
                 }
@@ -2152,7 +2152,7 @@ namespace GatherBuddy.AutoGather
                     TaskManager.Enqueue(() => FindGameObject(o => o.ObjectKind == ObjectKind.GatheringPoint && nodeId == o.BaseId) == null || !IsPathing, 10000);
                     TaskManager.Enqueue(StopNavigation);
 
-                    AutoStatus = "Trying to reset the bugged Clouded node";
+                    AutoStatus = "오류가 발생한 흐린 채집 지점을 초기화하는 중...";
                     return true;
                 }
                 return false;
@@ -2366,7 +2366,7 @@ namespace GatherBuddy.AutoGather
 
             if (closestTargetableNode != null)
             {
-                AutoStatus = "Moving to node...";
+                AutoStatus = "채집 지점으로 이동하는 중...";
 
                 if (next.Gatherable != null)
                 {
@@ -2381,7 +2381,7 @@ namespace GatherBuddy.AutoGather
 
             if (isSpearfishing && FindClosestObject(visibleNodes, false) is { } visibleSpearfishingNode)
             {
-                AutoStatus = visibleSpearfishingNode.IsTargetable ? "Moving to node..." : "Waiting for node to become targetable...";
+                AutoStatus = visibleSpearfishingNode.IsTargetable ? "채집 지점으로 이동하는 중..." : "채집 지점을 대상으로 지정할 수 있을 때까지 기다리는 중...";
                 MoveToCloseSpearfishingNode(visibleSpearfishingNode, next.Fish!, next.FishingSpot!);
                 return;
             }
@@ -2390,7 +2390,7 @@ namespace GatherBuddy.AutoGather
             {
                 if (TryGetSwimmingShadowsMarker(shadowSpot, out var shadowMarker))
                 {
-                    AutoStatus = "Moving to Swimming Shadows...";
+                    AutoStatus = "수영하는 그림자 지점으로 이동하는 중...";
                     if (CurrentDestination != default
                      && IsPathing
                      && Vector2.DistanceSquared(CurrentDestination.ToVector2(), shadowMarker.ToVector2()) <= 10 * 10)
@@ -2405,11 +2405,11 @@ namespace GatherBuddy.AutoGather
 
                 StopNavigation();
                 _activeItemList.ForceRefresh();
-                AutoStatus = "Refreshing Swimming Shadows state...";
+                AutoStatus = "수영하는 그림자 상태를 새로 고치는 중...";
                 return;
             }
 
-            AutoStatus = "Moving to far node...";
+            AutoStatus = "먼 채집 지점으로 이동하는 중...";
 
             if (CurrentDestination != default && IsPathing)
             {
@@ -2452,7 +2452,7 @@ namespace GatherBuddy.AutoGather
             {
                 if (mapMarker == null)
                 {
-                    AutoStatus = "Waiting for map marker to show up" + (gracePeriod > 0 ? $" (grace period: {gracePeriod / RealTime.MillisecondsPerSecond}s)" : "");
+                    AutoStatus = "지도 표식이 나타나기를 기다리는 중..." + (gracePeriod > 0 ? $" (grace period: {gracePeriod / RealTime.MillisecondsPerSecond}s)" : "");
                     return;
                 }
 
