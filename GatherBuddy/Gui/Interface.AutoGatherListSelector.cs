@@ -20,9 +20,9 @@ public partial class Interface
         private const string TreeDragDropLabel = "AutoGatherListTreeNode";
         private const string NewListDialogId = "##agNewList";
         private const string NewFolderDialogId = "##agNewFolder";
-        private const string ImportDialogId = "##ag가져오기";
-        private const string RenameFolderDialogId = "##ag이름 변경Folder";
-        private const string DeleteFolderDialogId = "##ag삭제Folder";
+        private const string ImportDialogId = "##agImport"";
+        private const string RenameFolderDialogId = "##agRenameFolder"";
+        private const string DeleteFolderDialogId = "##agDeleteFolder"";
         private const string BaitResultDialogId = "##agBaitResult";
 
         private sealed record BaitBuyListGenerationResult(
@@ -121,7 +121,7 @@ public partial class Interface
             }
 
             ImGui.SameLine(0, M3.Space1);
-            if (M3Widgets.IconButton("##ag가져오기", FontAwesomeIcon.Paste, "클립보드에서 자동 채집 목록 가져오기"))
+            if (M3Widgets.IconButton("##agImport"", FontAwesomeIcon.Paste, "클립보드에서 자동 채집 목록 가져오기"))
             {
                 OpenNameDialog(ImportDialogId, FileSystem.Root, string.Empty);
             }
