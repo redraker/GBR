@@ -104,7 +104,7 @@ public partial class VulcanWindow
 
         var recipeCount = list.Recipes.Count;
         var location = string.IsNullOrEmpty(list.FolderPath) ? "제작 목록" : CraftingListManager.FormatFolderPath(list.FolderPath);
-        var subtitle = $"{location} · {recipeCount} {(recipeCount == 1 ? "recipe" : "recipes")}";
+        var subtitle = $"{location} · 레시피 {recipeCount}개";
         var blockHeight = titleHeight + ImGui.GetStyle().ItemSpacing.Y + ImGui.GetTextLineHeight();
 
         var row = new Ui.Row(MathF.Max(buttonSize, blockHeight));
@@ -395,13 +395,13 @@ public partial class VulcanWindow
         var exported = GatherBuddy.CraftingListManager.ExportList(list.ID);
         if (exported == null)
         {
-            M3Snackbar.Show($"Couldn't export {list.Name}.", severity: M3Severity.Error);
+            M3Snackbar.Show($"{list.Name}을 내보내지 못했습니다.", severity: M3Severity.Error);
             return;
         }
 
         ImGui.SetClipboardText(exported);
-        GatherBuddy.Log.Information($"[VulcanWindow] Exported list '{list.Name}' to clipboard");
-        M3Snackbar.Show($"Copied the export string for {list.Name}.", severity: M3Severity.Success);
+        GatherBuddy.Log.Information($"[VulcanWindow] 목록 '{list.Name}'을 클립보드로 내보냈습니다");
+        M3Snackbar.Show($"{list.Name}의 내보내기 문자열을 복사했습니다.", severity: M3Severity.Success);
     }
 
     internal static void CopyTeamCraftLink(CraftingListDefinition list)
@@ -410,13 +410,13 @@ public partial class VulcanWindow
         if (exported != null)
         {
             ImGui.SetClipboardText(exported);
-            GatherBuddy.Log.Information($"[VulcanWindow] Exported list '{list.Name}' to TeamCraft and copied the link to the clipboard");
-            M3Snackbar.Show($"Copied a TeamCraft link for {list.Name}.", severity: M3Severity.Success);
+            GatherBuddy.Log.Information($"[VulcanWindow] 목록 '{list.Name}'을 TeamCraft로 내보내고 링크를 클립보드에 복사했습니다");
+            M3Snackbar.Show($"{list.Name}의 TeamCraft 링크를 복사했습니다.", severity: M3Severity.Success);
         }
         else if (!string.IsNullOrEmpty(error))
         {
-            GatherBuddy.Log.Warning($"[VulcanWindow] Failed to export '{list.Name}' to TeamCraft: {error}");
-            M3Snackbar.Show($"Couldn't make a TeamCraft link: {error}", severity: M3Severity.Error);
+            GatherBuddy.Log.Warning($"[VulcanWindow] '{list.Name}'을 TeamCraft로 내보내지 못했습니다: {error}");
+            M3Snackbar.Show($"TeamCraft 링크를 만들지 못했습니다: {error}", severity: M3Severity.Error);
         }
     }
 
@@ -440,7 +440,7 @@ public partial class VulcanWindow
 
         var list = _pendingDeleteListId is int listId ? GatherBuddy.CraftingListManager.GetListByID(listId) : null;
         var supporting = list == null
-            ? "This list no longer exists."
+            ? "이 목록은 더 이상 존재하지 않습니다."
             : $"{list.Name} and its {list.Recipes.Count} {(list.레시피.Count == 1 ? "recipe" : "recipes")} will be removed. This can't be undone.";
         using var dialog = M3Dialog.Begin(DeleteListDialogId, "삭제 this list?", supporting, FontAwesomeIcon.Trash);
         if (!dialog.IsOpen)
@@ -507,7 +507,7 @@ public partial class VulcanWindow
         }
 
         var recipeCount = list.Recipes.Count;
-        var details = $"{recipeCount} {(recipeCount == 1 ? "recipe" : "recipes")} · Created {list.CreatedAt.ToLocalTime():yyyy-MM-dd}";
+        var details = $"레시피 {recipeCount}개 · 생성일 {list.CreatedAt.ToLocalTime():yyyy-MM-dd}";
         if (!string.IsNullOrEmpty(list.FolderPath))
         {
             details = $"{CraftingListManager.FormatFolderPath(list.FolderPath)} · {details}";
@@ -554,7 +554,7 @@ public partial class VulcanWindow
 
         flow.Next(M3Widgets.ButtonWidth(FontAwesomeIcon.Copy, exportLabel));
         if (M3Widgets.Button("##preview_export", exportLabel, M3ButtonStyle.Text, FontAwesomeIcon.Copy,
-                tooltip: "Copy this list's export string to the clipboard"))
+                tooltip: "이 목록의 내보내기 문자열을 클립보드에 복사"))
         {
             CopyListExport(list);
         }
@@ -690,7 +690,7 @@ public partial class VulcanWindow
         {
             var recipes = list.Recipes.Count;
             using var node = M3Tree.Node($"##folder_preview_{list.ID}", label, leaf: true, icon: FontAwesomeIcon.ClipboardList,
-                tooltip: "클릭하여 목록 열기", trailing: $"{recipes} {(recipes == 1 ? "recipe" : "recipes")}");
+                tooltip: "클릭하여 목록 열기", trailing: $"레시피 {recipes}개");
             if (node.Clicked)
             {
                 OpenCraftingList(list);
