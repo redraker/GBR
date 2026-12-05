@@ -32,7 +32,7 @@ public partial class Interface
         }
 
         var current = _alarmCache.Selector.EnsureCurrent();
-        if (!M3Menu.Item("##addAlarm", "Add to alarm preset", FontAwesomeIcon.Bell,
+        if (!M3Menu.Item("##addAlarm", "알림 프리셋에 추가", FontAwesomeIcon.Bell,
                 tooltip: $"Add {item.Name[GatherBuddy.Language]} to {(current == null ? "a new alarm preset." : CheckUnnamed(current.Name))}"))
         {
             return;
@@ -57,9 +57,9 @@ public partial class Interface
     private void DrawAddToGatherGroup(IGatherable item)
     {
         var current = _gatherGroupCache.Selector.EnsureCurrent();
-        if (M3Menu.Item("##addGroup", "Add to gather group", FontAwesomeIcon.LayerGroup, current != null,
+        if (M3Menu.Item("##addGroup", "채집 그룹에 추가", FontAwesomeIcon.LayerGroup, current != null,
                 tooltip: current == null
-                    ? "Set up and select a gather group first."
+                    ? "먼저 채집 그룹을 설정하고 선택하세요."
                     : $"Add {item.Name[GatherBuddy.Language]} to {current.Name}")
          && current != null
          && GatherGroup.GatherGroupManager.ChangeGroupNode(current, current.Nodes.Count, item, null, null, null, false))
@@ -71,7 +71,7 @@ public partial class Interface
     private void DrawAddGatherWindow(IGatherable item)
     {
         var current = _gatherWindowCache.Selector.EnsureCurrent();
-        if (!M3Menu.Item("##addWindow", "Add to gather window preset", FontAwesomeIcon.ListUl,
+        if (!M3Menu.Item("##addWindow", "채집 창 프리셋에 추가", FontAwesomeIcon.ListUl,
                 tooltip: $"Add {item.Name[GatherBuddy.Language]} to {(current == null ? "a new gather window preset." : CheckUnnamed(current.Name))}"))
         {
             return;
@@ -116,7 +116,7 @@ public partial class Interface
 
     private static void DrawCreateLink(uint itemId)
     {
-        if (M3Menu.Item("##link", "Link in chat", FontAwesomeIcon.Link))
+        if (M3Menu.Item("##link", "채팅에 링크 출력", FontAwesomeIcon.Link))
         {
             Communicator.Print(SeString.CreateItemLink(itemId));
         }
@@ -124,7 +124,7 @@ public partial class Interface
 
     private static void DrawOpenInGarlandTools(uint itemId)
     {
-        if (itemId == 0 || !M3Menu.Item("##garland", "Open in GarlandTools", FontAwesomeIcon.ExternalLinkAlt))
+        if (itemId == 0 || !M3Menu.Item("##garland", "GarlandTools에서 열기", FontAwesomeIcon.ExternalLinkAlt))
         {
             return;
         }
@@ -135,7 +135,7 @@ public partial class Interface
         }
         catch (Exception e)
         {
-            GatherBuddy.Log.Error($"Could not open GarlandTools:\n{e.Message}");
+            GatherBuddy.Log.Error($"GarlandTools를 열 수 없습니다:\n{e.Message}");
         }
     }
 
@@ -161,12 +161,12 @@ public partial class Interface
 
     private static void DrawOpenInTeamCraft(string addressEnd)
     {
-        if (M3Menu.Item("##tcWeb", "Open in TeamCraft (browser)", FontAwesomeIcon.Globe))
+        if (M3Menu.Item("##tcWeb", "TeamCraft에서 열기(브라우저)", FontAwesomeIcon.Globe))
         {
             OpenInTeamCraftWeb(addressEnd);
         }
 
-        if (M3Menu.Item("##tcApp", "Open in TeamCraft (app)", FontAwesomeIcon.Desktop))
+        if (M3Menu.Item("##tcApp", "TeamCraft에서 열기(앱)", FontAwesomeIcon.Desktop))
         {
             OpenInTeamCraftLocal(addressEnd);
         }
@@ -203,7 +203,7 @@ public partial class Interface
                 }
                 catch
                 {
-                    GatherBuddy.Log.Error("Could not open local teamcraft.");
+                    GatherBuddy.Log.Error("로컬 TeamCraft를 열 수 없습니다.");
                 }
             }
         });
@@ -228,12 +228,12 @@ public partial class Interface
         DrawOpenInTeamCraft(item.ItemId);
     }
 
-    private const string PresetName = "From Gatherables List";
+    private const string PresetName = "채집 아이템 목록에서";
 
     private void DrawAddToAutoGather(IGatherable item)
     {
         var current = _autoGatherListsCache.Selector.Selected;
-        if (!M3Menu.Item("##addAutoGather", "Add to auto-gather list", FontAwesomeIcon.Robot,
+        if (!M3Menu.Item("##addAutoGather", "자동 채집 목록에 추가", FontAwesomeIcon.Robot,
                 tooltip: $"Add {item.Name[GatherBuddy.Language]} to {(current == null ? "a new auto-gather list." : CheckUnnamed(current.Name))}"))
         {
             return;
@@ -259,9 +259,9 @@ public partial class Interface
 
         var popupId = $"##AddAllFiltered{label}Popup";
         var lower = label.ToLowerInvariant();
-        if (M3Widgets.Button($"##addAllFiltered{label}", $"Add shown {lower} to a list", M3ButtonStyle.Tonal, FontAwesomeIcon.Robot,
+        if (M3Widgets.Button($"##addAllFiltered{label}", $"표시된 {lower} 목록에 추가", M3ButtonStyle.Tonal, FontAwesomeIcon.Robot,
                 enabled: table.CurrentItems > 0,
-                tooltip: $"Add all {lower} the table shows to an auto-gather list.\nItems already in the list are skipped."))
+                tooltip: $"표에 표시된 모든 {lower}을 자동 채집 목록에 추가합니다.\n이미 목록에 있는 아이템은 건너뜁니다."))
         {
             M3Menu.Open(popupId);
         }
@@ -272,7 +272,7 @@ public partial class Interface
             return true;
         }
 
-        M3Menu.Heading("Add to auto-gather list");
+        M3Menu.Heading("자동 채집 목록에 추가");
         for (var index = 0; index < lists.Count; ++index)
         {
             var list = lists[index];
