@@ -41,7 +41,7 @@ public partial class VulcanWindow
 
         DrawVendorNpcLocationDebug();
 
-        using (M3Card.Begin("##debugRepair"", "수리", FontAwesomeIcon.Wrench, M3.AccentFor(2)))
+        using (M3Card.Begin("##debugRepair", "수리", FontAwesomeIcon.Wrench, M3.AccentFor(2)))
         {
             M3Widgets.RowValue("장착 장비 최저 내구도", $"{Crafting.RepairManager.GetMinEquippedPercent()}%");
             M3Widgets.RowValue("직접 수리 가능", Crafting.RepairManager.CanRepairAny() ? "예" : "No");
