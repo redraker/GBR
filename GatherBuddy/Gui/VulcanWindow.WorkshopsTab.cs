@@ -16,16 +16,16 @@ namespace GatherBuddy.Gui;
 
 public partial class VulcanWindow
 {
-    private const string WorkshopAddToListPopupId = "공방 납품을 기존 목록에 추가";
-    private string _workshop프로젝트Search = string.Empty;
-    private Workshop프로젝트Node? _selectedWorkshop프로젝트;
-    private Workshop범위Node? _selectedWorkshop범위;
+    private const string WorkshopAddToListPopupId = "WorkshopAddToExistingListPopup";
+    private string _workshopProjectSearch = string.Empty;
+    private WorkshopProjectNode? _selectedWorkshopProject;
+    private WorkshopScopeNode? _selectedWorkshopScope;
     private int _workshopLoopCount = 1;
     private bool _workshopEphemeral = false;
     private bool _openWorkshopAddToListPopup = false;
     private string _workshopExistingListSearch = string.Empty;
     private string _workshopListName = string.Empty;
-    private Workshop범위Node? _workshopListName범위 = null;
+    private WorkshopScopeNode? _workshopListNameScope = null;
     private int _workshopListNameLoopCount = 0;
 
     private void DrawWorkshopsPage()
@@ -39,7 +39,7 @@ public partial class VulcanWindow
             _openWorkshopAddToListPopup = false;
         }
 
-        var projects = WorkshopDataService.Get프로젝트s();
+        var projects = WorkshopDataService.GetProjects();
         EnsureWorkshopSelection(projects);
 
         var avail = ImGui.GetContentRegionAvail();
@@ -47,20 +47,20 @@ public partial class VulcanWindow
         var remainingWidth = Math.Max(0f, avail.X - leftWidth - M3.Space2 * 2f);
         var middleWidth = remainingWidth * 0.38f;
 
-        using (var panel = M3Panel.Begin("##Workshop프로젝트sPanel", new Vector2(leftWidth, avail.Y), false, VulcanUiStyle.PanelBackground))
+        using (var panel = M3Panel.Begin("##WorkshopProjectsPanel", new Vector2(leftWidth, avail.Y), false, VulcanUiStyle.PanelBackground))
         {
             if (panel)
             {
-                DrawWorkshop프로젝트sPanel(projects);
+                DrawWorkshopProjectsPanel(projects);
             }
         }
 
         ImGui.SameLine(0, M3.Space2);
-        using (var panel = M3Panel.Begin("##Workshop범위sPanel", new Vector2(middleWidth, avail.Y), true, VulcanUiStyle.PanelBackground))
+        using (var panel = M3Panel.Begin("##WorkshopScopesPanel", new Vector2(middleWidth, avail.Y), true, VulcanUiStyle.PanelBackground))
         {
             if (panel)
             {
-                DrawWorkshop범위sPanel();
+                DrawWorkshopScopesPanel();
             }
         }
 
@@ -75,26 +75,26 @@ public partial class VulcanWindow
 
         DrawWorkshopAddToListPopup();
     }
-    private void EnsureWorkshopSelection(IReadOnlyList<Workshop프로젝트Node> projects)
+    private void EnsureWorkshopSelection(IReadOnlyList<WorkshopProjectNode> projects)
     {
-        if (_selectedWorkshop프로젝트 != null && !ContainsWorkshop프로젝트(projects, _selectedWorkshop프로젝트.SequenceId))
+        if (_selectedWorkshopProject != null && !ContainsWorkshopProject(projects, _selectedWorkshopProject.SequenceId))
         {
-            _selectedWorkshop프로젝트 = null;
+            _selectedWorkshopProject = null;
         }
 
-        _selectedWorkshop프로젝트 ??= projects.Count > 0 ? projects[0] : null;
+        _selectedWorkshopProject ??= projects.Count > 0 ? projects[0] : null;
 
-        if (_selectedWorkshop프로젝트 == null)
+        if (_selectedWorkshopProject == null)
         {
-            _selectedWorkshop범위 = null;
+            _selectedWorkshopScope = null;
             return;
         }
 
-        if (_selectedWorkshop범위 == null
-         || _selectedWorkshop범위.프로젝트Id != _selectedWorkshop프로젝트.프로젝트Id
-         || !범위Exists(_selectedWorkshop프로젝트, _selectedWorkshop범위))
+        if (_selectedWorkshopScope == null
+         || _selectedWorkshopScope.ProjectId != _selectedWorkshopProject.ProjectId
+         || !ScopeExists(_selectedWorkshopProject, _selectedWorkshopScope))
         {
-            _selectedWorkshop범위 = _selectedWorkshop프로젝트;
+            _selectedWorkshopScope = _selectedWorkshopProject;
         }
 
         if (_workshopLoopCount < 1)
@@ -103,16 +103,16 @@ public partial class VulcanWindow
         }
     }
 
-    private static bool 범위Exists(Workshop프로젝트Node project, Workshop범위Node scope)
+    private static bool ScopeExists(WorkshopProjectNode project, WorkshopScopeNode scope)
         => scope switch
         {
-            Workshop프로젝트Node project범위 => project범위.SequenceId == project.SequenceId,
-            Workshop구성 요소Node part범위 => project.구성 요소s.Exists(part => part.구성 요소Id == part범위.구성 요소Id),
-            Workshop단계Node phase범위 => project.구성 요소s.Exists(part => part.단계s.Exists(phase => phase.단계Id == phase범위.단계Id)),
+            WorkshopProjectNode projectScope => projectScope.SequenceId == project.SequenceId,
+            WorkshopPartNode partScope => project.Parts.Exists(part => part.PartId == partScope.PartId),
+            WorkshopPhaseNode phaseScope => project.Parts.Exists(part => part.Phases.Exists(phase => phase.PhaseId == phaseScope.PhaseId)),
             _ => false,
         };
 
-    private static bool ContainsWorkshop프로젝트(IReadOnlyList<Workshop프로젝트Node> projects, uint sequenceId)
+    private static bool ContainsWorkshopProject(IReadOnlyList<WorkshopProjectNode> projects, uint sequenceId)
     {
         for (var i = 0; i < projects.Count; i++)
         {
@@ -125,83 +125,83 @@ public partial class VulcanWindow
         return false;
     }
 
-    private void DrawWorkshop프로젝트sPanel(IReadOnlyList<Workshop프로젝트Node> projects)
+    private void DrawWorkshopProjectsPanel(IReadOnlyList<WorkshopProjectNode> projects)
     {
-        DrawSearchInputWithInlineClear("##workshop프로젝트Search", "프로젝트 검색", ref _workshop프로젝트Search, 256);
-        var filtered프로젝트s = projects;
-        if (!string.IsNullOrWhiteSpace(_workshop프로젝트Search))
+        DrawSearchInputWithInlineClear("##workshopProjectSearch", "프로젝트 검색", ref _workshopProjectSearch, 256);
+        var filteredProjects = projects;
+        if (!string.IsNullOrWhiteSpace(_workshopProjectSearch))
         {
-            var matches = new List<Workshop프로젝트Node>();
+            var matches = new List<WorkshopProjectNode>();
             foreach (var candidate in projects)
             {
-                if (candidate.프로젝트Name.Contains(_workshop프로젝트Search, StringComparison.OrdinalIgnoreCase))
+                if (candidate.ProjectName.Contains(_workshopProjectSearch, StringComparison.OrdinalIgnoreCase))
                 {
                     matches.Add(candidate);
                 }
             }
 
-            filtered프로젝트s = matches;
+            filteredProjects = matches;
         }
 
-        M3Text.Draw(filtered프로젝트s.Count == 1 ? "프로젝트 1개" : $"프로젝트 {filtered프로젝트s.Count}개", M3TextStyle.Faint);
-        using var list = ImRaii.Child("##Workshop프로젝트sList", new Vector2(-1, -1), false);
+        M3Text.Draw(filteredProjects.Count == 1 ? "프로젝트 1개" : $"프로젝트 {filteredProjects.Count}개", M3TextStyle.Faint);
+        using var list = ImRaii.Child("##WorkshopProjectsList", new Vector2(-1, -1), false);
         if (!list)
         {
             return;
         }
 
-        if (filtered프로젝트s.Count == 0)
+        if (filteredProjects.Count == 0)
         {
             M3Text.Draw("검색 조건에 맞는 공방 프로젝트가 없습니다.", M3TextStyle.Faint, true);
             return;
         }
 
         var iconSize = VulcanUiScaling.Scaled(28f);
-        foreach (var project in filtered프로젝트s)
+        foreach (var project in filteredProjects)
         {
-            if (Ui.IconListRow($"##workshop프로젝트_{project.SequenceId}", project.프로젝트IconId, project.프로젝트Name,
-                    _selectedWorkshop프로젝트?.SequenceId == project.SequenceId, iconSize))
+            if (Ui.IconListRow($"##workshopProject_{project.SequenceId}", project.ProjectIconId, project.ProjectName,
+                    _selectedWorkshopProject?.SequenceId == project.SequenceId, iconSize))
             {
-                _selectedWorkshop프로젝트 = project;
-                _selectedWorkshop범위 = project;
+                _selectedWorkshopProject = project;
+                _selectedWorkshopScope = project;
             }
 
-            M3Tooltip.Hovered($"{project.프로젝트Name}\n구성 요소 {project.Components.Count}개, 단계 {project.단계Count}개");
+            M3Tooltip.Hovered($"{project.ProjectName}\\n구성 요소 {project.Parts.Count}개, 단계 {project.PhaseCount}개");
         }
     }
 
-    private void DrawWorkshop범위sPanel()
+    private void DrawWorkshopScopesPanel()
     {
-        if (_selectedWorkshop프로젝트 == null)
+        if (_selectedWorkshopProject == null)
         {
-            M3Text.Draw("공방 프로젝트를 선택해 구성 요소를 확인하세요.", M3TextStyle.Faint, true);
+            M3Text.Draw("공방 프로젝트를 선택해 구성 요소를 살펴보세요.", M3TextStyle.Faint, true);
             return;
         }
 
         M3Widgets.SectionLabel("프로젝트 범위");
-        M3Text.Draw(_selectedWorkshop프로젝트.프로젝트Name, M3TextStyle.Muted, true);
+        M3Text.Draw(_selectedWorkshopProject.ProjectName, M3TextStyle.Muted, true);
         ImGui.Dummy(new Vector2(0, M3.Space1));
 
-        var overviewSelected = _selectedWorkshop범위 is Workshop프로젝트Node selected프로젝트
-            && selected프로젝트.SequenceId == _selectedWorkshop프로젝트.SequenceId;
-        using (var overview = M3Tree.Node($"##workshopOverview_{_selectedWorkshop프로젝트.SequenceId}", "전체 프로젝트", overviewSelected, true,
-                   FontAwesomeIcon.Industry, tooltip: "공방 프로젝트 전체에 필요한 재료를 목록으로 만듭니다."))
+        var overviewSelected = _selectedWorkshopScope is WorkshopProjectNode selectedProject
+            && selectedProject.SequenceId == _selectedWorkshopProject.SequenceId;
+        using (var overview = M3Tree.Node($"##workshopOverview_{_selectedWorkshopProject.SequenceId}", "전체 프로젝트", overviewSelected, true,
+                   FontAwesomeIcon.Industry, tooltip: "공방 프로젝트 전체를 대상으로 하는 목록에 필요한 모든 항목입니다."))
         {
             if (overview.Clicked)
             {
-                _selectedWorkshop범위 = _selectedWorkshop프로젝트;
+                _selectedWorkshopScope = _selectedWorkshopProject;
             }
         }
 
-        foreach (var part in _selectedWorkshop프로젝트.구성 요소s)
+        foreach (var part in _selectedWorkshopProject.Parts)
         {
-            var isSelected = _selectedWorkshop범위 is Workshop구성 요소Node selected구성 요소 && selected구성 요소.구성 요소Id == part.구성 요소Id;
-            using var node = M3Tree.Node($"##workshop구성 요소_{part.구성 요소Id}", part.DisplayName, isSelected, part.단계s.Count == 0, FontAwesomeIcon.Cube,
-                defaultOpen: true, tooltip: $"단계 {part.단계s.Count}개, 레시피가 있는 납품 아이템 {part.CraftableRequirementCount}개",
-                trailing: part.단계s.Count > 0 ? part.단계s.Count.ToString() : null);
+            var isSelected = _selectedWorkshopScope is WorkshopPartNode selectedPart && selectedPart.PartId == part.PartId;
+            using var node = M3Tree.Node($"##workshopPart_{part.PartId}", part.DisplayName, isSelected, part.Phases.Count == 0, FontAwesomeIcon.Cube,
+                defaultOpen: true, tooltip: $"단계 {part.Phases.Count}개, 레시피가 있는 납품 아이템 {part.CraftableRequirementCount}개",
+                trailing: part.Phases.Count > 0 ? part.Phases.Count.ToString() : null);
             if (node.Clicked || node.DoubleClicked)
             {
-                _selectedWorkshop범위 = part;
+                _selectedWorkshopScope = part;
             }
 
             if (!node.Open)
@@ -209,20 +209,20 @@ public partial class VulcanWindow
                 continue;
             }
 
-            foreach (var phase in part.단계s)
+            foreach (var phase in part.Phases)
             {
-                var phaseSelected = _selectedWorkshop범위 is Workshop단계Node selected단계 && selected단계.단계Id == phase.단계Id;
-                using var phaseNode = M3Tree.Node($"##workshop단계_{phase.단계Id}", $"단계 {phase.단계Index}", phaseSelected, true,
+                var phaseSelected = _selectedWorkshopScope is WorkshopPhaseNode selectedPhase && selectedPhase.PhaseId == phase.PhaseId;
+                using var phaseNode = M3Tree.Node($"##workshopPhase_{phase.PhaseId}", $"단계 {phase.PhaseIndex}", phaseSelected, true,
                     tooltip: $"레시피가 있는 납품 아이템 {phase.CraftableRequirementCount}개");
                 if (phaseNode.Clicked)
                 {
-                    _selectedWorkshop범위 = phase;
+                    _selectedWorkshopScope = phase;
                 }
             }
         }
     }
 
-    private static string DescribeUncraftableRequirements(Workshop범위Node scope)
+    private static string DescribeUncraftableRequirements(WorkshopScopeNode scope)
     {
         var builder = new StringBuilder("레시피 없음: ");
         var first = true;
@@ -247,19 +247,19 @@ public partial class VulcanWindow
 
     private void DrawWorkshopDetailsPanel()
     {
-        if (_selectedWorkshop범위 == null)
+        if (_selectedWorkshopScope == null)
         {
-            M3Widgets.EmptyState("##noWorkshop범위", "선택된 항목 없음", "프로젝트, 구성 요소 또는 단계를 선택하면 필요한 재료를 확인할 수 있습니다. 생성되는 목록은 Vulcan의 일반 계획 기능을 사용합니다.",
+            M3Widgets.EmptyState("##noWorkshopScope", "선택 항목 없음", "프로젝트, 구성 요소 또는 단계를 선택하면 필요한 재료를 확인할 수 있습니다. 생성되는 목록은 Vulcan의 일반 계획 기능을 사용합니다.",
                 FontAwesomeIcon.Industry);
             return;
         }
 
-        var scope = _selectedWorkshop범위;
+        var scope = _selectedWorkshopScope;
         var scopeLabel = scope.Kind switch
         {
-            Workshop범위Kind.프로젝트 => "프로젝트",
-            Workshop범위Kind.구성 요소 => "구성 요소",
-            Workshop범위Kind.단계 => "단계",
+            WorkshopScopeKind.Project => "프로젝트",
+            WorkshopScopeKind.Part => "구성 요소",
+            WorkshopScopeKind.Phase => "단계",
             _ => "범위",
         };
 
@@ -271,7 +271,7 @@ public partial class VulcanWindow
 
         var start = ImGui.GetCursorScreenPos();
         var headerIcon = VulcanUiScaling.Scaled(48f);
-        M3Widgets.GameIcon(scope.프로젝트IconId, headerIcon);
+        M3Widgets.GameIcon(scope.ProjectIconId, headerIcon);
         ImGui.SameLine(0, M3.Space3);
         using (ImRaii.Group())
         {
@@ -281,23 +281,23 @@ public partial class VulcanWindow
                 ImGui.TextUnformatted(scope.DisplayName);
             }
 
-            M3Text.Draw(scope.Kind == Workshop범위Kind.프로젝트 ? scopeLabel : $"{scopeLabel} - {scope.프로젝트Name}", M3TextStyle.Muted);
+            M3Text.Draw(scope.Kind == WorkshopScopeKind.Project ? scopeLabel : $"{scopeLabel} - {scope.ProjectName}", M3TextStyle.Muted);
         }
 
         ImGui.Dummy(new Vector2(0, M3.Space2));
-        using (M3Card.Begin("##workshop요약", "요약", FontAwesomeIcon.ClipboardList, M3.AccentFor(0)))
+        using (M3Card.Begin("##workshopSummary", "요약", FontAwesomeIcon.ClipboardList, M3.AccentFor(0)))
         {
             M3Widgets.RowValue("레시피가 있는 납품 아이템", scope.CraftableRequirementCount.ToString(), color: scope.CraftableRequirementCount > 0 ? M3.Scheme.Info : null);
-            M3Widgets.RowValue("레시피가 없어 제외됨", scope.UncraftableRequirementCount.ToString(),
+            M3Widgets.RowValue("레시피가 없어 건너뜀", scope.UncraftableRequirementCount.ToString(),
                 scope.UncraftableRequirementCount > 0 ? DescribeUncraftableRequirements(scope) : null,
                 scope.UncraftableRequirementCount > 0 ? M3.Scheme.Warning : null);
             M3Widgets.RowValue("필요 아이템", scope.TotalRequiredItemCount.ToString());
-            M3Widgets.RowValue("제작 횟수", scope.Total제작 횟수Needed.ToString(), color: scope.Total제작 횟수Needed > 0 ? M3.Scheme.Success : null);
+            M3Widgets.RowValue("제작", scope.TotalCraftsNeeded.ToString(), color: scope.TotalCraftsNeeded > 0 ? M3.Scheme.Success : null);
         }
 
         using (M3Card.Begin("##workshopMakeList", "제작 목록 만들기", FontAwesomeIcon.ListUl, M3.AccentFor(1)))
         {
-            if (M3Widgets.RowNumber("횟수", ref _workshopLoopCount, 1, 1, 999, supporting: "선택한 항목을 제작할 횟수입니다."))
+            if (M3Widgets.RowNumber("반복 횟수", ref _workshopLoopCount, 1, 1, 999, supporting: "선택 항목을 제작할 횟수입니다."))
             {
                 _workshopLoopCount = Math.Max(1, _workshopLoopCount);
             }
@@ -305,10 +305,10 @@ public partial class VulcanWindow
             M3Widgets.RowSwitch("임시##workshopEphemeral", ref _workshopEphemeral,
                 "제작 완료 후 목록을 삭제합니다. 나중에 목록 편집기에서 변경할 수 있습니다.");
 
-            if (_workshopListName범위 != scope || _workshopListNameLoopCount != _workshopLoopCount)
+            if (_workshopListNameScope != scope || _workshopListNameLoopCount != _workshopLoopCount)
             {
                 _workshopListName = WorkshopDataService.GetDefaultListName(scope, _workshopLoopCount);
-                _workshopListName범위 = scope;
+                _workshopListNameScope = scope;
                 _workshopListNameLoopCount = _workshopLoopCount;
             }
 
@@ -326,10 +326,10 @@ public partial class VulcanWindow
             if (M3Widgets.Button("##addWorkshopToExistingList", "목록에 추가", M3ButtonStyle.Tonal, FontAwesomeIcon.FolderPlus,
                     enabled: canAddToExistingList,
                     tooltip: canAddToExistingList
-                        ? "이 레시피를 기존 제작 목록에 추가합니다."
+                        ? "이 레시피를 제작 목록 중 하나에 추가합니다."
                         : scope.CraftableRequirementCount <= 0
-                            ? "선택한 항목에는 Vulcan 제작 목록에 추가할 수 있는 레시피가 있는 공방 납품 아이템이 없습니다."
-                            : "먼저 제작 목록을 만드세요. 그런 다음 공방 선택 항목을 추가할 수 있습니다."))
+                            ? "선택한 항목에는 추가할 수 있는 레시피가 있는 공방 납품 아이템이 없습니다."
+                            : "먼저 제작 목록을 만든 다음 공방 항목을 추가할 수 있습니다."))
             {
                 QueueWorkshopAddToListPopup();
             }
@@ -340,7 +340,7 @@ public partial class VulcanWindow
         DrawIngredientSectionHeader("공방 요구 사항", showRetainer);
         if (scope.Requirements.Count == 0)
         {
-            M3Text.Draw("선택한 항목에 대한 공방 요구 사항을 찾지 못했습니다.", M3TextStyle.Faint);
+            M3Text.Draw("선택한 항목의 공방 요구 사항을 찾을 수 없습니다.", M3TextStyle.Faint);
         }
         else
         {
@@ -353,10 +353,10 @@ public partial class VulcanWindow
             }
         }
 
-        DrawWorkshopRecipe요약(scope);
+        DrawWorkshopRecipeSummary(scope);
     }
 
-    private void DrawWorkshopRecipe요약(Workshop범위Node scope)
+    private void DrawWorkshopRecipeSummary(WorkshopScopeNode scope)
     {
         var sortedRequirements = new List<(WorkshopSupplyRequirement Requirement, int Index)>();
         foreach (var requirement in scope.Requirements)
@@ -383,15 +383,15 @@ public partial class VulcanWindow
         var iconSize = VulcanUiScaling.Scaled(22f);
         foreach (var requirement in craftableRequirements)
         {
-            var craftCount = requirement.제작 횟수Needed * Math.Max(1, _workshopLoopCount);
+            var craftCount = requirement.CraftsNeeded * Math.Max(1, _workshopLoopCount);
             M3Widgets.GameIcon(requirement.IconId, iconSize);
             ImGui.SameLine(0, M3.Space2);
             Ui.RowText(requirement.ItemName, iconSize);
             ImGui.SameLine(0, M3.Space2);
-            Ui.RowText(craftCount == 1 ? "1회 제작" : $"제작 {craftCount}회", iconSize, M3TextStyle.Muted);
+            Ui.RowText(craftCount == 1 ? "제작 1회" : $"제작 {craftCount}회", iconSize, M3TextStyle.Muted);
         }
     }
-    private void CreateWorkshopCraftingList(Workshop범위Node scope, string listName)
+    private void CreateWorkshopCraftingList(WorkshopScopeNode scope, string listName)
     {
         var draft = WorkshopDataService.CreateListDraft(scope, _workshopLoopCount);
         if (draft == null)
@@ -433,7 +433,7 @@ public partial class VulcanWindow
 
     private void DrawWorkshopAddToListPopup()
     {
-        var scope = _selectedWorkshop범위;
+        var scope = _selectedWorkshopScope;
         using var dialog = M3Dialog.Begin(WorkshopAddToListPopupId, "제작 목록에 추가",
             scope == null ? "선택된 공방 항목이 없습니다." : $"{scope.DisplayName}, {scope.Kind.ToString().ToLowerInvariant()}, ×{Math.Max(1, _workshopLoopCount)}",
             FontAwesomeIcon.FolderPlus, 460f);
@@ -463,7 +463,7 @@ public partial class VulcanWindow
             {
                 if (filteredLists.Count == 0)
                 {
-                    M3Text.Draw("검색 결과가 없습니다.", M3TextStyle.Faint);
+                    M3Text.Draw("검색 조건에 맞는 목록이 없습니다.", M3TextStyle.Faint);
                 }
 
                 foreach (var list in filteredLists)
@@ -471,7 +471,7 @@ public partial class VulcanWindow
                     var folder = string.IsNullOrEmpty(list.FolderPath) ? null : CraftingListManager.FormatFolderPath(list.FolderPath);
                     if (M3Widgets.MenuItem($"##workshopExistingList_{list.ID}", list.Name, false, FontAwesomeIcon.ClipboardList, shortcut: folder))
                     {
-                        AddWorkshop범위ToExistingList(scope, list);
+                        AddWorkshopScopeToExistingList(scope, list);
                         ImGui.CloseCurrentPopup();
                     }
                 }
@@ -480,7 +480,7 @@ public partial class VulcanWindow
 
         M3Dialog.Actions([new M3DialogAction("취소")]);
     }
-    private void AddWorkshop범위ToExistingList(Workshop범위Node scope, CraftingListDefinition list)
+    private void AddWorkshopScopeToExistingList(WorkshopScopeNode scope, CraftingListDefinition list)
     {
         var draft = WorkshopDataService.CreateListDraft(scope, _workshopLoopCount);
         if (draft == null)
@@ -500,7 +500,7 @@ public partial class VulcanWindow
 
         if (!GatherBuddy.CraftingListManager.SaveList(list))
         {
-            GatherBuddy.Log.Warning($"[WorkshopsTab] 공방 레시피를 기존 목록 '{list.Name}'에 추가하지 못했습니다");
+            GatherBuddy.Log.Warning($"공방 레시피를 기존 목록 '{list.Name}'에 추가하지 못했습니다");
             return;
         }
 
