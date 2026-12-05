@@ -17,8 +17,8 @@ public partial class VulcanWindow
 
     private static readonly M3Segment[] VendorLocationSegments =
     [
-        new("DataShare 우선", FontAwesomeIcon.Database, "Prefer AllaganTools DataShare locations, then fill gaps from the Level sheet, ENpcPlace supplemental data, and planevent.lgb."),
-        new("LGB 우선", FontAwesomeIcon.Map, "Prefer planevent.lgb locations, then fill gaps from the Level sheet, ENpcPlace supplemental data, and AllaganTools DataShare."),
+        new("DataShare 우선", FontAwesomeIcon.Database, "AllaganTools DataShare 위치를 우선 사용하고, 누락된 정보는 Level 시트, ENpcPlace 보조 데이터 및 planevent.lgb에서 보완합니다."),
+        new("LGB 우선", FontAwesomeIcon.Map, "planevent.lgb 위치를 우선 사용하고, 누락된 정보는 Level 시트, ENpcPlace 보조 데이터 및 AllaganTools DataShare에서 보완합니다."),
     ];
 
     private void DrawDebugPage()
@@ -32,7 +32,7 @@ public partial class VulcanWindow
         using (M3Card.Begin("##debugMenus", "우클릭 메뉴", FontAwesomeIcon.Bars, M3.AccentFor(0)))
         {
             var maxRecentLists = GatherBuddy.Config.MaxRecentCraftingListsInContextMenu;
-            if (M3Widgets.RowNumber("메뉴에 표시할 최근 목록", ref maxRecentLists, 1, 1, 50, supporting: "How many recent crafting lists context menus offer."))
+            if (M3Widgets.RowNumber("메뉴에 표시할 최근 목록", ref maxRecentLists, 1, 1, 50, supporting: "우클릭 메뉴에 표시할 최근 제작 목록의 개수입니다."))
             {
                 GatherBuddy.Config.MaxRecentCraftingListsInContextMenu = Math.Clamp(maxRecentLists, 1, 50);
                 GatherBuddy.Config.Save();
@@ -49,7 +49,7 @@ public partial class VulcanWindow
             M3Widgets.RowValue("수리 NPC nearby", npcNearby ? "예" : "No");
             if (npcNearby)
             {
-                M3Widgets.RowValue("NPC 수리 비용", $"{Crafting.RepairManager.GetNPCRepairPrice():N0} gil");
+                M3Widgets.RowValue("NPC 수리 비용", $"{Crafting.RepairManager.GetNPCRepairPrice():N0}길");
             }
         }
 
@@ -73,18 +73,18 @@ public partial class VulcanWindow
             {
                 var stats = GearsetStatsReader.ReadGearsetStatsForJob(_debugSelectedJobId);
                 _debugLastTestResult = stats != null
-                    ? $"Success: Craftsmanship={stats.Craftsmanship}, Control={stats.Control}, CP={stats.CP}, Manipulation={stats.Manipulation}"
+                    ? $"성공: 작업 숙련도={stats.Craftsmanship}, 가공 숙련도={stats.Control}, CP={stats.CP}, 능숙한 땜질={stats.Manipulation}"
                     : "실패: 이 직업의 장비 세트 능력치를 읽을 수 없습니다";
             }
 
             ImGui.SameLine(0, M3.Space2);
             if (M3Widgets.Button("##updateGearset", "저장된 장비 세트 업데이트", M3ButtonStyle.Text, FontAwesomeIcon.Save,
-                    tooltip: "Updates the selected job's saved gearset from your currently equipped items. You must be on that job."))
+                    tooltip: "현재 장착한 장비를 기준으로 선택한 직업의 저장된 장비 세트를 업데이트합니다. 해당 직업으로 전환해야 합니다."))
             {
                 var refreshResult = GearsetStatsReader.RefreshGearsetFromCurrentEquipped(_debugSelectedJobId);
                 var stats = GearsetStatsReader.ReadGearsetStatsForJob(_debugSelectedJobId);
                 _debugLastTestResult = stats != null
-                    ? $"{refreshResult} Current read: Craftsmanship={stats.Craftsmanship}, Control={stats.Control}, CP={stats.CP}, Manipulation={stats.Manipulation}"
+                    ? $"{refreshResult} 현재 읽은 값: 작업 숙련도={stats.Craftsmanship}, 가공 숙련도={stats.Control}, CP={stats.CP}, 능숙한 땜질={stats.Manipulation}"
                     : refreshResult;
             }
 
@@ -205,12 +205,12 @@ public partial class VulcanWindow
     {
         if (VendorNpcLocationCache.IsInitializing)
         {
-            return $"Rebuilding ({VendorNpcLocationCache.ResolvedNpcCount}/{VendorNpcLocationCache.RequestedNpcCount})";
+            return $"재구성 중 ({VendorNpcLocationCache.ResolvedNpcCount}/{VendorNpcLocationCache.RequestedNpcCount})";
         }
 
         if (VendorNpcLocationCache.IsInitialized)
         {
-            return $"Ready ({VendorNpcLocationCache.ResolvedNpcCount}/{VendorNpcLocationCache.RequestedNpcCount})";
+            return $"준비 완료 ({VendorNpcLocationCache.ResolvedNpcCount}/{VendorNpcLocationCache.RequestedNpcCount})";
         }
 
         if (VendorShopResolver.IsInitializing)
