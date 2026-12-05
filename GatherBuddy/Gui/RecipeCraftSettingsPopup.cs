@@ -27,23 +27,23 @@ public class RecipeCraftSettingsPopup
     private List<(uint ItemId, string Name, bool IsHQ)> _foodItems = [];
     private List<(uint ItemId, string Name, bool IsHQ)> _medicineItems = [];
     private List<(uint ItemId, string Name)> _manualItems = [];
-    private List<(uint ItemId, string Name)> _squadron수첩Items = [];
+    private List<(uint ItemId, string Name)> _squadronManualItems = [];
 
-    private 매크로ValidationResult? _validationResult;
-    private string? _resolved매크로Id;
-    private string? _lastValidated매크로Id;
-    private uint? _lastValidated음식Id;
-    private bool _lastValidated음식HQ;
-    private uint? _lastValidated약품Id;
-    private bool _lastValidated약품HQ;
+    private MacroValidationResult? _validationResult;
+    private string? _resolvedMacroId;
+    private string? _lastValidatedMacroId;
+    private uint? _lastValidatedFoodId;
+    private bool _lastValidatedFoodHQ;
+    private uint? _lastValidatedMedicineId;
+    private bool _lastValidatedMedicineHQ;
     private int _lastValidatedStartingQuality;
 
 
-    private class 재료Data
+    private class IngredientData
     {
         public uint ItemId { get; set; }
         public string ItemName { get; set; } = string.Empty;
-        public int Total필요ed { get; set; }
+        public int TotalNeeded { get; set; }
         public int AvailableNQ { get; set; }
         public int AvailableHQ { get; set; }
         public int DesiredHQ { get; set; }
@@ -58,7 +58,7 @@ public class RecipeCraftSettingsPopup
         GatherBuddy.RecipeCraftSettingsWindow?.Show(this, DrawContents, () => Subtitle);
     }
 
-    public void 닫기()
+    public void Close()
     {
         GatherBuddy.RecipeCraftSettingsWindow?.Hide(this);
     }
@@ -68,10 +68,10 @@ public class RecipeCraftSettingsPopup
             : _isPrecraftMode ? $"{_recipeName} · precraft in {_editingList.Name}"
             : $"{_recipeName} · {_editingList.Name}";
 
-    private readonly List<재료Data> _ingredients = [];
+    private readonly List<IngredientData> _ingredients = [];
     private bool _useAllNQ = false;
-    private uint _active재료HqInputId;
-    public System.Action? On저장d { get; set; }
+    private uint _activeIngredientHqInputId;
+    public System.Action? OnSaved { get; set; }
     private static float SettingLabelWidth => VulcanUiScaling.Scaled(130f);
 
     public void Open(uint recipeId, string recipeName)
@@ -88,19 +88,19 @@ public class RecipeCraftSettingsPopup
         {
             _editingSettings = new RecipeCraftSettings
             {
-                음식Mode = existing.음식Mode,
-                음식ItemId = existing.음식ItemId,
-                음식HQ = existing.음식HQ,
-                약품Mode = existing.약품Mode,
-                약품ItemId = existing.약품ItemId,
-                약품HQ = existing.약품HQ,
-                수첩Mode = existing.수첩Mode,
-                수첩ItemId = existing.수첩ItemId,
-                Squadron수첩Mode = existing.Squadron수첩Mode,
-                Squadron수첩ItemId = existing.Squadron수첩ItemId,
-                재료Preferences = [with(existing.재료Preferences)],
+                FoodMode = existing.FoodMode,
+                FoodItemId = existing.FoodItemId,
+                FoodHQ = existing.FoodHQ,
+                MedicineMode = existing.MedicineMode,
+                MedicineItemId = existing.MedicineItemId,
+                MedicineHQ = existing.MedicineHQ,
+                ManualMode = existing.ManualMode,
+                ManualItemId = existing.ManualItemId,
+                SquadronManualMode = existing.SquadronManualMode,
+                SquadronManualItemId = existing.SquadronManualItemId,
+                IngredientPreferences = [with(existing.IngredientPreferences)],
                 UseAllNQ = existing.UseAllNQ,
-                Selected매크로Id = existing.Selected매크로Id,
+                SelectedMacroId = existing.SelectedMacroId,
                 SolverOverride = existing.SolverOverride,
             };
         }
@@ -109,8 +109,8 @@ public class RecipeCraftSettingsPopup
             _editingSettings = new RecipeCraftSettings();
         }
 
-        Load소모품();
-        Load재료s();
+        LoadConsumables();
+        LoadIngredients();
         ResetValidationState();
         Activate();
     }
@@ -127,27 +127,27 @@ public class RecipeCraftSettingsPopup
         var cs = item.CraftSettings;
         _editingSettings = new RecipeCraftSettings
         {
-            음식Mode = cs?.음식Mode ?? ConsumableOverrideMode.목록 설정 따르기,
-            음식ItemId = cs?.음식ItemId,
-            음식HQ = cs?.음식HQ ?? false,
-            약품Mode = cs?.약품Mode ?? ConsumableOverrideMode.목록 설정 따르기,
-            약품ItemId = cs?.약품ItemId,
-            약품HQ = cs?.약품HQ ?? false,
-            수첩Mode = cs?.수첩Mode ?? ConsumableOverrideMode.목록 설정 따르기,
-            수첩ItemId = cs?.수첩ItemId,
-            Squadron수첩Mode = cs?.Squadron수첩Mode ?? ConsumableOverrideMode.목록 설정 따르기,
-            Squadron수첩ItemId = cs?.Squadron수첩ItemId,
-            재료Preferences = cs != null ? [with(cs.재료Preferences)] : [],
+            FoodMode = cs?.FoodMode ?? ConsumableOverrideMode.Inherit,
+            FoodItemId = cs?.FoodItemId,
+            FoodHQ = cs?.FoodHQ ?? false,
+            MedicineMode = cs?.MedicineMode ?? ConsumableOverrideMode.Inherit,
+            MedicineItemId = cs?.MedicineItemId,
+            MedicineHQ = cs?.MedicineHQ ?? false,
+            ManualMode = cs?.ManualMode ?? ConsumableOverrideMode.Inherit,
+            ManualItemId = cs?.ManualItemId,
+            SquadronManualMode = cs?.SquadronManualMode ?? ConsumableOverrideMode.Inherit,
+            SquadronManualItemId = cs?.SquadronManualItemId,
+            IngredientPreferences = cs != null ? [with(cs.IngredientPreferences)] : [],
             UseAllNQ = cs?.UseAllNQ ?? false,
-            매크로Mode = (cs != null && (cs.매크로Mode == 매크로OverrideMode.개별 설정 || !string.IsNullOrEmpty(cs.Selected매크로Id) || cs.SolverOverride != SolverOverrideMode.Default))
-                ? 매크로OverrideMode.개별 설정
-                : 매크로OverrideMode.목록 설정 따르기,
-            Selected매크로Id = cs?.Selected매크로Id,
+            MacroMode = (cs != null && (cs.MacroMode == MacroOverrideMode.Specific || !string.IsNullOrEmpty(cs.SelectedMacroId) || cs.SolverOverride != SolverOverrideMode.Default))
+                ? MacroOverrideMode.Specific
+                : MacroOverrideMode.Inherit,
+            SelectedMacroId = cs?.SelectedMacroId,
             SolverOverride = cs?.SolverOverride ?? SolverOverrideMode.Default,
         };
 
-        Load소모품();
-        Load재료s();
+        LoadConsumables();
+        LoadIngredients();
         ResetValidationState();
         Activate();
     }
@@ -164,34 +164,34 @@ public class RecipeCraftSettingsPopup
         var cs = list.PrecraftCraftSettings.GetValueOrDefault(recipeId);
         _editingSettings = new RecipeCraftSettings
         {
-            음식Mode = cs?.음식Mode ?? ConsumableOverrideMode.목록 설정 따르기,
-            음식ItemId = cs?.음식ItemId,
-            음식HQ = cs?.음식HQ ?? false,
-            약품Mode = cs?.약품Mode ?? ConsumableOverrideMode.목록 설정 따르기,
-            약품ItemId = cs?.약품ItemId,
-            약품HQ = cs?.약품HQ ?? false,
-            수첩Mode = cs?.수첩Mode ?? ConsumableOverrideMode.목록 설정 따르기,
-            수첩ItemId = cs?.수첩ItemId,
-            Squadron수첩Mode = cs?.Squadron수첩Mode ?? ConsumableOverrideMode.목록 설정 따르기,
-            Squadron수첩ItemId = cs?.Squadron수첩ItemId,
-            재료Preferences = cs != null ? [with(cs.재료Preferences)] : [],
+            FoodMode = cs?.FoodMode ?? ConsumableOverrideMode.Inherit,
+            FoodItemId = cs?.FoodItemId,
+            FoodHQ = cs?.FoodHQ ?? false,
+            MedicineMode = cs?.MedicineMode ?? ConsumableOverrideMode.Inherit,
+            MedicineItemId = cs?.MedicineItemId,
+            MedicineHQ = cs?.MedicineHQ ?? false,
+            ManualMode = cs?.ManualMode ?? ConsumableOverrideMode.Inherit,
+            ManualItemId = cs?.ManualItemId,
+            SquadronManualMode = cs?.SquadronManualMode ?? ConsumableOverrideMode.Inherit,
+            SquadronManualItemId = cs?.SquadronManualItemId,
+            IngredientPreferences = cs != null ? [with(cs.IngredientPreferences)] : [],
             UseAllNQ = cs?.UseAllNQ ?? false,
-            매크로Mode = (cs != null && (cs.매크로Mode == 매크로OverrideMode.개별 설정 || !string.IsNullOrEmpty(cs.Selected매크로Id) || cs.SolverOverride != SolverOverrideMode.Default))
-                ? 매크로OverrideMode.개별 설정
-                : 매크로OverrideMode.목록 설정 따르기,
-            Selected매크로Id = cs?.Selected매크로Id,
+            MacroMode = (cs != null && (cs.MacroMode == MacroOverrideMode.Specific || !string.IsNullOrEmpty(cs.SelectedMacroId) || cs.SolverOverride != SolverOverrideMode.Default))
+                ? MacroOverrideMode.Specific
+                : MacroOverrideMode.Inherit,
+            SelectedMacroId = cs?.SelectedMacroId,
             SolverOverride = cs?.SolverOverride ?? SolverOverrideMode.Default,
         };
 
-        Load소모품();
-        Load재료s();
+        LoadConsumables();
+        LoadIngredients();
         ResetValidationState();
         Activate();
     }
 
     private void DrawContents()
     {
-        RefreshValidationIf필요ed();
+        RefreshValidationIfNeeded();
         var footer = M3Widgets.ButtonHeight + M3.Space1 + ImGui.GetStyle().ItemSpacing.Y * 2f;
         using (var body = ImRaii.Child("##craftSettingsBody", new Vector2(-1, -footer), false))
         {
@@ -199,52 +199,52 @@ public class RecipeCraftSettingsPopup
             {
                 using (M3Card.Begin("##craftSolver", "매크로 또는 계산기", FontAwesomeIcon.Scroll, M3.AccentFor(0)))
                 {
-                    Draw매크로Selector();
-                    Draw매크로ValidationStatus();
+                    DrawMacroSelector();
+                    DrawMacroValidationStatus();
                     DrawRaphaelValidationStatus();
                 }
 
                 using (M3Card.Begin("##craft소모품", "소모품", FontAwesomeIcon.Utensils, M3.AccentFor(1)))
                 {
-                    Draw음식Selector();
-                    Draw약품Selector();
-                    Draw수첩Selector();
-                    DrawSquadron수첩Selector();
+                    DrawFoodSelector();
+                    DrawMedicineSelector();
+                    DrawManualSelector();
+                    DrawSquadronManualSelector();
                 }
 
-                Draw재료Quality();
+                DrawIngredientQuality();
             }
         }
 
         ImGui.Dummy(new Vector2(0, M3.Space1));
-        if (M3Widgets.Button("##save", "저장", M3ButtonStyle.Filled, FontAwesomeIcon.저장))
+        if (M3Widgets.Button("##save", "저장", M3ButtonStyle.Filled, FontAwesomeIcon.Save))
         {
-            if (!string.IsNullOrEmpty(_resolved매크로Id))
+            if (!string.IsNullOrEmpty(_resolvedMacroId))
             {
-                매크로Validator.Invalidate(_recipeId, _resolved매크로Id);
+                MacroValidator.Invalidate(_recipeId, _resolvedMacroId);
             }
 
-            저장재료Preferences();
+            SaveIngredientPreferences();
             if (_editingListItem != null && _editingList != null)
             {
                 _editingListItem.CraftSettings = BuildPersistedSettings();
-                _editingListItem.재료Preferences.Clear();
-                GatherBuddy.CraftingListManager.저장List(_editingList);
+                _editingListItem.IngredientPreferences.Clear();
+                GatherBuddy.CraftingListManager.SaveList(_editingList);
             }
             else if (_isPrecraftMode && _editingList != null)
             {
                 _editingList.SetPrecraftCraftSettings(_recipeId, BuildPersistedSettings());
-                GatherBuddy.CraftingListManager.저장List(_editingList);
+                GatherBuddy.CraftingListManager.SaveList(_editingList);
             }
             else
             {
                 _editingSettings = BuildPersistedSettings() ?? new RecipeCraftSettings();
                 GatherBuddy.RecipeBrowserSettings.Set(_recipeId, _editingSettings);
-                GatherBuddy.RecipeBrowserSettings.저장();
+                GatherBuddy.RecipeBrowserSettings.Save();
             }
 
             QueueCurrentRaphaelWarmup();
-            On저장d?.Invoke();
+            OnSaved?.Invoke();
             M3Snackbar.Show($"저장d the craft settings for {_recipeName}.");
         }
 
@@ -256,40 +256,40 @@ public class RecipeCraftSettingsPopup
             if (_editingListItem != null && _editingList != null)
             {
                 _editingListItem.CraftSettings = null;
-                _editingListItem.재료Preferences.Clear();
-                GatherBuddy.CraftingListManager.저장List(_editingList);
+                _editingListItem.IngredientPreferences.Clear();
+                GatherBuddy.CraftingListManager.SaveList(_editingList);
             }
             else if (_isPrecraftMode && _editingList != null)
             {
                 _editingList.SetPrecraftCraftSettings(_recipeId, null);
-                GatherBuddy.CraftingListManager.저장List(_editingList);
+                GatherBuddy.CraftingListManager.SaveList(_editingList);
             }
             else
             {
                 GatherBuddy.RecipeBrowserSettings.Remove(_recipeId);
-                GatherBuddy.RecipeBrowserSettings.저장();
+                GatherBuddy.RecipeBrowserSettings.Save();
             }
 
             QueueCurrentRaphaelWarmup();
-            On저장d?.Invoke();
+            OnSaved?.Invoke();
         }
 
         ImGui.SameLine(0, M3.Space2);
         if (M3Widgets.Button("##cancel", "닫기", M3ButtonStyle.Text))
         {
-            닫기();
+            Close();
         }
     }
 
     private void ResetValidationState()
     {
         _validationResult = null;
-        _resolved매크로Id = null;
-        _lastValidated매크로Id = null;
-        _lastValidated음식Id = null;
-        _lastValidated음식HQ = false;
-        _lastValidated약품Id = null;
-        _lastValidated약품HQ = false;
+        _resolvedMacroId = null;
+        _lastValidatedMacroId = null;
+        _lastValidatedFoodId = null;
+        _lastValidatedFoodHQ = false;
+        _lastValidatedMedicineId = null;
+        _lastValidatedMedicineHQ = false;
         _lastValidatedStartingQuality = -1;
     }
 
@@ -298,10 +298,10 @@ public class RecipeCraftSettingsPopup
         var settings = _editingSettings.Clone();
         if (_editingListItem == null && !_isPrecraftMode)
         {
-            settings.음식Mode = settings.음식ItemId.HasValue ? ConsumableOverrideMode.개별 설정 : ConsumableOverrideMode.목록 설정 따르기;
-            settings.약품Mode = settings.약품ItemId.HasValue ? ConsumableOverrideMode.개별 설정 : ConsumableOverrideMode.목록 설정 따르기;
-            settings.수첩Mode = settings.수첩ItemId.HasValue ? ConsumableOverrideMode.개별 설정 : ConsumableOverrideMode.목록 설정 따르기;
-            settings.Squadron수첩Mode = settings.Squadron수첩ItemId.HasValue ? ConsumableOverrideMode.개별 설정 : ConsumableOverrideMode.목록 설정 따르기;
+            settings.FoodMode = settings.FoodItemId.HasValue ? ConsumableOverrideMode.Specific : ConsumableOverrideMode.Inherit;
+            settings.MedicineMode = settings.MedicineItemId.HasValue ? ConsumableOverrideMode.Specific : ConsumableOverrideMode.Inherit;
+            settings.ManualMode = settings.ManualItemId.HasValue ? ConsumableOverrideMode.Specific : ConsumableOverrideMode.Inherit;
+            settings.SquadronManualMode = settings.SquadronManualItemId.HasValue ? ConsumableOverrideMode.Specific : ConsumableOverrideMode.Inherit;
         }
 
         return settings;
@@ -324,7 +324,7 @@ public class RecipeCraftSettingsPopup
         var settings = BuildCurrentSettings();
         if (_editingListItem == null && !_isPrecraftMode)
         {
-            settings.매크로Mode = 매크로OverrideMode.개별 설정;
+            settings.MacroMode = MacroOverrideMode.Specific;
         }
 
         if (!settings.HasAnySettings())
@@ -334,21 +334,21 @@ public class RecipeCraftSettingsPopup
 
         return new RecipeCraftSettings
         {
-            음식Mode = settings.음식Mode,
-            음식ItemId = settings.음식Mode == ConsumableOverrideMode.개별 설정 ? settings.음식ItemId : null,
-            음식HQ = settings.음식Mode == ConsumableOverrideMode.개별 설정 && settings.음식ItemId.HasValue && settings.음식HQ,
-            약품Mode = settings.약품Mode,
-            약품ItemId = settings.약품Mode == ConsumableOverrideMode.개별 설정 ? settings.약품ItemId : null,
-            약품HQ = settings.약품Mode == ConsumableOverrideMode.개별 설정 && settings.약품ItemId.HasValue && settings.약품HQ,
-            수첩Mode = settings.수첩Mode,
-            수첩ItemId = settings.수첩Mode == ConsumableOverrideMode.개별 설정 ? settings.수첩ItemId : null,
-            Squadron수첩Mode = settings.Squadron수첩Mode,
-            Squadron수첩ItemId = settings.Squadron수첩Mode == ConsumableOverrideMode.개별 설정 ? settings.Squadron수첩ItemId : null,
-            재료Preferences = [with(settings.재료Preferences)],
+            FoodMode = settings.FoodMode,
+            FoodItemId = settings.FoodMode == ConsumableOverrideMode.Specific ? settings.FoodItemId : null,
+            FoodHQ = settings.FoodMode == ConsumableOverrideMode.Specific && settings.FoodItemId.HasValue && settings.FoodHQ,
+            MedicineMode = settings.MedicineMode,
+            MedicineItemId = settings.MedicineMode == ConsumableOverrideMode.Specific ? settings.MedicineItemId : null,
+            MedicineHQ = settings.MedicineMode == ConsumableOverrideMode.Specific && settings.MedicineItemId.HasValue && settings.MedicineHQ,
+            ManualMode = settings.ManualMode,
+            ManualItemId = settings.ManualMode == ConsumableOverrideMode.Specific ? settings.ManualItemId : null,
+            SquadronManualMode = settings.SquadronManualMode,
+            SquadronManualItemId = settings.SquadronManualMode == ConsumableOverrideMode.Specific ? settings.SquadronManualItemId : null,
+            IngredientPreferences = [with(settings.IngredientPreferences)],
             UseAllNQ = settings.UseAllNQ,
-            매크로Mode = settings.매크로Mode,
-            Selected매크로Id = settings.매크로Mode == 매크로OverrideMode.개별 설정 ? settings.Selected매크로Id : null,
-            SolverOverride = settings.매크로Mode == 매크로OverrideMode.개별 설정 ? settings.SolverOverride : SolverOverrideMode.Default,
+            MacroMode = settings.MacroMode,
+            SelectedMacroId = settings.MacroMode == MacroOverrideMode.Specific ? settings.SelectedMacroId : null,
+            SolverOverride = settings.MacroMode == MacroOverrideMode.Specific ? settings.SolverOverride : SolverOverrideMode.Default,
         };
     }
 
@@ -376,7 +376,7 @@ public class RecipeCraftSettingsPopup
 
         return new RaphaelAssessment(
             RaphaelAssessmentState.Unavailable,
-            RaphaelAssessmentOutcome.없음,
+            RaphaelAssessmentOutcome.None,
             "Raphael 검증을 사용할 수 없습니다.",
             "이 레시피에 사용할 수 있는 능력치가 없습니다.");
     }
@@ -412,7 +412,7 @@ public class RecipeCraftSettingsPopup
 
     private void DrawRaphaelValidationStatus()
     {
-        저장재료Preferences();
+        SaveIngredientPreferences();
         if (!UsesRaphaelSolverForEdit())
         {
             M3Text.Draw("현재 선택에서는 Raphael을 사용하지 않습니다.", M3TextStyle.Faint);
@@ -454,19 +454,19 @@ public class RecipeCraftSettingsPopup
         RaphaelAssessmentService.TryQueueWarmupForRecipe(_recipeId, persistedSettings);
     }
 
-    private string? ResolveEffective매크로IdForEdit()
+    private string? ResolveEffectiveMacroIdForEdit()
     {
         if (_editingListItem == null && !_isPrecraftMode)
         {
             return _editingSettings.SolverOverride == SolverOverrideMode.Default
-                ? _editingSettings.Selected매크로Id
+                ? _editingSettings.SelectedMacroId
                 : null;
         }
 
-        if (_editingSettings.매크로Mode == 매크로OverrideMode.개별 설정)
+        if (_editingSettings.MacroMode == MacroOverrideMode.Specific)
         {
             return _editingSettings.SolverOverride == SolverOverrideMode.Default
-                ? _editingSettings.Selected매크로Id
+                ? _editingSettings.SelectedMacroId
                 : null;
         }
 
@@ -478,38 +478,38 @@ public class RecipeCraftSettingsPopup
             return null;
         }
 
-        return _isPrecraftMode ? _editingList?.DefaultPrecraft매크로Id : _editingList?.DefaultFinal매크로Id;
+        return _isPrecraftMode ? _editingList?.DefaultPrecraftMacroId : _editingList?.DefaultFinalMacroId;
     }
 
-    private void RefreshValidationIf필요ed()
+    private void RefreshValidationIfNeeded()
     {
-        저장재료Preferences();
+        SaveIngredientPreferences();
         var evaluationSettings = GetSettingsForEvaluation();
-        var macroId = ResolveEffective매크로IdForEdit();
-        _resolved매크로Id = macroId;
-        var list소모품 = _editingList?.소모품;
-        var effective음식Id = evaluationSettings.음식Mode switch
+        var macroId = ResolveEffectiveMacroIdForEdit();
+        _resolvedMacroId = macroId;
+        var listConsumables = _editingList?.Consumables;
+        var effectiveFoodId = evaluationSettings.FoodMode switch
         {
-            ConsumableOverrideMode.개별 설정 => evaluationSettings.음식ItemId,
-            ConsumableOverrideMode.목록 설정 따르기 => list소모품?.음식ItemId,
+            ConsumableOverrideMode.Specific => evaluationSettings.FoodItemId,
+            ConsumableOverrideMode.Inherit => listConsumables?.FoodItemId,
             _ => null,
         };
-        var effective음식HQ = evaluationSettings.음식Mode switch
+        var effectiveFoodHQ = evaluationSettings.FoodMode switch
         {
-            ConsumableOverrideMode.개별 설정 => evaluationSettings.음식HQ,
-            ConsumableOverrideMode.목록 설정 따르기 => list소모품?.음식HQ ?? false,
+            ConsumableOverrideMode.Specific => evaluationSettings.FoodHQ,
+            ConsumableOverrideMode.Inherit => listConsumables?.FoodHQ ?? false,
             _ => false,
         };
-        var effective약품Id = evaluationSettings.약품Mode switch
+        var effectiveMedicineId = evaluationSettings.MedicineMode switch
         {
-            ConsumableOverrideMode.개별 설정 => evaluationSettings.약품ItemId,
-            ConsumableOverrideMode.목록 설정 따르기 => list소모품?.약품ItemId,
+            ConsumableOverrideMode.Specific => evaluationSettings.MedicineItemId,
+            ConsumableOverrideMode.Inherit => listConsumables?.MedicineItemId,
             _ => null,
         };
-        var effective약품HQ = evaluationSettings.약품Mode switch
+        var effectiveMedicineHQ = evaluationSettings.MedicineMode switch
         {
-            ConsumableOverrideMode.개별 설정 => evaluationSettings.약품HQ,
-            ConsumableOverrideMode.목록 설정 따르기 => list소모품?.약품HQ ?? false,
+            ConsumableOverrideMode.Specific => evaluationSettings.MedicineHQ,
+            ConsumableOverrideMode.Inherit => listConsumables?.MedicineHQ ?? false,
             _ => false,
         };
 
@@ -518,21 +518,21 @@ public class RecipeCraftSettingsPopup
             ? CraftingQualityPolicyResolver.Resolve(recipe.Value, evaluationSettings).CalculateGuaranteedInitialQuality(recipe.Value)
             : 0;
 
-        if (macroId == _lastValidated매크로Id
-            && effective음식Id == _lastValidated음식Id
-            && effective음식HQ == _lastValidated음식HQ
-            && effective약품Id == _lastValidated약품Id
-            && effective약품HQ == _lastValidated약품HQ
+        if (macroId == _lastValidatedMacroId
+            && effectiveFoodId == _lastValidatedFoodId
+            && effectiveFoodHQ == _lastValidatedFoodHQ
+            && effectiveMedicineId == _lastValidatedMedicineId
+            && effectiveMedicineHQ == _lastValidatedMedicineHQ
             && startingQuality == _lastValidatedStartingQuality)
         {
             return;
         }
 
-        _lastValidated매크로Id = macroId;
-        _lastValidated음식Id = effective음식Id;
-        _lastValidated음식HQ = effective음식HQ;
-        _lastValidated약품Id = effective약품Id;
-        _lastValidated약품HQ = effective약품HQ;
+        _lastValidatedMacroId = macroId;
+        _lastValidatedFoodId = effectiveFoodId;
+        _lastValidatedFoodHQ = effectiveFoodHQ;
+        _lastValidatedMedicineId = effectiveMedicineId;
+        _lastValidatedMedicineHQ = effectiveMedicineHQ;
         _lastValidatedStartingQuality = startingQuality;
 
         if (string.IsNullOrEmpty(macroId))
@@ -541,19 +541,19 @@ public class RecipeCraftSettingsPopup
             return;
         }
 
-        매크로Validator.Invalidate(_recipeId, macroId);
-        _validationResult = 매크로Validator.GetOrCompute(_recipeId, macroId, evaluationSettings, list소모품);
+        MacroValidator.Invalidate(_recipeId, macroId);
+        _validationResult = MacroValidator.GetOrCompute(_recipeId, macroId, evaluationSettings, listConsumables);
         GatherBuddy.Log.Debug($"[RecipeCraftSettingsPopup] Validation refreshed: {(_validationResult == null ? "null" : _validationResult.IsValid ? "PASS" : $"FAIL ({_validationResult.Failure})")}");
     }
 
-    private void Draw매크로ValidationStatus()
+    private void DrawMacroValidationStatus()
     {
-        if (string.IsNullOrEmpty(_resolved매크로Id))
+        if (string.IsNullOrEmpty(_resolvedMacroId))
         {
             return;
         }
 
-        if (_validationResult == null || _validationResult.Failure == 매크로ValidationFailure.NoStats)
+        if (_validationResult == null || _validationResult.Failure == MacroValidationFailure.NoStats)
         {
             M3Text.Draw("검증: 이 직업의 장비 능력치가 없습니다.", M3TextStyle.Faint);
             return;
@@ -573,16 +573,16 @@ public class RecipeCraftSettingsPopup
 
         var (color, label) = _validationResult.Failure switch
         {
-            매크로ValidationFailure.CPExhausted => (M3.Scheme.Error, "fails, CP runs out"),
-            매크로ValidationFailure.DurabilityFailed => (M3.Scheme.Error, "fails, durability breaks"),
-            매크로ValidationFailure.InsufficientProgress => (M3.Scheme.Warning, "warning, not enough progress"),
-            매크로ValidationFailure.ActionUnusable => (M3.Scheme.Warning, "warning, an action can't be used"),
+            MacroValidationFailure.CPExhausted => (M3.Scheme.Error, "fails, CP runs out"),
+            MacroValidationFailure.DurabilityFailed => (M3.Scheme.Error, "fails, durability breaks"),
+            MacroValidationFailure.InsufficientProgress => (M3.Scheme.Warning, "warning, not enough progress"),
+            MacroValidationFailure.ActionUnusable => (M3.Scheme.Warning, "warning, an action can't be used"),
             _ => (M3.Scheme.Error, "fails"),
         };
         M3Badge.Draw($"Validation: {label} at step {_validationResult.FailedAtStep}", color, details);
     }
 
-    private static readonly M3Segment[] 매크로ModeSegments = [new("목록 설정 따르기", FontAwesomeIcon.LevelDownAlt, "목록의 선택 사용"), new("개별 설정", FontAwesomeIcon.Check)];
+    private static readonly M3Segment[] MacroModeSegments = [new("목록 설정 따르기", FontAwesomeIcon.LevelDownAlt, "목록의 선택 사용"), new("개별 설정", FontAwesomeIcon.Check)];
 
     private static readonly M3Segment[] OverrideModeSegments =
     [
@@ -624,26 +624,26 @@ public class RecipeCraftSettingsPopup
         return true;
     }
 
-    private void Draw매크로Selector()
+    private void DrawMacroSelector()
     {
         SettingLabel("매크로");
-        var all매크로s = CraftingGameInterop.User매크로Library.GetAll매크로s();
+        var allMacros = CraftingGameInterop.UserMacroLibrary.GetAllMacros();
         if (InListContext)
         {
-            var mode = (int)_editingSettings.매크로Mode;
-            var inheritedId = _isPrecraftMode ? _editingList?.DefaultPrecraft매크로Id : _editingList?.DefaultFinal매크로Id;
+            var mode = (int)_editingSettings.MacroMode;
+            var inheritedId = _isPrecraftMode ? _editingList?.DefaultPrecraftMacroId : _editingList?.DefaultFinalMacroId;
             var inheritedSolverOverride = _isPrecraftMode
                 ? _editingList?.DefaultPrecraftSolverOverride ?? SolverOverrideMode.Default
                 : _editingList?.DefaultFinalSolverOverride ?? SolverOverrideMode.Default;
-            var specific = DrawModeChoice("##매크로Mode", ref mode, 매크로ModeSegments, Get매크로SelectionName(inheritedId, inheritedSolverOverride, all매크로s), 1);
-            _editingSettings.매크로Mode = (매크로OverrideMode)mode;
+            var specific = DrawModeChoice("##매크로Mode", ref mode, MacroModeSegments, GetMacroSelectionName(inheritedId, inheritedSolverOverride, allMacros), 1);
+            _editingSettings.MacroMode = (MacroOverrideMode)mode;
             if (!specific)
             {
                 return;
             }
         }
 
-        Draw매크로Combo(all매크로s);
+        DrawMacroCombo(allMacros);
     }
 
     private static readonly (string Label, SolverOverrideMode Mode, string? Tooltip)[] SolverChoices =
@@ -654,12 +654,12 @@ public class RecipeCraftSettingsPopup
         ("진행도 우선", SolverOverrideMode.ProgressOnlySolver, "작업량 증가 기술만 사용하고 품질 단계는 생략합니다. 빠른 일반 품질 제작입니다."),
     ];
 
-    private void Draw매크로Combo(List<User매크로> all매크로s)
+    private void DrawMacroCombo(List<UserMacro> allMacros)
     {
         int index;
-        if (!string.IsNullOrEmpty(_editingSettings.Selected매크로Id) && _editingSettings.SolverOverride == SolverOverrideMode.Default)
+        if (!string.IsNullOrEmpty(_editingSettings.SelectedMacroId) && _editingSettings.SolverOverride == SolverOverrideMode.Default)
         {
-            var macroIndex = all매크로s.FindIndex(m => m.Id == _editingSettings.Selected매크로Id);
+            var macroIndex = allMacros.FindIndex(m => m.Id == _editingSettings.SelectedMacroId);
             index = macroIndex < 0 ? -1 : SolverChoices.Length + macroIndex;
         }
         else
@@ -674,14 +674,14 @@ public class RecipeCraftSettingsPopup
                 return SolverChoices[i].Label;
             }
 
-            var macro = all매크로s[i - SolverChoices.Length];
+            var macro = allMacros[i - SolverChoices.Length];
             return macro.MinCraftsmanship > 0 || macro.MinControl > 0 || macro.MinCP > 0
                 ? $"{macro.Name} ({macro.MinCraftsmanship}/{macro.MinControl}/{macro.MinCP})"
                 : macro.Name;
         }
 
-        if (!M3Widgets.Combo("##매크로Selector", ref index, SolverChoices.Length + all매크로s.Count, Label, ImGui.GetContentRegionAvail().X - M3Card.RightInset,
-                Get매크로SelectionName(_editingSettings.Selected매크로Id, _editingSettings.SolverOverride, all매크로s), all매크로s.Count > 6,
+        if (!M3Widgets.Combo("##매크로Selector", ref index, SolverChoices.Length + allMacros.Count, Label, ImGui.GetContentRegionAvail().X - M3Card.RightInset,
+                GetMacroSelectionName(_editingSettings.SelectedMacroId, _editingSettings.SolverOverride, allMacros), allMacros.Count > 6,
                 itemTooltip: i => i < SolverChoices.Length ? SolverChoices[i].Tooltip : null))
         {
             return;
@@ -689,23 +689,23 @@ public class RecipeCraftSettingsPopup
 
         if (index < SolverChoices.Length)
         {
-            _editingSettings.Selected매크로Id = null;
+            _editingSettings.SelectedMacroId = null;
             _editingSettings.SolverOverride = SolverChoices[index].Mode;
         }
         else
         {
-            _editingSettings.Selected매크로Id = all매크로s[index - SolverChoices.Length].Id;
+            _editingSettings.SelectedMacroId = allMacros[index - SolverChoices.Length].Id;
             _editingSettings.SolverOverride = SolverOverrideMode.Default;
         }
     }
 
-    private static string Get매크로SelectionName(string? macroId, SolverOverrideMode solverOverride, List<User매크로> all매크로s)
+    private static string GetMacroSelectionName(string? macroId, SolverOverrideMode solverOverride, List<UserMacro> allMacros)
         => solverOverride switch
         {
             SolverOverrideMode.StandardSolver => "표준 계산기",
             SolverOverrideMode.RaphaelSolver => "Raphael 계산기",
             SolverOverrideMode.ProgressOnlySolver => "진행도 우선",
-            _ when !string.IsNullOrEmpty(macroId) => all매크로s.Find(m => m.Id == macroId)?.Name ?? "(macro not found)",
+            _ when !string.IsNullOrEmpty(macroId) => allMacros.Find(m => m.Id == macroId)?.Name ?? "(macro not found)",
             _ => "기본값, 계산기 사용",
         };
 
@@ -737,7 +737,7 @@ public class RecipeCraftSettingsPopup
         return true;
     }
 
-    private static bool Draw수첩Combo(string id, List<(uint ItemId, string Name)> items, ref uint? itemId)
+    private static bool DrawManualCombo(string id, List<(uint ItemId, string Name)> items, ref uint? itemId)
     {
         var current = itemId ?? 0;
         var index = current == 0 ? 0 : items.FindIndex(i => i.ItemId == current) + 1;
@@ -750,107 +750,107 @@ public class RecipeCraftSettingsPopup
         return true;
     }
 
-    private void Draw음식Selector()
+    private void DrawFoodSelector()
     {
         SettingLabel("음식");
         if (InListContext)
         {
-            var mode = (int)_editingSettings.음식Mode;
+            var mode = (int)_editingSettings.FoodMode;
             var specific = DrawModeChoice("##음식Mode", ref mode, OverrideModeSegments,
-                GetConsumableDisplayName(_editingList?.소모품.음식ItemId, _editingList?.소모품.음식HQ ?? false), 2);
-            _editingSettings.음식Mode = (ConsumableOverrideMode)mode;
+                GetConsumableDisplayName(_editingList?.Consumables.FoodItemId, _editingList?.Consumables.FoodHQ ?? false), 2);
+            _editingSettings.FoodMode = (ConsumableOverrideMode)mode;
             if (!specific)
             {
                 return;
             }
         }
 
-        var foodId = _editingSettings.음식ItemId;
-        var foodHq = _editingSettings.음식HQ;
+        var foodId = _editingSettings.FoodItemId;
+        var foodHq = _editingSettings.FoodHQ;
         if (DrawConsumableCombo("##음식Selector", _foodItems, ref foodId, ref foodHq))
         {
-            _editingSettings.음식ItemId = foodId;
-            _editingSettings.음식HQ = foodHq;
+            _editingSettings.FoodItemId = foodId;
+            _editingSettings.FoodHQ = foodHq;
         }
     }
 
-    private void Draw약품Selector()
+    private void DrawMedicineSelector()
     {
         SettingLabel("약품");
         if (InListContext)
         {
-            var mode = (int)_editingSettings.약품Mode;
+            var mode = (int)_editingSettings.MedicineMode;
             var specific = DrawModeChoice("##약품Mode", ref mode, OverrideModeSegments,
-                GetConsumableDisplayName(_editingList?.소모품.약품ItemId, _editingList?.소모품.약품HQ ?? false), 2);
-            _editingSettings.약품Mode = (ConsumableOverrideMode)mode;
+                GetConsumableDisplayName(_editingList?.Consumables.MedicineItemId, _editingList?.Consumables.MedicineHQ ?? false), 2);
+            _editingSettings.MedicineMode = (ConsumableOverrideMode)mode;
             if (!specific)
             {
                 return;
             }
         }
 
-        var medicineId = _editingSettings.약품ItemId;
-        var medicineHq = _editingSettings.약품HQ;
+        var medicineId = _editingSettings.MedicineItemId;
+        var medicineHq = _editingSettings.MedicineHQ;
         if (DrawConsumableCombo("##약품Selector", _medicineItems, ref medicineId, ref medicineHq))
         {
-            _editingSettings.약품ItemId = medicineId;
-            _editingSettings.약품HQ = medicineHq;
+            _editingSettings.MedicineItemId = medicineId;
+            _editingSettings.MedicineHQ = medicineHq;
         }
     }
 
-    private void Draw수첩Selector()
+    private void DrawManualSelector()
     {
         SettingLabel("수첩");
         if (InListContext)
         {
-            var mode = (int)_editingSettings.수첩Mode;
-            var list수첩Id = _editingList?.소모품.수첩ItemId;
-            var specific = DrawModeChoice("##수첩Mode", ref mode, OverrideModeSegments, list수첩Id.HasValue ? GetItemName(list수첩Id.Value) : "없음", 2);
-            _editingSettings.수첩Mode = (ConsumableOverrideMode)mode;
+            var mode = (int)_editingSettings.ManualMode;
+            var listManualId = _editingList?.Consumables.ManualItemId;
+            var specific = DrawModeChoice("##수첩Mode", ref mode, OverrideModeSegments, listManualId.HasValue ? GetItemName(listManualId.Value) : "없음", 2);
+            _editingSettings.ManualMode = (ConsumableOverrideMode)mode;
             if (!specific)
             {
                 return;
             }
         }
 
-        var manualId = _editingSettings.수첩ItemId;
-        if (Draw수첩Combo("##수첩Selector", _manualItems, ref manualId))
+        var manualId = _editingSettings.ManualItemId;
+        if (DrawManualCombo("##수첩Selector", _manualItems, ref manualId))
         {
-            _editingSettings.수첩ItemId = manualId;
+            _editingSettings.ManualItemId = manualId;
         }
     }
 
-    private void DrawSquadron수첩Selector()
+    private void DrawSquadronManualSelector()
     {
         SettingLabel("소대 수첩");
         if (InListContext)
         {
-            var mode = (int)_editingSettings.Squadron수첩Mode;
-            var listSquadronId = _editingList?.소모품.Squadron수첩ItemId;
+            var mode = (int)_editingSettings.SquadronManualMode;
+            var listSquadronId = _editingList?.Consumables.SquadronManualItemId;
             var specific = DrawModeChoice("##SquadronMode", ref mode, OverrideModeSegments, listSquadronId.HasValue ? GetItemName(listSquadronId.Value) : "없음", 2);
-            _editingSettings.Squadron수첩Mode = (ConsumableOverrideMode)mode;
+            _editingSettings.SquadronManualMode = (ConsumableOverrideMode)mode;
             if (!specific)
             {
                 return;
             }
         }
 
-        var squadronId = _editingSettings.Squadron수첩ItemId;
-        if (Draw수첩Combo("##Squadron수첩Selector", _squadron수첩Items, ref squadronId))
+        var squadronId = _editingSettings.SquadronManualItemId;
+        if (DrawManualCombo("##Squadron수첩Selector", _squadronManualItems, ref squadronId))
         {
-            _editingSettings.Squadron수첩ItemId = squadronId;
+            _editingSettings.SquadronManualItemId = squadronId;
         }
     }
 
     private static string GetConsumableDisplayName(uint? itemId, bool hq)
         => itemId.HasValue ? GetItemName(itemId.Value) + (hq ? $" {(char)SeIconChar.HighQuality}" : "") : "없음";
 
-    private void Load소모품()
+    private void LoadConsumables()
     {
         _foodItems.Clear();
         _medicineItems.Clear();
         _manualItems.Clear();
-        _squadron수첩Items.Clear();
+        _squadronManualItems.Clear();
 
         var itemSheet = Dalamud.GameData.GetExcelSheet<Item>();
         if (itemSheet == null)
@@ -860,7 +860,7 @@ public class RecipeCraftSettingsPopup
 
         foreach (var item in itemSheet)
         {
-            if (IsCrafters음식(item))
+            if (IsCraftersFood(item))
             {
                 var name = item.Name.ExtractText();
                 if (!string.IsNullOrWhiteSpace(name))
@@ -884,7 +884,7 @@ public class RecipeCraftSettingsPopup
                     }
                 }
             }
-            else if (IsCrafters수첩(item))
+            else if (IsCraftersManual(item))
             {
                 var name = item.Name.ExtractText();
                 if (!string.IsNullOrWhiteSpace(name))
@@ -892,23 +892,23 @@ public class RecipeCraftSettingsPopup
                     _manualItems.Add((item.RowId, name));
                 }
             }
-            else if (IsSquadron수첩(item))
+            else if (IsSquadronManual(item))
             {
                 var name = item.Name.ExtractText();
                 if (!string.IsNullOrWhiteSpace(name))
                 {
-                    _squadron수첩Items.Add((item.RowId, name));
+                    _squadronManualItems.Add((item.RowId, name));
                 }
             }
         }
 
-        _foodItems = Sort소모품(_foodItems);
-        _medicineItems = Sort소모품(_medicineItems);
-        _manualItems = Sort소모품(_manualItems);
-        _squadron수첩Items = Sort소모품(_squadron수첩Items);
+        _foodItems = SortConsumables(_foodItems);
+        _medicineItems = SortConsumables(_medicineItems);
+        _manualItems = SortConsumables(_manualItems);
+        _squadronManualItems = SortConsumables(_squadronManualItems);
     }
 
-    private static List<(uint ItemId, string Name, bool IsHQ)> Sort소모품(List<(uint ItemId, string Name, bool IsHQ)> items)
+    private static List<(uint ItemId, string Name, bool IsHQ)> SortConsumables(List<(uint ItemId, string Name, bool IsHQ)> items)
     {
         var keyedItems = new List<((uint ItemId, string Name, bool IsHQ) Item, bool Missing, int Index)>(items.Count);
         for (var i = 0; i < items.Count; i++)
@@ -936,7 +936,7 @@ public class RecipeCraftSettingsPopup
         return keyedItems.ConvertAll(static keyed => keyed.Item);
     }
 
-    private static List<(uint ItemId, string Name)> Sort소모품(List<(uint ItemId, string Name)> items)
+    private static List<(uint ItemId, string Name)> SortConsumables(List<(uint ItemId, string Name)> items)
     {
         var keyedItems = new List<((uint ItemId, string Name) Item, bool Missing, int Index)>(items.Count);
         for (var i = 0; i < items.Count; i++)
@@ -958,7 +958,7 @@ public class RecipeCraftSettingsPopup
         return keyedItems.ConvertAll(static keyed => keyed.Item);
     }
 
-    private static bool HasParam(Item음식? consumable, Predicate<uint> match)
+    private static bool HasParam(ItemFood? consumable, Predicate<uint> match)
     {
         if (consumable == null)
         {
@@ -976,7 +976,7 @@ public class RecipeCraftSettingsPopup
         return false;
     }
 
-    private static Item음식? GetItemConsumableProperties(Item item, bool hq)
+    private static ItemFood? GetItemConsumableProperties(Item item, bool hq)
     {
         if (!item.ItemAction.IsValid)
         {
@@ -990,10 +990,10 @@ public class RecipeCraftSettingsPopup
             return null;
         }
 
-        return Dalamud.GameData.GetExcelSheet<Item음식>()?.GetRow(actionParams[1]);
+        return Dalamud.GameData.GetExcelSheet<ItemFood>()?.GetRow(actionParams[1]);
     }
 
-    private static bool IsCrafters음식(Item item)
+    private static bool IsCraftersFood(Item item)
     {
         if (item.ItemUICategory.RowId != 46)
         {
@@ -1013,7 +1013,7 @@ public class RecipeCraftSettingsPopup
         return HasParam(GetItemConsumableProperties(item, false), static id => id is 11 or 70 or 71 or 69 or 68);
     }
 
-    private static bool IsCrafters수첩(Item item)
+    private static bool IsCraftersManual(Item item)
     {
         if (item.ItemUICategory.RowId != 63)
         {
@@ -1029,7 +1029,7 @@ public class RecipeCraftSettingsPopup
         return action.Action.RowId == 816 && action.Data[0] is 300 or 301 or 1751 or 5329;
     }
 
-    private static bool IsSquadron수첩(Item item)
+    private static bool IsSquadronManual(Item item)
     {
         if (item.ItemUICategory.RowId != 63)
         {
@@ -1056,7 +1056,7 @@ public class RecipeCraftSettingsPopup
         return "Unknown";
     }
 
-    private void Load재료s()
+    private void LoadIngredients()
     {
         _ingredients.Clear();
         var recipe = RecipeManager.GetRecipe(_recipeId);
@@ -1070,7 +1070,7 @@ public class RecipeCraftSettingsPopup
             : _editingSettings.Clone();
         _useAllNQ = qualityDisplaySettings.UseAllNQ;
 
-        var ingredients = RecipeManager.Get재료s(recipe.Value);
+        var ingredients = RecipeManager.GetIngredients(recipe.Value);
         foreach (var (itemId, amount) in ingredients)
         {
             var item = Dalamud.GameData.GetExcelSheet<Item>()?.GetRow(itemId);
@@ -1080,14 +1080,14 @@ public class RecipeCraftSettingsPopup
             }
 
             var (availNQ, availHQ) = GetInventoryCountSplit(itemId);
-            var desiredHQ = qualityDisplaySettings.재료Preferences.GetValueOrDefault(itemId, 0);
+            var desiredHQ = qualityDisplaySettings.IngredientPreferences.GetValueOrDefault(itemId, 0);
             var canBeHQ = item.Value.CanBeHq;
 
-            _ingredients.Add(new 재료Data
+            _ingredients.Add(new IngredientData
             {
                 ItemId = itemId,
                 ItemName = item.Value.Name.ExtractText(),
-                Total필요ed = amount,
+                TotalNeeded = amount,
                 AvailableNQ = availNQ,
                 AvailableHQ = availHQ,
                 DesiredHQ = canBeHQ ? desiredHQ : 0,
@@ -1096,14 +1096,14 @@ public class RecipeCraftSettingsPopup
         }
     }
 
-    private void 저장재료Preferences()
+    private void SaveIngredientPreferences()
     {
-        _editingSettings.재료Preferences.Clear();
+        _editingSettings.IngredientPreferences.Clear();
         foreach (var ing in _ingredients)
         {
             if (ing.DesiredHQ > 0)
             {
-                _editingSettings.재료Preferences[ing.ItemId] = ing.DesiredHQ;
+                _editingSettings.IngredientPreferences[ing.ItemId] = ing.DesiredHQ;
             }
         }
         _editingSettings.UseAllNQ = _useAllNQ;
@@ -1113,9 +1113,9 @@ public class RecipeCraftSettingsPopup
             && _editingList.UseAllHQ
             && !_editingSettings.UseAllNQ
             && recipe.HasValue
-            && CraftingQualityPolicyResolver.MatchesAllHQPreferences(recipe.Value, _editingSettings.재료Preferences))
+            && CraftingQualityPolicyResolver.MatchesAllHQPreferences(recipe.Value, _editingSettings.IngredientPreferences))
         {
-            _editingSettings.재료Preferences.Clear();
+            _editingSettings.IngredientPreferences.Clear();
         }
     }
 
@@ -1138,7 +1138,7 @@ public class RecipeCraftSettingsPopup
         return (int)(lt.Quality * recipe.QualityFactor / 100);
     }
 
-    private void Draw재료Quality()
+    private void DrawIngredientQuality()
     {
         if (_ingredients.Count == 0)
         {
@@ -1164,7 +1164,7 @@ public class RecipeCraftSettingsPopup
         for (var i = 0; i < _ingredients.Count; i++)
         {
             var ing = _ingredients[i];
-            needWidth = MathF.Max(needWidth, MathF.Ceiling(ImGui.CalcTextSize(ing.Total필요ed.ToString()).X));
+            needWidth = MathF.Max(needWidth, MathF.Ceiling(ImGui.CalcTextSize(ing.TotalNeeded.ToString()).X));
             nqWidth = MathF.Max(nqWidth, MathF.Ceiling(ImGui.CalcTextSize(ing.AvailableNQ.ToString()).X));
             hqWidth = MathF.Max(hqWidth, MathF.Ceiling(ImGui.CalcTextSize(ing.AvailableHQ.ToString()).X));
             if (ing.CanBeHQ)
@@ -1180,11 +1180,11 @@ public class RecipeCraftSettingsPopup
 
         if (anyCanBeHq)
         {
-            useHqWidth = MathF.Ceiling(Ui.ActiveNumberFieldWidth(ref _active재료HqInputId, useHqWidth, true));
+            useHqWidth = MathF.Ceiling(Ui.ActiveNumberFieldWidth(ref _activeIngredientHqInputId, useHqWidth, true));
         }
-        else if (_active재료HqInputId != 0)
+        else if (_activeIngredientHqInputId != 0)
         {
-            _active재료HqInputId = 0;
+            _activeIngredientHqInputId = 0;
         }
 
         using var table = ImRaii.Table("##ingredients", 5, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.PadOuterX,
@@ -1219,7 +1219,7 @@ public class RecipeCraftSettingsPopup
             ImGui.TableNextColumn();
             Ui.RowText(ing.ItemName, rowHeight);
             ImGui.TableNextColumn();
-            Ui.CenteredFixed(ing.Total필요ed.ToString(), needWidth, rowHeight);
+            Ui.CenteredFixed(ing.TotalNeeded.ToString(), needWidth, rowHeight);
             ImGui.TableNextColumn();
             Ui.CenteredFixed(ing.AvailableNQ.ToString(), nqWidth, rowHeight, ing.AvailableNQ == 0 ? M3Text.ColorOf(M3TextStyle.Faint) : null);
             ImGui.TableNextColumn();
@@ -1229,12 +1229,12 @@ public class RecipeCraftSettingsPopup
             {
                 var desiredHQ = ing.DesiredHQ;
                 var prevActiveId = ImGuiP.GetActiveID();
-                if (M3Widgets.NumberField("##hq", ref desiredHQ, useHqWidth, 1, 0, ing.Total필요ed))
+                if (M3Widgets.NumberField("##hq", ref desiredHQ, useHqWidth, 1, 0, ing.TotalNeeded))
                 {
-                    ing.DesiredHQ = Math.Clamp(desiredHQ, 0, ing.Total필요ed);
+                    ing.DesiredHQ = Math.Clamp(desiredHQ, 0, ing.TotalNeeded);
                 }
 
-                Ui.TrackActiveInput(ref _active재료HqInputId, prevActiveId);
+                Ui.TrackActiveInput(ref _activeIngredientHqInputId, prevActiveId);
             }
             else
             {
