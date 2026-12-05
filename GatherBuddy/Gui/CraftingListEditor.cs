@@ -721,7 +721,7 @@ public class CraftingListEditor
                 "이 목록의 재료로 채집 목록 만들기"))
         {
             var materials = new Dictionary<uint, int>(GetCachedMaterials());
-            var gatherListName = $"{_list.Name}...Auto-Generated";
+            var gatherListName = $"{_list.Name}...자동 생성";
             CraftingGatherBridge.CreatePersistentGatherList(gatherListName, materials);
             M3Snackbar.Show($"채집 목록 '{gatherListName}'을 만들었습니다.");
         }
@@ -1519,7 +1519,7 @@ public class CraftingListEditor
         }
         else if (row.ForcePreferNQ)
         {
-            _rowTags.Add(new RowTag("NQ", s.OnSurfaceVariant, "Prefer NQ: crafted from NQ ingredients"));
+            _rowTags.Add(new RowTag("NQ", s.OnSurfaceVariant, "일반 품질 재료를 사용해 제작(일반 품질 우선)"));
         }
 
         if (willBeSkipped)
@@ -1587,8 +1587,8 @@ public class CraftingListEditor
             var recipeOptions = planningList.GetRecipeOptions(row.Recipe.RowId, row.IsOriginalRecipe);
             if (M3Menu.Item("##queue_quick_synth", "간이 제작", FontAwesomeIcon.FastForward, !row.ForceQuickSynth, row.EffectiveQuickSynth,
                     tooltip: row.ForceQuickSynth
-                        ? "Forced on by Quick Synth All for this recipe. Disable the list-level override to edit the per-item quick synth setting."
-                        : "Use quick synthesis for this recipe (NQ only)"))
+                        ? "이 레시피에는 '모두 간이 제작' 설정이 강제로 적용됩니다. 아이템별 간이 제작 설정을 편집하려면 목록 수준의 재정의를 끄세요."
+                        : "이 레시피에 간이 제작 사용(일반 품질만)"))
             {
                 _list.SetRecipeQuickSynth(row.Recipe.RowId, !recipeOptions.NQOnly, row.IsOriginalRecipe);
                 SaveListAndRefresh(true);
@@ -1597,7 +1597,7 @@ public class CraftingListEditor
         else
         {
             M3Menu.Item("##queue_quick_synth", "간이 제작 unavailable", FontAwesomeIcon.FastForward, false,
-                tooltip: "Recipe must be unlocked and previously crafted to use Quick Synthesis");
+                tooltip: "간이 제작을 사용하려면 레시피를 해금하고 이전에 한 번 제작해야 합니다.");
         }
     }
 
@@ -1791,17 +1791,17 @@ public class CraftingListEditor
         }
         else if (row.ForcePreferNQ)
         {
-            _rowTags.Add(new RowTag("NQ", s.OnSurfaceVariant, "Prefer NQ: crafted from NQ ingredients"));
+            _rowTags.Add(new RowTag("NQ", s.OnSurfaceVariant, "일반 품질 재료를 사용해 제작(일반 품질 우선)"));
         }
 
         if (row.HasCustomSettings)
         {
-            _rowTags.Add(new RowTag("설정", s.Primary, "Has its own craft settings. Right-click for Craft settings."));
+            _rowTags.Add(new RowTag("설정", s.Primary, "개별 제작 설정이 있습니다. 우클릭하여 제작 설정을 변경하세요."));
         }
 
         if (row.HasIngredientPreferences)
         {
-            _rowTags.Add(new RowTag("HQ", s.Tertiary, "Uses HQ ingredient preferences"));
+            _rowTags.Add(new RowTag("HQ", s.Tertiary, "고품질 재료 선호 설정을 사용합니다."));
         }
 
         if (skipping)
@@ -1834,12 +1834,12 @@ public class CraftingListEditor
 
         Ui.TrackActiveInput(ref _activeRecipeQuantityInputId, prevActiveId);
 
-        M3Tooltip.Hovered("Click - or + to change it by 1.\nHold Ctrl for 10, Shift for 100.");
+        M3Tooltip.Hovered("- 또는 +를 클릭하면 1씩 변경됩니다.\nCtrl을 누르면 10씩, Shift를 누르면 100씩 변경됩니다.");
 
         ImGui.SameLine(0, gap);
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, top.Y + (rowHeight - buttonSize) * 0.5f));
         if (M3Widgets.IconButton("##skip", skipping ? FontAwesomeIcon.Check : FontAwesomeIcon.Ban,
-                skipping ? "Re-enable this recipe in the queue." : "건너뛰기 this recipe in the queue.", tint: skipping ? s.Primary : null,
+                skipping ? "대기열에서 이 레시피를 다시 활성화합니다." : "건너뛰기 this recipe in the queue.", tint: skipping ? s.Primary : null,
                 diameter: buttonSize))
         {
             item.Options.Skipping = !skipping;
@@ -1986,8 +1986,8 @@ public class CraftingListEditor
 
     private static string ValidationTooltip(MacroValidationResult validation)
         => validation.IsValid
-            ? $"Macro: PASS\nProgress: {validation.FinalProgress}/{validation.RequiredProgress}\nQuality: {validation.FinalQuality}\nDurability: {validation.FinalDurability}"
-            : $"Macro: {validation.Failure} at step {validation.FailedAtStep}\nProgress: {validation.FinalProgress}/{validation.RequiredProgress}";
+            ? $"매크로: 통과\n작업량: {validation.FinalProgress}/{validation.RequiredProgress}\n품질: {validation.FinalQuality}\n내구도: {validation.FinalDurability}"
+            : $"매크로: {validation.FailedAtStep}단계에서 {validation.Failure}\n작업량: {validation.FinalProgress}/{validation.RequiredProgress}";
 
     private static Vector4 RaphaelColor(RaphaelAssessment assessment)
     {
@@ -2521,7 +2521,7 @@ public class CraftingListEditor
 
         if (settings.SquadronManualItemId.HasValue)
         {
-            parts.Add($"Squadron: {GetItemLabel(settings.SquadronManualItemId.Value, false)}");
+            parts.Add($"소대 수첩: {GetItemLabel(settings.SquadronManualItemId.Value, false)}");
         }
 
         return parts.Count > 0 ? string.Join(" | ", parts) : "None";
@@ -2822,6 +2822,6 @@ public class CraftingListEditor
                 return classJob.Abbreviation.ExtractText();
             }
         }
-        return "Unknown";
+        return "알 수 없음";
     }
 }
