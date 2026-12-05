@@ -109,7 +109,7 @@ namespace GatherBuddy.AutoGather
                 else if (waitGP)
                 {
                     StopNavigation();
-                    AutoStatus = "Waiting for GP to regenerate...";
+                    AutoStatus = "GP가 회복되기를 기다리는 중입니다...";
                 }
                 else
                 {
