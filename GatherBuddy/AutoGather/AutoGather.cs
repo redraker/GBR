@@ -324,7 +324,7 @@ namespace GatherBuddy.AutoGather
                 _advancedUnstuck.ForceFishing();
                 if (!_advancedUnstuck.IsRunning)
                 {
-                    AbortAutoGather($"Fishing approach recovery failed for {target.FishingSpot!.Name}");
+                    AbortAutoGather($"{target.FishingSpot!.Name}의 낚시 접근 위치를 복구하지 못했습니다.");
                     return;
                 }
 
@@ -781,7 +781,7 @@ namespace GatherBuddy.AutoGather
                 }
                 else
                 {
-                    AbortAutoGather("Inventory is full");
+                    AbortAutoGather("인벤토리가 가득 찼습니다.");
                 }
 
                 return;
@@ -1646,7 +1646,7 @@ namespace GatherBuddy.AutoGather
                         var failedPositions = FormatFailedFishingPositions();
                         GatherBuddy.Log.Error(
                             $"[AutoGather] No untried fishing positions remain for {fish.Fish!.Name[GatherBuddy.Language]} at {fish.FishingSpot.Name}; failed={failedPositions}; destination={CurrentDestination}; pathing={IsPathing}; generating={IsPathGenerating}");
-                        AbortAutoGather($"No untried fishing positions remain for {fish.FishingSpot.Name}");
+                        AbortAutoGather($"{fish.FishingSpot.Name}에서 아직 시도하지 않은 낚시 위치가 없습니다.");
                         return;
                     }
 
@@ -1664,7 +1664,7 @@ namespace GatherBuddy.AutoGather
                         var failedPositions = FormatFailedFishingPositions();
                         GatherBuddy.Log.Error(
                             $"[AutoGather] Nearest untried fishing position for {fish.Fish!.Name[GatherBuddy.Language]} at {fish.FishingSpot.Name} is {alternateDistance:F1}y away, exceeding the {MaxFishingAlternateDistance:F1}y recovery limit; failed={failedPositions}; destination={CurrentDestination}; pathing={IsPathing}; generating={IsPathGenerating}");
-                        AbortAutoGather($"Nearest untried fishing position is {alternateDistance:F1}y away; stopping instead of relocating");
+                        AbortAutoGather($"가장 가까운 미시도 낚시 위치가 {alternateDistance:F1}y 떨어져 있어 이동하지 않고 자동 채집을 중단합니다.");
                         return;
                     }
                 }
@@ -2209,7 +2209,7 @@ namespace GatherBuddy.AutoGather
                     _diademPathIndex = (_diademPathIndex + 1) % path.Length;
                     if (prevIndex == _diademPathIndex)
                     {
-                        AbortAutoGather("All active nodes in The Diadem are blacklisted");
+                        AbortAutoGather("창천의 이슈가르드 창공 지역의 모든 활성 채집 지점이 제외 목록에 등록되어 있습니다.");
                     }
                 }
             }
