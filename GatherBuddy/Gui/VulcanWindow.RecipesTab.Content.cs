@@ -515,7 +515,7 @@ public partial class VulcanWindow
                 ImGui.TextUnformatted(recipe.Name);
             }
 
-            M3Text.Draw($"{recipe.JobAbbreviation}, level {recipe.Level}, makes {r.AmountResult}, recipe {r.RowId}", M3TextStyle.Muted);
+            M3Text.Draw($"{recipe.JobAbbreviation}, 레벨 {recipe.Level}, 제작 수량 {r.AmountResult}, 레시피 ID {r.RowId}", M3TextStyle.Muted);
             var flow = new M3Flow(M3.Space1);
             DrawRecipeTag(ref flow, r.SecretRecipeBook.RowId > 0, "비전서", M3.Scheme.Tertiary);
             DrawRecipeTag(ref flow, r.ItemResult.Value.AlwaysCollectable, "소장품", M3.Scheme.Info);
