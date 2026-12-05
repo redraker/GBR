@@ -629,7 +629,7 @@ public partial class Interface
 
     private static void DrawAlarmDebug()
     {
-        if (!ImGui.CollapsingHeader("Alarms##AlarmDebug"))
+        if (!ImGui.CollapsingHeader("알림##AlarmDebug"))
         {
             return;
         }
