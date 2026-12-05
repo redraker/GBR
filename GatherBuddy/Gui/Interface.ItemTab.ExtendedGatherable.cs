@@ -67,12 +67,12 @@ public partial class Interface
 
             Expansion = data.ExpansionIdx switch
             {
-                0 => "ARR",
-                1 => "HW",
-                2 => "SB",
-                3 => "ShB",
-                4 => "EW",
-                5 => "DT",
+                0 => "신생",
+                1 => "창천",
+                2 => "홍련",
+                3 => "칠흑",
+                4 => "효월",
+                5 => "황금",
                 _ => "기타",
             };
             Aetherytes = string.Join("\n",
