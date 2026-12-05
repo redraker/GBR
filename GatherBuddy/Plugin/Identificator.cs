@@ -17,12 +17,15 @@ public class Identificator
     public Identificator()
     {
         _data = GatherBuddy.GameData;
-        var languages = new[]
+        // MultiString stores the four original game languages only.
+        // Unsupported client languages (including Korean) use English as the fallback.
+        var languages = GatherBuddy.Language switch
         {
-            GatherBuddy.Language,
-            (ClientLanguage)(((int)GatherBuddy.Language + 1) % 4),
-            (ClientLanguage)(((int)GatherBuddy.Language + 2) % 4),
-            (ClientLanguage)(((int)GatherBuddy.Language + 3) % 4),
+            ClientLanguage.English => new[] { ClientLanguage.English, ClientLanguage.German, ClientLanguage.French, ClientLanguage.Japanese },
+            ClientLanguage.German => new[] { ClientLanguage.German, ClientLanguage.English, ClientLanguage.French, ClientLanguage.Japanese },
+            ClientLanguage.French => new[] { ClientLanguage.French, ClientLanguage.English, ClientLanguage.German, ClientLanguage.Japanese },
+            ClientLanguage.Japanese => new[] { ClientLanguage.Japanese, ClientLanguage.English, ClientLanguage.German, ClientLanguage.French },
+            _ => new[] { ClientLanguage.English, ClientLanguage.German, ClientLanguage.French, ClientLanguage.Japanese },
         };
 
         _gatherableFromLanguage = [.. languages.Select(CreateGatherableDictionary)];
