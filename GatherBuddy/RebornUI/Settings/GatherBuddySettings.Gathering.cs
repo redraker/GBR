@@ -51,7 +51,7 @@ internal sealed partial class GatherBuddySettings
                 Custom("원예가 set name", () => SettingRows.Text("원예가 set", "원예가 장비 세트의 이름 또는 번호입니다.",
                     Config.BotanistSetName, v => Config.BotanistSetName = v, "원예가", 15)),
                 Custom("낚시꾼 세트 이름", () => SettingRows.Text("낚시꾼 세트", "낚시꾼 장비 세트의 이름 또는 번호입니다.",
-                    Config.FisherSetName, v => Config.FisherSetName = v, "Fisher", 15))),
+                    Config.FisherSetName, v => Config.FisherSetName = v, "낚시꾼", 15))),
             new M3SettingsGroup("alarms", "알림", FontAwesomeIcon.Bell, null,
                 Toggle("알림 활성화", "모든 알림을 켜거나 끕니다.", () => Config.AlarmsEnabled, SetAlarmsEnabled),
                 Toggle("알림 활성화 in duty", "임무 중에도 알림이 울리도록 합니다.",
