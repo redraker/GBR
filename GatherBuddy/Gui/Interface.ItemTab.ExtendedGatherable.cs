@@ -54,8 +54,8 @@ public partial class Interface
                 : data.NodeList.First().Folklore;
             Uptimes = data.NodeType switch
             {
-                NodeType.Regular => "Always",
-                NodeType.Unknown => "Unknown",
+                NodeType.Regular => "상시",
+                NodeType.Unknown => "알 수 없음",
                 _ => data.NodeList.Select(n => n.Times).Aggregate(BitfieldUptime.Combine).PrintHours(true),
             };
             Level = Data.LevelString();
@@ -73,7 +73,7 @@ public partial class Interface
                 3 => "ShB",
                 4 => "EW",
                 5 => "DT",
-                _ => "Unk",
+                _ => "기타",
             };
             Aetherytes = string.Join("\n",
                 data.NodeList.Where(n => n.ClosestAetheryte != null).Select(n => n.ClosestAetheryte!.Name).Distinct());
