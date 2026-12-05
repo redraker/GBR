@@ -273,7 +273,7 @@ public static class CraftingGatherBridge
 
             _gatherList = new AutoGatherList()
             {
-                Name = "Crafting Materials (Auto-Generated)",
+                Name = "제작 재료 (자동 생성)",
                 Enabled = true,
                 UsesRetainerInventory = false
             };
