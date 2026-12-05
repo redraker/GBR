@@ -462,11 +462,11 @@ public partial class Interface
             try
             {
                 ImGui.SetClipboardText(current!.ToConfig().ToBase64());
-                Communicator.PrintClipboardMessage("Gather Group ", current.Name);
+                Communicator.PrintClipboardMessage("채집 그룹 ", current.Name);
             }
             catch (Exception e)
             {
-                Communicator.PrintClipboardMessage("Gather Group ", current!.Name, e);
+                Communicator.PrintClipboardMessage("채집 그룹 ", current!.Name, e);
             }
         }
 
