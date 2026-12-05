@@ -107,10 +107,10 @@ public partial class Interface
         {
             var bait = baitRecords[0].BaitId;
             var baitName = GatherBuddy.GameData.Bait.TryGetValue(bait, out var b) ? b.Name :
-                GatherBuddy.GameData.Fishes.TryGetValue(bait, out var f) ? $"Mooch - {new Bait(f.ItemData).Name}" : Bait.Unknown.Name;
+                GatherBuddy.GameData.Fishes.TryGetValue(bait, out var f) ? $"걸림 - {new Bait(f.ItemData).Name}" : Bait.Unknown.Name;
 
             // Bait Name
-            sb.AppendLine($"Bait: {baitName}");
+            sb.AppendLine($"미끼: {baitName}");
 
             var fishIdToIndex = new Dictionary<uint, int>(_selectedSpot.Items.Length);
             for (var i = 0; i < _selectedSpot.Items.Length; i++)
@@ -137,7 +137,7 @@ public partial class Interface
 
                 if (count == 0)
                 {
-                    sb.AppendLine($"{fish.Name}:\n- (0 Caught)");
+                    sb.AppendLine($"{fish.Name}:\n- (0회 낚음)");
                     continue;
                 }
 
@@ -151,7 +151,7 @@ public partial class Interface
 
                     if (timeRecords.Count == 0)
                     {
-                        sb.AppendLine("- No valid time data.");
+                        sb.AppendLine("- 유효한 시간 데이터가 없습니다.");
                     }
                     else
                     {
@@ -185,10 +185,10 @@ public partial class Interface
                         var maxTime = maxBite / 1000f;
                         var isMinLure = hasLureRecord && minLureBite / 1000f == minTime;
 
-                        var timeLine = $"- Times: {minTime} - {maxTime} ({timeRecords.Count} caught)";
+                        var timeLine = $"- 시간: {minTime} - {maxTime} ({timeRecords.Count}회 낚음)";
                         if (isMinLure)
                         {
-                            timeLine += " (Lure Min!)";
+                            timeLine += " (미끼 최소!)";
                         }
 
                         sb.AppendLine(timeLine);
@@ -251,7 +251,7 @@ public partial class Interface
                     {
                         if (group.sizes.Count == 0)
                         {
-                            return $"No {group.label} Fish";
+                            return $"{group.label} 물고기 없음";
                         }
 
                         var minRaw = group.sizes[0];
@@ -304,12 +304,12 @@ public partial class Interface
                     var hookLine = new List<string>();
                     if (doubleHook > 0)
                     {
-                        hookLine.Add($"Double Hook Yield: {doubleHook}");
+                        hookLine.Add($"이중 갈고리 낚기 획득량: {doubleHook}");
                     }
 
                     if (tripleHook > 0)
                     {
-                        hookLine.Add($"Triple Hook Yield: {tripleHook}");
+                        hookLine.Add($"삼중 갈고리 낚기 획득량: {tripleHook}");
                     }
 
                     if (hookLine.Count != 0)
@@ -611,7 +611,7 @@ public partial class Interface
     private static void DrawCatchPercentage(List<FishRecord> entries, int baitTotal)
     {
         var percentage = entries.Count / (float)baitTotal * 100f;
-        M3Text.Draw($"{percentage:F2}% of the catches with this bait", M3TextStyle.Muted);
+        M3Text.Draw($"이 미끼로 낚은 물고기 중 {percentage:F2}%", M3TextStyle.Muted);
     }
 
     private static void DrawBiteTimeHistogram(List<FishRecord> entries)
@@ -662,15 +662,15 @@ public partial class Interface
 
         var hatchColors = new List<uint>
         {
-            // Blue color for "Chum"
+            // Blue color for "밑밥"
             ImGui.ColorConvertFloat4ToU32(new Vector4(0.0f, 0.5f, 1.0f, 1.0f)), // Blue
 
-            // Light red to dark red for "Amb"
+            // Light red to dark red for "야심찬 미끼"
             ImGui.ColorConvertFloat4ToU32(new Vector4(1.0f, 0.6f, 0.6f, 1.0f)), // Light red
             ImGui.ColorConvertFloat4ToU32(new Vector4(1.0f, 0.3f, 0.3f, 1.0f)), // Medium red
             ImGui.ColorConvertFloat4ToU32(new Vector4(0.6f, 0.0f, 0.0f, 1.0f)), // Dark red
 
-            // Light green to dark green for "Mod"
+            // Light green to dark green for "수수한 미끼"
             ImGui.ColorConvertFloat4ToU32(new Vector4(0.6f, 1.0f, 0.6f, 1.0f)), // Light green
             ImGui.ColorConvertFloat4ToU32(new Vector4(0.3f, 1.0f, 0.3f, 1.0f)), // Medium green
             ImGui.ColorConvertFloat4ToU32(new Vector4(0.0f, 0.5f, 0.0f, 1.0f)), // Dark green
@@ -937,13 +937,13 @@ public partial class Interface
             var baitName =
                 new List<string>
                 {
-                    "Chum",
-                    "AmbitiousLure1",
-                    "AmbitiousLure2",
-                    "AmbitiousLure3",
-                    "ModestLure1",
-                    "ModestLure2",
-                    "ModestLure3",
+                    "밑밥",
+                    "야심찬 미끼 1",
+                    "야심찬 미끼 2",
+                    "야심찬 미끼 3",
+                    "수수한 미끼 1",
+                    "수수한 미끼 2",
+                    "수수한 미끼 3",
                 }[k];
             var label = $"{baitName}";
             if (k == 0)
