@@ -166,7 +166,7 @@ public partial class Interface
         var current = _autoGatherListsCache.Selector.Selected;
         var row = new Ui.Row(M3Widgets.ButtonHeight);
         row.Place(M3Widgets.IconButtonSize);
-        if (M3Widgets.IconButton("##copy", FontAwesomeIcon.Copy, "Copy this auto-gather list to your clipboard", enabled: current != null))
+        if (M3Widgets.IconButton("##copy", FontAwesomeIcon.Copy, "이 자동 채집 목록을 클립보드에 복사", enabled: current != null))
         {
             try
             {
@@ -196,7 +196,7 @@ public partial class Interface
                 {
                     if (M3Menu.Item($"##artisan{kvp.Key}", kvp.Value, FontAwesomeIcon.ClipboardList, tooltip: $"{kvp.Value} ({kvp.Key})"))
                     {
-                        Communicator.Print($"Importing '{kvp.Value}' from Artisan...");
+                        Communicator.Print($"Artisan에서 '{kvp.Value}' 가져오는 중...");
                         GatherBuddy.AutoGather.ArtisanExporter.StartArtisanImport(kvp);
                     }
                 }
@@ -214,9 +214,9 @@ public partial class Interface
         M3Widgets.HelpMarker(
             "If the config option to sort by location is not selected, items are gathered in the order of the enabled lists, then in the order of items in each list, "
           + "but timed nodes and fish are always prioritized.\n"
-          + "Drag lists in the tree to move them, or onto a folder to put them in it.\n"
-          + "Drag items by their handle to rearrange them, or onto another list in the tree to move them there.\n"
-          + "In the Gather Window, hold Control and right-click an item to delete it from the list it belongs to.");
+          + "트리에서 목록을 드래그해 순서를 바꾸거나 폴더 위에 놓아 폴더에 넣으세요.\n"
+          + "아이템의 핸들을 드래그해 순서를 바꾸거나 트리의 다른 목록에 놓아 이동하세요.\n"
+          + "채집 창에서 Ctrl 키를 누른 채 아이템을 우클릭하면 해당 아이템이 속한 목록에서 삭제됩니다.");
         row.Next(M3Widgets.IconButtonSize, M3.Space1);
         if (M3Widgets.IconButton("##discord", FontAwesomeIcon.Comments, "자동 채집 지원 디스코드 열기"))
         {
@@ -316,7 +316,7 @@ public partial class Interface
                 _plugin.AutoGatherListsManager.SetActiveItems();
             }
 
-            M3Snackbar.Show(added == 0 ? "클립보드에서 채집 가능한 아이템을 찾지 못했습니다." : $"Added {added} items from TeamCraft.",
+            M3Snackbar.Show(added == 0 ? "클립보드에서 채집 가능한 아이템을 찾지 못했습니다." : $"TeamCraft에서 아이템 {added}개를 추가했습니다.",
                 severity: added == 0 ? M3Severity.Warning : M3Severity.Neutral);
         }
         catch (Exception e)
@@ -422,7 +422,7 @@ public partial class Interface
         }
 
         SameRow(ImGui.GetTextLineHeight());
-        M3Text.Draw(filteringItems ? $"{visibleItems.Count} of {list.Items.Count} items" : $"{list.Items.Count} items", M3TextStyle.Muted);
+        M3Text.Draw(filteringItems ? $"아이템 {list.Items.Count}개 중 {visibleItems.Count}개 표시됨" : $"아이템 {list.Items.Count}개", M3TextStyle.Muted);
 
         var excludedGatherables = new List<IGatherable>(list.Items.Count);
         foreach (var listItem in list.Items)
