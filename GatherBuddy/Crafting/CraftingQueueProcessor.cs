@@ -969,15 +969,15 @@ public class CraftingQueueProcessor
     {
         return jobId switch
         {
-            8 => "Carpenter",
-            9 => "Blacksmith",
-            10 => "Armorer",
-            11 => "Goldsmith",
-            12 => "Leatherworker",
-            13 => "Weaver",
-            14 => "Alchemist",
-            15 => "Culinarian",
-            _ => $"Job {jobId}"
+            8 => "목수",
+            9 => "대장장이",
+            10 => "갑주제작사",
+            11 => "보석공예가",
+            12 => "가죽공예가",
+            13 => "재봉사",
+            14 => "연금술사",
+            15 => "요리사",
+            _ => $"직업 {jobId}"
         };
     }
 
@@ -1001,7 +1001,7 @@ public class CraftingQueueProcessor
 
             var jobName = GetJobName(jobId);
             GatherBuddy.Log.Error($"[CraftingQueueProcessor] No gearset found for {jobName} (Job ID: {jobId})");
-            Dalamud.Chat.PrintError($"[GatherBuddy] Cannot continue crafting: No gearset found for {jobName}. Please create a gearset for this job.");
+            Dalamud.Chat.PrintError($"[GatherBuddy] 제작을 계속할 수 없습니다: {jobName} 장비 세트를 찾을 수 없습니다. 해당 직업의 장비 세트를 생성하세요.");
             CompleteQueue();
         }
         catch (Exception ex)
