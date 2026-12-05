@@ -167,7 +167,19 @@ public partial class Interface
             protected void SetFlagsAndNames(params ItemFilter[] flags)
             {
                 SetFlags(flags);
-                SetNames(Array.ConvertAll(flags, f => f.ToString()));
+                SetNames(Array.ConvertAll(flags, static f => f switch
+                {
+                    ItemFilter.Mining => "광부",
+                    ItemFilter.Quarrying => "채석",
+                    ItemFilter.Logging => "벌목",
+                    ItemFilter.Harvesting => "채집",
+                    ItemFilter.Regular => "일반",
+                    ItemFilter.Unspoiled => "미지",
+                    ItemFilter.Ephemeral => "순환",
+                    ItemFilter.Legendary => "전설",
+                    ItemFilter.Clouded => "특수",
+                    _ => "알 수 없음",
+                }));
             }
 
             protected void SetNames(params string[] names)
