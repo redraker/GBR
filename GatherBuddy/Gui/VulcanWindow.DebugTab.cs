@@ -185,7 +185,7 @@ public partial class VulcanWindow
         {
             return territory.PlaceName.ValueNullable?.Name.ExtractText() ?? "알 수 없음";
         }
-        return "Unknown";
+        return "알 수 없음";
     }
 
     private static void SetVendorNpcLocationSourcePreference(bool dataShareFirst)
