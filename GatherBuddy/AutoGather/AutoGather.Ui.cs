@@ -14,7 +14,7 @@ namespace GatherBuddy.AutoGather
     {
         public static void DrawDebugTables()
         {
-            if (ImGui.Button("Import Node Offsets from Clipboard"))
+            if (ImGui.Button("클립보드에서 노드 오프셋 가져오기"))
             {
                 var settings = new JsonSerializerSettings();
                 var text = RebornUI.Ui.ReadClipboard();
@@ -22,13 +22,13 @@ namespace GatherBuddy.AutoGather
                 foreach (var offset in vectors)
                 {
                     WorldData.NodeOffsets[offset.Original] = offset.Offset;
-                    GatherBuddy.Log.Information($"Added offset {offset} to dictionary");
+                    GatherBuddy.Log.Information($"오프셋 {offset}을(를) 사전에 추가했습니다");
                 }
                 WorldData.SaveOffsetsToFile();
-                GatherBuddy.Log.Information("Import complete");
+                GatherBuddy.Log.Information("가져오기 완료");
             }
             ImGui.SameLine();
-            if (ImGui.Button("Export Node Offsets to Clipboard"))
+            if (ImGui.Button("노드 오프셋을 클립보드로 내보내기"))
             {
                 var settings = new JsonSerializerSettings();
                 var offsets = new List<OffsetPair>(WorldData.NodeOffsets.Count);
@@ -39,18 +39,18 @@ namespace GatherBuddy.AutoGather
 
                 var offsetString = JsonConvert.SerializeObject(offsets, Formatting.Indented, settings);
                 ImGui.SetClipboardText(offsetString);
-                GatherBuddy.Log.Information("Node offsets exported to clipboard");
+                GatherBuddy.Log.Information("노드 오프셋을 클립보드에 내보냈습니다");
             }
             // First column: Nearby nodes table
             if (ImGui.BeginTable("##nearbyNodesTable", 7, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.Resizable))
             {
-                ImGui.TableSetupColumn("Name");
-                ImGui.TableSetupColumn("Targetable");
-                ImGui.TableSetupColumn("NodeId");
-                ImGui.TableSetupColumn("Position");
-                ImGui.TableSetupColumn("Distance");
-                ImGui.TableSetupColumn("Auto Offsets");
-                ImGui.TableSetupColumn("Action");
+                ImGui.TableSetupColumn("이름");
+                ImGui.TableSetupColumn("대상 지정 가능");
+                ImGui.TableSetupColumn("노드 ID");
+                ImGui.TableSetupColumn("위치");
+                ImGui.TableSetupColumn("거리");
+                ImGui.TableSetupColumn("자동 오프셋");
+                ImGui.TableSetupColumn("동작");
 
                 ImGui.TableHeadersRow();
 
@@ -94,7 +94,7 @@ namespace GatherBuddy.AutoGather
 
                     if (isBlacklisted && list != null)
                     {
-                        if (ImGui.Button($"Unblacklist##{node.Position}"))
+                        if (ImGui.Button($"차단 해제##{node.Position}"))
                         {
                             list.Remove(node.Position);
                             if (list.Count == 0)
@@ -107,7 +107,7 @@ namespace GatherBuddy.AutoGather
                     }
                     else
                     {
-                        if (ImGui.Button($"Blacklist##{node.Position}"))
+                        if (ImGui.Button($"차단##{node.Position}"))
                         {
                             if (list == null)
                             {
@@ -120,11 +120,11 @@ namespace GatherBuddy.AutoGather
                         }
                     }
 
-                    if (ImGui.Button($"Navigate##{node.Position}"))
+                    if (ImGui.Button($"이동##{node.Position}"))
                     {
                         if (GatherBuddy.AutoGather.Enabled)
                         {
-                            Communicator.PrintError("[GatherBuddyReborn] Auto-Gather is enabled! Unable to navigate.");
+                            Communicator.PrintError("[GatherBuddyReborn] 자동 채집이 활성화되어 있어 이동할 수 없습니다.");
                             return;
                         }
                         //VNavmesh_IPCSubscriber.Nav_PathfindCancelAll();
@@ -134,17 +134,17 @@ namespace GatherBuddy.AutoGather
 
                     if (WorldData.NodeOffsets.TryGetValue(node.Position, out var offset))
                     {
-                        if (ImGui.Button($"Remove Offset##{node.Position}"))
+                        if (ImGui.Button($"오프셋 제거##{node.Position}"))
                         {
                             WorldData.NodeOffsets.Remove(node.Position);
                             WorldData.SaveOffsetsToFile();
                         }
                         ImGui.Text(offset.ToString());
-                        if (ImGui.Button($"Navigate to Offset##{node.Position}"))
+                        if (ImGui.Button($"오프셋 위치로 이동##{node.Position}"))
                         {
                             if (GatherBuddy.AutoGather.Enabled)
                             {
-                                Communicator.PrintError("[GatherBuddyReborn] Auto-Gather is enabled! Unable to navigate.");
+                                Communicator.PrintError("[GatherBuddyReborn] 자동 채집이 활성화되어 있어 이동할 수 없습니다.");
                                 return;
                             }
                             //VNavmesh_IPCSubscriber.Nav_PathfindCancelAll();
@@ -154,7 +154,7 @@ namespace GatherBuddy.AutoGather
                     }
                     else
                     {
-                        if (ImGui.Button($"Add Offset##{node.Position}"))
+                        if (ImGui.Button($"오프셋 추가##{node.Position}"))
                         {
                             WorldData.AddOffset(node.Position, playerPosition);
                         }
@@ -170,7 +170,7 @@ namespace GatherBuddy.AutoGather
         /// <summary>
         /// Extension method to convert the string to Proper Case.
         /// </summary>
-        /// <param name="input">The string input.</param>
+        /// <param name="입력">The string input.</param>
         /// <returns>The string in Proper Case.</returns>
         public static string ToProperCase(this string input)
         {
