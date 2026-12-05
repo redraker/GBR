@@ -100,7 +100,7 @@ public partial class VulcanWindow : M3ShellWindow, IDisposable
         AddPage(new M3Page(VendorsPageId, "상인", FontAwesomeIcon.Store, SectionBuySell,
             "아이템을 판매하는 상인을 찾고 구매 목록을 관리합니다", Panels(DrawVendorsPage), false));
         AddPage(new M3Page(MarketboardPageId, "장터", FontAwesomeIcon.ChartLine, SectionBuySell,
-            "장터 prices and sale history", Panels(DrawMarketboardPage), false));
+            "장터 시세와 판매 내역을 확인합니다", Panels(DrawMarketboardPage), false));
 
         AddPage(new M3Page("macros", "매크로", FontAwesomeIcon.Scroll, SectionSolvers,
             "나만의 제작 매크로를 관리합니다", Panels(DrawMacrosPage), false));
