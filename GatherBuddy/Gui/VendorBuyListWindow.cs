@@ -32,7 +32,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
     private static readonly M3PluginRequirement[] RequiredVendorAutomationPlugins =
     [
         new("InventoryTools", "Allagan Tools"),
-        new(VendorAutomationRequirements.AllaganItemSearchInternalName, "Allagan 아이템 Search"),
+        new(VendorAutomationRequirements.AllaganItemSearchInternalName, "Allagan Item Search"),
     ];
 
     private static readonly M3WindowAction[] VendorWindowActions =
