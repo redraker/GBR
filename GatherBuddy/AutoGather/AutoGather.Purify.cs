@@ -23,7 +23,7 @@ namespace GatherBuddy.AutoGather
                 {
                     GatherBuddy.Config.AutoGatherConfig.DoReduce = false;
                     Communicator.PrintError(
-                        "[GatherBuddyReborn] Aetherial reduction is enabled, but the relevant quest has not been completed yet. The feature has been disabled.");
+                        "[GatherBuddyReborn] 정제 기능이 활성화되어 있지만 관련 퀘스트를 완료하지 않았습니다. 기능을 비활성화했습니다.");
                 }
                 GatherBuddy.Log.Debug($"[Reduction] Skipping reduction - quest not complete. AR MultiMode: {_autoRetainerMultiModeEnabled}, Original Character: {_originalCharacterNameWorld ?? "null"}");
                 return false;
