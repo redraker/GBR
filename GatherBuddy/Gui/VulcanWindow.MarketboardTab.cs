@@ -156,7 +156,7 @@ public partial class VulcanWindow
             var (status, statusColor) = svc.IsPending(itemId, dcScope)
                 ? ("...", M3.Scheme.Warning)
                 : svc.HasError(itemId, dcScope) || data == null
-                    ? ("N/A", M3Text.ColorOf(M3TextStyle.Faint))
+                    ? ("정보 없음", M3Text.ColorOf(M3TextStyle.Faint))
                     : ($"{data.MinPrice:N0}길", M3.Scheme.Success);
 
             if (Ui.IconListRow($"##mb_{itemId}", svc.GetItemIcon(itemId), name, _mbSelectedItemId == itemId, iconSize, status, statusColor))
