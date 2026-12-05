@@ -47,7 +47,7 @@ public unsafe class CollectableManager : IDisposable
     public event Action<string>? OnError;
 
     public bool IsRunning { get; private set; }
-    public string StatusText { get; private set; } = "Idle";
+    public string StatusText { get; private set; } = "대기 중";
     public CollectableRunSource CurrentRunSource { get; private set; } = CollectableRunSource.Manual;
 
     private CollectableState _state = CollectableState.Idle;
@@ -100,15 +100,15 @@ public unsafe class CollectableManager : IDisposable
         if (!CollectableInventoryHelper.IsTurnInItemMetadataReady)
         {
             StatusText = CollectableInventoryHelper.IsTurnInItemMetadataLoading
-                ? "Collectables item data is still loading."
-                : "Collectables item data is unavailable.";
+                ? "소장품 아이템 데이터를 불러오는 중입니다."
+                : "소장품 아이템 데이터를 사용할 수 없습니다.";
             return false;
         }
 
         var availableItems = CollectableInventoryHelper.GetTurnInItems();
         if (availableItems.Count == 0)
         {
-            StatusText = "No collectables are ready for turn-in.";
+            StatusText = "납품할 수 있는 소장품이 없습니다.";
             return false;
         }
 
@@ -116,8 +116,8 @@ public unsafe class CollectableManager : IDisposable
         if (route == null)
         {
             StatusText = CollectableTurnInRouteResolver.HasLookupData
-                ? "Collectables route locations are still loading."
-                : "Collectables route data is unavailable.";
+                ? "소장품 납품 경로 위치 정보를 불러오는 중입니다."
+                : "소장품 납품 경로 데이터를 사용할 수 없습니다.";
             return false;
         }
 
@@ -144,7 +144,7 @@ public unsafe class CollectableManager : IDisposable
         CurrentRunSource = source;
         IsRunning = true;
         _state = CollectableState.CheckingInventory;
-        StatusText = $"Starting collectables run via {DescribeSource(source)} at {route.DisplayName}.";
+        StatusText = $"{DescribeSource(source)} 방식으로 {route.DisplayName}에서 소장품 납품을 시작합니다.";
 
         GatherBuddy.Log.Information($"[CollectableManager] Starting collectables run via {DescribeSource(source)} using {route.DisplayName}");
         _framework.Update += OnUpdate;
@@ -160,14 +160,14 @@ public unsafe class CollectableManager : IDisposable
 
         GatherBuddy.Log.Information("[CollectableManager] Stopping collectables run");
         CleanupCurrentRun(stopActivePurchaseList: true);
-        StatusText = "Collectables run stopped.";
+        StatusText = "소장품 납품 작업을 중지했습니다.";
     }
 
     public void ClearStatus()
     {
         if (!IsRunning)
         {
-            StatusText = "Idle";
+            StatusText = "대기 중";
         }
     }
 
@@ -232,7 +232,7 @@ public unsafe class CollectableManager : IDisposable
         catch (Exception ex)
         {
             GatherBuddy.Log.Error($"[CollectableManager] Error in collectables run: {ex}");
-            Fail("An unexpected error occurred during collectables automation.");
+            Fail("소장품 자동화 중 예기치 않은 오류가 발생했습니다.");
         }
     }
 
@@ -242,16 +242,16 @@ public unsafe class CollectableManager : IDisposable
         if (!CollectableInventoryHelper.IsTurnInItemMetadataReady)
         {
             StatusText = CollectableInventoryHelper.IsTurnInItemMetadataLoading
-                ? "Collectables item data is still loading."
-                : "Collectables item data is unavailable.";
+                ? "소장품 아이템 데이터를 불러오는 중입니다."
+                : "소장품 아이템 데이터를 사용할 수 없습니다.";
             return;
         }
         var route = CollectableTurnInRouteResolver.ResolvePreferredRoute(_config.CollectableConfig.PreferredTurnInRoute);
         if (route == null)
         {
             StatusText = CollectableTurnInRouteResolver.HasLookupData
-                ? "Collectables route locations are still loading."
-                : "Collectables route data is unavailable.";
+                ? "소장품 납품 경로 위치 정보를 불러오는 중입니다."
+                : "소장품 납품 경로 데이터를 사용할 수 없습니다.";
             return;
         }
 
@@ -268,7 +268,7 @@ public unsafe class CollectableManager : IDisposable
 
         if (_turnInQueue.Count == 0)
         {
-            _completionMessage = "No collectables were available for turn-in.";
+            _completionMessage = "납품할 수 있는 소장품이 없습니다.";
             _state = CollectableState.Completed;
             return;
         }
@@ -276,7 +276,7 @@ public unsafe class CollectableManager : IDisposable
         VendorInteractionHelper.ResetShopSelectionState(_turnInVendor);
         GatherBuddy.VendorNavigator.StartNavigation(_turnInLocation);
         _stateStartTime = DateTime.UtcNow;
-        StatusText = $"Navigating to {_turnInVendor.Name} for collectables turn-ins.";
+        StatusText = $"소장품 납품을 위해 {_turnInVendor.Name}(으)로 이동합니다.";
         _state = CollectableState.NavigatingToTurnInNpc;
     }
 
@@ -284,13 +284,13 @@ public unsafe class CollectableManager : IDisposable
     {
         if (_turnInVendor == null || _turnInLocation == null)
         {
-            Fail("No collectables turn-in route is configured.");
+            Fail("소장품 납품 경로가 설정되어 있지 않습니다.");
             return;
         }
 
         if (GatherBuddy.VendorNavigator.IsFailed)
         {
-            Fail($"Failed to navigate to {_turnInVendor.Name} for collectables turn-ins.");
+            Fail($"소장품 납품을 위해 {_turnInVendor.Name}(으)로 이동하지 못했습니다.");
             return;
         }
 
@@ -301,7 +301,7 @@ public unsafe class CollectableManager : IDisposable
 
         _stateStartTime = DateTime.UtcNow;
         _lastAction = DateTime.MinValue;
-        StatusText = $"Opening {_turnInVendor.Name}'s collectables menu.";
+        StatusText = $"{_turnInVendor.Name}의 소장품 납품 메뉴를 엽니다.";
         _state = CollectableState.OpeningTurnInWindow;
     }
 
@@ -309,7 +309,7 @@ public unsafe class CollectableManager : IDisposable
     {
         if (_turnInVendor == null || _turnInLocation == null)
         {
-            Fail("No collectables turn-in route is configured.");
+            Fail("소장품 납품 경로가 설정되어 있지 않습니다.");
             return;
         }
 
@@ -317,7 +317,7 @@ public unsafe class CollectableManager : IDisposable
         {
             _stateStartTime = DateTime.UtcNow;
             _lastAction = DateTime.MinValue;
-            StatusText = "Selecting collectables turn-in job.";
+            StatusText = "소장품 납품 직업을 선택합니다.";
             _state = CollectableState.SelectingJob;
             return;
         }
@@ -353,7 +353,7 @@ public unsafe class CollectableManager : IDisposable
 
         if (DateTime.UtcNow - _stateStartTime > TimeSpan.FromSeconds(15))
         {
-            Fail($"Timed out opening {_turnInVendor.Name}'s collectables menu.");
+            Fail($"{_turnInVendor.Name}의 소장품 납품 메뉴를 여는 시간이 초과되었습니다.");
         }
     }
 
@@ -396,7 +396,7 @@ public unsafe class CollectableManager : IDisposable
             _windowHandler.SelectItemById(next.ItemId);
             _currentItemId = next.ItemId;
             _lastAction = DateTime.UtcNow;
-            StatusText = $"Selecting {next.ItemName} for turn-in.";
+            StatusText = $"{next.ItemName} 납품을 선택합니다.";
             return;
         }
 
@@ -411,7 +411,7 @@ public unsafe class CollectableManager : IDisposable
         }
 
         var next = _turnInQueue.Peek();
-        StatusText = $"Turning in {next.ItemName}.";
+        StatusText = $"{next.ItemName}을(를) 납품합니다.";
         _windowHandler.SubmitItem();
         _lastAction = DateTime.UtcNow;
         _stateStartTime = DateTime.UtcNow;
@@ -432,18 +432,18 @@ public unsafe class CollectableManager : IDisposable
             if (_purchaseAttemptedForOvercap)
             {
                 DisableAutoTurnInAndFail(_lastOvercapPurchaseHitScripReserveLimit
-                    ? "Collectables are still blocked by the scrip cap after running the purchase list. The configured scrip reserve prevented spending enough scrips to continue."
-                    : "Collectables are still blocked by the scrip cap after running the purchase list.");
+                    ? "구매 목록을 실행한 후에도 화폐 상한으로 인해 소장품 납품이 막혀 있습니다. 설정된 화폐 비축량 때문에 계속 진행할 만큼의 화폐를 사용할 수 없습니다."
+                    : "구매 목록을 실행한 후에도 화폐 상한으로 인해 소장품 납품을 진행할 수 없습니다.");
                 return;
             }
 
             if (!HasConfiguredPurchaseList())
             {
-                DisableAutoTurnInAndFail("Scrip cap reached while turning in collectables, but no collectables purchase list is configured.");
+                DisableAutoTurnInAndFail("소장품 납품 중 화폐 상한에 도달했지만 소장품 구매 목록이 설정되어 있지 않습니다.");
                 return;
             }
 
-            TransitionAfterClosingTurnInWindow(CollectableState.StartingPurchaseList, "Scrip cap reached, running the collectables purchase list.");
+            TransitionAfterClosingTurnInWindow(CollectableState.StartingPurchaseList, "화폐 상한에 도달하여 소장품 구매 목록을 실행합니다.");
             return;
         }
 
@@ -484,7 +484,7 @@ public unsafe class CollectableManager : IDisposable
         _lastOvercapPurchaseHitScripReserveLimit = false;
         _currentItemId = 0;
         _lastAction = DateTime.UtcNow;
-        StatusText = $"Turned in {current.ItemName}.";
+        StatusText = $"{current.ItemName} 납품을 완료했습니다.";
         _state = CollectableState.CheckingForMore;
     }
 
@@ -503,7 +503,7 @@ public unsafe class CollectableManager : IDisposable
 
         if (ShouldRunPurchaseList())
         {
-            TransitionAfterClosingTurnInWindow(CollectableState.StartingPurchaseList, "Running the collectables purchase list.");
+            TransitionAfterClosingTurnInWindow(CollectableState.StartingPurchaseList, "소장품 구매 목록을 실행합니다.");
             return;
         }
 
@@ -545,7 +545,7 @@ public unsafe class CollectableManager : IDisposable
 
         if (DateTime.UtcNow - _stateStartTime > TimeSpan.FromSeconds(10))
         {
-            Fail("Timed out closing the collectables turn-in window.");
+            Fail("소장품 납품 창을 닫는 시간이 초과되었습니다.");
         }
     }
 
@@ -558,7 +558,7 @@ public unsafe class CollectableManager : IDisposable
             {
                 if (_overcapInterrupted)
                 {
-                    DisableAutoTurnInAndFail("Scrip cap reached while turning in collectables, but no collectables purchase list is configured.");
+                    DisableAutoTurnInAndFail("소장품 납품 중 화폐 상한에 도달했지만 소장품 구매 목록이 설정되어 있지 않습니다.");
                 }
                 else
                 {
@@ -576,7 +576,7 @@ public unsafe class CollectableManager : IDisposable
         {
             if (_overcapInterrupted)
             {
-                DisableAutoTurnInAndFail("Scrip cap reached while turning in collectables, but no collectables purchase list is configured.");
+                DisableAutoTurnInAndFail("소장품 납품 중 화폐 상한에 도달했지만 소장품 구매 목록이 설정되어 있지 않습니다.");
             }
             else
             {
@@ -618,7 +618,7 @@ public unsafe class CollectableManager : IDisposable
             case VendorBuyListManager.StartResult.AutomationUnavailable:
                 if (_overcapInterrupted)
                 {
-                    DisableAutoTurnInAndFail("Scrip cap reached while turning in collectables, but vendor automation is unavailable because neither Allagan Tools nor Allagan Item Search is installed and enabled.");
+                    DisableAutoTurnInAndFail("소장품 납품 중 화폐 상한에 도달했지만 Allagan Tools 또는 Allagan Item Search가 설치 및 활성화되어 있지 않아 상인 자동화를 사용할 수 없습니다.");
                     return;
                 }
                 _activePurchaseListId = null;
@@ -628,7 +628,7 @@ public unsafe class CollectableManager : IDisposable
             case VendorBuyListManager.StartResult.NoPendingEntries:
                 if (_overcapInterrupted)
                 {
-                    DisableAutoTurnInAndFail($"Scrip cap reached while turning in collectables, but purchase list '{GetPurchaseListName(purchaseListId)}' has no pending items.");
+                    DisableAutoTurnInAndFail($"소장품 납품 중 화폐 상한에 도달했지만 구매 목록 '{GetPurchaseListName(purchaseListId)}'에 남은 항목이 없습니다.");
                     return;
                 }
                 _activePurchaseListId = null;
@@ -637,7 +637,7 @@ public unsafe class CollectableManager : IDisposable
             case VendorBuyListManager.StartResult.NoList:
                 if (_overcapInterrupted)
                 {
-                    DisableAutoTurnInAndFail("The configured collectables purchase list is unavailable.");
+                    DisableAutoTurnInAndFail("설정된 소장품 구매 목록을 사용할 수 없습니다.");
                 }
                 else
                 {
@@ -673,7 +673,7 @@ public unsafe class CollectableManager : IDisposable
             _currentItemId = 0;
             _currentJobId = -1;
             _pendingPurchaseListIds.Clear();
-            StatusText = "Resuming collectables turn-ins after the purchase list.";
+            StatusText = "구매 목록 실행 후 소장품 납품을 재개합니다.";
             _state = CollectableState.CheckingInventory;
             return;
         }
@@ -697,15 +697,15 @@ public unsafe class CollectableManager : IDisposable
                 }
 
                 _completionMessage = string.IsNullOrWhiteSpace(error)
-                    ? "Collectables turn-in complete."
-                    : $"Collectables turn-in complete without home return: {error}";
+                    ? "소장품 납품을 완료했습니다."
+                    : $"소장품 납품을 완료했지만 귀환하지 못했습니다: {error}";
                 _state = CollectableState.Completed;
                 return;
             }
 
             _homeReturnStarted = true;
             _lastAction = DateTime.UtcNow;
-            StatusText = "Returning home after collectables turn-ins.";
+            StatusText = "소장품 납품을 마치고 귀환합니다.";
             return;
         }
 
@@ -714,7 +714,7 @@ public unsafe class CollectableManager : IDisposable
             return;
         }
 
-        _completionMessage = "Collectables turn-in complete.";
+        _completionMessage = "소장품 납품을 완료했습니다.";
         _state = CollectableState.Completed;
     }
 
@@ -723,17 +723,17 @@ public unsafe class CollectableManager : IDisposable
         if (_returnHomeAfterCompletion && HomeNavigationHelper.ShouldReturnHomeAfterCollectables())
         {
             _homeReturnStarted = false;
-            TransitionAfterClosingTurnInWindow(CollectableState.ReturningHome, "Returning home after collectables turn-ins.");
+            TransitionAfterClosingTurnInWindow(CollectableState.ReturningHome, "소장품 납품을 마치고 귀환합니다.");
             return;
         }
 
-        _completionMessage = "Collectables turn-in complete.";
+        _completionMessage = "소장품 납품을 완료했습니다.";
         TransitionAfterClosingTurnInWindow(CollectableState.Completed, _completionMessage);
     }
 
     private void Complete()
     {
-        _completionMessage ??= "Collectables turn-in complete.";
+        _completionMessage ??= "소장품 납품을 완료했습니다.";
         GatherBuddy.Log.Information($"[CollectableManager] {_completionMessage}");
         CleanupCurrentRun(stopActivePurchaseList: false);
         StatusText = _completionMessage;
@@ -742,7 +742,7 @@ public unsafe class CollectableManager : IDisposable
 
     private void HandleError()
     {
-        var errorMessage = _lastErrorText ?? "An error occurred during collectables automation.";
+        var errorMessage = _lastErrorText ?? "소장품 자동화 중 오류가 발생했습니다.";
         GatherBuddy.Log.Error($"[CollectableManager] {errorMessage}");
         CleanupCurrentRun(stopActivePurchaseList: true);
         StatusText = errorMessage;
@@ -758,7 +758,7 @@ public unsafe class CollectableManager : IDisposable
 
     private void DisableAutoTurnInAndFail(string message)
     {
-        var hardFailMessage = $"{message} Auto turn-in collectables has been disabled to prevent repeated failures. Adjust the collectables reserve or purchase list, then re-enable auto turn-ins.";
+        var hardFailMessage = $"{message} 반복적인 오류를 방지하기 위해 소장품 자동 납품을 비활성화했습니다. 소장품 비축량 또는 구매 목록을 조정한 후 자동 납품을 다시 활성화하세요.";
         var shouldSave = false;
         if (_config.CollectableConfig.AutoTurnInCollectables)
         {
@@ -796,7 +796,7 @@ public unsafe class CollectableManager : IDisposable
         _statusAfterWindowClose = nextStatus;
         _stateStartTime = DateTime.UtcNow;
         _lastAction = DateTime.MinValue;
-        StatusText = "Closing the collectables turn-in window.";
+        StatusText = "소장품 납품 창을 닫습니다.";
         _state = CollectableState.ClosingTurnInWindow;
     }
 
@@ -922,7 +922,7 @@ public unsafe class CollectableManager : IDisposable
         if (_pendingPurchaseListIds.Count > 0)
         {
             var nextPurchaseListId = _pendingPurchaseListIds.Peek();
-            StatusText = $"Running collectables purchase list '{GetPurchaseListName(nextPurchaseListId)}'.";
+            StatusText = $"소장품 구매 목록 '{GetPurchaseListName(nextPurchaseListId)}'을(를) 실행합니다.";
             _stateStartTime = DateTime.UtcNow;
             _state = CollectableState.StartingPurchaseList;
             return;
@@ -963,9 +963,9 @@ public unsafe class CollectableManager : IDisposable
     private static string DescribeSource(CollectableRunSource source)
         => source switch
         {
-            CollectableRunSource.AutoGather => "Auto-Gather",
-            CollectableRunSource.VulcanQueue => "Vulcan queue",
-            _ => "manual mode",
+            CollectableRunSource.AutoGather => "자동 채집",
+            CollectableRunSource.VulcanQueue => "Vulcan 대기열",
+            _ => "수동 모드",
         };
 
     public void Dispose()
