@@ -221,7 +221,7 @@ public partial class Interface
 
             _dragged = path;
             ImGui.SetDragDropPayload(TreeDragDropLabel, []);
-            ImGui.TextUnformatted(path is FileSystem<AutoGatherList>.Leaf leaf ? $"Moving {CheckUnnamed(leaf.Value.Name)}" : $"Moving folder {path.Name}");
+            ImGui.TextUnformatted(path is FileSystem<AutoGatherList>.Leaf leaf ? $"{CheckUnnamed(leaf.Value.Name)} 이동 중" : $"{path.Name} 폴더 이동 중");
         }
 
         private static bool IsDropping(string label)
@@ -254,7 +254,7 @@ public partial class Interface
                         var fromAbove = _rows.TryGetValue(moved, out var from) && _rows.TryGetValue(target, out var to) && from < to;
                         if (!ReferenceEquals(moved.Parent, target.Parent) && !Manager.MoveToFolder(moved, target.Parent))
                         {
-                            M3Snackbar.Show($"{target.Parent.FullName()} already holds a list named {moved.Name}.", severity: M3Severity.Error);
+                            M3Snackbar.Show($"{target.Parent.FullName()}에 이미 {moved.Name}이라는 이름의 목록이 있습니다.", severity: M3Severity.Error);
                             break;
                         }
 
@@ -296,7 +296,7 @@ public partial class Interface
             var s = M3.Scheme;
             var drawList = ImGui.GetWindowDrawList();
             drawList.AddRect(min, min + size, M3.U32(s.Outline, 0.7f), M3.ShapeSmall, ImDrawFlags.None, M3.Scale);
-            var text = "Drop here to move it out of its folder";
+            var text = "폴더에서 꺼내려면 여기에 놓으세요";
             var textSize = ImGui.CalcTextSize(text);
             drawList.AddText(min + (size - textSize) * 0.5f, M3.U32(s.OnSurfaceVariant), text);
 
@@ -350,7 +350,7 @@ public partial class Interface
             if (M3Menu.Item("##duplicate", "복제", FontAwesomeIcon.Clone))
             {
                 var clone = list.Clone();
-                clone.Name = $"{list.Name} (Copy)";
+                clone.Name = $"{list.Name} (복사본)";
                 Manager.AddList(clone, leaf.Parent);
             }
 
@@ -549,7 +549,7 @@ public partial class Interface
             var folder = _dialogFolder;
             var lists = folder?.CountLeaves() ?? 0;
             using var dialog = M3Dialog.Begin(DeleteFolderDialogId, $"삭제 {folder?.이름 ?? "folder"}?",
-                lists == 0 ? "폴더가 비어 있습니다." : lists == 1 ? "폴더 안의 목록도 함께 삭제됩니다." : $"The {lists} lists in it are deleted too.",
+                lists == 0 ? "폴더가 비어 있습니다." : lists == 1 ? "폴더 안의 목록도 함께 삭제됩니다." : $"폴더 안의 목록 {lists}개도 함께 삭제됩니다.",
                 FontAwesomeIcon.Trash, 380f);
             if (!dialog.IsOpen)
             {
@@ -677,13 +677,13 @@ public partial class Interface
         {
             var listName = string.IsNullOrWhiteSpace(sourceList.Name)
                 ? "자동 채집 미끼"
-                : $"{sourceList.Name} Baits";
+                : $"{sourceList.Name} 미끼";
             GatherBuddy.Log.Debug(
-                $"[AutoGatherListSelector] Creating a new vendor buy list '{listName}' from auto-gather list '{sourceList.Name}' with {result.Targets.Count:N0} bait target(s) and {result.SkippedBaitNames.Count:N0} skipped bait(s).");
+                $"[AutoGatherListSelector] 자동 채집 목록 '{sourceList.Name}'에서 미끼 목표 {result.Targets.Count:N0}개, 건너뛴 미끼 {result.SkippedBaitNames.Count:N0}개로 새 상인 구매 목록 '{listName}'을 만드는 중입니다.");
             if (!vendorBuyListWindow.OpenCreateListPopup(listName, result.Targets))
             {
                 GatherBuddy.Log.Debug(
-                    $"[AutoGatherListSelector] Unable to create vendor buy list '{listName}' from auto-gather list '{sourceList.Name}'.");
+                    $"[AutoGatherListSelector] 자동 채집 목록 '{sourceList.Name}'에서 상인 구매 목록 '{listName}'을 만들 수 없습니다.");
                 return;
             }
 
@@ -694,15 +694,15 @@ public partial class Interface
             BaitBuyListGenerationResult result, VendorBuyListManager vendorBuyListManager)
         {
             GatherBuddy.Log.Debug(
-                $"[AutoGatherListSelector] Adding {result.Targets.Count:N0} bait target(s) from auto-gather list '{sourceList.Name}' to vendor buy list '{listName}' with {result.SkippedBaitNames.Count:N0} skipped bait(s).");
+                $"[AutoGatherListSelector] 자동 채집 목록 '{sourceList.Name}'의 미끼 목표 {result.Targets.Count:N0}개, 건너뛴 미끼 {result.SkippedBaitNames.Count:N0}개를 상인 구매 목록 '{listName}'에 추가하는 중입니다.");
             if (vendorBuyListManager.TrySetTargets(listId, result.Targets, selectList: true, openWindow: true, announce: true) == 0)
             {
                 GatherBuddy.Log.Debug(
-                    $"[AutoGatherListSelector] Unable to add bait targets from auto-gather list '{sourceList.Name}' to vendor buy list '{listName}'.");
+                    $"[AutoGatherListSelector] 자동 채집 목록 '{sourceList.Name}'의 미끼 목표를 상인 구매 목록 '{listName}'에 추가할 수 없습니다.");
                 return;
             }
 
-            OpenSkippedBaitPopup(sourceList, result, $"Updated vendor buy list '{listName}'");
+            OpenSkippedBaitPopup(sourceList, result, $"상인 구매 목록 '{listName}'을 업데이트했습니다");
         }
 
         private void OpenSkippedBaitPopup(AutoGatherList sourceList, BaitBuyListGenerationResult result, string? actionPrefix = null)
@@ -713,15 +713,15 @@ public partial class Interface
             }
 
             var sourceListName = string.IsNullOrWhiteSpace(sourceList.Name)
-                ? "this auto-gather list"
+                ? "이 자동 채집 목록"
                 : $"'{sourceList.Name}'";
-            var baitLabel = result.SkippedBaitNames.Count == 1 ? "bait was" : "baits were";
+            var baitLabel = result.SkippedBaitNames.Count == 1 ? "미끼가" : "개의 미끼가";
             var requirementText = result.SkippedBaitNames.Count == 1
-                ? "It needs to be crafted or obtained outside the vendor system."
-                : "They need to be crafted or obtained outside the vendor system.";
+                ? "상인 시스템 외부에서 제작하거나 획득해야 합니다."
+                : "상인 시스템 외부에서 제작하거나 획득해야 합니다.";
             var summary = actionPrefix == null
-                ? $"The following {baitLabel} not added from {sourceListName}. {requirementText}"
-                : $"{actionPrefix} from {sourceListName}. The following {baitLabel} not added. {requirementText}";
+                ? $"다음 {baitLabel}을(를) {sourceListName}에서 추가하지 못했습니다. {requirementText}"
+                : $"{sourceListName}에서 {actionPrefix}. 다음 {baitLabel}을(를) 추가하지 못했습니다. {requirementText}";
 
             _baitBuyListResultPopup = new BaitBuyListResultPopupState(summary, result.SkippedBaitNames);
             _openBaitResult = true;
@@ -730,7 +730,7 @@ public partial class Interface
         private void DrawBaitBuyListResultDialog()
         {
             var state = _baitBuyListResultPopup;
-            using var dialog = M3Dialog.Begin(BaitResultDialogId, "Baits to get yourself", state?.Summary, FontAwesomeIcon.ShoppingCart, 460f);
+            using var dialog = M3Dialog.Begin(BaitResultDialogId, "직접 구해야 하는 미끼", state?.Summary, FontAwesomeIcon.ShoppingCart, 460f);
             if (!dialog.IsOpen)
             {
                 return;
