@@ -33,7 +33,7 @@ public partial class Interface
 
         var current = _alarmCache.Selector.EnsureCurrent();
         if (!M3Menu.Item("##addAlarm", "알림 프리셋에 추가", FontAwesomeIcon.Bell,
-                tooltip: $"Add {item.Name[GatherBuddy.Language]} to {(current == null ? "a new alarm preset." : CheckUnnamed(current.Name))}"))
+                tooltip: $"Add {item.Name[GatherBuddy.Language]} to {(current == null ? "새 알림 프리셋" : CheckUnnamed(current.Name))}"))
         {
             return;
         }
@@ -60,7 +60,7 @@ public partial class Interface
         if (M3Menu.Item("##addGroup", "채집 그룹에 추가", FontAwesomeIcon.LayerGroup, current != null,
                 tooltip: current == null
                     ? "먼저 채집 그룹을 설정하고 선택하세요."
-                    : $"Add {item.Name[GatherBuddy.Language]} to {current.Name}")
+                    : $"{item.Name[GatherBuddy.Language]}을(를) {current.Name}에 추가")
          && current != null
          && GatherGroup.GatherGroupManager.ChangeGroupNode(current, current.Nodes.Count, item, null, null, null, false))
         {
@@ -72,7 +72,7 @@ public partial class Interface
     {
         var current = _gatherWindowCache.Selector.EnsureCurrent();
         if (!M3Menu.Item("##addWindow", "채집 창 프리셋에 추가", FontAwesomeIcon.ListUl,
-                tooltip: $"Add {item.Name[GatherBuddy.Language]} to {(current == null ? "a new gather window preset." : CheckUnnamed(current.Name))}"))
+                tooltip: $"Add {item.Name[GatherBuddy.Language]} to {(current == null ? "새 채집 창 프리셋" : CheckUnnamed(current.Name))}"))
         {
             return;
         }
@@ -234,7 +234,7 @@ public partial class Interface
     {
         var current = _autoGatherListsCache.Selector.Selected;
         if (!M3Menu.Item("##addAutoGather", "자동 채집 목록에 추가", FontAwesomeIcon.Robot,
-                tooltip: $"Add {item.Name[GatherBuddy.Language]} to {(current == null ? "a new auto-gather list." : CheckUnnamed(current.Name))}"))
+                tooltip: $"Add {item.Name[GatherBuddy.Language]} to {(current == null ? "새 자동 채집 목록" : CheckUnnamed(current.Name))}"))
         {
             return;
         }
