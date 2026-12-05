@@ -323,7 +323,7 @@ public sealed class CollectablesWindow : M3PanelWindow
         else
         {
             var thresholdState = CollectableInventoryHelper.GetThresholdState(GatherBuddy.Config.CollectableConfig);
-            M3Widgets.RowValue("소장품 carried", thresholdState.CollectableCount.ToString());
+            M3Widgets.RowValue("보유 소장품", thresholdState.CollectableCount.ToString());
             M3Widgets.RowValue("인벤토리", $"{thresholdState.UsedSlots} / {thresholdState.TotalSlots}");
         }
 
@@ -362,19 +362,19 @@ public sealed class CollectablesWindow : M3PanelWindow
         GuideStep("1. Vulcan의 상인 페이지에서 구매 목록 만들기",
             "Vulcan 열기, switch to the Vendors page, search for the scrip item you want, set the quantity, then use the + button to add it to the active vendor list. "
           + "+ 버튼을 우클릭해 새 목록을 만들거나 아이템을 다른 목록에 추가하세요.");
-        GuideStep("2. Review the list in Vendor Buy Lists",
+        GuideStep("2. 상인 구매 목록에서 목록 확인",
             "상인 구매 목록 열기 to rename the list, adjust target quantities, and confirm the vendor route if an item has several NPCs.");
         GuideStep("3. Assign the list in 소장품",
-            "Pick a gathering purchase list for Auto-Gather runs and gathering manual turn-ins, and a crafting purchase list for Vulcan queue runs and "
-          + "crafting manual turn-ins. '활성 목록 사용' copies the active vendor list into that slot.");
-        GuideStep("4. Turn on the purchase behaviour you want",
-            "Turn on '납품 후 상인 구매 목록 실행' to let collectables runs spend scrips. 화폐 비축량 keeps a buffer so the list never spends your last scrip. "
-          + "Turn on '소장품 자동 납품' to let Auto-Gather and Vulcan queues start turn-ins on their own.");
+            "자동 채집 및 채집 수동 납품에 사용할 채집 구매 목록과 Vulcan 대기열 및 "
+          + "제작 수동 납품에 사용할 제작 구매 목록을 선택하세요. '활성 목록 사용'을 누르면 활성 상인 목록이 해당 항목에 복사됩니다.");
+        GuideStep("4. 원하는 구매 동작 활성화",
+            "'납품 후 상인 구매 목록 실행'을 켜면 소장품 납품 과정에서 화폐를 사용합니다. 화폐 비축량을 설정하면 마지막 화폐까지 모두 사용하지 않도록 여유분을 남깁니다. "
+          + "'소장품 자동 납품'을 켜면 자동 채집 및 Vulcan 대기열에서 납품을 자동으로 시작합니다.");
         ImGui.PopTextWrapPos();
 
         ImGui.Dummy(new Vector2(0f, M3.Space1));
         M3Widgets.Banner("##collectables_guide_plugins",
-            "If turn-ins or purchase automation are unavailable, install or enable Allagan Tools or Allagan Item Search first.", M3Severity.Info,
+            "납품 또는 구매 자동화를 사용할 수 없다면 먼저 Allagan Tools 또는 Allagan Item Search를 설치하고 활성화하세요.", M3Severity.Info,
             FontAwesomeIcon.InfoCircle);
 
         var pressed = M3Dialog.Actions(
