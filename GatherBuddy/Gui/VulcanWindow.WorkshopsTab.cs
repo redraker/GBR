@@ -508,7 +508,7 @@ public partial class VulcanWindow
         _previewList = list;
         _previewFolderPath = null;
         GatherBuddy.Log.Information(
-            $"[WorkshopsTab] {draft.Recipes.Count} '{scope.Kind}'의 공방 레시피 {scope.DisplayName}개를 기존 목록 '{list.Name}'에 추가했습니다");
-        Communicator.Print($"'{draft.Recipes.Count}'에서 레시피 {scope.DisplayName}개를 '{list.Name}'에 추가했습니다.");
+            $"[WorkshopsTab] 공방 항목 '{scope.DisplayName}'의 레시피 {draft.Recipes.Count}개를 기존 제작 목록 '{list.Name}'에 추가했습니다");
+        Communicator.Print($"공방 항목 '{scope.DisplayName}'의 레시피 {draft.Recipes.Count}개를 제작 목록 '{list.Name}'에 추가했습니다.");
     }
 }
