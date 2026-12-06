@@ -397,9 +397,9 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
         }
 
         ImGui.SetCursorScreenPos(new Vector2(controlsX + renameSize + gap, origin.Y + (height - M3Widgets.ButtonHeight) * 0.5f));
-        var canDelete = canModifyLists && VendorBuyListManager.Lists.Count > 1;
+        var canDelete = canModifyLists && VendorBuyListManager.Lists.Count > 0;
         if (M3Widgets.HoldButton("##vendor_delete_list", "삭제", HoldToConfirmSeconds, M3ButtonStyle.Danger, FontAwesomeIcon.Trash, deleteWidth, canDelete,
-                VendorBuyListManager.Lists.Count <= 1 ? "마지막 목록은 삭제할 수 없습니다." : "길게 눌러 이 목록을 삭제합니다."))
+                "길게 눌러 이 목록을 삭제합니다. 마지막 목록을 삭제하면 빈 기본 목록이 자동으로 생성됩니다."))
         {
             manager.DeleteList(activeList.Id);
         }
