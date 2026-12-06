@@ -22,7 +22,7 @@ public sealed partial class VendorBuyListManager : IDisposable
         LocationDataLoading,
         AnotherPurchaseRunning,
     }
-    private readonly record struct VendorExecutionGroup(uint NpcId, VendorMenuShopType MenuShopType, uint ShopId);
+    private readonly record struct VendorExecutionGroup(uint NpcId);
     public readonly record struct VendorTargetRequest(uint ItemId, uint TargetQuantity);
     private readonly record struct PendingEntrySelection(
         VendorBuyListEntry Entry,
@@ -1407,7 +1407,7 @@ public sealed partial class VendorBuyListManager : IDisposable
     private bool TryStartResolvedEntry(VendorBuyListDefinition list, VendorBuyListEntry entry, VendorShopEntry liveEntry, VendorNpc vendor, VendorNpcLocation location,
         uint remainingQuantity, bool continueCurrentVendorInteraction)
     {
-        _currentExecutionVendor = new VendorExecutionGroup(vendor.NpcId, vendor.MenuShopType, vendor.ShopId);
+        _currentExecutionVendor = new VendorExecutionGroup(vendor.NpcId);
         _activeEntryId = entry.Id;
         _statusText = $"'{list.Name}'에서 {vendor.Name}에게 {entry.ItemName} {remainingQuantity:N0}개를 구매하는 중입니다.";
         GatherBuddy.VendorPurchaseManager.StartPurchase(liveEntry, vendor, location, remainingQuantity, continueCurrentVendorInteraction,
@@ -1479,7 +1479,7 @@ public sealed partial class VendorBuyListManager : IDisposable
                 continue;
             }
 
-            var resolvedVendorGroup = new VendorExecutionGroup(vendor.NpcId, vendor.MenuShopType, vendor.ShopId);
+            var resolvedVendorGroup = new VendorExecutionGroup(vendor.NpcId);
             if (resolvedVendorGroup != vendorGroup)
             {
                 continue;
@@ -1601,7 +1601,7 @@ public sealed partial class VendorBuyListManager : IDisposable
         {
             case VendorPurchaseManager.CompletionState.Completed:
                 _activeEntryId = null;
-                switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId, result.Vendor.MenuShopType, result.Vendor.ShopId)))
+                switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId)))
                 {
                     case SameVendorContinuationResult.Started:
                         return;
@@ -1623,7 +1623,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
                 if (!VendorInteractionHelper.IsReadyToLeaveVendor())
                 {
-                    switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId, result.Vendor.MenuShopType, result.Vendor.ShopId)))
+                    switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId)))
                     {
                         case SameVendorContinuationResult.Started:
                             return;
@@ -1645,7 +1645,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
                 if (!VendorInteractionHelper.IsReadyToLeaveVendor())
                 {
-                    switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId, result.Vendor.MenuShopType, result.Vendor.ShopId)))
+                    switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId)))
                     {
                         case SameVendorContinuationResult.Started:
                             return;
@@ -1671,7 +1671,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
                 if (!VendorInteractionHelper.IsReadyToLeaveVendor())
                 {
-                    switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId, result.Vendor.MenuShopType, result.Vendor.ShopId)))
+                    switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId)))
                     {
                         case SameVendorContinuationResult.Started:
                             return;
