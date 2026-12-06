@@ -245,7 +245,7 @@ public sealed partial class VendorBuyListManager : IDisposable
     public bool DeleteList(Guid listId)
     {
         EnsureListState();
-        if (IsBusy || GatherBuddy.Config.VendorBuyLists.Count <= 1)
+        if (IsBusy)
         {
             return false;
         }
@@ -257,11 +257,9 @@ public sealed partial class VendorBuyListManager : IDisposable
         }
 
         GatherBuddy.Config.VendorBuyLists.Remove(list);
-        if (GatherBuddy.Config.ActiveVendorBuyListId == listId)
-        {
-            GatherBuddy.Config.ActiveVendorBuyListId = GatherBuddy.Config.VendorBuyLists[0].Id;
-        }
 
+        // Keep the UI usable after deleting the final list by restoring an empty default list.
+        EnsureListState();
         GatherBuddy.Config.Save();
 
         _statusText = $"상인 구매 목록 '{list.Name}'을(를) 삭제했습니다.";
