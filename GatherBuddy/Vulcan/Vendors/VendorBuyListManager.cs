@@ -89,6 +89,10 @@ public sealed partial class VendorBuyListManager : IDisposable
     public bool IsBusy
         => _isRunning || _waitingForShopClose || _waitingForCancelledPurchase || _activeEntryId.HasValue;
 
+    // Closing an unrelated vendor interaction should not lock list management.
+    public bool CanModifyLists
+        => !_isRunning && !_waitingForCancelledPurchase && !_activeEntryId.HasValue;
+
     public Guid? ActiveEntryId
         => _activeEntryId;
 
@@ -194,7 +198,7 @@ public sealed partial class VendorBuyListManager : IDisposable
     public bool SetActiveList(Guid listId)
     {
         EnsureListState();
-        if (IsBusy)
+        if (!CanModifyLists)
         {
             return false;
         }
@@ -218,7 +222,7 @@ public sealed partial class VendorBuyListManager : IDisposable
     public bool RenameList(Guid listId, string name)
     {
         EnsureListState();
-        if (IsBusy)
+        if (!CanModifyLists)
         {
             return false;
         }
@@ -245,7 +249,7 @@ public sealed partial class VendorBuyListManager : IDisposable
     public bool DeleteList(Guid listId)
     {
         EnsureListState();
-        if (IsBusy)
+        if (!CanModifyLists)
         {
             return false;
         }
@@ -338,7 +342,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
     public bool SetEntryEnabled(Guid entryId, bool enabled)
     {
-        if (IsBusy)
+        if (!CanModifyLists)
         {
             GatherBuddy.Log.Debug($"[VendorBuyListManager] Ignoring enabled-state update for vendor buy list entry {entryId} because the manager is busy.");
             return false;
@@ -363,7 +367,7 @@ public sealed partial class VendorBuyListManager : IDisposable
 
     public bool UpdateEntryVendor(Guid entryId, VendorNpc vendor)
     {
-        if (IsBusy)
+        if (!CanModifyLists)
         {
             return false;
         }
