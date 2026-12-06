@@ -223,7 +223,7 @@ public sealed partial class VendorBuyListWindow : M3PanelWindow
 
     private void DrawListSidebar(VendorBuyListManager manager, VendorBuyListDefinition activeList)
     {
-        var canModifyLists = !manager.IsBusy;
+        var canModifyLists = manager.CanModifyLists;
         var width = ImGui.GetContentRegionAvail().X;
 
         M3Widgets.SectionLabel($"목록 · {VendorBuyListManager.Lists.Count}개");
