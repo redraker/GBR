@@ -681,7 +681,9 @@ public class VendorNavigator
 
         var shouldForceFreshHousingEntry = ShouldForceFreshHousingEntry(Dalamud.ClientState.TerritoryType, target.TerritoryId);
 
-        if (!continueCurrentVendorInteraction && shouldForceFreshHousingEntry)
+        if (!continueCurrentVendorInteraction
+         && Dalamud.ClientState.TerritoryType != target.TerritoryId
+         && shouldForceFreshHousingEntry)
         {
             _forcedHousingEntryOriginTerritoryId = Dalamud.ClientState.TerritoryType;
             _awaitingForcedHousingOriginExit = true;
