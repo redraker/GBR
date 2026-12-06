@@ -85,6 +85,9 @@ public sealed class VendorPurchaseManager : IDisposable
     private List<int>? _inclusionRecoverySubPageCandidates;
     private int _inclusionRecoverySubPageCandidateIndex;
     private int _activeInclusionSubPageIndex;
+    private bool _continueCurrentVendorInteraction;
+    private bool _attemptedGilShopRouteRefresh;
+    private bool _waitingForGilShopClose;
 
     public event Action<PurchaseResult>? PurchaseFinished;
 
@@ -164,6 +167,9 @@ public sealed class VendorPurchaseManager : IDisposable
         _inclusionRecoverySubPageCandidates = null;
         _inclusionRecoverySubPageCandidateIndex = 0;
         _activeInclusionSubPageIndex = vendor.InclusionSubPageIndex;
+        _continueCurrentVendorInteraction = continueCurrentVendorInteraction;
+        _attemptedGilShopRouteRefresh = false;
+        _waitingForGilShopClose = false;
         _lastActionTime = DateTime.MinValue;
         _stateStartTime = DateTime.UtcNow;
         _statusText = continueCurrentVendorInteraction
@@ -441,6 +447,17 @@ public sealed class VendorPurchaseManager : IDisposable
             return;
         }
 
+        if (_waitingForGilShopClose)
+        {
+            if (GenericHelpers.TryGetAddonByName("Shop", out var closingGilShop) && closingGilShop->IsVisible)
+            {
+                VendorInteractionHelper.TryCloseGilShop();
+                return;
+            }
+
+            _waitingForGilShopClose = false;
+        }
+
         if (_request.ShopType == VendorShopType.GilShop
          && GenericHelpers.TryGetAddonByName("Shop", out var gilShop)
          && gilShop->IsVisible)
@@ -586,6 +603,20 @@ public sealed class VendorPurchaseManager : IDisposable
         var targetItem = reader.Items.FirstOrDefault(item => item.ItemId == _request.ItemId);
         if (targetItem == null)
         {
+            if (_continueCurrentVendorInteraction && !_attemptedGilShopRouteRefresh)
+            {
+                _attemptedGilShopRouteRefresh = true;
+                _waitingForGilShopClose = VendorInteractionHelper.TryCloseGilShop();
+                _state = State.OpeningShop;
+                _stateStartTime = DateTime.UtcNow;
+                _lastActionTime = DateTime.MinValue;
+                _interactionAttempts = 0;
+                GatherBuddy.Log.Information($"[VendorPurchaseManager] Current gil shop does not contain {_request.ItemName} (itemId={_request.ItemId}); reopening the same NPC shop route (shopId={_request.Vendor.ShopId}).");
+                return;
+            }
+
+            var visibleItemIds = string.Join(",", reader.Items.Select(item => item.ItemId));
+            GatherBuddy.Log.Warning($"[VendorPurchaseManager] Gil shop item lookup failed for {_request.ItemName} (itemId={_request.ItemId}); visible item IDs: {visibleItemIds}; npc={_request.Vendor.NpcId}, shop={_request.Vendor.ShopId}, source={_request.Vendor.SourceShopId}.");
             Fail($"{_request.Vendor.Name}의 길 상점에서 {_request.ItemName}을(를) 찾지 못했습니다.");
             return;
         }
