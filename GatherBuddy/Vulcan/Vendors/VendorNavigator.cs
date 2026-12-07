@@ -679,17 +679,18 @@ public class VendorNavigator
 
         PlaceMapFlag(target);
 
-        var shouldForceFreshHousingEntry = ShouldForceFreshHousingEntry(Dalamud.ClientState.TerritoryType, target.TerritoryId);
+        // If the player is already in the target residential district, keep the current ward.
+        // A fresh city entry always selects the default ward and can send the player away from
+        // a nearby vendor in another ward of the same district.
+        var currentTerritoryId = Dalamud.ClientState.TerritoryType;
+        var isAlreadyInTargetHousingDistrict =
+            TryGetHousingDistrict(currentTerritoryId, out var currentHousingDistrict)
+            && TryGetHousingDistrict(target.TerritoryId, out var targetHousingDistrict)
+            && currentHousingDistrict == targetHousingDistrict;
 
-        if (!continueCurrentVendorInteraction
-         && Dalamud.ClientState.TerritoryType != target.TerritoryId
-         && shouldForceFreshHousingEntry)
+        if (!continueCurrentVendorInteraction && isAlreadyInTargetHousingDistrict)
         {
-            _forcedHousingEntryOriginTerritoryId = Dalamud.ClientState.TerritoryType;
-            _awaitingForcedHousingOriginExit = true;
-            GatherBuddy.Log.Debug($"[VendorNavigator] Starting inside housing district {Dalamud.ClientState.TerritoryType} for housing target {target.TerritoryId}, forcing a fresh city entry route");
-            _state = State.Teleporting;
-            return;
+            GatherBuddy.Log.Debug($"[VendorNavigator] Staying in current housing ward {currentTerritoryId} for vendor target territory {target.TerritoryId}; skipping fresh city entry.");
         }
 
         var playerPos = Dalamud.Objects.LocalPlayer?.Position ?? Vector3.Zero;
