@@ -576,9 +576,104 @@ namespace GatherBuddy.AutoGather.Lists
             }
 
             _gatherableItems.AddRange(ApplyFishPriorityOrdering(targets, adjustedServerTime));
+            ApplyLocalRouteOrdering(_gatherableItems, adjustedServerTime, currentJobType, territoryId);
             LogFishPriorityOrder(adjustedServerTime);
 
             GatherBuddy.Log.Verbose($"Gatherable items: ({_gatherableItems.Count}): {string.Join(", ", _gatherableItems.ConvertAll(x => x.Item.Name.ToString()))}.");
+        }
+
+
+        /// <summary>
+        /// Reorders targets inside otherwise-equal priority groups to reduce travel
+        /// within a territory. Availability, node type, teleport cost, job preference,
+        /// and fish-window ordering remain higher-priority constraints.
+        /// </summary>
+        private void ApplyLocalRouteOrdering(List<GatherTarget> targets, TimeStamp now, GatheringType currentJobType, uint currentTerritoryId)
+        {
+            var index = 0;
+            while (index < targets.Count)
+            {
+                var first = targets[index];
+                if (first.Fish != null)
+                {
+                    ++index;
+                    continue;
+                }
+
+                var firstStart = first.Time.InRange(now) ? TimeStamp.MinValue : first.Time.Start;
+                var firstAlways = first.Time == TimeInterval.Always;
+                var firstNodeType = GatherBuddy.Config.AutoGatherConfig.SortingMethod == AutoGatherConfig.SortingType.Location
+                    ? first.Gatherable != null ? GetNodeTypeAsPriority(first.Gatherable) : 9
+                    : 0;
+                var firstCost = GatherBuddy.Config.AutoGatherConfig.SortingMethod == AutoGatherConfig.SortingType.Location
+                    ? first.Location.Territory.Id == currentTerritoryId ? 0 : GetTeleportationCost(first.Location)
+                    : 0;
+                var firstJobChange = GatherBuddy.Config.AutoGatherConfig.SortingMethod == AutoGatherConfig.SortingType.Location
+                    && first.Location.GatheringType.ToGroup() != currentJobType;
+                var firstTerritory = first.Location.Territory.Id;
+                var firstGatheringType = first.Location.GatheringType.ToGroup();
+
+                var end = index + 1;
+                while (end < targets.Count)
+                {
+                    var candidate = targets[end];
+                    if (candidate.Fish != null
+                        || candidate.Location.Territory.Id != firstTerritory
+                        || candidate.Location.GatheringType.ToGroup() != firstGatheringType
+                        || (candidate.Time.InRange(now) ? TimeStamp.MinValue : candidate.Time.Start) != firstStart
+                        || (candidate.Time == TimeInterval.Always) != firstAlways
+                        || (GatherBuddy.Config.AutoGatherConfig.SortingMethod == AutoGatherConfig.SortingType.Location
+                            ? candidate.Gatherable != null ? GetNodeTypeAsPriority(candidate.Gatherable) : 9
+                            : 0) != firstNodeType
+                        || (GatherBuddy.Config.AutoGatherConfig.SortingMethod == AutoGatherConfig.SortingType.Location
+                            ? candidate.Location.Territory.Id == currentTerritoryId ? 0 : GetTeleportationCost(candidate.Location)
+                            : 0) != firstCost
+                        || (GatherBuddy.Config.AutoGatherConfig.SortingMethod == AutoGatherConfig.SortingType.Location
+                            && candidate.Location.GatheringType.ToGroup() != currentJobType) != firstJobChange)
+                    {
+                        break;
+                    }
+
+                    ++end;
+                }
+
+                if (end - index > 1)
+                {
+                    var player = Player.Object;
+                    var currentPosition = firstTerritory == currentTerritoryId && player != null
+                        ? new Vector2(player.GetMapCoordinates().X * 100f, player.GetMapCoordinates().Y * 100f)
+                        : new Vector2(first.Location.IntegralXCoord, first.Location.IntegralYCoord);
+
+                    // Nearest-neighbour ordering is deliberately limited to this
+                    // contiguous priority group and never crosses territory boundaries.
+                    for (var routeIndex = index; routeIndex < end - 1; ++routeIndex)
+                    {
+                        var nearestIndex = routeIndex;
+                        var nearestDistance = float.MaxValue;
+                        for (var candidateIndex = routeIndex; candidateIndex < end; ++candidateIndex)
+                        {
+                            var location = targets[candidateIndex].Location;
+                            var position = new Vector2(location.IntegralXCoord, location.IntegralYCoord);
+                            var distance = Vector2.DistanceSquared(currentPosition, position);
+                            if (distance < nearestDistance)
+                            {
+                                nearestDistance = distance;
+                                nearestIndex = candidateIndex;
+                            }
+                        }
+
+                        if (nearestIndex != routeIndex)
+                        {
+                            (targets[routeIndex], targets[nearestIndex]) = (targets[nearestIndex], targets[routeIndex]);
+                        }
+
+                        var selected = targets[routeIndex].Location;
+                        currentPosition = new Vector2(selected.IntegralXCoord, selected.IntegralYCoord);
+                    }
+                }
+
+                index = end;
+            }
         }
 
         private struct TargetCandidate
