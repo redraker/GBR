@@ -62,6 +62,7 @@ public partial class FishTimerWindow : Window, IDisposable
     public void Dispose()
     {
         _recorder.UsedLure -= OnLure;
+        GC.SuppressFinalize(this);
     }
 
     private void OnLure()
@@ -149,17 +150,17 @@ public partial class FishTimerWindow : Window, IDisposable
         switch (milliseconds)
         {
             case 0:
-                return;
+            return;
             case -1:
-                const string text = "경과 시간";
-                ImGui.SameLine(_windowSize.X - ImGui.CalcTextSize(text).X - _textMargin);
-                ImGui.Text(text);
-                return;
+            const string text = "경과 시간";
+            ImGui.SameLine(_windowSize.X - ImGui.CalcTextSize(text).X - _textMargin);
+            ImGui.Text(text);
+            return;
             default:
-                var secondText = (_milliseconds / 1000.0).ToString("00.0");
-                ImGui.SameLine(_windowSize.X - ImGui.CalcTextSize(secondText).X - _textMargin);
-                ImGui.Text(secondText);
-                return;
+            var secondText = (_milliseconds / 1000.0).ToString("00.0");
+            ImGui.SameLine(_windowSize.X - ImGui.CalcTextSize(secondText).X - _textMargin);
+            ImGui.Text(secondText);
+            return;
         }
     }
 

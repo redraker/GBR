@@ -14,7 +14,6 @@ using GatherBuddy.SeFunctions;
 using GatherBuddy.Utilities;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -175,18 +174,15 @@ namespace GatherBuddy.AutoGather
             var hSeparation = Vector2.Distance(gameObject.Position.ToVector2(), Player.Position.ToVector2());
             var vSeparation = Math.Abs(gameObject.Position.Y - Player.Position.Y);
 
-            if (hSeparation < 3.5)
+            if (hSeparation < 3.5 && vSeparation < 3)
             {
-                if (vSeparation < 3)
+                if (Dalamud.Conditions[ConditionFlag.Mounted])
                 {
-                    if (Dalamud.Conditions[ConditionFlag.Mounted])
-                    {
-                        EnqueueDismount();
-                    }
-                    else
-                    {
-                        EnqueueSpearfishingNodeInteraction(gameObject, targetFish, expectedSpot);
-                    }
+                    EnqueueDismount();
+                }
+                else
+                {
+                    EnqueueSpearfishingNodeInteraction(gameObject, targetFish, expectedSpot);
                 }
 
                 if (!Dalamud.Conditions[ConditionFlag.Diving])
@@ -326,9 +322,15 @@ namespace GatherBuddy.AutoGather
             if (_navState.flying && _navState.mountingUp && Dalamud.Conditions[ConditionFlag.Mounted])
             {
                 // Switch vnavmesh to fly mode when mounted up
-                path = [.. VNavmesh.Path.ListWaypoints()
-                    // Remove waypoints that are too close.
-                    .SkipWhile(p => Vector2.DistanceSquared(player.AsVector2(), p.AsVector2()) < 16f)];
+                var waypoints = VNavmesh.Path.ListWaypoints();
+                // Remove waypoints that are too close.
+                var skip = 0;
+                while (skip < waypoints.Count && Vector2.DistanceSquared(player.AsVector2(), waypoints[skip].AsVector2()) < 16f)
+                {
+                    skip++;
+                }
+
+                path = waypoints.GetRange(skip, waypoints.Count - skip);
 
                 VNavmesh.Path.Stop();
                 VNavmesh.Path.MoveTo(path, true);
@@ -391,17 +393,17 @@ namespace GatherBuddy.AutoGather
                     {
                         case PathfindingStage.InitialCombinedPathfinding:
                         case PathfindingStage.RetryCombinedPathfinding:
-                            pathtype = "combined";
-                            _navState.stage = PathfindingStage.Done;
-                            // Extract landing waypoint that is passed at the end of the list by FindCombinedPath()
-                            var landWP = path[^1];
-                            path.RemoveAt(path.Count - 1);
-                            _navState.landWP = path.Count - path.FindLastIndex(x => x == landWP);
-                            break;
+                        pathtype = "combined";
+                        _navState.stage = PathfindingStage.Done;
+                        // Extract landing waypoint that is passed at the end of the list by FindCombinedPath()
+                        var landWP = path[^1];
+                        path.RemoveAt(path.Count - 1);
+                        _navState.landWP = path.Count - path.FindLastIndex(x => x == landWP);
+                        break;
                         case PathfindingStage.FallbackDirectPathfinding:
-                            pathtype = "fallback direct";
-                            _navState.stage++;
-                            break;
+                        pathtype = "fallback direct";
+                        _navState.stage++;
+                        break;
                     }
                 }
 
@@ -486,7 +488,7 @@ namespace GatherBuddy.AutoGather
             }
 
             landingWP = flyPath[^1];
-            flyPath.AddRange(groundPath.Skip(n + 1));
+            flyPath.AddRange(groundPath.GetRange(n + 1, groundPath.Count - n - 1));
             flyPath.Add(landingWP); // Pass landing waypoint at the end of the list; it will be handled separately.
             return flyPath;
 
@@ -586,17 +588,30 @@ namespace GatherBuddy.AutoGather
             var aetheryte = location.ClosestAetheryte;
 
             var territory = location.Territory;
-            if (ForcedAetherytes.ZonesWithoutAetherytes.FirstOrDefault(x => x.ZoneId == territory.Id).AetheryteId is var alt && alt > 0)
+            var forcedIndex = Array.FindIndex(ForcedAetherytes.ZonesWithoutAetherytes, x => x.ZoneId == territory.Id);
+            if (forcedIndex >= 0 && ForcedAetherytes.ZonesWithoutAetherytes[forcedIndex].AetheryteId is var alt && alt > 0)
             {
                 territory = GatherBuddy.GameData.Aetherytes[alt].Territory;
             }
 
             if (aetheryte == null || !Teleporter.IsAttuned(aetheryte.Id) || aetheryte.Territory != territory)
             {
-                aetheryte = territory.Aetherytes
-                    .Where(a => Teleporter.IsAttuned(a.Id))
-                    .OrderBy(a => a.WorldDistance(territory.Id, location.IntegralXCoord, location.IntegralYCoord))
-                    .FirstOrDefault();
+                aetheryte = null;
+                var bestDistance = 0;
+                foreach (var a in territory.Aetherytes)
+                {
+                    if (!Teleporter.IsAttuned(a.Id))
+                    {
+                        continue;
+                    }
+
+                    var distance = a.WorldDistance(territory.Id, location.IntegralXCoord, location.IntegralYCoord);
+                    if (aetheryte == null || distance < bestDistance)
+                    {
+                        aetheryte = a;
+                        bestDistance = distance;
+                    }
+                }
             }
 
             return aetheryte;

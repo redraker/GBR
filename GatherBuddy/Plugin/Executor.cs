@@ -11,7 +11,6 @@ using GatherBuddy.Time;
 using GatherBuddy.Utility;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Aetheryte = GatherBuddy.Classes.Aetheryte;
 using GatheringType = GatherBuddy.Enums.GatheringType;
 using MapType = FFXIVClientStructs.FFXIV.Client.UI.Agent.MapType;
@@ -80,7 +79,7 @@ public class Executor
             _visitedLocations.Add(_location);
         }
 
-        if ((LastItem?.Locations.Count() ?? 0) == _visitedLocations.Count)
+        if ((LastItem?.Locations.Count ?? 0) == _visitedLocations.Count)
         {
             _visitedLocations.Clear();
         }
@@ -91,15 +90,15 @@ public class Executor
         switch (_identifyType)
         {
             case IdentifyType.None:
-                return;
+            return;
             case IdentifyType.Item:
-                _item = _plugin.AlarmManager.LastItemAlarm?.Item1.Item;
-                return;
+            _item = _plugin.AlarmManager.LastItemAlarm?.Item1.Item;
+            return;
             case IdentifyType.Fish:
-                _item = _plugin.AlarmManager.LastFishAlarm?.Item1.Item;
-                return;
+            _item = _plugin.AlarmManager.LastFishAlarm?.Item1.Item;
+            return;
             default:
-                throw new ArgumentOutOfRangeException();
+            throw new ArgumentOutOfRangeException();
         }
     }
 
@@ -129,25 +128,25 @@ public class Executor
         switch (_name)
         {
             case "alarm":
-                HandleAlarm();
-                return;
+            HandleAlarm();
+            return;
             case "next":
-                HandleNext();
-                return;
+            HandleNext();
+            return;
         }
 
         switch (_identifyType)
         {
             case IdentifyType.None:
-                return;
+            return;
             case IdentifyType.Item:
-                FindGatherableLogged(_name);
-                return;
+            FindGatherableLogged(_name);
+            return;
             case IdentifyType.Fish:
-                FindFishLogged(_name);
-                return;
+            FindFishLogged(_name);
+            return;
             default:
-                throw new ArgumentOutOfRangeException();
+            throw new ArgumentOutOfRangeException();
         }
     }
 
@@ -163,7 +162,7 @@ public class Executor
             return null;
         }
 
-        if (!item.Locations.Any())
+        if (item.Locations.Count == 0)
         {
             Communicator.LocationNotFound(item, _gatheringType);
             return null;
@@ -380,39 +379,39 @@ public class Executor
         switch (argument)
         {
             case GatherBuddy.IdentifyCommand:
-                DoIdentify();
-                FindClosestLocation();
-                CheckVisitedLocations();
-                return true;
+            DoIdentify();
+            FindClosestLocation();
+            CheckVisitedLocations();
+            return true;
             case GatherBuddy.MapMarkerCommand:
-                DoMapFlag();
-                return true;
+            DoMapFlag();
+            return true;
             case GatherBuddy.GearChangeCommand:
-                DoGearChange();
-                return true;
+            DoGearChange();
+            return true;
             case GatherBuddy.TeleportCommand:
-                DoTeleport();
-                return true;
+            DoTeleport();
+            return true;
             case GatherBuddy.AdditionalInfoCommand:
-                DoAdditionalInfo();
-                return true;
+            DoAdditionalInfo();
+            return true;
             case GatherBuddy.SetWaymarksCommand:
-                DoWaymarks();
-                return true;
+            DoWaymarks();
+            return true;
             case GatherBuddy.AutoCommand:
-                GatherBuddy.AutoGather.Enabled = !GatherBuddy.AutoGather.Enabled;
-                Communicator.Print(GatherBuddy.AutoGather.Enabled ? "자동 채집을 활성화했습니다." : "자동 채집을 비활성화했습니다.");
-                return true;
+            GatherBuddy.AutoGather.Enabled = !GatherBuddy.AutoGather.Enabled;
+            Communicator.Print(GatherBuddy.AutoGather.Enabled ? "자동 채집을 활성화했습니다." : "자동 채집을 비활성화했습니다.");
+            return true;
             case GatherBuddy.AutoOnCommand:
-                GatherBuddy.AutoGather.Enabled = true;
-                Communicator.Print("자동 채집을 활성화했습니다.");
-                return true;
+            GatherBuddy.AutoGather.Enabled = true;
+            Communicator.Print("자동 채집을 활성화했습니다.");
+            return true;
             case GatherBuddy.AutoOffCommand:
-                GatherBuddy.AutoGather.Enabled = false;
-                Communicator.Print("자동 채집을 비활성화했습니다.");
-                return true;
+            GatherBuddy.AutoGather.Enabled = false;
+            Communicator.Print("자동 채집을 비활성화했습니다.");
+            return true;
             default:
-                return false;
+            return false;
         }
     }
 
@@ -504,7 +503,16 @@ public class Executor
             return;
         }
 
-        var aetheryte = territory.Aetherytes.FirstOrDefault(a => Teleporter.IsAttuned(a.Id));
+        Aetheryte? aetheryte = null;
+        foreach (var a in territory.Aetherytes)
+        {
+            if (Teleporter.IsAttuned(a.Id))
+            {
+                aetheryte = a;
+                break;
+            }
+        }
+
         if (aetheryte == null)
         {
             Communicator.PrintError("", territory.Name, GatherBuddy.Config.SeColorArguments, "의 에테라이트에 아직 등록하지 않았습니다.");

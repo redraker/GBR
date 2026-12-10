@@ -43,18 +43,21 @@ internal sealed partial class GatherBuddySettings
                 Toggle("가까운 순간이동 건너뛰기",
                     "같은 맵에 있고 선택한 에테라이트보다 목표 지점에 더 가까우면 순간이동을 건너뜁니다.",
                     () => Config.SkipTeleportIfClose, v => Config.SkipTeleportIfClose = v),
-                Toggle("게임 내 우클릭 메뉴 추가", "게임 내 채집 가능 아이템의 우클릭 메뉴에 '채집' 항목을 추가합니다.",
-                    () => Config.AddIngameContextMenus, SetContextMenus, "마우스 오른쪽 클릭")),
+                Toggle("Add in-game context menus", "Add a 'Gather' entry to in-game right-click menus for gatherable items.",
+                    () => Config.AddIngameContextMenus, SetContextMenus, "마우스 오른쪽 클릭"),
+                Toggle("Add Vulcan overlay to GC supply window",
+                    "Adds a button to the Grand Company supply window that creates a crafting list from its items.",
+                    () => Config.EnableGcSupplyOverlay, SetGcSupplyOverlay, "grand company supply provisioning")),
             new M3SettingsGroup("set_names", "장비 세트", FontAwesomeIcon.Tshirt, "장비 변경에 사용됩니다. 각 장비 세트의 이름 또는 번호를 입력합니다.",
-                Custom("광부 set name", () => SettingRows.Text("광부 장비 세트", "광부 장비 세트의 이름 또는 번호입니다.",
+                Custom("Miner set name", () => SettingRows.Text("Miner set", "The name of your miner set, or its number.",
                     Config.MinerSetName, v => Config.MinerSetName = v, "광부", 15)),
-                Custom("원예가 set name", () => SettingRows.Text("원예가 장비 세트", "원예가 장비 세트의 이름 또는 번호입니다.",
+                Custom("Botanist set name", () => SettingRows.Text("Botanist set", "The name of your botanist set, or its number.",
                     Config.BotanistSetName, v => Config.BotanistSetName = v, "원예가", 15)),
-                Custom("낚시꾼 세트 이름", () => SettingRows.Text("낚시꾼 세트", "낚시꾼 장비 세트의 이름 또는 번호입니다.",
+                Custom("Fisher set name", () => SettingRows.Text("Fisher set", "The name of your fisher set, or its number.",
                     Config.FisherSetName, v => Config.FisherSetName = v, "낚시꾼", 15))),
             new M3SettingsGroup("alarms", "알림", FontAwesomeIcon.Bell, null,
                 Toggle("알림 활성화", "모든 알림을 켜거나 끕니다.", () => Config.AlarmsEnabled, SetAlarmsEnabled),
-                Toggle("임무 중 알림 활성화", "임무 중에도 알림이 울리도록 합니다.",
+                Toggle("Enable alarms in duty", "Let alarms trigger while you are bound by a duty.",
                     () => Config.AlarmsInDuty, v => Config.AlarmsInDuty = v),
                 Toggle("게임 접속 중에만 알림 활성화", "캐릭터에 접속해 있을 때만 알림이 울리도록 합니다.",
                     () => Config.AlarmsOnlyWhenLoggedIn, v => Config.AlarmsOnlyWhenLoggedIn = v),
@@ -111,6 +114,12 @@ internal sealed partial class GatherBuddySettings
         Config.AetherytePreference = preference;
         GatherBuddy.UptimeManager.ResetLocations();
         Config.Save();
+    }
+
+    private static void SetGcSupplyOverlay(bool enabled)
+    {
+        Config.EnableGcSupplyOverlay = enabled;
+        GatherBuddy.GcSupplyOverlay?.SetEnabled(enabled);
     }
 
     private void SetContextMenus(bool enabled)

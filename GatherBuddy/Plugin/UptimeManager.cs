@@ -178,11 +178,11 @@ public class UptimeManager : IDisposable
             switch (fish.InternalLocationId)
             {
                 case > 0:
-                    _bestUptime[fish.InternalLocationId] = (null!, TimeInterval.Never);
-                    break;
+                _bestUptime[fish.InternalLocationId] = (null!, TimeInterval.Never);
+                break;
                 case < 0:
-                    _bestLocation[~fish.InternalLocationId] = (null!, 0);
-                    break;
+                _bestLocation[~fish.InternalLocationId] = (null!, 0);
+                break;
             }
         }
     }
@@ -260,6 +260,7 @@ public class UptimeManager : IDisposable
     {
         _upcomingCache.Dispose();
         Dalamud.ClientState.TerritoryChanged -= OnTerritoryChange;
+        GC.SuppressFinalize(this);
     }
 
     // The best interval depends on current time. 
@@ -397,11 +398,11 @@ public class UptimeManager : IDisposable
             switch (item)
             {
                 case Gatherable g:
-                    (loc, bestTime) = GetBestUptime(g.NodeList, GatherBuddy.Time.ServerTime);
-                    break;
+                (loc, bestTime) = GetBestUptime(g.NodeList, GatherBuddy.Time.ServerTime);
+                break;
                 case Fish f:
-                    (loc, bestTime) = GetBestUptime(f, f.FishingSpots, GatherBuddy.Time.ServerTime);
-                    break;
+                (loc, bestTime) = GetBestUptime(f, f.FishingSpots, GatherBuddy.Time.ServerTime);
+                break;
             }
             stopwatch.Stop();
 

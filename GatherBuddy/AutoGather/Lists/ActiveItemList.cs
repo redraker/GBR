@@ -137,13 +137,13 @@ namespace GatherBuddy.AutoGather.Lists
             {
                 case NodeType.Legendary:
                 case NodeType.Unspoiled:
-                    _visitedTimedNodes[node] = time;
-                    _forceUpdateUnconditionally = true;
-                    break;
+                _visitedTimedNodes[node] = time;
+                _forceUpdateUnconditionally = true;
+                break;
                 case NodeType.Clouded:
-                    _consumedCloudedNode = true;
-                    _forceUpdateUnconditionally = true;
-                    break;
+                _consumedCloudedNode = true;
+                _forceUpdateUnconditionally = true;
+                break;
             }
         }
 
@@ -1051,8 +1051,6 @@ namespace GatherBuddy.AutoGather.Lists
             _listsManager?.ActiveItemsChanged -= OnActiveItemsChanged;
         }
     }
-
-
 
     public readonly record struct GatherTarget(IGatherable Item, ILocation Location, TimeInterval Time, uint Quantity)
     {

@@ -30,7 +30,7 @@ public partial class Interface : M3ShellWindow, IDisposable
     public const string ConfigPresetsPageId = "config_presets";
 
     private static readonly Vector2 DefaultSize = new(1040f, 720f);
-    private static readonly WindowSizeConstraints DefaultConstraints = new()
+    private new static readonly WindowSizeConstraints DefaultConstraints = new()
     {
         MinimumSize = new Vector2(480f, 360f),
         MaximumSize = new Vector2(6000f, 6000f),
@@ -87,11 +87,11 @@ public partial class Interface : M3ShellWindow, IDisposable
         => AlarmCache.SoundIdNames;
 
     public Interface(GatherBuddy plugin)
-        : base($"{PluginName}###GatherBuddyMain", "gbr", PluginName, PluginName, DefaultSize, DefaultConstraints)
+        : base($"{PluginName}###GatherBuddyMain", "gbr", PluginName, "GBR - Main", DefaultSize, DefaultConstraints)
     {
         BlocksGameInput = false;
-        AllowPinning = false;
-        AllowClickthrough = false;
+        AllowPinning = true;
+        AllowClickthrough = true;
         _plugin = plugin;
         _gatherGroupCache = new GatherGroupCache(_plugin.GatherGroupManager);
         _autoGatherListsCache = new AutoGatherListsCache();
@@ -162,30 +162,30 @@ public partial class Interface : M3ShellWindow, IDisposable
         switch (index)
         {
             case 0:
-                OpenDiscord();
-                break;
+            OpenDiscord();
+            break;
             case 1:
-                if (GatherBuddy.VulcanWindow == null)
-                {
-                    M3Snackbar.Show("Vulcan 창을 사용할 수 없습니다.", severity: M3Severity.Error);
-                }
-                else
-                {
-                    GatherBuddy.VulcanWindow.RestoreWindow();
-                }
+            if (GatherBuddy.VulcanWindow == null)
+            {
+                M3Snackbar.Show("Vulcan 창을 사용할 수 없습니다.", severity: M3Severity.Error);
+            }
+            else
+            {
+                GatherBuddy.VulcanWindow.RestoreWindow();
+            }
 
-                break;
+            break;
             case 2:
-                if (GatherBuddy.CollectablesWindow == null)
-                {
-                    M3Snackbar.Show("채집품 창을 사용할 수 없습니다.", severity: M3Severity.Error);
-                }
-                else
-                {
-                    GatherBuddy.CollectablesWindow.Open();
-                }
+            if (GatherBuddy.CollectablesWindow == null)
+            {
+                M3Snackbar.Show("채집품 창을 사용할 수 없습니다.", severity: M3Severity.Error);
+            }
+            else
+            {
+                GatherBuddy.CollectablesWindow.Open();
+            }
 
-                break;
+            break;
         }
     }
 

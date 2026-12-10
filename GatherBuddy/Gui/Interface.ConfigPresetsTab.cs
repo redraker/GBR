@@ -207,6 +207,25 @@ namespace GatherBuddy.Gui
                 {
                     consumable.ItemId = consumable.ItemId - 100_000 + 1_000_000;
                 }
+
+                if (consumable is ConfigPreset.ActionConfigCordial cordial)
+                {
+                    for (var i = 0; i < cordial.PriorityItemIds.Count; i++)
+                    {
+                        var id = cordial.PriorityItemIds[i];
+                        if (id >= 100_000 && id < 1_000_000)
+                        {
+                            cordial.PriorityItemIds[i] = id - 100_000 + 1_000_000;
+                        }
+                    }
+
+                    if (cordial.PriorityItemIds.Count == 0 && cordial.ItemId > 0)
+                    {
+                        cordial.PriorityItemIds.Add(cordial.ItemId);
+                    }
+
+                    cordial.ItemId = cordial.PriorityItemIds.Count > 0 ? cordial.PriorityItemIds[0] : 0u;
+                }
             }
 
             public ConfigPreset Match(IGatherable? item)
@@ -601,12 +620,148 @@ namespace GatherBuddy.Gui
             using var card = M3Card.Begin("preset_consumables", "소모품", FontAwesomeIcon.Flask, M3.AccentFor(0), M3CardStyle.Filled,
                 "인벤토리의 아이템이 먼저 표시되며 보유 수량도 함께 표시됩니다.");
             var consumables = preset.Consumables;
-            DrawActionRow("강장제", consumables.Cordial, PossibleCordials);
+            DrawCordialRow(consumables.Cordial);
             DrawActionRow("음식", consumables.Food, PossibleFoods, true);
             DrawActionRow("약품", consumables.Potion, PossiblePotions, true);
             DrawActionRow("수첩", consumables.Manual, PossibleManuals, true);
             DrawActionRow("소대 수첩", consumables.SquadronManual, PossibleSquadronManuals, true);
             DrawActionRow("소대 출입증", consumables.SquadronPass, PossibleSquadronPasses, true);
+        }
+
+        private void DrawCordialRow(ConfigPreset.ActionConfigCordial cordial)
+        {
+            using var id = ImRaii.PushId("Cordial");
+            var enabled = cordial.Enabled;
+            if (M3Widgets.RowSwitch("Cordial", ref enabled))
+            {
+                cordial.Enabled = enabled;
+                MarkPresetsDirty();
+            }
+
+            if (!cordial.Enabled)
+            {
+                return;
+            }
+
+            using var sub = M3SubGroup.Begin();
+            var low = cordial.MinGP;
+            var high = cordial.MaxGP;
+            if (M3Widgets.RowIntRange("GP", ref low, ref high, 0, ConfigPreset.MaxGP, supporting: "Use it while your GP is in this range."))
+            {
+                cordial.MinGP = low;
+                cordial.MaxGP = high;
+                MarkPresetsDirty();
+            }
+
+            if (cordial.PriorityItemIds.Count == 0 && cordial.ItemId > 0)
+            {
+                cordial.PriorityItemIds.Add(cordial.ItemId);
+            }
+
+            M3Text.SectionHeader("Cordial priority", "Uses the first available cordial in order.");
+
+            var moveFrom = -1;
+            var moveTo = -1;
+            var removeAt = -1;
+            if (cordial.PriorityItemIds.Count > 0)
+            {
+                var labels = new string[cordial.PriorityItemIds.Count];
+                var maxLabelWidth = 0f;
+                for (var i = 0; i < cordial.PriorityItemIds.Count; i++)
+                {
+                    var itemId = cordial.PriorityItemIds[i];
+                    var itemName = ItemUtil.GetItemName(itemId, includeIcon: true).ExtractText();
+                    var count = GetInventoryItemCount(itemId);
+                    labels[i] = $"{i + 1}. {itemName} ({count})";
+                    maxLabelWidth = MathF.Max(maxLabelWidth, ImGui.CalcTextSize(labels[i]).X);
+                }
+
+                maxLabelWidth += M3.Space2;
+
+                using var cellPad = ImRaii.PushStyle(ImGuiStyleVar.CellPadding, new Vector2(M3.Space1, M3.Space1 * 0.5f));
+                using var table = ImRaii.Table("##cordialPriority", 4,
+                    ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.RowBg | ImGuiTableFlags.PadOuterX);
+                if (table)
+                {
+                    ImGui.TableSetupColumn("##cordial", ImGuiTableColumnFlags.WidthFixed, maxLabelWidth);
+                    ImGui.TableSetupColumn("##up", ImGuiTableColumnFlags.WidthFixed, M3Widgets.IconButtonSize);
+                    ImGui.TableSetupColumn("##down", ImGuiTableColumnFlags.WidthFixed, M3Widgets.IconButtonSize);
+                    ImGui.TableSetupColumn("##remove", ImGuiTableColumnFlags.WidthFixed, M3Widgets.IconButtonSize);
+
+                    var btnOffsetY = MathF.Max(0f, (M3Widgets.ButtonHeight - M3Widgets.IconButtonSize) * 0.5f);
+                    for (var i = 0; i < cordial.PriorityItemIds.Count; i++)
+                    {
+                        ImGui.TableNextRow(ImGuiTableRowFlags.None, M3Widgets.ButtonHeight);
+                        using var rowId = ImRaii.PushId(i);
+
+                        ImGui.TableSetColumnIndex(0);
+                        Ui.RowText(labels[i], M3Widgets.ButtonHeight);
+
+                        ImGui.TableSetColumnIndex(1);
+                        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + btnOffsetY);
+                        if (M3Widgets.IconButton("##up", FontAwesomeIcon.ArrowUp, "Move up", diameter: M3Widgets.IconButtonSize, enabled: i > 0))
+                        {
+                            moveFrom = i;
+                            moveTo = i - 1;
+                        }
+
+                        ImGui.TableSetColumnIndex(2);
+                        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + btnOffsetY);
+                        if (M3Widgets.IconButton("##down", FontAwesomeIcon.ArrowDown, "Move down", diameter: M3Widgets.IconButtonSize,
+                                enabled: i < cordial.PriorityItemIds.Count - 1))
+                        {
+                            moveFrom = i;
+                            moveTo = i + 1;
+                        }
+
+                        ImGui.TableSetColumnIndex(3);
+                        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + btnOffsetY);
+                        if (M3Widgets.IconButton("##remove", FontAwesomeIcon.Trash, "Remove", diameter: M3Widgets.IconButtonSize))
+                        {
+                            removeAt = i;
+                        }
+                    }
+                }
+            }
+
+            var changed = false;
+            if (moveFrom >= 0 && moveTo >= 0)
+            {
+                (cordial.PriorityItemIds[moveFrom], cordial.PriorityItemIds[moveTo]) = (cordial.PriorityItemIds[moveTo], cordial.PriorityItemIds[moveFrom]);
+                changed = true;
+            }
+            else if (removeAt >= 0)
+            {
+                cordial.PriorityItemIds.RemoveAt(removeAt);
+                changed = true;
+            }
+
+            var allChoices = ConsumableChoices("Cordial", PossibleCordials);
+            var available = new List<(string Name, uint RowId)>();
+            foreach (var choice in allChoices)
+            {
+                if (choice.RowId != 0 && !cordial.PriorityItemIds.Contains(choice.RowId))
+                {
+                    available.Add(choice);
+                }
+            }
+
+            if (available.Count > 0)
+            {
+                var addIndex = -1;
+                if (M3Widgets.RowCombo("Add cordial", ref addIndex, available.Count, i => available[i].Name, "Select a cordial to add", search: true)
+                 && addIndex >= 0 && addIndex < available.Count)
+                {
+                    cordial.PriorityItemIds.Add(available[addIndex].RowId);
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                cordial.ItemId = cordial.PriorityItemIds.Count > 0 ? cordial.PriorityItemIds[0] : 0u;
+                MarkPresetsDirty();
+            }
         }
 
         private void DrawActionRow(string name, ConfigPreset.ActionConfig action, IEnumerable<Item>? items = null, bool hideGP = false)

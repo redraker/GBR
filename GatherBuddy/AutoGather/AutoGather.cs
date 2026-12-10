@@ -124,60 +124,42 @@ namespace GatherBuddy.AutoGather
         private const float MaxFishingAlternateDistance = 25f;
         private const uint FishWaryMessageId = 5517;
         private const uint FishAmissMessageId = 3516;
-        private Lumina.Excel.ExcelSheet<Lumina.Excel.Sheets.LogMessage>? _cachedLogMessages;
+        private string? _fishWaryText;
+        private string? _fishAmissText;
 
         private void OnQuestToast(ref SeString message, ref QuestToastOptions options, ref bool isHandled)
         {
+            if (!Enabled || _currentRequestedTarget is not Fish { IsSpearFish: false }
+             || (!IsFishing && _currentGatherTarget?.Fish == null) || _processingFishingToast)
+            {
+                return;
+            }
+
             try
             {
                 var text = message.TextValue;
-
-                if (string.IsNullOrEmpty(text) || text.Length < 10)
+                if (string.IsNullOrEmpty(text))
                 {
                     return;
                 }
 
-                _cachedLogMessages ??= Dalamud.GameData.GetExcelSheet<Lumina.Excel.Sheets.LogMessage>();
-                if (_cachedLogMessages == null)
+                if (_fishWaryText == null || _fishAmissText == null)
                 {
-                    return;
+                    var messages = Dalamud.GameData.GetExcelSheet<LogMessage>();
+                    _fishWaryText = messages.GetRowOrDefault(FishWaryMessageId)?.Text.ExtractText();
+                    _fishAmissText = messages.GetRowOrDefault(FishAmissMessageId)?.Text.ExtractText();
                 }
 
-                var logMsg = default(LogMessage);
-                foreach (var row in _cachedLogMessages)
+                if (text == _fishWaryText)
                 {
-                    if (row.Text.ExtractText() == text)
-                    {
-                        logMsg = row;
-                        break;
-                    }
+                    GatherBuddy.Log.Warning($"[AutoGather] Fish wary warning: '{text}'");
+                    _fishWaryDetected = true;
                 }
-
-                if (logMsg.RowId != 0)
+                else if (text == _fishAmissText)
                 {
-                    if (logMsg.RowId == FishWaryMessageId)
-                    {
-                        if (_processingFishingToast)
-                        {
-                            GatherBuddy.Log.Debug($"[AutoGather] Ignoring duplicate wary toast while processing previous one.");
-                            return;
-                        }
-
-                        GatherBuddy.Log.Warning($"[AutoGather] Fish wary warning (ID: {logMsg.RowId}): '{text}' - simple relocation.");
-                        _fishWaryDetected = true;
-                    }
-                    else if (logMsg.RowId == FishAmissMessageId)
-                    {
-                        if (_processingFishingToast)
-                        {
-                            GatherBuddy.Log.Debug($"[AutoGather] Ignoring duplicate amiss toast while processing previous one.");
-                            return;
-                        }
-
-                        _consecutiveAmissCount++;
-                        GatherBuddy.Log.Warning($"[AutoGather] Fish amiss detected (ID: {logMsg.RowId}, count: {_consecutiveAmissCount}): '{text}'");
-                        _fishDetectedPlayer = true;
-                    }
+                    _consecutiveAmissCount++;
+                    GatherBuddy.Log.Warning($"[AutoGather] Fish amiss detected (count: {_consecutiveAmissCount}): '{text}'");
+                    _fishDetectedPlayer = true;
                 }
             }
             catch (Exception e)
@@ -441,6 +423,7 @@ namespace GatherBuddy.AutoGather
                     AutoStatus = "대기 중...";
                     TaskManager.Abort();
                     YesAlready.Unlock();
+                    PandorasBox.RestoreAutoInteractGathering();
 
                     _activeItemList.Reset();
                     _currentRequestedTarget = null;
@@ -509,17 +492,18 @@ namespace GatherBuddy.AutoGather
                     WentHome = true; //Prevents going home right after enabling auto-gather
                     if (AutoHook.Enabled)
                     {
-                        AutoHook.SetPluginState(false);
+                        AutoHook.SetPluginState?.Invoke(false);
                         AutoHook.SetAutoStartFishing?.Invoke(false);
                     }
                     YesAlready.Lock();
+                    PandorasBox.DisableAutoInteractGathering();
                     DisableQuickGathering();
 
                     M3Gamepad.EnableInputBlocking(movement: false, camera: false);
                 }
 
                 _enabled = value;
-                _plugin.Ipc.AutoGatherEnabledChanged(value);
+                _plugin.Ipc?.AutoGatherEnabledChanged?.Invoke(value);
             }
         }
 
@@ -586,7 +570,6 @@ namespace GatherBuddy.AutoGather
         private bool _homeWorldWarning = false;
         private bool _autoRetainerMultiModeEnabled = false;
         private string? _originalCharacterNameWorld = null;
-        private bool _autoRetainerWasEnabledBeforeDiadem = false;
 
         public void DoAutoGather()
         {
@@ -596,28 +579,6 @@ namespace GatherBuddy.AutoGather
                 ResetFishingApproachState();
                 _lastTerritory = currentTerritory;
                 _diademPathIndex = -1;
-
-                var isInDiademOrFirmament = currentTerritory == Diadem.Territory.Id;
-                var wasInDiademOrFirmament = _lastTerritory == Diadem.Territory.Id;
-
-                if (isInDiademOrFirmament && !wasInDiademOrFirmament)
-                {
-                    _autoRetainerWasEnabledBeforeDiadem = GatherBuddy.Config.AutoGatherConfig.AutoRetainerMultiMode;
-                    if (_autoRetainerWasEnabledBeforeDiadem)
-                    {
-                        GatherBuddy.Config.AutoGatherConfig.AutoRetainerMultiMode = false;
-                        GatherBuddy.Log.Information("Temporarily disabled AutoRetainer integration while in Diadem/Firmament");
-                    }
-                }
-                else if (!isInDiademOrFirmament && wasInDiademOrFirmament)
-                {
-                    if (_autoRetainerWasEnabledBeforeDiadem)
-                    {
-                        GatherBuddy.Config.AutoGatherConfig.AutoRetainerMultiMode = true;
-                        GatherBuddy.Log.Information("Re-enabled AutoRetainer integration after leaving Diadem/Firmament");
-                        _autoRetainerWasEnabledBeforeDiadem = false;
-                    }
-                }
             }
 
             // Reset the flag before checking Enabled to get correct state even if auto-gather is disabled.
@@ -863,7 +824,7 @@ namespace GatherBuddy.AutoGather
                                 _waitingForFishingToFinishAfterTargetChange = true;
                                 var nextTargetName = nextTarget == default ? "no active target" : nextTarget.Item.Name[GatherBuddy.Language];
                                 GatherBuddy.Log.Debug($"[AutoGather] Current fishing target {fish.Item.Name[GatherBuddy.Language]} is no longer active, waiting for cast to finish before switching to {nextTargetName}.");
-                                AutoHook.SetAutoStartFishing(false);
+                                AutoHook.SetAutoStartFishing?.Invoke(false);
                             }
                         }
                         else
@@ -910,7 +871,7 @@ namespace GatherBuddy.AutoGather
                 if (ShouldWaitForAutoRetainer())
                 {
                     Waiting = true;
-                    _plugin.Ipc.AutoGatherWaiting();
+                    _plugin.Ipc?.AutoGatherWaiting?.Invoke();
                     return;
                 }
             }
@@ -1381,22 +1342,22 @@ namespace GatherBuddy.AutoGather
                         case false when contentsFinderConfirmAddon == nint.Zero
                          && selectStringAddon == nint.Zero
                          && selectYesNoAddon == nint.Zero:
-                            unsafe
+                        unsafe
+                        {
+                            var targetSystem = TargetSystem.Instance();
+                            if (targetSystem == null)
                             {
-                                var targetSystem = TargetSystem.Instance();
-                                if (targetSystem == null)
-                                {
-                                    return;
-                                }
-
-                                TaskManager.Enqueue(StopNavigation);
-                                TaskManager.Enqueue(()
-                                    => targetSystem->OpenObjectInteraction(
-                                        (FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)dutyNpc.Address));
-                                TaskManager.Enqueue(() => Dalamud.Conditions[ConditionFlag.OccupiedInQuestEvent]);
-                                TaskManager.Enqueue(() => _diademQueuingInProgress = true);
                                 return;
                             }
+
+                            TaskManager.Enqueue(StopNavigation);
+                            TaskManager.Enqueue(()
+                                => targetSystem->OpenObjectInteraction(
+                                    (FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)dutyNpc.Address));
+                            TaskManager.Enqueue(() => Dalamud.Conditions[ConditionFlag.OccupiedInQuestEvent]);
+                            TaskManager.Enqueue(() => _diademQueuingInProgress = true);
+                            return;
+                        }
                         case true when selectStringAddon > 0:
                             {
                                 var select = new AddonMaster.SelectString(selectStringAddon);
@@ -1688,7 +1649,7 @@ namespace GatherBuddy.AutoGather
                     {
                         if (IsFishing && AutoHook.Enabled)
                         {
-                            AutoHook.SetAutoStartFishing(false);
+                            AutoHook.SetAutoStartFishing?.Invoke(false);
                         }
                         else
                         {
@@ -2209,9 +2170,17 @@ namespace GatherBuddy.AutoGather
                     _diademPathIndex = (_diademPathIndex + 1) % path.Length;
                     if (prevIndex == _diademPathIndex)
                     {
-                        AbortAutoGather("디아뎀의 모든 활성 채집 지점이 제외 목록에 등록되어 있습니다.");
+                        _diademPathIndex = -1;
+                        break;
                     }
                 }
+            }
+
+            if (_diademPathIndex < 0)
+            {
+                Enabled = false;
+                AutoStatus = "No available Diadem nodes on the route";
+                return true;
             }
 
             var nextNodeId = path[_diademPathIndex];
@@ -2691,30 +2660,47 @@ namespace GatherBuddy.AutoGather
                     300); //There is some delay after the moment the addon pops up (and is ready) before the callback can be used to close it. We wait some time and retry the callback.
             }
 
-            if (closeGathering && (gatheringOpen || masterpieceOpen))
+            if (closeGathering && (gatheringOpen || masterpieceOpen || SelectYesnoAddon != null))
             {
+                const uint abandonGatheringNodePrompt = 12679;
+                var expectedPrompt = AddonMaster.SelectYesno.NormalizePromptText(
+                    Dalamud.GameData.GetExcelSheet<Addon>().GetRowOrDefault(abandonGatheringNodePrompt)?.Text.ExtractText() ?? string.Empty);
+                long? lastCloseRequest = null;
                 TaskManager.Enqueue(() =>
                 {
-                    if (GatheringAddon is var gathering and not null && gathering->IsReady)
+                    var addon = SelectYesnoAddon;
+                    if (addon != null && addon->IsVisible)
                     {
-                        Callback.Fire(&gathering->AtkUnitBase, true, -1);
-                        TaskManager.DelayNextImmediate(100);
-                        return false;
+                        var dialog = new AddonMaster.SelectYesno(addon);
+                        if (expectedPrompt.Length > 0 && dialog.TextLegacy == expectedPrompt)
+                        {
+                            if (dialog.CheckConfirmBox())
+                            {
+                                return false;
+                            }
+
+                            if (addon->YesButton == null || !addon->YesButton->IsEnabled)
+                            {
+                                return false;
+                            }
+
+                            dialog.Yes();
+                            TaskManager.EnqueueImmediate(() => !IsGathering, "Wait until Gathering addon is closed");
+                            return true;
+                        }
+
+                        return !IsGathering;
                     }
 
-                    var addon = SelectYesnoAddon;
-                    if (addon != null)
+                    if (GatheringAddon is var gathering && gathering != null && gathering->IsVisible)
                     {
-                        EnqueueActionWithDelay(() =>
+                        var now = Environment.TickCount64;
+                        if (!lastCloseRequest.HasValue || now - lastCloseRequest.Value >= 100)
                         {
-                            if (SelectYesnoAddon is var addon and not null)
-                            {
-                                var master = new AddonMaster.SelectYesno(addon);
-                                master.Yes();
-                            }
-                        }, true);
-                        TaskManager.EnqueueImmediate(() => !IsGathering, "Wait until Gathering addon is closed");
-                        return true;
+                            lastCloseRequest = now;
+                            Callback.Fire(&gathering->AtkUnitBase, true, -1);
+                        }
+                        return false;
                     }
 
                     return !IsGathering;
@@ -2826,7 +2812,7 @@ namespace GatherBuddy.AutoGather
                 GatherBuddy.Log.Debug($"[AutoGather] Swapping from FSH to {job}, disabling AutoHook.");
                 try
                 {
-                    AutoHook.SetPluginState(false);
+                    AutoHook.SetPluginState?.Invoke(false);
                     AutoHook.SetAutoStartFishing?.Invoke(false);
                 }
                 catch (Exception e)
@@ -2969,6 +2955,16 @@ namespace GatherBuddy.AutoGather
         {
             try
             {
+                if (Diadem.IsInside || Dalamud.ClientState.TerritoryType == 886)
+                {
+                    if (_autoRetainerMultiModeEnabled)
+                    {
+                        AutoRetainer.DisableAllFunctions?.Invoke();
+                        _autoRetainerMultiModeEnabled = false;
+                    }
+                    return false;
+                }
+
                 if (GatherBuddy.Config.AutoGatherConfig.AutoRetainerDelayForTimedNodes)
                 {
                     if (_currentGatherTarget != null)
@@ -3160,14 +3156,29 @@ namespace GatherBuddy.AutoGather
 
         public void Dispose()
         {
-            ResetFishingApproachState();
-            _currentRequestedTarget = null;
-            _advancedUnstuck.Dispose();
-            _activeItemList.Dispose();
-            _diadem?.Dispose();
+            _plugin.FishRecorder.Parser.CaughtFish -= OnFishCaught;
+            Dalamud.ToastGui.ErrorToast -= HandleNodeInteractionErrorToast;
             Dalamud.Chat.CheckMessageHandled -= OnMessageHandled;
             Dalamud.ToastGui.QuestToast -= OnQuestToast;
-            //Dalamud.AddonLifecycle.UnregisterListener(AddonEvent.PreFinalize, "Gathering", OnGatheringFinalize);
+            try
+            {
+                if (Enabled)
+                {
+                    Enabled = false;
+                }
+                else if (_navState.task != null || CurrentDestination != default)
+                {
+                    StopNavigation();
+                }
+            }
+            finally
+            {
+                TaskManager.Dispose();
+                _advancedUnstuck.Dispose();
+                _activeItemList.Dispose();
+                _diadem.Dispose();
+            }
+            GC.SuppressFinalize(this);
         }
     }
 }

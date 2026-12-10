@@ -12,7 +12,6 @@ using GatherBuddy.Time;
 using System;
 using System.Diagnostics;
 using System.Globalization;
-using System.Linq;
 
 namespace GatherBuddy.Plugin;
 
@@ -58,12 +57,12 @@ internal static class SeStringBuilderExtension
     {
         if (uptime.Start > GatherBuddy.Time.ServerTime)
         {
-            return builder.AddText(" 출현까지 ")
+            return builder.AddText("will be up in ")
                 .AddColoredText(TimeInterval.DurationString(uptime.Start, GatherBuddy.Time.ServerTime, false),
                     GatherBuddy.Config.SeColorArguments);
         }
 
-        return builder.AddText(" 다음 ")
+        return builder.AddText("will be up for the next ")
             .AddColoredText(TimeInterval.DurationString(uptime.End, GatherBuddy.Time.ServerTime, false), GatherBuddy.Config.SeColorArguments);
     }
 }
@@ -221,25 +220,10 @@ public static class Communicator
     }
 
 
-    private static string GetGatheringTypeLabel(GatheringType type)
-        => type switch
-        {
-            GatheringType.Mining => "광맥 채굴",
-            GatheringType.Quarrying => "채석",
-            GatheringType.Logging => "벌목",
-            GatheringType.Harvesting => "수확",
-            GatheringType.Spearfishing => "작살 채집",
-            GatheringType.Botanist => "원예가",
-            GatheringType.Miner => "광부",
-            GatheringType.Fisher => "어부",
-            GatheringType.Multiple => "여러 직업",
-            _ => "알 수 없음",
-        };
-
     public static void LocationNotFound(IGatherable? item, GatheringType? type)
     {
         SeStringBuilder sb = new();
-        sb.AddText("다음 아이템의 관련 장소 또는 귀속된 에테라이트를 찾을 수 없습니다: ");
+        sb.AddText("No associated location or attuned aetheryte found for ");
         if (item != null)
         {
             sb.AddFullItemLink(item.ItemId, item.Name[GatherBuddy.Language]);
@@ -251,8 +235,8 @@ public static class Communicator
 
         if (type != null)
         {
-            sb.AddText(" 조건: ")
-                .AddColoredText(GetGatheringTypeLabel(type.Value), GatherBuddy.Config.SeColorArguments);
+            sb.AddText(" with condition ")
+                .AddColoredText(type.Value.ToString(), GatherBuddy.Config.SeColorArguments);
         }
 
         sb.AddText(".");
@@ -264,9 +248,9 @@ public static class Communicator
     {
         PrintError(new SeStringBuilder().AddText($"{itemType} 이름의 일부 또는 전체를 입력하세요. ")
             .AddColoredText("alarm", GatherBuddy.Config.SeColorArguments)
-            .AddText(" 또는 ")
+            .AddText(" or ")
             .AddColoredText("next", GatherBuddy.Config.SeColorArguments)
-            .AddText(" 대상: ")
+            .AddText(" for ")
             .AddColoredText(command, GatherBuddy.Config.SeColorCommands)
             .AddText(".").BuiltString);
     }
@@ -275,7 +259,7 @@ public static class Communicator
     {
         PrintError(new SeStringBuilder().AddText("미끼 ")
             .AddFullItemLink(bait.Id, bait.Name)
-            .AddText("을(를) 소지하고 있지 않아 장착할 수 없습니다.").BuiltString);
+            .AddText(" could not be equipped because you do not carry it.").BuiltString);
     }
 
     public static void NoGatherGroup(string groupName)
@@ -286,7 +270,7 @@ public static class Communicator
         SeStringBuilder sb = new();
         sb.AddText("채집 그룹 ")
             .AddColoredText(groupName, GatherBuddy.Config.SeColorNames)
-            .AddText("에오르제아 시간에 해당하는 아이템이 없습니다: ")
+            .AddText(" has no item corresponding to the eorzea time ")
             .AddColoredText($"{minute / RealTime.MinutesPerHour:D2}:{minute % RealTime.MinutesPerHour:D2}",
                 GatherBuddy.Config.SeColorArguments)
             .AddText(".");
@@ -312,7 +296,7 @@ public static class Communicator
         SeStringBuilder NodeReplace(SeStringBuilder builder, string s)
             => s.ToLowerInvariant() switch
             {
-                "{alarm}" => builder.AddColoredText(alarm.Name.Any() ? $"[{alarm.Name}]" : "[알림]", GatherBuddy.Config.SeColorNames),
+                "{alarm}" => builder.AddColoredText(alarm.Name.Length > 0 ? $"[{alarm.Name}]" : "[알림]", GatherBuddy.Config.SeColorNames),
                 "{item}" => builder.AddFullItemLink(alarm.Item.ItemId, alarm.Item.Name[GatherBuddy.Language]),
                 "{offset}" => builder.AddText(alarm.SecondOffset.ToString()),
                 "{delaystring}" => builder.DelayString(uptime),

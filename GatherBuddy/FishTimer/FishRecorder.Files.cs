@@ -5,7 +5,6 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 
 namespace GatherBuddy.FishTimer;
 
@@ -63,7 +62,7 @@ public partial class FishRecorder
     {
         try
         {
-            var data = JsonConvert.SerializeObject(Records.Select(r => r.ToJson()), Formatting.Indented);
+            var data = JsonConvert.SerializeObject(Records.ConvertAll(r => r.ToJson()), Formatting.Indented);
             File.WriteAllText(file.FullName, data);
             GatherBuddy.Log.Information($"Exported {Records.Count} fish records to {file.FullName}.");
         }
@@ -89,9 +88,12 @@ public partial class FishRecorder
 
     public void MergeRecordsIn(IReadOnlyList<FishRecord> newRecords)
     {
-        foreach (var record in newRecords.Where(CheckSimilarity))
+        foreach (var record in newRecords)
         {
-            AddUnchecked(record);
+            if (CheckSimilarity(record))
+            {
+                AddUnchecked(record);
+            }
         }
 
         if (Changes > 0)
@@ -177,8 +179,8 @@ public partial class FishRecorder
                     }
                 }
             default:
-                GatherBuddy.Log.Error($"{name} has no valid record version, skipped.\n");
-                return [];
+            GatherBuddy.Log.Error($"{name} has no valid record version, skipped.\n");
+            return [];
         }
     }
 

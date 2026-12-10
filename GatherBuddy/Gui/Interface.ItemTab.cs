@@ -11,7 +11,6 @@ using GatherBuddy.RebornUI.Tables;
 using RebornMaterial;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using ImRaii = Dalamud.Interface.Utility.Raii.ImRaii;
 
 namespace GatherBuddy.Gui;
@@ -52,13 +51,18 @@ public partial class Interface
                 _closestAetheryteColumnWidth = MaxTextWidth(GatherBuddy.GameData.Aetherytes.Values, static a => a.Name) / Scale;
                 _levelColumnWidth = Math.Max(TextWidth("99*****") / Scale,
                     TextWidth(_levelColumn.Label) / Scale + Table.ArrowWidth);
-                var jobNameWidth = Enum.GetValues<GatheringType>()
-                    .Select(GetGatheringTypeLabel)
-                    .Where(static name => name != "작살 채집")
-                    .Max(static name => TextWidth(name));
+                var jobNameWidth = 0f;
+                foreach (var jobName in Enum.GetNames<GatheringType>())
+                {
+                    if (jobName != "Spearfishing")
+                    {
+                        jobNameWidth = Math.Max(jobNameWidth, TextWidth(jobName));
+                    }
+                }
+
                 _jobColumnWidth = Math.Max(TextWidth(_jobColumn.Label) / Scale + Table.ArrowWidth, jobNameWidth / Scale);
                 _typeColumnWidth = Math.Max(TextWidth(_typeColumn.Label) / Scale + Table.ArrowWidth,
-                    Enum.GetValues<NodeType>().Max(static type => TextWidth(GetNodeTypeLabel(type))) / Scale);
+                    MaxTextWidth(Enum.GetNames<NodeType>(), static name => name) / Scale);
                 _expansionColumnWidth = TextWidth(_expansionColumn.Label) / Scale + Table.ArrowWidth;
                 _folkloreColumnWidth = MaxTextWidth(Items, static i => i.Folklore) / Scale;
                 _uptimeColumnWidth = MaxTextWidth(Items, static i => i.Uptimes) / Scale;
@@ -80,7 +84,7 @@ public partial class Interface
             private static readonly string[] FilterNames =
             [
                 "레벨링",
-                "비레벨링",
+                "Non-Leveling",
             ];
 
             public LevelingColumn()
@@ -122,7 +126,7 @@ public partial class Interface
             {
                 if (item.Leveling)
                 {
-                    Ui.CenteredIcon(FontAwesomeIcon.Check, M3.Scheme.Success, "레벨링에 유용");
+                    Ui.CenteredIcon(FontAwesomeIcon.Check, M3.Scheme.Success, "Useful for leveling");
                 }
                 else
                 {
@@ -167,19 +171,7 @@ public partial class Interface
             protected void SetFlagsAndNames(params ItemFilter[] flags)
             {
                 SetFlags(flags);
-                SetNames(Array.ConvertAll(flags, static f => f switch
-                {
-                    ItemFilter.Mining => "광부",
-                    ItemFilter.Quarrying => "채석",
-                    ItemFilter.Logging => "벌목",
-                    ItemFilter.Harvesting => "채집",
-                    ItemFilter.Regular => "일반",
-                    ItemFilter.Unspoiled => "미지",
-                    ItemFilter.Ephemeral => "순환",
-                    ItemFilter.Legendary => "전설",
-                    ItemFilter.Clouded => "특수",
-                    _ => "알 수 없음",
-                }));
+                SetNames(Array.ConvertAll(flags, f => f.ToString()));
             }
 
             protected void SetNames(params string[] names)
@@ -375,10 +367,10 @@ public partial class Interface
 
             private static readonly string[] FilterNames =
             [
-                "이미 채집함",
-                "미채집",
-                "추적 안 함",
-                "도감 상태 확인 불가",
+                "Already Gathered",
+                "Ungathered",
+                "Not Tracked",
+                "Log State Unavailable",
             ];
 
             public GatheredColumn()
@@ -418,17 +410,17 @@ public partial class Interface
                 switch (item.GatheredState)
                 {
                     case ExtendedGatherable.LogState.Gathered:
-                        Ui.CenteredIcon(FontAwesomeIcon.Check, M3.Scheme.Success, "이미 채집함");
-                        break;
+                    Ui.CenteredIcon(FontAwesomeIcon.Check, M3.Scheme.Success, "이미 채집함");
+                    break;
                     case ExtendedGatherable.LogState.Ungathered:
-                        Ui.CenteredIcon(FontAwesomeIcon.Times, M3.Scheme.Error, "아직 채집하지 않음");
-                        break;
+                    Ui.CenteredIcon(FontAwesomeIcon.Times, M3.Scheme.Error, "아직 채집하지 않음");
+                    break;
                     case ExtendedGatherable.LogState.NotTracked:
-                        Ui.CenteredIcon(FontAwesomeIcon.Minus, M3Text.ColorOf(M3TextStyle.Faint), "채집 도감에서 추적하지 않음");
-                        break;
+                    Ui.CenteredIcon(FontAwesomeIcon.Minus, M3Text.ColorOf(M3TextStyle.Faint), "채집 도감에서 추적하지 않음");
+                    break;
                     default:
-                        Ui.CenteredIcon(FontAwesomeIcon.Question, M3.Scheme.Info, "채집 도감 상태를 확인할 수 없습니다.");
-                        break;
+                    Ui.CenteredIcon(FontAwesomeIcon.Question, M3.Scheme.Info, "채집 도감 상태를 확인할 수 없습니다.");
+                    break;
                 }
             }
 
@@ -554,32 +546,6 @@ public partial class Interface
             }
         }
 
-        private static string GetGatheringTypeLabel(GatheringType type)
-            => type switch
-            {
-                GatheringType.Mining => "광부",
-                GatheringType.Quarrying => "채석",
-                GatheringType.Logging => "벌목",
-                GatheringType.Harvesting => "채집",
-                GatheringType.Spearfishing => "작살 채집",
-                GatheringType.Botanist => "원예가",
-                GatheringType.Miner => "광부",
-                GatheringType.Fisher => "어부",
-                GatheringType.Multiple => "여러 직업",
-                _ => "알 수 없음",
-            };
-
-        private static string GetNodeTypeLabel(NodeType type)
-            => type switch
-            {
-                NodeType.Regular => "일반",
-                NodeType.Unspoiled => "미지",
-                NodeType.Ephemeral => "순환",
-                NodeType.Legendary => "전설",
-                NodeType.Clouded => "특수",
-                _ => "알 수 없음",
-            };
-
         private sealed class JobColumn : ItemFilterColumn
         {
             public override float Width
@@ -589,7 +555,7 @@ public partial class Interface
                 => SetFlagsAndNames(ItemFilter.Mining, ItemFilter.Quarrying, ItemFilter.Logging, ItemFilter.Harvesting);
 
             public override void DrawColumn(ExtendedGatherable item, int _)
-                => ImGui.Text(GetGatheringTypeLabel(item.Data.GatheringType));
+                => ImGui.Text(item.Data.GatheringType.ToString());
 
             public override int Compare(ExtendedGatherable lhs, ExtendedGatherable rhs)
                 => lhs.Data.GatheringType.CompareTo(rhs.Data.GatheringType);
@@ -619,7 +585,7 @@ public partial class Interface
                 => SetFlagsAndNames(ItemFilter.Regular, ItemFilter.Unspoiled, ItemFilter.Ephemeral, ItemFilter.Legendary, ItemFilter.Clouded);
 
             public override void DrawColumn(ExtendedGatherable item, int _)
-                => ImGui.Text(GetNodeTypeLabel(item.Data.NodeType));
+                => ImGui.Text(item.Data.NodeType.ToString());
 
             public override int Compare(ExtendedGatherable lhs, ExtendedGatherable rhs)
                 => lhs.Data.NodeType.CompareTo(rhs.Data.NodeType);

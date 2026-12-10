@@ -23,18 +23,42 @@ internal sealed partial class GatherBuddySettings
                     Config.UiElementScale, 0.75f, 2f, "%.2fx", v => Config.UiElementScale = MathF.Round(v, 2), 0.05f)),
                 Custom("간격", () => SettingRows.Slider("간격", "요소의 크기는 바꾸지 않고 주변 및 요소 사이의 간격을 조정합니다.",
                     Config.UiPaddingScale, 0.5f, 2f, "%.2fx", v => Config.UiPaddingScale = MathF.Round(v, 2), 0.05f)),
-                Custom("애니메이션 길이", () => SettingRows.Slider("애니메이션 길이",
-                    "창 접기나 카드 열기 등의 애니메이션 시간을 조정합니다. 0%로 설정하면 애니메이션을 끕니다.",
-                    Config.UiMotionScale * 100f, 0f, 200f, "%.0f%%", v => Config.UiMotionScale = MathF.Round(v) / 100f, 5f)),
-                Toggle("간결한 레이아웃", "여백과 행 높이를 줄여 한 화면에 더 많은 내용을 표시합니다.",
+                Custom("Animation length motion", DrawAnimationLength),
+                Toggle("Compact layout", "Tighter padding and shorter rows, so more fits on screen.",
                     () => Config.UiCompactLayout, v => Config.UiCompactLayout = v, "density dense tight"),
                 Toggle("설명 항상 표시", "각 설정의 설명을 이름 아래에 표시합니다. 끄면 마우스를 올렸을 때 설명이 표시됩니다.",
                     () => Config.UiInlineDescriptions, v => Config.UiInlineDescriptions = v, "tooltips supporting text"),
                 Toggle("아이콘만 표시하는 사이드바", "사이드바를 아이콘만 있는 좁은 영역으로 바꿉니다. 아이콘에 마우스를 올리면 이름이 표시됩니다.",
                     () => Config.UiIconSidebar, v => Config.UiIconSidebar = v, "navigation narrow collapse strip"),
                 Custom("크기 초기화", DrawResetSizes)),
+            new M3SettingsGroup("window", "Window", FontAwesomeIcon.WindowMaximize, "Also available from the window options menu in the top-right bar.",
+                Toggle("Pin window", "Locks the window in place and keeps Escape from closing it.",
+                    () => _interface.IsPinned, v => _interface.IsPinned = v, "pin lock"),
+                Toggle("Clickthrough", "Lets clicks pass through the window. Use the top-right toggle to turn it back off.",
+                    () => _interface.IsClickthrough, v => _interface.IsClickthrough = v, "clickthrough"),
+                Custom("Window opacity", () =>
+                {
+                    var opacity = (_interface.WindowOpacity ?? 1f) * 100f;
+                    if (M3Widgets.RowDragFloat("Window opacity", ref opacity, 10f, 100f, "%.0f%%",
+                        "Adjusts the transparency of the window and its contents.", step: 5f))
+                    {
+                        var normalized = MathF.Round(opacity) / 100f;
+                        _interface.WindowOpacity = normalized >= 0.995f ? null : normalized;
+                    }
+                }),
+                Custom("Background blur", () =>
+                {
+                    var blur = (_interface.BackgroundBlur ?? 0f) * 100f;
+                    if (M3Widgets.RowDragFloat("Background blur", ref blur, 0f, 100f, "%.0f%%",
+                        "Blurs the game world behind the window.", step: 5f))
+                    {
+                        var normalized = MathF.Round(blur) / 100f;
+                        _interface.BackgroundBlur = normalized <= 0.005f ? null : normalized;
+                    }
+                }),
+                Custom("Reset window", DrawResetWindow)),
             new M3SettingsGroup("main_window", "메인 창", FontAwesomeIcon.WindowMaximize, null,
-                Toggle("시작 시 열기", "게임을 시작할 때 GatherBuddy 창을 표시합니다.",
+                Toggle("Open on start", "Show the GatherBuddy window when you start the game.",
                     () => Config.OpenOnStart, v => Config.OpenOnStart = v, "open config ui on start"),
                 Toggle("Esc 키로 메인 창 닫기", "메인 창에 포커스가 있을 때 Esc 키를 누르면 창을 닫습니다.",
                     () => Config.CloseOnEscape, v => Config.CloseOnEscape = v),
@@ -98,9 +122,13 @@ internal sealed partial class GatherBuddySettings
             new M3SettingsGroup("gather_window", "채집 창", FontAwesomeIcon.ListUl, "고정한 아이템과 출현 시간을 표시하는 작은 창입니다.",
                 Toggle("채집 창 표시", "고정한 채집 아이템과 출현 시간을 작은 창에 표시합니다.",
                     () => Config.ShowGatherWindow, v => Config.ShowGatherWindow = v),
-                Toggle("채집 창을 왼쪽 아래에 고정", "창이 아래쪽이 아닌 위쪽을 기준으로 확장 및 축소됩니다.",
-                    () => Config.GatherWindowBottomAnchor, v => Config.GatherWindowBottomAnchor = v),
-                Toggle("채집 창 출현 시간 표시", "채집 창에 아이템의 출현 시간을 표시합니다.",
+                Custom("Gather window style minimal full", DrawGatherWindowStyle),
+                Custom("Gather window transparency opacity background", () => SettingRows.Slider("Gather window transparency",
+                    "0% is opaque, 100% is fully transparent.", Config.GatherWindowTransparencyPercent, 0, 100,
+                    v => Config.GatherWindowTransparencyPercent = v)),
+                Toggle("Auto-size gather window", "Automatically adjust the unfolded window size to fit its items and disable manual resizing.",
+                    () => Config.AutoSizeGatherWindow, v => Config.AutoSizeGatherWindow = v),
+                Toggle("Show gather window timers", "Show the uptimes of the items in the gather window.",
                     () => Config.ShowGatherWindowTimers, v => Config.ShowGatherWindowTimers = v),
                 Toggle("채집 창에 활성 알림 표시",
                     "채집 창의 일반 규칙에 따라 활성 알림을 마지막 프리셋으로 표시합니다.",
@@ -133,8 +161,22 @@ internal sealed partial class GatherBuddySettings
                 Custom("우클릭으로 아이템 삭제 시 보조 키", () => SettingRows.Modifier("우클릭으로 아이템 삭제 시 보조 키",
                     "채집 창의 아이템을 우클릭할 때 이 키를 누르고 있으면 해당 아이템을 제거합니다.",
                     Config.GatherWindowDeleteModifier, v => Config.GatherWindowDeleteModifier = v))),
+            new M3SettingsGroup("node_markers", "Node markers", FontAwesomeIcon.MapMarkerAlt,
+                "Shows a marker on the next node. Visual only, it never moves your character.",
+                Toggle("Highlight next node",
+                    "Marks the next node while Auto-Gather is running. Works without NavReborn or vnavmesh.",
+                    () => AutoCfg.HighlightNextNode, v => AutoCfg.HighlightNextNode = v, "marker overlay"),
+                Toggle("Line from character", "Draws a line from your character to the node.",
+                    () => AutoCfg.HighlightDrawLine, v => AutoCfg.HighlightDrawLine = v, "marker overlay",
+                    () => AutoCfg.HighlightNextNode),
+                IntSlider("Marker size", "Size of the marker.",
+                    () => AutoCfg.NodeMarkerIconSizePercent, v => AutoCfg.NodeMarkerIconSizePercent = v, 50, 200, "marker overlay percent"),
+                IntSlider("Marker opacity", "How see-through the marker is.",
+                    () => AutoCfg.NodeMarkerOpacityPercent, v => AutoCfg.NodeMarkerOpacityPercent = v, 10, 100, "marker overlay percent"),
+                IntSlider("Fade out distance", "Fades the marker as you get close, so it doesn't cover the node. 0 never fades.",
+                    () => AutoCfg.NodeMarkerFadeDistance, v => AutoCfg.NodeMarkerFadeDistance = v, 0, 100, "marker overlay yalms")),
             new M3SettingsGroup("spearfishing", "작살 채집", FontAwesomeIcon.Water, null,
-                Toggle("작살 채집 도우미 표시", "작살 채집 중 도우미를 표시합니다.",
+                Toggle("Show spearfishing helper", "Show the spearfishing helper while spearfishing.",
                     () => Config.ShowSpearfishHelper, v => Config.ShowSpearfishHelper = v),
                 Toggle("물고기 이름 오버레이 표시", "작살 채집 창에 식별된 물고기의 이름을 표시합니다.",
                     () => Config.ShowSpearfishNames, v => Config.ShowSpearfishNames = v),
@@ -190,6 +232,42 @@ internal sealed partial class GatherBuddySettings
         Config.Save();
     }
 
+    private static void DrawAnimationLength()
+    {
+        var dalamudReducedMotion = Dalamud.PluginInterface.UiBuilder.ShouldUseReducedMotion;
+        var motion = Config.UiMotionScale * 100f;
+        if (M3Widgets.RowDragFloat("Animation length", ref motion, 0f, 200f, "%.0f%%",
+            dalamudReducedMotion
+                ? "Dalamud's Reduced Motion setting is active, so animations are currently off."
+                : "How long animations take, such as folding a window or opening a card. 0% turns them off.",
+            step: 5f, enabled: !dalamudReducedMotion))
+        {
+            Config.UiMotionScale = MathF.Round(motion) / 100f;
+            Config.Save();
+        }
+    }
+
+    private void DrawResetWindow()
+    {
+        var hasWindowOverrides = _interface.IsPinned
+            || _interface.IsClickthrough
+            || _interface.IsTopMost
+            || _interface.BgAlpha.HasValue
+            || _interface.WindowOpacity.HasValue
+            || _interface.BackgroundBlur.HasValue;
+        if (!M3Widgets.Button("##appearance_reset_window", "Reset window", M3ButtonStyle.Text, FontAwesomeIcon.Undo, enabled: hasWindowOverrides))
+        {
+            return;
+        }
+
+        _interface.IsPinned = false;
+        _interface.IsClickthrough = false;
+        _interface.IsTopMost = false;
+        _interface.BgAlpha = null;
+        _interface.WindowOpacity = null;
+        _interface.BackgroundBlur = null;
+    }
+
     private static void DrawBiteTimeScale()
     {
         var seconds = Config.FishTimerScale / 1000f;
@@ -199,6 +277,22 @@ internal sealed partial class GatherBuddySettings
             seconds, FishRecord.MinBiteTime * 2 / 1000f, FishRecord.MaxBiteTime / 1000f,
             v => Config.FishTimerScale = (ushort)Math.Clamp((int)(v * 1000f + 0.9f), FishRecord.MinBiteTime * 2, FishRecord.MaxBiteTime),
             0.5f, "%.1f", "s");
+    }
+
+    private static readonly M3Segment[] GatherWindowModeSegments = [new("Minimal"), new("Full")];
+
+    private void DrawGatherWindowStyle()
+    {
+        var index = Config.GatherWindowMode == GatherWindowDisplayMode.Full ? 1 : 0;
+        if (!M3Widgets.RowSegmented("Gather window style", ref index, GatherWindowModeSegments,
+                "Minimal hides the title bar and fold widget, placing controls next to the Auto-Gather button.")
+         || index == (Config.GatherWindowMode == GatherWindowDisplayMode.Full ? 1 : 0))
+        {
+            return;
+        }
+
+        Config.GatherWindowMode = index == 1 ? GatherWindowDisplayMode.Full : GatherWindowDisplayMode.Minimal;
+        Config.Save();
     }
 
     private void SetGatherWindowAlarms(bool enabled)

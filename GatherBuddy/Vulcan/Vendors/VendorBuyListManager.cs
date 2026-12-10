@@ -1432,11 +1432,11 @@ public sealed partial class VendorBuyListManager : IDisposable
         switch (resolutionResult)
         {
             case PurchaseContextResolutionResult.RetryableFailure:
-                FailCurrentRun(errorMessage);
-                break;
+            FailCurrentRun(errorMessage);
+            break;
             case PurchaseContextResolutionResult.SkippableFailure:
-                SkipEntryForCurrentRun(entry, $"{errorMessage} 이번 실행에서는 해당 항목을 건너뜁니다.", true);
-                break;
+            SkipEntryForCurrentRun(entry, $"{errorMessage} Skipping it for the current run.", true);
+            break;
         }
     }
 
@@ -1600,89 +1600,89 @@ public sealed partial class VendorBuyListManager : IDisposable
         switch (result.State)
         {
             case VendorPurchaseManager.CompletionState.Completed:
-                _activeEntryId = null;
+            _activeEntryId = null;
+            switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId)))
+            {
+                case SameVendorContinuationResult.Started:
+                return;
+                case SameVendorContinuationResult.Failed:
+                BeginShopCloseTransition(_statusText);
+                return;
+            }
+            BeginShopCloseTransition($"Leaving {result.Vendor.Name}.");
+            break;
+            case VendorPurchaseManager.CompletionState.PartiallyCompleted:
+            if (_activeEntryId is { } partiallyFulfilledEntryId
+             && TryFindEntry(partiallyFulfilledEntryId, out _, out var partiallyFulfilledEntry)
+             && partiallyFulfilledEntry != null)
+            {
+                MarkEntryPartiallyFulfilledForCurrentRun(partiallyFulfilledEntry, result.Message);
+            }
+
+            _activeEntryId = null;
+
+            if (!VendorInteractionHelper.IsReadyToLeaveVendor())
+            {
                 switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId)))
                 {
                     case SameVendorContinuationResult.Started:
-                        return;
+                    return;
                     case SameVendorContinuationResult.Failed:
-                        BeginShopCloseTransition(_statusText);
-                        return;
+                    BeginShopCloseTransition(_statusText);
+                    return;
                 }
-                BeginShopCloseTransition($"Leaving {result.Vendor.Name}.");
-                break;
-            case VendorPurchaseManager.CompletionState.PartiallyCompleted:
-                if (_activeEntryId is { } partiallyFulfilledEntryId
-                 && TryFindEntry(partiallyFulfilledEntryId, out _, out var partiallyFulfilledEntry)
-                 && partiallyFulfilledEntry != null)
-                {
-                    MarkEntryPartiallyFulfilledForCurrentRun(partiallyFulfilledEntry, result.Message);
-                }
+            }
 
-                _activeEntryId = null;
-
-                if (!VendorInteractionHelper.IsReadyToLeaveVendor())
-                {
-                    switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId)))
-                    {
-                        case SameVendorContinuationResult.Started:
-                            return;
-                        case SameVendorContinuationResult.Failed:
-                            BeginShopCloseTransition(_statusText);
-                            return;
-                    }
-                }
-
-                BeginShopCloseTransition($"{result.ItemName}의 일부 수량을 구매했습니다. 상인 구매 목록을 계속 진행합니다.");
-                break;
+            BeginShopCloseTransition($"Continuing the vendor list after partially purchasing {result.ItemName}.");
+            break;
             case VendorPurchaseManager.CompletionState.Skipped:
-                if (_activeEntryId is { } skippedEntryId && TryFindEntry(skippedEntryId, out _, out var skippedEntry) && skippedEntry != null)
+            if (_activeEntryId is { } skippedEntryId && TryFindEntry(skippedEntryId, out _, out var skippedEntry) && skippedEntry != null)
+            {
+                SkipEntryForCurrentRun(skippedEntry, result.Message, false);
+            }
+
+            _activeEntryId = null;
+
+            if (!VendorInteractionHelper.IsReadyToLeaveVendor())
+            {
+                switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId)))
                 {
-                    SkipEntryForCurrentRun(skippedEntry, result.Message, false);
+                    case SameVendorContinuationResult.Started:
+                    return;
+                    case SameVendorContinuationResult.Failed:
+                    BeginShopCloseTransition(_statusText);
+                    return;
                 }
+            }
 
-                _activeEntryId = null;
-
-                if (!VendorInteractionHelper.IsReadyToLeaveVendor())
-                {
-                    switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId)))
-                    {
-                        case SameVendorContinuationResult.Started:
-                            return;
-                        case SameVendorContinuationResult.Failed:
-                            BeginShopCloseTransition(_statusText);
-                            return;
-                    }
-                }
-
-                BeginShopCloseTransition($"{result.ItemName}을(를) 건너뛰고 상인 구매 목록을 계속 진행합니다.");
-                break;
+            BeginShopCloseTransition($"Skipping {result.ItemName} and continuing the vendor list.");
+            break;
             case VendorPurchaseManager.CompletionState.Cancelled:
-                ResetExecutionState();
-                BeginShopCloseTransition("상인과의 대화를 종료합니다.");
-                break;
+            ResetExecutionState();
+            BeginShopCloseTransition("Leaving vendor interaction.");
+            break;
             case VendorPurchaseManager.CompletionState.Failed:
-                if (_activeEntryId is { } activeEntryId && TryFindEntry(activeEntryId, out _, out var failedEntry) && failedEntry != null)
+            if (_activeEntryId is { } activeEntryId && TryFindEntry(activeEntryId, out _, out var failedEntry) && failedEntry != null)
+            {
+                SkipEntryForCurrentRun(failedEntry, $"{result.Message} Skipping it for the current run.", false);
+            }
+
+            _activeEntryId = null;
+
+            if (!VendorInteractionHelper.IsReadyToLeaveVendor())
+            {
+                switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId)))
                 {
-                    SkipEntryForCurrentRun(failedEntry, $"{result.Message} 이번 실행에서는 해당 항목을 건너뜁니다.", false);
+                    case SameVendorContinuationResult.Started:
+                    return;
+                    case SameVendorContinuationResult.Failed:
+                    BeginShopCloseTransition(_statusText);
+                    return;
                 }
+            }
 
-                _activeEntryId = null;
-
-                if (!VendorInteractionHelper.IsReadyToLeaveVendor())
-                {
-                    switch (TryContinueWithCurrentVendor(new VendorExecutionGroup(result.Vendor.NpcId)))
-                    {
-                        case SameVendorContinuationResult.Started:
-                            return;
-                        case SameVendorContinuationResult.Failed:
-                            BeginShopCloseTransition(_statusText);
-                            return;
-                    }
-                }
-
-                BeginShopCloseTransition($"{result.ItemName}을(를) 건너뛰고 상인 구매 목록을 계속 진행합니다.");
-                break;
+            BeginShopCloseTransition($"Skipping {result.ItemName} and continuing the vendor list.");
+            break;
         }
     }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -152,7 +152,7 @@ public partial class PatriciaTrie<T> : IEnumerable<(StringView, T)>
 
         var node = Root;
         var w = new StringView(word);
-    outer:
+        outer:
         while (true)
         {
             if (node.Children.Count == 0)
@@ -199,7 +199,7 @@ public partial class PatriciaTrie<T> : IEnumerable<(StringView, T)>
 
                 node = child;
                 w = new StringView(word, child.TotalWord.Length);
-                continue outer;
+                goto outer;
             }
 
             _leafs.Add(word, new Node(node, word, data, true));

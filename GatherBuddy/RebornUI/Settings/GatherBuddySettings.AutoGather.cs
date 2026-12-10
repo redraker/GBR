@@ -16,6 +16,16 @@ internal sealed partial class GatherBuddySettings
     private static readonly M3PluginRequirement AutoHook = new("AutoHook");
     private static readonly M3PluginRequirement AutoRetainer = new("AutoRetainer");
 
+    private static readonly M3Segment[] AutoHookPresetSegments =
+    [
+        new("GBR generated", FontAwesomeIcon.Magic, "GBR builds an AutoHook preset for each fish from its bait, hooksets and your config presets."),
+        new("My presets", FontAwesomeIcon.User,
+            "Use your own AutoHook presets named after the fish's item ID (for example '46188' for Goldentail); find fish IDs by hovering over fish in the Fish page. "
+          + "Fish without a matching preset fall back to a GBR-generated one. Your presets are never deleted; only GBR-generated presets are cleaned up."),
+        new("AutoHook global", FontAwesomeIcon.Globe,
+            "Clear AutoHook's selected custom preset and let AutoHook use its built-in Global Preset. Bait checks are skipped, since GBR can't know what the Global Preset uses."),
+    ];
+
     private List<(uint Id, string Name)> _mounts = [];
     private DateTime _mountsRefreshed = DateTime.MinValue;
 
@@ -68,18 +78,10 @@ internal sealed partial class GatherBuddySettings
                 Toggle("필요한 아이템이 없는 채집 지점 포기",
                     "필요한 수량을 모두 채집했거나 채집 지점에 필요한 아이템이 없다면 채집을 중단하고 해당 지점을 포기합니다.",
                     () => AutoCfg.AbandonNodes, v => AutoCfg.AbandonNodes = v),
-                Toggle("지도 아이템 항상 채집", "채집 지점에 지도가 있으면 GBR이 항상 먼저 채집합니다.",
+                Toggle("Always gather maps when available", "GBR always gathers a map first when a node has one.",
                     () => AutoCfg.AlwaysGatherMaps, v => AutoCfg.AlwaysGatherMaps = v)),
             new M3SettingsGroup("fishing", "낚시", FontAwesomeIcon.Fish, null,
-                PluginToggle("AutoHook 전역 프리셋 사용",
-                    "AutoHook에서 선택한 사용자 지정 프리셋을 해제하고 낚싯대 낚시에 내장된 전역 프리셋을 사용합니다. "
-                  + "GBR 생성 프리셋 및 물고기 ID 기반 AutoHook 프리셋보다 우선 적용됩니다. 작살 채집은 계속 GBR 생성 AutoGig 프리셋을 사용합니다.",
-                    () => AutoCfg.UseAutoHookGlobalPreset, v => AutoCfg.UseAutoHookGlobalPreset = v, AutoHook),
-                PluginToggle("기존 AutoHook 프리셋 사용",
-                    "GBR 생성 프리셋 대신 직접 만든 AutoHook 프리셋을 사용합니다. 물고기의 아이템 ID를 프리셋 이름으로 지정하세요(예: Goldentail은 '46188'). "
-                  + "물고기 페이지에서 물고기에 마우스를 올리면 ID를 확인할 수 있습니다. AutoHook 전역 프리셋 사용 시에는 무시됩니다. "
-                  + "사용자 프리셋은 삭제되지 않으며 GBR이 생성한 프리셋만 정리됩니다.",
-                    () => AutoCfg.UseExistingAutoHookPresets, v => AutoCfg.UseExistingAutoHookPresets = v, AutoHook),
+                Custom("AutoHook preset mode GBR generated my presets existing global preset fish ID", DrawAutoHookPresetMode),
                 IntSlider("낚시터 최대 체류 시간(분)", "한 낚시터에서 낚시할 최대 시간(분)입니다.",
                     () => AutoCfg.MaxFishingSpotMinutes, v => AutoCfg.MaxFishingSpotMinutes = v, 1, 40),
                 Toggle("낚시 데이터 수집 참여",
@@ -222,6 +224,26 @@ internal sealed partial class GatherBuddySettings
         mounts.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCulture));
         mounts.Insert(0, (0, "탈것 무작위 선택"));
         _mounts = mounts;
+    }
+
+    private static void DrawAutoHookPresetMode()
+    {
+        var available = Plugin.AutoHook.Enabled;
+        var supporting = "Which AutoHook preset rod fishing uses. Spearfishing always uses GBR-generated AutoGig presets.";
+        if (!available)
+        {
+            supporting += " Requires AutoHook.";
+        }
+
+        var index = (int)AutoCfg.AutoHookPresetMode;
+        if (!M3Widgets.RowSegmented("AutoHook preset", ref index, AutoHookPresetSegments, supporting, available)
+         || index == (int)AutoCfg.AutoHookPresetMode)
+        {
+            return;
+        }
+
+        AutoCfg.AutoHookPresetMode = (AutoHookPresetMode)index;
+        Config.Save();
     }
 
     private void DrawMountSelector()

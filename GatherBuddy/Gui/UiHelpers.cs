@@ -3,7 +3,6 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using GatherBuddy.Classes;
 using GatherBuddy.Config;
-using GatherBuddy.Enums;
 using GatherBuddy.Interfaces;
 using GatherBuddy.RebornUI;
 using GatherBuddy.RebornUI.Tables;
@@ -22,10 +21,13 @@ namespace GatherBuddy.Gui;
 
 public partial class Interface
 {
-    internal static bool DrawLocationInput(IGatherable item, ILocation? current, out ILocation? ret)
+    internal static float LocationInputWidth
+        => SetInputWidth * 0.85f;
+
+    internal static bool DrawLocationInput(IGatherable item, ILocation? current, out ILocation? ret, float? widthOverride = null)
     {
         const string noPreferred = "선호 장소 없음";
-        var width = SetInputWidth * 0.85f;
+        var width = widthOverride ?? LocationInputWidth;
         ret = current;
         if (item.Locations.Count == 1)
         {
@@ -64,19 +66,7 @@ public partial class Interface
         var builder = new StringBuilder();
         if (loc is GatheringNode node)
         {
-            builder.Append(loc.Territory.Name).Append('\n').Append(loc.GatheringType switch
-            {
-                GatheringType.Mining => "광맥 채굴",
-                GatheringType.Quarrying => "채석",
-                GatheringType.Logging => "벌목",
-                GatheringType.Harvesting => "수확",
-                GatheringType.Spearfishing => "작살 채집",
-                GatheringType.Botanist => "원예가",
-                GatheringType.Miner => "광부",
-                GatheringType.Fisher => "어부",
-                GatheringType.Multiple => "여러 직업",
-                _ => "알 수 없음",
-            }).Append('\n').Append(node.Times.PrintHours()).Append('\n');
+            builder.Append(loc.Territory.Name).Append('\n').Append(loc.GatheringType).Append('\n').Append(node.Times.PrintHours()).Append('\n');
         }
 
         var first = true;
@@ -152,7 +142,7 @@ public partial class Interface
         var uptimes = GatherBuddy.UptimeManager.GetUpcomingUptimes(item, GatherBuddy.Config.UpcomingUptimesCount);
         if (uptimes.Count <= 0)
         {
-            ImGui.TextUnformatted($"{uptime.Start}\n{uptime.End}\n{uptime.DurationString()}\n\n다음 출현 시간 {GatherBuddy.Config.UpcomingUptimesCount}개를 불러오는 중...");
+            ImGui.TextUnformatted($"{uptime.Start}\n{uptime.End}\n{uptime.DurationString()}\n\nLoading the next {GatherBuddy.Config.UpcomingUptimesCount} windows...");
             return;
         }
 
@@ -186,7 +176,7 @@ public partial class Interface
             ImGui.TableNextColumn();
             if (previousStartDate is null || previousStartDate.Value.Date != startDate.Date)
             {
-                ImGui.TextUnformatted(startDate.ToString("yyyy-MM-dd (ddd)", CultureInfo.GetCultureInfo("ko-KR")));
+                ImGui.TextUnformatted(startDate.ToString("yyyy-MM-dd (ddd)", CultureInfo.InvariantCulture));
                 previousStartDate = startDate;
             }
 
@@ -252,7 +242,7 @@ public partial class Interface
         }
 
         Next(ImGui.GetTextLineHeight());
-        M3Text.Draw($"{name} {table.TotalItems}개 중 {table.CurrentItems}개 표시", M3TextStyle.Muted);
+        M3Text.Draw($"{table.CurrentItems} of {table.TotalItems} {name.ToLowerInvariant()} shown", M3TextStyle.Muted);
         if (table.TotalColumns != table.VisibleColumns)
         {
             Next(ImGui.GetTextLineHeight());
@@ -300,7 +290,7 @@ public partial class Interface
         if (GatherBuddy.GameData.OverriddenFish > 0)
         {
             Next(ImGui.GetTextLineHeight());
-            M3Text.Draw($"낚시 데이터 덮어쓰기 {GatherBuddy.GameData.OverriddenFish}개 적용됨", M3TextStyle.Muted);
+            M3Text.Draw($"{GatherBuddy.GameData.OverriddenFish} fish overridden", M3TextStyle.Muted);
         }
     }
 
@@ -352,18 +342,18 @@ public partial class Interface
 
         ImGui.Dummy(new Vector2(width, M3.Space1));
         ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + width);
-        M3Widgets.SectionLabel("필터");
-        M3Text.Bullet("\"아이템 필터\"와 같은 텍스트 필터는 입력한 문구가 포함된 항목만 표시합니다. 대소문자를 구분하지 않으며 다음 실행 때 유지되지 않습니다.");
-        M3Text.Bullet("텍스트 필터는 정규식도 지원합니다. 예를 들어 \"(파랑|초록)\"은 파랑 또는 초록이 포함된 모든 항목과 일치합니다.");
-        M3Text.Bullet("\"다음 출현 시간\", \"채집 지점 유형\", \"물고기 유형\"과 같은 버튼 필터를 누르면 표시할 항목을 선택하는 메뉴가 열립니다.");
-        M3Text.Bullet("이 필터는 실행 간에도 유지됩니다. 필터가 적용된 열은 필터 아이콘이 있는 색상 버튼으로 표시되며, 우클릭하면 필터를 해제할 수 있습니다.");
-        M3Widgets.SectionLabel("열");
-        M3Text.Bullet("열 제목의 빈 공간을 클릭하면 해당 열을 오름차순 또는 내림차순으로 정렬합니다. 작은 삼각형으로 정렬 방향을 확인할 수 있습니다.");
-        M3Text.Bullet("열 제목의 빈 공간을 우클릭하면 표의 메뉴가 열립니다. 여기에서 필요하지 않은 열을 숨길 수 있습니다.");
-        M3Text.Bullet("열 사이의 구분선을 드래그해 텍스트 열의 너비를 조절할 수 있으며, 설정은 실행 간에도 유지됩니다.");
-        M3Text.Bullet("대부분의 열은 제목의 빈 공간을 드래그해 순서를 변경할 수 있으며, 순서는 실행 간에도 유지됩니다.");
-        M3Widgets.SectionLabel("아이템");
-        M3Text.Bullet("아이템 이름이나 미끼, 낚시터 등의 열을 우클릭하면 추가 옵션 메뉴를 열 수 있습니다.");
+        M3Widgets.SectionLabel("Filters");
+        M3Text.Bullet("Text filters like \"Filter items\" only show entries that contain the given text. They are case-insensitive and are not kept for your next session.");
+        M3Text.Bullet("Text filters also support regular expressions, e.g. \"(blue|green)\" matches all entries that contain either blue or green.");
+        M3Text.Bullet("Button filters like \"Next Uptime\", \"Node Type\" or \"Fish Type\" open a menu of what to show.");
+        M3Text.Bullet("Those filters are kept across sessions. A column with an active filter shows a tinted button with a filter icon; right-click it to clear the filter.");
+        M3Widgets.SectionLabel("Columns");
+        M3Text.Bullet("Click the blank space of a header to sort the table by that column, ascending or descending. A small triangle shows the direction.");
+        M3Text.Bullet("Right-click the blank space of a header to open the table's context menu, where you can hide columns you are not interested in.");
+        M3Text.Bullet("Resize text columns by dragging the small separators between them. Sizes are kept across sessions.");
+        M3Text.Bullet("Reorder most columns by dragging the blank space of their header. The order is kept across sessions.");
+        M3Widgets.SectionLabel("Items");
+        M3Text.Bullet("Right-click item names and a few other columns (like bait and fishing spot) for menus with more options.");
         ImGui.PopTextWrapPos();
 
         ImGui.Dummy(new Vector2(0f, M3.Space2));

@@ -1,8 +1,8 @@
 ﻿using Dalamud.Game;
 using GatherBuddy.Classes;
+using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace GatherBuddy.Plugin;
 
@@ -28,15 +28,16 @@ public class Identificator
             _ => new[] { ClientLanguage.English, ClientLanguage.German, ClientLanguage.French, ClientLanguage.Japanese },
         };
 
-        _gatherableFromLanguage = [.. languages.Select(CreateGatherableDictionary)];
-        _fishFromLanguage = [.. languages.Select(CreateFishDictionary)];
+        _gatherableFromLanguage = Array.ConvertAll(languages, CreateGatherableDictionary);
+        _fishFromLanguage = Array.ConvertAll(languages, CreateFishDictionary);
     }
 
     private FrozenDictionary<string, Gatherable> CreateGatherableDictionary(ClientLanguage l)
     {
         var dict = new Dictionary<string, Gatherable>(_data.Gatherables.Count);
-        foreach (var (gatherable, name) in _data.Gatherables.Values.Select(g => (g, g.Name[l].ToLowerInvariant())))
+        foreach (var gatherable in _data.Gatherables.Values)
         {
+            var name = gatherable.Name[l].ToLowerInvariant();
             if (!dict.TryAdd(name, gatherable))
             {
                 for (var i = 2; i < 10; ++i)
@@ -55,8 +56,9 @@ public class Identificator
     private FrozenDictionary<string, Fish> CreateFishDictionary(ClientLanguage l)
     {
         var dict = new Dictionary<string, Fish>(_data.Fishes.Count);
-        foreach (var (fish, name) in _data.Fishes.Values.Select(f => (f, f.Name[l].ToLowerInvariant())))
+        foreach (var fish in _data.Fishes.Values)
         {
+            var name = fish.Name[l].ToLowerInvariant();
             if (!dict.TryAdd(name, fish))
             {
                 for (var i = 2; i < 10; ++i)
