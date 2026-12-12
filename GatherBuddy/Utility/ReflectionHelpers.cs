@@ -103,20 +103,10 @@ public static class ReflectionHelpers
             return false;
         }
 
-        if (TrySelectPluginEntry(pluginEntries, IsLoadedInstalledPluginEntry, out pluginEntry)
+        return TrySelectPluginEntry(pluginEntries, IsLoadedInstalledPluginEntry, out pluginEntry)
          || TrySelectPluginEntry(pluginEntries, IsLoadedPluginEntry, out pluginEntry)
          || TrySelectPluginEntry(pluginEntries, IsInstalledPluginEntry, out pluginEntry)
-         || TrySelectPluginEntry(pluginEntries, AlwaysMatchPluginEntry, out pluginEntry))
-        {
-            if (pluginEntries.Count > 1)
-            {
-                GatherBuddy.Log.Debug($"[ReflectionHelpers] Found {pluginEntries.Count} matching plugin entries for {internalName}; selected {DescribePluginEntry(pluginEntry)}.");
-            }
-
-            return true;
-        }
-
-        return false;
+         || TrySelectPluginEntry(pluginEntries, AlwaysMatchPluginEntry, out pluginEntry);
     }
 
     private static bool TryGetInstalledPluginEntries(string internalName, out List<object> pluginEntries, bool logIfMissing)
@@ -221,14 +211,6 @@ public static class ReflectionHelpers
     private static bool IsLocalDevPlugin(object pluginEntry)
         => string.Equals(pluginEntry.GetType().Name, "LocalDevPlugin", StringComparison.Ordinal)
          || pluginEntry.GetType().FullName?.Contains("LocalDevPlugin", StringComparison.Ordinal) == true;
-
-    private static string DescribePluginEntry(object pluginEntry)
-    {
-        var kind = IsLocalDevPlugin(pluginEntry) ? "dev" : "installed";
-        var isLoaded = IsLoadedPluginEntry(pluginEntry);
-        var hasInstance = TryGetPluginInstance(pluginEntry, out _);
-        return $"{kind} entry {pluginEntry.GetType().FullName} loaded={isLoaded} instance={hasInstance}";
-    }
 
     internal static object? GetDalamudService(string serviceName)
     {

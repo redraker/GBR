@@ -52,7 +52,6 @@
     <PackageReference Include="Dalamud.NET.Sdk" Version="15.0.0" />
     <PackageReference Include="LuminaSupplemental.Excel" Version="7.0.1" />
     <PackageReference Include="MessagePack" Version="4.0.0" />
-    <PackageReference Include="MonoMod.RuntimeDetour" Version="25.3.6" />
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -90,4 +89,8 @@
 	</ItemGroup>
 
 
+  <Target Name="UseDalamudFontForRebornMaterial"
+          BeforeTargets="DefaultDalamudPackagerDebug;DefaultDalamudPackagerRelease">
+    <Exec Command="pwsh -NoProfile -NonInteractive -File &quot;$(MSBuildProjectDirectory)/../scripts/Use-DalamudFont.ps1&quot; -LibraryPath &quot;$(TargetDir)RebornMaterial.dll&quot; -DalamudPath &quot;$(DalamudLibPath).&quot;" />
+  </Target>
 </Project>

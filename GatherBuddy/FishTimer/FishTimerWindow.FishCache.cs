@@ -465,6 +465,7 @@ public partial class FishTimerWindow
             {
                 ImGui.SameLine(rightEdge + padding);
                 ImGui.AlignTextToFramePadding();
+                using var markerColor = ImRaii.PushColor(ImGuiCol.Text, new Vector4(1f, 0.25f, 0.25f, 1f));
                 ImGui.TextUnformatted(caughtMarker);
             }
         }

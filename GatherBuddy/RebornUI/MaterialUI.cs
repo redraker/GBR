@@ -33,7 +33,6 @@ internal static class MaterialUI
     {
         M3.ElementBaseline = 0.75f;
         M3.Initialize(pluginInterface, settings);
-        KoreanFontSupport.Initialize();
 
         M3Brand.Name = ProductName;
         M3Brand.Version = GatherBuddy.Version;
@@ -63,8 +62,6 @@ internal static class MaterialUI
 
     public static void Dispose()
     {
-        KoreanFontSupport.Dispose();
-
         if (!M3.IsInitialized)
         {
             return;
