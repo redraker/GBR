@@ -8,6 +8,14 @@ namespace GatherBuddy.FishTimer.Parser;
 
 public partial class FishingParser
 {
+    private static readonly Regex KoreanCast = new(
+        @"^.+?\s+님이\s+(?<FishingSpot>.+?)에서 낚시를 시작합니다\.$",
+        RegexOptions.Compiled | RegexOptions.NonBacktracking | RegexOptions.ExplicitCapture);
+
+    private static readonly Regex KoreanMooch = new(
+        @"^.+?\s+님이\s+방금 낚은 .+?\s+조심스럽게 물에 넣고 생미끼 낚시를 시도합니다\.$",
+        RegexOptions.Compiled | RegexOptions.NonBacktracking);
+
     private void HandleCastMatch(Match match, ushort? cosmicMissionHack = null)
     {
         var tmp = match.Groups["FishingSpot"];
@@ -74,6 +82,11 @@ public partial class FishingParser
                     }
 
                     var match = _regexes.Cast.Match(text);
+                    if (!match.Success)
+                    {
+                        match = KoreanCast.Match(text);
+                    }
+
                     if (match.Success)
                     {
                         ushort? missionId = null;
@@ -93,8 +106,7 @@ public partial class FishingParser
                         return;
                     }
 
-                    match = _regexes.Mooch.Match(text);
-                    if (match.Success)
+                    if (_regexes.Mooch.IsMatch(text) || KoreanMooch.IsMatch(text))
                     {
                         BeganMooching?.Invoke();
                         return;

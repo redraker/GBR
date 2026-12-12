@@ -262,6 +262,11 @@ public partial class FishTimerWindow
         public void Draw(FishTimerWindow window)
         {
             var padding = 5 * ImGuiHelpers.GlobalScale;
+            const string caughtMarker = "V";
+            var fish = _fish.Data;
+            var caught = fish.InLog && GatherBuddy.FishLog?.IsUnlocked(fish) == true;
+            var markerWidth = caught ? ImGui.CalcTextSize(caughtMarker).X + 2 * padding : 0;
+            var rightEdge = window._windowSize.X - markerWidth;
 
             var timeString = NextUptime == TimeInterval.Always
                 ? null
@@ -289,6 +294,7 @@ public partial class FishTimerWindow
             using var color = ImRaii.PushColor(ImGuiCol.Text, ColorId.FishTimerText.Value());
             var clipRectMin = ImGui.GetCursorScreenPos();
             var clipRectMax = clipRectMin + ImGui.GetContentRegionAvail();
+            clipRectMax.X -= markerWidth;
             var collectible = _fish.Collectible && GatherBuddy.Config.ShowCollectableHints;
             var multiHook = _fish.MultiHookLower > 1 && GatherBuddy.Config.ShowMultiHookHints;
             var oceanType = _fish.OceanSpecies != 0 && GatherBuddy.Config.ShowOceanTypeHints;
@@ -331,7 +337,7 @@ public partial class FishTimerWindow
 
             if (multiHook)
             {
-                ImGui.SameLine(window._windowSize.X - window._iconSize.X);
+                ImGui.SameLine(rightEdge - window._iconSize.X);
 
                 var hookIcon = _fish.MultiHookLower switch
                 {
@@ -373,7 +379,7 @@ public partial class FishTimerWindow
 
             if (oceanType)
             {
-                ImGui.SameLine(window._windowSize.X - window._iconSize.X - (multiHook ? window._iconSize.X : 0));
+                ImGui.SameLine(rightEdge - window._iconSize.X - (multiHook ? window._iconSize.X : 0));
 
                 var typeIcon = _fish.OceanSpecies switch
                 {
@@ -434,7 +440,7 @@ public partial class FishTimerWindow
                     ? Vector4.One
                     : new Vector4(0.75f, 0.75f, 0.75f, 0.5f);
 
-                ImGui.SameLine(window._windowSize.X - window._iconSize.X - (multiHook ? window._iconSize.X : 0) - (oceanType ? window._iconSize.X : 0));
+                ImGui.SameLine(rightEdge - window._iconSize.X - (multiHook ? window._iconSize.X : 0) - (oceanType ? window._iconSize.X : 0));
                 if (CollectableIcon.TryGetWrap(out var wrap3, out _))
                 {
                     ImGui.Image(wrap3.Handle, window._iconSize, Vector2.Zero, Vector2.One, tint);
@@ -446,15 +452,21 @@ public partial class FishTimerWindow
             }
 
             // Time
-            if (timeString is null)
+            if (timeString is not null)
             {
-                return;
+                var iconCount = (collectible ? 1 : 0) + (multiHook ? 1 : 0) + (oceanType ? 1 : 0);
+                var offset = textWidth + iconCount * window._iconSize.X;
+                ImGui.SameLine(rightEdge - offset - padding);
+                ImGui.AlignTextToFramePadding();
+                ImGui.TextUnformatted(timeString);
             }
 
-            var offset = ImGui.CalcTextSize(timeString).X + (collectible ? window._iconSize.X : 0) + (multiHook ? window._iconSize.X : 0);
-            ImGui.SameLine(window._windowSize.X - offset - padding);
-            ImGui.AlignTextToFramePadding();
-            ImGui.TextUnformatted(timeString);
+            if (caught)
+            {
+                ImGui.SameLine(rightEdge + padding);
+                ImGui.AlignTextToFramePadding();
+                ImGui.TextUnformatted(caughtMarker);
+            }
         }
     }
 }

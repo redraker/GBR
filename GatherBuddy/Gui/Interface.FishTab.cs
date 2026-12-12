@@ -14,6 +14,7 @@ using GatherBuddy.Structs;
 using RebornMaterial;
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using ImRaii = Dalamud.Interface.Utility.Raii.ImRaii;
 
 namespace GatherBuddy.Gui;
@@ -569,11 +570,96 @@ public partial class Interface
 
         private sealed class BestZoneColumn : ColumnString<ExtendedFish>
         {
+            private readonly HashSet<uint> _hiddenTerritories = [];
+            private List<Territory>? _territoryOptions;
+
             public override string ToName(ExtendedFish item)
                 => item.Uptime.Item1.Territory.Name;
 
             public override float Width
-                => _bestZoneColumnWidth * ImGuiHelpers.GlobalScale;
+                => Math.Max(_bestZoneColumnWidth * ImGuiHelpers.GlobalScale, TextWidth(Label) + Table.ArrowWidth * Scale);
+
+            public override bool DrawFilter()
+            {
+                using var id = ImRaii.PushId(FilterLabel);
+                var all = _hiddenTerritories.Count == 0;
+                if (TableFilter.Button("##filter", Label, !all, TableFilter.CellWidth, out var cleared))
+                {
+                    ImGui.OpenPopup("##menu");
+                }
+
+                if (cleared)
+                {
+                    _hiddenTerritories.Clear();
+                    return !all;
+                }
+
+                if (!ImGui.IsPopupOpen("##menu"))
+                {
+                    return false;
+                }
+
+                ImGui.SetNextWindowSizeConstraints(Vector2.Zero, new Vector2(float.MaxValue, 420 * Scale));
+                using var menu = M3Menu.Begin("##menu");
+                if (!menu.IsOpen)
+                {
+                    return false;
+                }
+
+                var options = _territoryOptions ??= GetTerritoryOptions();
+                var changed = TableFilter.MenuCheckbox("모두 표시", ref all);
+                if (changed)
+                {
+                    _hiddenTerritories.Clear();
+                    if (!all)
+                    {
+                        foreach (var territory in options)
+                        {
+                            _hiddenTerritories.Add(territory.Id);
+                        }
+                    }
+                }
+
+                M3Menu.Divider();
+                foreach (var territory in options)
+                {
+                    using var territoryId = ImRaii.PushId((int)territory.Id);
+                    var enabled = !_hiddenTerritories.Contains(territory.Id);
+                    var label = string.IsNullOrEmpty(territory.Name) ? "추천 지역 없음" : territory.Name;
+                    if (TableFilter.MenuCheckbox(label, ref enabled))
+                    {
+                        changed |= enabled
+                            ? _hiddenTerritories.Remove(territory.Id)
+                            : _hiddenTerritories.Add(territory.Id);
+                    }
+                }
+
+                return changed;
+            }
+
+            public override bool FilterFunc(ExtendedFish item)
+                => _hiddenTerritories.Count == 0 || !_hiddenTerritories.Contains(item.Uptime.Item1.Territory.Id);
+
+            private static List<Territory> GetTerritoryOptions()
+            {
+                var ids = new HashSet<uint>();
+                var options = new List<Territory>();
+                foreach (var spot in GatherBuddy.GameData.FishingSpots.Values)
+                {
+                    if (ids.Add(spot.Territory.Id))
+                    {
+                        options.Add(spot.Territory);
+                    }
+                }
+
+                options.Sort(static (left, right) => StringComparer.CurrentCulture.Compare(left.Name, right.Name));
+                if (ids.Add(Territory.Invalid.Id))
+                {
+                    options.Add(Territory.Invalid);
+                }
+
+                return options;
+            }
 
             public override void DrawColumn(ExtendedFish item, int _)
             {
@@ -587,17 +673,6 @@ public partial class Interface
                 }
 
                 HoverTooltip(item.Territories);
-            }
-
-            public override bool FilterFunc(ExtendedFish item)
-            {
-                var name = item.Territories;
-                if (FilterValue.Length == 0)
-                {
-                    return true;
-                }
-
-                return FilterRegex?.IsMatch(name) ?? name.Contains(FilterValue, StringComparison.InvariantCultureIgnoreCase);
             }
         }
 
