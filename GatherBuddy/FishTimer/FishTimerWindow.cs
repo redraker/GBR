@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using FishingSpot = GatherBuddy.Classes.FishingSpot;
 using TimeStamp = GatherBuddy.Time.TimeStamp;
+using Effects = GatherBuddy.Models.Effects;
 
 namespace GatherBuddy.FishTimer;
 
@@ -28,6 +29,9 @@ public partial class FishTimerWindow : Window, IDisposable
 
     private FishingSpot? _spot;
     private FishCache[] _availableFish = [];
+    private uint _catchSampleBaitId;
+    private int _catchSampleCount;
+    private (byte Modest, byte Ambitious) _catchSampleLures;
     private TimeStamp _nextUptimeChange = TimeStamp.MaxValue;
     private readonly FishRecorder _recorder;
     private readonly int _maxNumLines = GetMaxNumLines();
@@ -68,7 +72,7 @@ public partial class FishTimerWindow : Window, IDisposable
     private void OnLure()
     {
         _lureTime = _milliseconds;
-        UpdateFish();
+        UpdateFish(FishRecorder.CurrentLureStacks());
     }
 
     private static float Rounding
@@ -206,20 +210,27 @@ public partial class FishTimerWindow : Window, IDisposable
     private void SetSpot(FishingSpot? spot)
     {
         var newMilliseconds = (int)_recorder.Timer.ElapsedMilliseconds;
+        var lureStacks = spot is null ? default : FishRecorder.CurrentLureStacks();
+        var teamcraftUpdated = UpdateTeamcraft(spot?.Id ?? 0, _recorder.Record.BaitId, lureStacks);
         if (_spot != spot)
         {
             _spot = spot;
             // Recalculated and cached on the first draw.
             _spotName = null;
-            UpdateFish();
+            UpdateFish(lureStacks);
             _lureTime = int.MinValue;
         }
-        else if (newMilliseconds < _milliseconds
+        else if (_catchSampleBaitId != _recorder.Record.BaitId
+              || newMilliseconds < _milliseconds
               || GatherBuddy.EventFramework.FishingState is FishingState.None or FishingState.PoleReady
               && GatherBuddy.Time.ServerTime >= _nextUptimeChange)
         {
-            UpdateFish();
+            UpdateFish(lureStacks);
             _lureTime = int.MinValue;
+        }
+        else if (teamcraftUpdated || _catchSampleLures != lureStacks)
+        {
+            UpdateFish(lureStacks);
         }
 
         _milliseconds = spot == null ? 0 : newMilliseconds;
@@ -239,20 +250,59 @@ public partial class FishTimerWindow : Window, IDisposable
         return maxNumLines;
     }
 
-    private void UpdateFish()
+    private void UpdateFish((byte Modest, byte Ambitious) lureStacks)
     {
+        _catchSampleBaitId = _recorder.Record.BaitId;
+        _catchSampleLures = lureStacks;
+        _catchSampleCount = 0;
         if (_spot == null)
         {
             _availableFish = [];
         }
         else
         {
+            var catchCounts = new Dictionary<uint, int>();
+            if (_catchSampleBaitId != 0)
+            {
+                foreach (var record in _recorder.Records)
+                {
+                    if (record.SpotId != _spot.Id || record.BaitId != _catchSampleBaitId
+                     || !record.HasCatch || !record.Flags.HasFlag(Effects.Valid)
+                     || (record.Flags.ModestLure(), record.Flags.AmbitiousLure()) != lureStacks
+                     || record.Flags.HasLure() && !record.Flags.HasValidLure())
+                    {
+                        continue;
+                    }
+
+                    catchCounts[record.CatchId] = catchCounts.GetValueOrDefault(record.CatchId) + 1;
+                    ++_catchSampleCount;
+                }
+            }
+
             var hideUnavailable = GatherBuddy.Config.HideUnavailableFish;
             var hideUncaught = GatherBuddy.Config.HideUncaughtFish;
+            var teamcraftCounts = _teamcraftKey == (_spot.Id, _catchSampleBaitId, lureStacks) ? _teamcraftCounts : null;
+            long teamcraftTotal = 0;
+            if (teamcraftCounts is not null)
+            {
+                foreach (var fish in _spot.Items)
+                {
+                    teamcraftTotal += teamcraftCounts.GetValueOrDefault(fish.ItemId);
+                }
+            }
+
             var availableFish = new List<FishCache>(_spot.Items.Length);
             foreach (var fish in _spot.Items)
             {
-                var cache = new FishCache(_recorder, fish, _spot);
+                var catchCount = catchCounts.GetValueOrDefault(fish.ItemId);
+                var catchRate = catchCount > 0 ? $"M {100.0 * catchCount / _catchSampleCount:0.#}%" : null;
+                var teamcraftCount = teamcraftCounts?.GetValueOrDefault(fish.ItemId) ?? 0;
+                if (teamcraftCount > 0)
+                {
+                    var teamcraftRate = $"T {100.0 * teamcraftCount / teamcraftTotal:0.#}%";
+                    catchRate = catchRate is null ? teamcraftRate : $"{catchRate}  {teamcraftRate}";
+                }
+                var cache = new FishCache(_recorder, fish, _spot, catchRate);
                 if (hideUnavailable && cache.Unavailable || hideUncaught && cache.Uncaught)
                 {
                     continue;
@@ -359,7 +409,11 @@ public partial class FishTimerWindow : Window, IDisposable
                 baitString = baitCount > 999 ? " (>1k)" : $" ({baitCount})";
             }
 
-            DrawTextHeader(_recorder.Record.Bait.Name + baitString, _spotName, _milliseconds);
+            var sampleText = _catchSampleCount > 0 ? $" · M {_catchSampleCount:N0}건" : " · M 기록 없음";
+            var lureText = _catchSampleLures.Modest > 0 ? $" · 소박한 루어 ×{_catchSampleLures.Modest}"
+                : _catchSampleLures.Ambitious > 0 ? $" · 거대한 루어 ×{_catchSampleLures.Ambitious}" : "";
+            var baitHeader = EllipsifyString(_recorder.Record.Bait.Name + baitString + lureText + sampleText, _windowSize.X - 2 * _textMargin);
+            DrawTextHeader(baitHeader, _spotName, _milliseconds);
             DrawSecondLines();
             foreach (var (fish, i) in _availableFish.WithIndex())
             {

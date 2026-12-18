@@ -381,6 +381,17 @@ public partial class FishRecorder
         return null;
     }
 
+    internal static (byte Modest, byte Ambitious) CurrentLureStacks()
+    {
+        var status = FindLureStatus();
+        return status?.StatusId switch
+        {
+            3972 => (0, (byte)status.Param),
+            3973 => ((byte)status.Param, 0),
+            _ => default,
+        };
+    }
+
     private void UpdateLureStatus()
     {
         if (FindLureStatus() is { } currentStatus

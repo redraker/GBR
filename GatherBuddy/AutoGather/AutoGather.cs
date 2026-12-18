@@ -26,6 +26,7 @@ using GatherBuddy.Plugin;
 using GatherBuddy.SeFunctions;
 using GatherBuddy.Time;
 using GatherBuddy.Utilities;
+using GatherBuddy.Vulcan.Vendors;
 using Lumina.Excel.Sheets;
 using RebornMaterial;
 using System;
@@ -122,6 +123,7 @@ namespace GatherBuddy.AutoGather
         private bool _fishingApproachPathObserved;
         private bool _fishingApproachRecoveryPending;
         private const float MaxFishingAlternateDistance = 25f;
+        private const float FishingArrivalTolerance = 3f;
         private const uint FishWaryMessageId = 5517;
         private const uint FishAmissMessageId = 3516;
         private string? _fishWaryText;
@@ -502,6 +504,8 @@ namespace GatherBuddy.AutoGather
                     M3Gamepad.EnableInputBlocking(movement: false, camera: false);
                 }
 
+                _aethernetFishingSpot = null;
+                _fishingAethernetAttempted = false;
                 _enabled = value;
                 _plugin.Ipc?.AutoGatherEnabledChanged?.Invoke(value);
             }
@@ -1169,6 +1173,14 @@ namespace GatherBuddy.AutoGather
                     if (aethernetShard.RowId > 0)
                     {
                         name = aethernetShard.AethernetName.Value.Name.ToString();
+                        if (aethernetShard.AethernetGroup > 0
+                            && next.FishingSpot is { Spearfishing: false } fishingSpot
+                            && _plugin.FishRecorder.GetPositionForFishingSpot(fishingSpot) is { } recordedPosition
+                            && VendorNavigator.TryFindNearestShardInTerritory(targetTerritoryId, recordedPosition.Position,
+                                out var nearerShard, out _, out _, aethernetShard.AethernetGroup))
+                        {
+                            name = nearerShard;
+                        }
                     }
                     else
                     {
@@ -1538,6 +1550,63 @@ namespace GatherBuddy.AutoGather
             return default;
         }
 
+        private Classes.FishingSpot? _aethernetFishingSpot;
+        private bool _fishingAethernetAttempted;
+
+        private bool TryUseFishingAethernet(Classes.FishingSpot spot, Vector3 destination)
+        {
+            if (_aethernetFishingSpot != spot)
+            {
+                _aethernetFishingSpot = spot;
+                _fishingAethernetAttempted = false;
+            }
+
+            if (_fishingAethernetAttempted || !Lifestream.Enabled || IsGathering || IsFishing
+                || Player.Object == null || Dalamud.ClientState.TerritoryType != spot.Territory.Id
+                || Dalamud.Conditions[ConditionFlag.Casting] || Dalamud.Conditions[ConditionFlag.Occupied])
+            {
+                return false;
+            }
+
+            var activeId = Lifestream.ActiveAetheryteId;
+            if (activeId == 0 || Lifestream.IsBusy())
+            {
+                return false;
+            }
+
+            var source = Dalamud.GameData.GetExcelSheet<Lumina.Excel.Sheets.Aetheryte>().GetRowOrDefault(activeId);
+            if (source is not { AethernetGroup: > 0 } active || active.Territory.RowId != spot.Territory.Id)
+            {
+                return false;
+            }
+
+            _fishingAethernetAttempted = true;
+            if (!VendorNavigator.TryFindNearestShardInTerritory(spot.Territory.Id, destination,
+                    out var shard, out var remainingDistance, out var shardDistanceToPlayer, active.AethernetGroup))
+            {
+                return false;
+            }
+
+            var player = Player.Position;
+            var directDistance = Vector2.Distance(new Vector2(player.X, player.Z), new Vector2(destination.X, destination.Z));
+            if (shardDistanceToPlayer <= 10f || directDistance - remainingDistance < 15f)
+            {
+                return false;
+            }
+
+            StopNavigation();
+            if (!Lifestream.AethernetTeleport(shard))
+            {
+                return false;
+            }
+
+            AutoStatus = $"에테라이트 망으로 {shard}(으)로 이동하는 중...";
+            GatherBuddy.Log.Debug($"[AutoGather] Fishing aethernet to '{shard}' for '{spot.Name}': direct={directDistance:F1}y, remaining={remainingDistance:F1}y");
+            TaskManager.DelayNext(1000);
+            TaskManager.Enqueue(() => !Lifestream.Enabled || !Lifestream.IsBusy(), 30000);
+            return true;
+        }
+
         private void DoFishMovement(GatherTarget next)
         {
             Debug.Assert(next.Fish != null);
@@ -1638,6 +1707,11 @@ namespace GatherBuddy.AutoGather
             if (_fishingApproachPosition == default)
             {
                 SetFishingApproachPosition(fish, fishingSpotData.Position);
+            }
+
+            if (TryUseFishingAethernet(next.FishingSpot!, fishingSpotData.Position))
+            {
+                return;
             }
 
             if (next.Fish.UmbralWeather.IsUmbral)
@@ -1891,7 +1965,11 @@ namespace GatherBuddy.AutoGather
                 return;
             }
 
-            if (Vector3.Distance(fishingSpotData.Position, Player.Position) < 1)
+            var distanceToFishingSpot = Vector3.Distance(fishingSpotData.Position, Player.Position);
+            var pathEndedNearFishingSpot = !isPathing && !isPathGenerating
+                && CurrentDestination == fishingSpotData.Position
+                && distanceToFishingSpot <= FishingArrivalTolerance;
+            if (distanceToFishingSpot < 1f || pathEndedNearFishingSpot)
             {
                 if (IsPathing || IsPathGenerating)
                 {

@@ -267,20 +267,20 @@ public class VendorNavigator
         return true;
     }
 
-    private static bool TryFindNearestShardInTerritory(uint territoryId, Vector3 npcPosition, out string shardName, out float shardDistanceToVendor, out float shardDistanceToPlayer)
+    internal static bool TryFindNearestShardInTerritory(uint territoryId, Vector3 destination, out string shardName, out float shardDistanceToDestination, out float shardDistanceToPlayer, uint aethernetGroup = 0)
     {
-        if (TryGetHousingDistrict(territoryId, out var housingDistrict))
+        if (aethernetGroup == 0 && TryGetHousingDistrict(territoryId, out var housingDistrict))
         {
-            return TryFindNearestResidentialShard(housingDistrict, npcPosition, out shardName, out shardDistanceToVendor, out shardDistanceToPlayer);
+            return TryFindNearestResidentialShard(housingDistrict, destination, out shardName, out shardDistanceToDestination, out shardDistanceToPlayer);
         }
 
-        if (TryFindNearestCustomAethernetShardInTerritory(territoryId, npcPosition, out shardName, out shardDistanceToVendor, out shardDistanceToPlayer))
+        if (aethernetGroup == 0 && TryFindNearestCustomAethernetShardInTerritory(territoryId, destination, out shardName, out shardDistanceToDestination, out shardDistanceToPlayer))
         {
             return true;
         }
 
         shardName = string.Empty;
-        shardDistanceToVendor = float.MaxValue;
+        shardDistanceToDestination = float.MaxValue;
         shardDistanceToPlayer = float.MaxValue;
 
         var aetheryteSheet = Dalamud.GameData.GetExcelSheet<Aetheryte>();
@@ -289,13 +289,13 @@ public class VendorNavigator
             return false;
         }
 
-        var npcXZ = new Vector2(npcPosition.X, npcPosition.Z);
+        var destinationXZ = new Vector2(destination.X, destination.Z);
         var player = Dalamud.Objects.LocalPlayer;
         var playerXZ = player != null ? new Vector2(player.Position.X, player.Position.Z) : Vector2.Zero;
 
         foreach (var shard in aetheryteSheet)
         {
-            if (shard.IsAetheryte || shard.Territory.RowId != territoryId || shard.AethernetName.RowId == 0)
+            if (shard.IsAetheryte || shard.Territory.RowId != territoryId || shard.AethernetName.RowId == 0 || (aethernetGroup != 0 && shard.AethernetGroup != aethernetGroup))
             {
                 continue;
             }
@@ -312,14 +312,14 @@ public class VendorNavigator
                 continue;
             }
 
-            var distanceToVendor = Vector2.Distance(npcXZ, shardXZ.Value);
-            if (distanceToVendor >= shardDistanceToVendor)
+            var distanceToDestination = Vector2.Distance(destinationXZ, shardXZ.Value);
+            if (distanceToDestination >= shardDistanceToDestination)
             {
                 continue;
             }
 
             shardName = currentShardName;
-            shardDistanceToVendor = distanceToVendor;
+            shardDistanceToDestination = distanceToDestination;
             shardDistanceToPlayer = player != null ? Vector2.Distance(playerXZ, shardXZ.Value) : float.MaxValue;
         }
 

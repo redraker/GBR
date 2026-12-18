@@ -60,6 +60,7 @@ public partial class FishTimerWindow
     {
         private readonly ExtendedFish _fish;
         private readonly string _textLine;
+        private readonly string? _catchRate;
         private readonly ISharedImmediateTexture _icon;
         private readonly FishRecordTimes.Times _all;
         private readonly FishRecordTimes.Times _baitSpecific;
@@ -99,9 +100,10 @@ public partial class FishTimerWindow
             };
         }
 
-        public FishCache(FishRecorder recorder, Fish fish, FishingSpot spot)
+        public FishCache(FishRecorder recorder, Fish fish, FishingSpot spot, string? catchRate)
         {
             _fish = FindExtendedFish(fish) ?? new ExtendedFish(fish);
+            _catchRate = catchRate;
 
             // Get All and Bait Times and set caught-with-bait information.
             _all = new FishRecordTimes.Times();
@@ -268,14 +270,18 @@ public partial class FishTimerWindow
             var markerWidth = caught ? ImGui.CalcTextSize(caughtMarker).X + 2 * padding : 0;
             var rightEdge = window._windowSize.X - markerWidth;
 
+            var now = GatherBuddy.Time.ServerTime;
+            var isActiveUptime = !Unavailable && NextUptime != TimeInterval.Always
+                && NextUptime.Start <= now && now < NextUptime.End;
             var timeString = NextUptime == TimeInterval.Always
                 ? null
-                : NextUptime.Start > GatherBuddy.Time.ServerTime
-                    ? TimeInterval.DurationString(NextUptime.Start, GatherBuddy.Time.ServerTime, true)
-                    : NextUptime.End < GatherBuddy.Time.ServerTime
+                : NextUptime.Start > now
+                    ? TimeInterval.DurationString(NextUptime.Start, now, true)
+                    : NextUptime.End < now
                         ? "(종료됨)"
-                        : TimeInterval.DurationString(NextUptime.End, GatherBuddy.Time.ServerTime, true);
-            var textWidth = timeString is null ? 0 : ImGui.CalcTextSize(timeString).X;
+                        : TimeInterval.DurationString(NextUptime.End, now, true);
+            var detail = _catchRate is null ? timeString : timeString is null ? _catchRate : $"{_catchRate}  {timeString}";
+            var textWidth = detail is null ? 0 : ImGui.CalcTextSize(detail).X;
 
             // Icon
             if (_icon.TryGetWrap(out var wrap, out _))
@@ -452,13 +458,28 @@ public partial class FishTimerWindow
             }
 
             // Time
-            if (timeString is not null)
+            if (detail is not null)
             {
                 var iconCount = (collectible ? 1 : 0) + (multiHook ? 1 : 0) + (oceanType ? 1 : 0);
                 var offset = textWidth + iconCount * window._iconSize.X;
                 ImGui.SameLine(rightEdge - offset - padding);
                 ImGui.AlignTextToFramePadding();
-                ImGui.TextUnformatted(timeString);
+                if (isActiveUptime && timeString is not null)
+                {
+                    if (_catchRate is not null)
+                    {
+                        ImGui.TextUnformatted(_catchRate);
+                        ImGui.SameLine(0, ImGui.CalcTextSize("  ").X);
+                        ImGui.AlignTextToFramePadding();
+                    }
+
+                    using var activeColor = ImRaii.PushColor(ImGuiCol.Text, new Vector4(0.45f, 1f, 0.5f, 1f));
+                    ImGui.TextUnformatted(timeString);
+                }
+                else
+                {
+                    ImGui.TextUnformatted(detail);
+                }
             }
 
             if (caught)
