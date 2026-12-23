@@ -59,6 +59,8 @@ public partial class FishTimerWindow : Window, IDisposable
         IsOpen = GatherBuddy.Config.ShowFishTimer;
         Namespace = "FishingTimer";
         RespectCloseHotkey = false;
+        AllowPinning = false;
+        AllowClickthrough = false;
         DisableWindowSounds = true;
         _recorder.UsedLure += OnLure;
     }
@@ -381,7 +383,10 @@ public partial class FishTimerWindow : Window, IDisposable
 
         if (GatherBuddy.EventFramework.FishingState == FishingState.None)
         {
-            SetSpot(null);
+            if (_spot != null)
+            {
+                SetSpot(null);
+            }
             return false;
         }
 

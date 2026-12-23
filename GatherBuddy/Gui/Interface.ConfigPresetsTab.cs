@@ -3,12 +3,14 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Utility;
 using GatherBuddy.AutoGather;
+using GatherBuddy.Config.Settings;
 using GatherBuddy.Interfaces;
+using GatherBuddy.Localization;
 using GatherBuddy.Plugin;
 using GatherBuddy.RebornUI;
 using GatherBuddy.RebornUI.Settings;
 using Lumina.Excel.Sheets;
-using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using RebornMaterial;
 using System;
 using System.Collections.Generic;
@@ -31,6 +33,8 @@ namespace GatherBuddy.Gui
         public class ConfigPresetsSelector : ItemSelector<ConfigPreset>
         {
             private const string FileName = "actions.json";
+
+            private static readonly ConfigSiblingFile SaveFile = new(FileName, 1);
 
             public ConfigPresetsSelector()
                 : base([], Flags.All ^ Flags.Drop)
@@ -130,36 +134,14 @@ namespace GatherBuddy.Gui
             }
 
             public void Save()
-            {
-                var file = Plugin.Functions.ObtainSaveFile(FileName);
-                if (file == null)
-                {
-                    return;
-                }
-
-                try
-                {
-                    var text = JsonConvert.SerializeObject(Items, Formatting.Indented);
-                    File.WriteAllText(file.FullName, text);
-                }
-                catch (Exception e)
-                {
-                    GatherBuddy.Log.Error($"설정 프리셋 데이터를 직렬화하지 못했습니다:\n{e}");
-                }
-            }
+                => SaveFile.Save(() => JToken.FromObject(Items));
 
             private void Load()
             {
                 try
                 {
-                    List<ConfigPreset>? items = null;
-
-                    var file = Plugin.Functions.ObtainSaveFile(FileName);
-                    if (file != null && file.Exists)
-                    {
-                        var text = File.ReadAllText(file.FullName);
-                        items = JsonConvert.DeserializeObject<List<ConfigPreset>>(text);
-                    }
+                    var items = SaveFile.Load(static (token, _) => token.ToObject<List<ConfigPreset>>() ?? throw new InvalidDataException("The file is empty."),
+                        "Gathering presets");
 
                     if (items != null && items.Count > 0)
                     {
@@ -471,7 +453,7 @@ namespace GatherBuddy.Gui
                 return;
             }
 
-            using var card = M3Card.Begin("preset_general", "일반", FontAwesomeIcon.Cog, M3.AccentFor(2));
+            using var card = M3Card.Begin("preset_general", "General", FontAwesomeIcon.Cog, M3.AccentFor(2));
             if (types.Crystals || types.Other)
             {
                 var gp = preset.GatherableMinGP;
@@ -646,7 +628,7 @@ namespace GatherBuddy.Gui
             using var sub = M3SubGroup.Begin();
             var low = cordial.MinGP;
             var high = cordial.MaxGP;
-            if (M3Widgets.RowIntRange("GP", ref low, ref high, 0, ConfigPreset.MaxGP, supporting: "Use it while your GP is in this range."))
+            if (M3Widgets.RowIntRange("GP", ref low, ref high, 0, ConfigPreset.MaxGP, supporting: "GP가 이 범위에 있을 때 사용합니다."))
             {
                 cordial.MinGP = low;
                 cordial.MaxGP = high;
@@ -891,7 +873,7 @@ namespace GatherBuddy.Gui
 
             using var sub = M3SubGroup.Begin();
             var above = action.GpThresholdAbove ? 0 : 1;
-            if (M3Widgets.RowSegmented("GP가 다음 조건일 때 사용", ref above, SettingRows.AboveBelowSegments))
+            if (M3Widgets.RowSegmented("GP가 다음 조건일 때 사용", ref above, Loc.T(SettingRows.AboveBelowSegments)))
             {
                 action.GpThresholdAbove = above == 0;
                 MarkPresetsDirty();
@@ -934,7 +916,7 @@ namespace GatherBuddy.Gui
                 return order != 0 ? order : a.Order.CompareTo(b.Order);
             });
 
-            var list = new List<(string Name, uint RowId)>(entries.Count + 1) { ("없음", 0u) };
+            var list = new List<(string Name, uint RowId)>(entries.Count + 1) { ("None", 0u) };
             foreach (var (name, rowId, count, _) in entries)
             {
                 list.Add(($"{name} ({count})", rowId));

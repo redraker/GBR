@@ -1,12 +1,11 @@
+using GatherBuddy.Config.Settings;
 using GatherBuddy.Interfaces;
-using GatherBuddy.Plugin;
-using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Runtime.InteropServices;
-using Functions = GatherBuddy.Plugin.Functions;
 
 namespace GatherBuddy.AutoGather.Lists;
 
@@ -29,9 +28,12 @@ public class ManualOrderSortMode : ISortMode<AutoGatherList>
 public partial class AutoGatherListsManager : IDisposable
 {
     public event Action? ActiveItemsChanged;
+    internal int ActiveItemsRevision { get; private set; }
 
     private const string FileName = "auto_gather_lists.json";
     private const string FileNameFallback = "gather_window.json";
+
+    private static readonly ConfigSiblingFile SaveFile = new(FileName, 1);
 
     private readonly FileSystem<AutoGatherList> _fileSystem;
     private readonly List<(IGatherable Item, uint Quantity)> _activeItems = [];
@@ -52,7 +54,7 @@ public partial class AutoGatherListsManager : IDisposable
         => _fallbackItems.AsReadOnly();
 
     internal bool UsesRetainerInventory(IGatherable item)
-        => !_localInventoryActiveItems.Contains(item);
+        => !_localInventoryActiveItems.Contains(GatherableSources.Canonical(item));
 
     public AutoGatherListsManager()
     {
@@ -138,6 +140,7 @@ public partial class AutoGatherListsManager : IDisposable
             RefreshActiveItems();
         }
 
+        ActiveItemsRevision++;
         ActiveItemsChanged?.Invoke();
     }
 
@@ -190,15 +193,7 @@ public partial class AutoGatherListsManager : IDisposable
     }
 
     public void Save()
-    {
-        var file = Functions.ObtainSaveFile(FileName);
-        if (file == null)
-        {
-            GatherBuddy.Log.Error("Failed to obtain save file for auto-gather lists");
-            return;
-        }
-
-        try
+        => SaveFile.Save(() =>
         {
             List<AutoGatherList> allLists = [.. _fileSystem.Values];
             foreach (var list in allLists)
@@ -209,41 +204,21 @@ public partial class AutoGatherListsManager : IDisposable
                 }
             }
 
-            var text = JsonConvert.SerializeObject(allLists.ConvertAll(p => new AutoGatherList.Config(p)), Formatting.Indented);
-            File.WriteAllText(file.FullName, text);
-        }
-        catch (Exception e)
-        {
-            GatherBuddy.Log.Error($"Error serializing auto-gather lists data:\n{e}");
-        }
-    }
+            return JToken.FromObject(allLists.ConvertAll(p => new AutoGatherList.Config(p)));
+        });
 
     public static AutoGatherListsManager Load()
     {
-        var file = Functions.ObtainSaveFile(FileName);
-        if (file is not { Exists: true })
+        static AutoGatherListsManager Parse(JToken token, int _)
+            => new(token.ToObject<AutoGatherList.Config[]>() ?? throw new InvalidDataException("The file is empty."));
+
+        var existed = SaveFile.Exists;
+        var manager = SaveFile.Load(Parse, "Auto-gather lists");
+        if (manager == null && !existed)
         {
-            file = Functions.ObtainSaveFile(FileNameFallback);
+            manager = new ConfigSiblingFile(FileNameFallback, 1).Load(Parse, "Auto-gather lists from the gather window", false);
         }
 
-        if (file is { Exists: true })
-        {
-            try
-            {
-                var text = File.ReadAllText(file.FullName);
-                var configs = JsonConvert.DeserializeObject<AutoGatherList.Config[]>(text);
-                if (configs != null)
-                {
-                    return new AutoGatherListsManager(configs);
-                }
-            }
-            catch (Exception e)
-            {
-                GatherBuddy.Log.Error($"Error deserializing auto gather lists:\n{e}");
-                Communicator.PrintError("[GatherBuddy Reborn] 자동 채집 목록을 불러오지 못해 초기화했습니다.");
-            }
-        }
-
-        return new AutoGatherListsManager();
+        return manager ?? new AutoGatherListsManager();
     }
 }

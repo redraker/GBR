@@ -1,9 +1,13 @@
 ﻿using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using GatherBuddy.Config;
+using GatherBuddy.Config.Settings;
 using GatherBuddy.Crafting;
 using GatherBuddy.RebornUI.Settings;
 using RebornMaterial;
 using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Numerics;
 
 namespace GatherBuddy.Gui;
@@ -21,20 +25,69 @@ public partial class VulcanWindow
 
     private static readonly VulcanSolverMode[] SolverModes = [VulcanSolverMode.PureRaphael, VulcanSolverMode.StandardSolver, VulcanSolverMode.ProgressOnly];
 
+    private static Configuration Cfg
+        => GatherBuddy.Config;
+
+    private static ConfigSetting<T> S<T>(Expression<Func<T>> member)
+        => ConfigSchema.Get(member);
+
+    private static ConfigSetting<int> ActionDelaySetting
+        => field ??= S(() => Cfg.VulcanExecutionDelayMs);
+
+    private static ConfigSetting<bool> ContextMenuSetting
+        => field ??= S(() => Cfg.VulcanContextMenuEntries);
+
+    private static ConfigSetting<bool> RecipeTooltipsSetting
+        => field ??= S(() => Cfg.ShowRecipeBrowserTooltips);
+
+    private static ConfigSetting<ModifiableHotkey> RecipesHotkeySetting
+        => field ??= S(() => Cfg.VulcanRecipesTabHotkey);
+
+    private static ConfigSetting<bool> MateriaSetting
+        => field ??= S(() => Cfg.VulcanMateriaConfig.Enabled);
+
+    private static ConfigSetting<bool> RetainerBellSetting
+        => field ??= S(() => Cfg.VulcanRetainerBellConfig.AutoNavigateToRetainerBell);
+
+    private static ConfigSetting<VulcanSolverMode> SolverModeSetting
+        => field ??= S(() => Cfg.RaphaelSolverConfig.SolverMode);
+
+    private static ConfigSetting<bool> RepairEnabledSetting
+        => field ??= S(() => Cfg.VulcanRepairConfig.Enabled);
+
+    private static ConfigSetting<int> RepairThresholdSetting
+        => field ??= S(() => Cfg.VulcanRepairConfig.RepairThreshold);
+
+    private static ConfigSetting<bool> PrioritizeNpcSetting
+        => field ??= S(() => Cfg.VulcanRepairConfig.PrioritizeNPCRepair);
+
+    private static ConfigSetting<uint> RepairNpcSetting
+        => field ??= S(() => Cfg.VulcanRepairConfig.PreferredRepairNPCDataId);
+
+    private static ConfigSetting<int> MaxSolvesSetting
+        => field ??= S(() => Cfg.RaphaelSolverConfig.MaxConcurrentRaphaelProcesses);
+
+    private static ConfigSetting<int> SolveTimeoutSetting
+        => field ??= S(() => Cfg.RaphaelSolverConfig.RaphaelTimeoutMinutes);
+
+    private static ConfigSetting<int> CacheAgeSetting
+        => field ??= S(() => Cfg.RaphaelSolverConfig.SolutionCacheMaxAgeDays);
+
+    private static ConfigSetting<bool> BackloadSetting
+        => field ??= S(() => Cfg.RaphaelSolverConfig.RaphaelBackloadProgress);
+
+    private static ConfigSetting<bool> SpecialistSetting
+        => field ??= S(() => Cfg.RaphaelSolverConfig.RaphaelAllowSpecialistActions);
+
     private void DrawSettingsPage()
     {
         using (M3Card.Begin("vulcan_settings_crafting", "제작", FontAwesomeIcon.Hammer, M3.AccentFor(0)))
         {
             DrawSolverMode();
-            SettingRows.Slider("기술 사용 간격", "제작 기술 사이의 대기 시간(밀리초)입니다. 0은 즉시, 1000은 최대 지연입니다.",
-                GatherBuddy.Config.VulcanExecutionDelayMs, 0, 1000, v => GatherBuddy.Config.VulcanExecutionDelayMs = v);
-            SettingRows.Switch("우클릭 메뉴 항목",
-                "게임 내 우클릭 메뉴에 Vulcan 항목(Vulcan에서 열기, 제작 목록에 추가, 상점 구매 목록에 추가)을 표시합니다.",
-                GatherBuddy.Config.VulcanContextMenuEntries, v => GatherBuddy.Config.VulcanContextMenuEntries = v);
-            SettingRows.Switch("레시피 검색 결과 툴팁 표시", "레시피 페이지에서 결과 아이템에 마우스를 올리면 게임의 아이템 툴팁을 표시합니다.",
-                GatherBuddy.Config.ShowRecipeBrowserTooltips, v => GatherBuddy.Config.ShowRecipeBrowserTooltips = v);
-            SettingRows.Hotkey("레시피 창 단축키", "Vulcan을 레시피 페이지로 바로 엽니다.",
-                GatherBuddy.Config.VulcanRecipesTabHotkey, v => GatherBuddy.Config.VulcanRecipesTabHotkey = v);
+            SettingRows.Slider(ActionDelaySetting);
+            SettingRows.Switch(ContextMenuSetting);
+            SettingRows.Switch(RecipeTooltipsSetting);
+            SettingRows.Hotkey(RecipesHotkeySetting);
         }
 
         using (M3Card.Begin("vulcan_settings_repair", "수리", FontAwesomeIcon.Wrench, M3.AccentFor(1)))
@@ -44,13 +97,8 @@ public partial class VulcanWindow
 
         using (M3Card.Begin("vulcan_settings_between", "제작 사이", FontAwesomeIcon.Gem, M3.AccentFor(2)))
         {
-            var materia = GatherBuddy.Config.VulcanMateriaConfig;
-            SettingRows.Switch("마테리아 추출 활성화", "제작 사이에 정신력 결속도가 100%인 장비에서 마테리아를 추출합니다.",
-                materia.Enabled, v => materia.Enabled = v);
-
-            var retainerBell = GatherBuddy.Config.VulcanRetainerBellConfig;
-            SettingRows.Switch("집사 호출 종 자동 이동", "집사 보충을 시작할 때 가장 가까운 집사 호출 종으로 이동합니다.",
-                retainerBell.AutoNavigateToRetainerBell, v => retainerBell.AutoNavigateToRetainerBell = v);
+            SettingRows.Switch(MateriaSetting);
+            SettingRows.Switch(RetainerBellSetting);
         }
 
         using (M3Card.Begin("vulcan_settings_raphael", "Raphael 계산기", FontAwesomeIcon.Brain, M3.AccentFor(3)))
@@ -60,104 +108,74 @@ public partial class VulcanWindow
     }
 
     private static void DrawSolverMode()
-    {
-        var raphaelConfig = GatherBuddy.Config.RaphaelSolverConfig;
-        var index = Math.Max(0, Array.IndexOf(SolverModes, raphaelConfig.SolverMode));
-        var width = MathF.Max(M3Widgets.ComboWidthFor(SolverModeNames[1]), 160f * M3.Scale);
-        var row = M3SettingRow.Begin("계산기 모드", "Vulcan이 사용할 제작 기술을 결정하는 방식입니다.", new Vector2(width, M3Widgets.ComboHeight));
-        ImGui.SetCursorScreenPos(row.ControlPosition);
-        var changed = M3Widgets.Combo("##vulcan_solver_mode", ref index, SolverModeNames.Length, i => SolverModeNames[i], width,
-            itemTooltip: i => SolverModeTooltips[i]);
-        M3SettingRow.End(row);
-
-        if (!changed || index < 0 || index >= SolverModes.Length || SolverModes[index] == raphaelConfig.SolverMode)
+        => SettingRows.Row(SolverModeSetting, static (string label, string? description, bool enabled, ref VulcanSolverMode value) =>
         {
-            return;
-        }
+            var index = Math.Max(0, Array.IndexOf(SolverModes, value));
+            var width = MathF.Max(M3Widgets.ComboWidthFor(SolverModeNames[1]), 160f * M3.Scale);
+            var row = M3SettingRow.Begin(label[..label.IndexOf("##", StringComparison.Ordinal)], description, new Vector2(width, M3Widgets.ComboHeight),
+                disabled: !enabled);
+            ImGui.SetCursorScreenPos(row.ControlPosition);
+            var changed = M3Widgets.Combo("##vulcan_solver_mode", ref index, SolverModeNames.Length, i => SolverModeNames[i], width,
+                enabled: enabled, itemTooltip: i => SolverModeTooltips[i]);
+            M3SettingRow.End(row);
+            if (!changed || index < 0 || index >= SolverModes.Length)
+            {
+                return false;
+            }
 
-        raphaelConfig.SolverMode = SolverModes[index];
-        GatherBuddy.Config.Save();
-        CraftingGameInterop.ReloadSolvers();
-    }
+            value = SolverModes[index];
+            return true;
+        });
+
+    private static readonly Func<int, string> RepairNpcLabel = static i =>
+    {
+        var npcs = RepairNPCHelper.RepairNPCs;
+        return i == 0 ? "현재 지역의 NPC" : $"{npcs[i - 1].Name} - {GetTerritoryName(npcs[i - 1].TerritoryType)}";
+    };
 
     private static void DrawVulcanRepairConfig()
     {
-        var config = GatherBuddy.Config.VulcanRepairConfig;
-        SettingRows.Switch("자동 수리 활성화", "필요한 경우 제작 사이에 장비를 자동으로 수리합니다.", config.Enabled, v => config.Enabled = v);
-        SettingRows.Slider("수리 기준", "장비 중 내구도가 가장 낮은 부위가 이 비율 아래로 떨어지면 수리합니다.",
-            config.RepairThreshold, 0, 99, v => config.RepairThreshold = v);
-        SettingRows.Switch("NPC 수리 우선", "NPC 수리 상인이 있고 길이 충분하면 NPC에게 수리합니다. 그렇지 않으면 직접 수리합니다.",
-            config.PrioritizeNPCRepair, v => config.PrioritizeNPCRepair = v);
-
-        if (!config.PrioritizeNPCRepair)
-        {
-            return;
-        }
+        SettingRows.Switch(RepairEnabledSetting);
+        SettingRows.Slider(RepairThresholdSetting);
+        SettingRows.Switch(PrioritizeNpcSetting);
 
         using var sub = M3SubGroup.Begin();
         var npcs = RepairNPCHelper.RepairNPCs;
-        var current = config.PreferredRepairNPC;
-        var index = 0;
-        if (current != null)
+        SettingRows.Row(RepairNpcSetting, npcs, static (ConfigSetting<uint> _, List<RepairNPCData> npcs, string label, string? description, bool enabled,
+            ref uint value) =>
         {
-            var found = npcs.FindIndex(n => n.DataId == current.DataId);
-            index = found >= 0 ? found + 1 : 0;
-        }
+            var index = 0;
+            for (var i = 0; value != 0 && i < npcs.Count; ++i)
+            {
+                if (npcs[i].DataId == value)
+                {
+                    index = i + 1;
+                    break;
+                }
+            }
 
-        var supporting = npcs.Count == 0
-            ? "수리 NPC 목록을 불러오는 중입니다."
-            : "수리가 필요할 때 이동할 수리 NPC입니다. 현재 지역에서 가까운 수리 NPC를 사용합니다.";
-        if (!M3Widgets.RowCombo("선호 수리 NPC", ref index, npcs.Count + 1,
-                i => i == 0 ? "현재 지역의 NPC" : $"{npcs[i - 1].Name} - {GetTerritoryName(npcs[i - 1].TerritoryType)}",
-                supporting, search: true))
-        {
-            return;
-        }
+            var supporting = npcs.Count == 0 ? "수리 NPC 목록을 불러오는 중입니다." : description;
+            if (!M3Widgets.RowCombo(label, ref index, npcs.Count + 1, RepairNpcLabel, supporting, search: true, enabled: enabled))
+            {
+                return false;
+            }
 
-        if (index <= 0 || index > npcs.Count)
-        {
-            config.PreferredRepairNPC = null;
-            config.PreferredRepairNPCDataId = 0;
-        }
-        else
-        {
-            var npc = npcs[index - 1];
-            config.PreferredRepairNPC = npc;
-            config.PreferredRepairNPCDataId = npc.DataId;
-        }
+            value = index <= 0 || index > npcs.Count ? 0u : npcs[index - 1].DataId;
+            return true;
+        });
 
-        GatherBuddy.Config.Save();
     }
 
     private static void DrawRaphaelConfig()
     {
         var coordinator = GatherBuddy.RaphaelSolveCoordinator;
-        var raphaelConfig = GatherBuddy.Config.RaphaelSolverConfig;
+        var raphaelConfig = Cfg.RaphaelSolverConfig;
 
-        SettingRows.Number("최대 동시 계산 수", "Raphael 계산을 동시에 실행할 수 있는 최대 개수입니다.",
-            raphaelConfig.MaxConcurrentRaphaelProcesses, 1, 1000, v => raphaelConfig.MaxConcurrentRaphaelProcesses = v);
-        SettingRows.Number("계산 제한 시간",
-            "Raphael 계산 1회당 제한 시간(분)입니다. 이 시간을 초과하면 실패로 처리하고 해당 제작을 건너뜁니다.",
-            raphaelConfig.RaphaelTimeoutMinutes, 1, 60, v => raphaelConfig.RaphaelTimeoutMinutes = v, 1, "분");
-        SettingRows.Number("캐시 최대 보관 기간", "플러그인 실행 시 이 기간보다 오래된 계산 결과를 삭제합니다.",
-            raphaelConfig.SolutionCacheMaxAgeDays, 1, 365, v => raphaelConfig.SolutionCacheMaxAgeDays = v, 1, "일");
-
-        if (SettingRows.Switch("진행도 기술 후반 사용",
-                "제작 순서 마지막에만 작업 기술을 사용합니다. 달성 가능한 품질이 낮아질 수 있으므로 최고 품질을 원한다면 끄세요."
-              + "이 설정을 변경하면 계산 결과 캐시가 삭제됩니다.",
-                raphaelConfig.RaphaelBackloadProgress, v => raphaelConfig.RaphaelBackloadProgress = v))
-        {
-            coordinator.Clear();
-        }
-
-        if (SettingRows.Switch("전문장인 기술 허용",
-                "기본값은 꺼짐입니다. 끄면 전문장인이더라도 Raphael은 일반 제작 순서를 생성합니다."
-              + "이 설정을 변경하면 계산 결과 캐시가 삭제됩니다.",
-                raphaelConfig.RaphaelAllowSpecialistActions, v => raphaelConfig.RaphaelAllowSpecialistActions = v))
-        {
-            coordinator.Clear();
-        }
-
+        SettingRows.Number(MaxSolvesSetting);
+        SettingRows.Number(SolveTimeoutSetting);
+        SettingRows.Number(CacheAgeSetting);
+        SettingRows.Switch(BackloadSetting);
+        SettingRows.Switch(SpecialistSetting);
         M3Widgets.SectionLabel("상태");
         var muted = M3.Scheme.OnSurfaceVariant;
         M3Widgets.RowValue("진행 중인 계산", $"{coordinator.ActiveSolves} / {raphaelConfig.MaxConcurrentRaphaelProcesses}", null,

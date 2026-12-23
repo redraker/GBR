@@ -56,6 +56,8 @@ public class GatherWindow : M3PanelWindow
         _content = new GatherWindowContent(plugin);
         IsOpen = GatherBuddy.Config.ShowGatherWindow;
         RespectCloseHotkey = false;
+        AllowPinning = false;
+        AllowClickthrough = false;
         Namespace = "GatherHelperReborn";
         DisableWindowSounds = true;
     }
@@ -118,7 +120,7 @@ public class GatherWindow : M3PanelWindow
             (false, false) => ColorId.UpcomingItem.Value(),
         };
 
-        using var color = ImRaii.PushColor(ImGuiCol.Text, colorU32);
+        using var color = ImRaii.PushColor(ImGuiCol.Text, Ui.TextColor(colorU32));
         ImGui.TextUnformatted(TimeInterval.DurationString(active ? time.End : time.Start, GatherBuddy.Time.ServerTime, false));
         color.Pop();
 
@@ -377,6 +379,14 @@ public sealed class GatherWindowMinimal : M3Window
 internal sealed class GatherWindowContent(GatherBuddy plugin)
 {
     private readonly List<(IGatherable Item, ILocation Location, TimeInterval Uptime, uint Quantity)> _data = [];
+    private readonly Dictionary<IGatherable, long> _quantities = [];
+    private readonly List<int> _inventoryCounts = [];
+    private int _autoGatherRevision = -1;
+    private int _presetRevision = -1;
+    private TimeStamp _lastRefreshTime;
+    private long _lastRefreshTick;
+    private bool _lastSortByUptime;
+    private uint _lastTerritory;
     private int _deleteSet = -1;
     private int _deleteItemIdx = -1;
     private bool _deleteAutoGather;
@@ -442,12 +452,12 @@ internal sealed class GatherWindowContent(GatherBuddy plugin)
         {
             using (ImRaii.PushFont(UiBuilder.IconFont))
             {
-                ImGui.TextColored(M3.Scheme.Primary, FontAwesomeIcon.Crosshairs.ToIconString());
+                ImGui.TextColored(M3.TextColor(M3.Scheme.Primary), FontAwesomeIcon.Crosshairs.ToIconString());
             }
 
             ImGui.SameLine(0, M3.Space1);
             var targetName = target.Name[GatherBuddy.Language];
-            ImGui.TextColored(M3.Scheme.Primary, targetName);
+            ImGui.TextColored(M3.TextColor(M3.Scheme.Primary), targetName);
             contentW = MathF.Max(contentW,
                 M3Draw.MeasureIcon(FontAwesomeIcon.Crosshairs).X + M3.Space1 + ImGui.CalcTextSize(targetName).X);
         }
@@ -457,8 +467,10 @@ internal sealed class GatherWindowContent(GatherBuddy plugin)
         var showTimers = GatherBuddy.Config.ShowGatherWindowTimers;
         var maxItemW = 0f;
         var maxTimerW = 0f;
+        _inventoryCounts.Clear();
         if (autoSizeWidth)
         {
+            _inventoryCounts.Capacity = System.Math.Max(_inventoryCounts.Capacity, _data.Count);
             var lineH = ImGui.GetTextLineHeight();
             var now = GatherBuddy.Time.ServerTime;
             var onlyAvail = GatherBuddy.Config.ShowGatherWindowOnlyAvailable;
@@ -467,10 +479,13 @@ internal sealed class GatherWindowContent(GatherBuddy plugin)
             {
                 if (onlyAvail && time.Start > now)
                 {
+                    _inventoryCounts.Add(0);
                     continue;
                 }
 
                 var invCount = item.GetTotalCount(plugin.AutoGatherListsManager.UsesRetainerInventory(item));
+                _inventoryCounts.Add(invCount);
+
                 if (quantity > 0 && invCount >= quantity && hideCompleted)
                 {
                     continue;
@@ -511,9 +526,11 @@ internal sealed class GatherWindowContent(GatherBuddy plugin)
                 }
             }
 
-            foreach (var (item, loc, time, quantity) in _data)
+            for (var i = 0; i < _data.Count; i++)
             {
-                DrawItem(item, loc, time, quantity);
+                var (item, loc, time, quantity) = _data[i];
+                int? precomputed = autoSizeWidth && i < _inventoryCounts.Count ? _inventoryCounts[i] : null;
+                DrawItem(item, loc, time, quantity, precomputed);
             }
         }
 
@@ -558,42 +575,80 @@ internal sealed class GatherWindowContent(GatherBuddy plugin)
 
     private bool CheckAvailable()
     {
-        _data.Clear();
-
-        var quantities = new Dictionary<IGatherable, long>();
-        foreach (var (item, quantity) in plugin.AutoGatherListsManager.ActiveItems)
+        var agRevision = plugin.AutoGatherListsManager.ActiveItemsRevision;
+        var presetRevision = plugin.GatherWindowManager.ActiveItemsRevision;
+        var listsChanged = agRevision != _autoGatherRevision || presetRevision != _presetRevision;
+        if (listsChanged)
         {
-            quantities.TryGetValue(item, out var total);
-            quantities[item] = total + quantity;
+            _quantities.Clear();
+            foreach (var (item, quantity) in plugin.AutoGatherListsManager.ActiveItems)
+            {
+                _quantities.TryGetValue(item, out var total);
+                _quantities[item] = total + quantity;
+            }
+
+            foreach (var item in plugin.GatherWindowManager.ActiveItems)
+            {
+                _quantities.TryAdd(item, 0);
+            }
         }
 
-        foreach (var item in plugin.GatherWindowManager.ActiveItems)
+        var now = GatherBuddy.Time.ServerTime;
+        var sortByUptime = GatherBuddy.Config.SortGatherWindowByUptime;
+        var territory = Dalamud.ClientState.TerritoryType;
+        var nowTick = Environment.TickCount64;
+        if (listsChanged || now != _lastRefreshTime || nowTick - _lastRefreshTick >= 250
+         || sortByUptime != _lastSortByUptime || territory != _lastTerritory)
         {
-            quantities.TryAdd(item, 0);
+            _data.Clear();
+            foreach (var (item, quantity) in _quantities)
+            {
+                var (loc, time) = GatherBuddy.UptimeManager.BestLocation(item);
+                _data.Add((item, loc, time, (uint)quantity));
+            }
+
+            if (sortByUptime)
+            {
+                _data.StableSort(static (x, y) => x.Uptime.Compare(y.Uptime));
+            }
+
+            _autoGatherRevision = agRevision;
+            _presetRevision = presetRevision;
+            _lastRefreshTime = now;
+            _lastRefreshTick = nowTick;
+            _lastSortByUptime = sortByUptime;
+            _lastTerritory = territory;
         }
 
-        foreach (var (item, quantity) in quantities)
+        if (_data.Count == 0)
         {
-            var (loc, time) = GatherBuddy.UptimeManager.BestLocation(item);
-            _data.Add((item, loc, time, (uint)quantity));
+            return true;
         }
 
-        if (GatherBuddy.Config.SortGatherWindowByUptime)
+        if (!GatherBuddy.Config.ShowGatherWindowOnlyAvailable)
         {
-            _data.StableSort(static (x, y) => x.Uptime.Compare(y.Uptime));
+            return false;
         }
 
-        return _data.Count == 0 || GatherBuddy.Config.ShowGatherWindowOnlyAvailable && _data.TrueForAll(f => f.Uptime.Start > GatherBuddy.Time.ServerTime);
+        for (var i = 0; i < _data.Count; i++)
+        {
+            if (_data[i].Uptime.Start <= now)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
-    private void DrawItem(IGatherable item, ILocation loc, TimeInterval time, uint quantity)
+    private void DrawItem(IGatherable item, ILocation loc, TimeInterval time, uint quantity, int? precomputedInventoryCount = null)
     {
         if (GatherBuddy.Config.ShowGatherWindowOnlyAvailable && time.Start > GatherBuddy.Time.ServerTime)
         {
             return;
         }
 
-        var inventoryCount = item.GetTotalCount(plugin.AutoGatherListsManager.UsesRetainerInventory(item));
+        var inventoryCount = precomputedInventoryCount ?? item.GetTotalCount(plugin.AutoGatherListsManager.UsesRetainerInventory(item));
 
         if (quantity > 0 && inventoryCount >= quantity && GatherBuddy.Config.HideGatherWindowCompletedItems)
         {
@@ -619,7 +674,7 @@ internal sealed class GatherWindowContent(GatherBuddy plugin)
             ImGui.SameLine(0, M3.Space1);
 
             var colorU32 = ResolveItemTextColor(time, quantity > 0 && inventoryCount >= quantity);
-            using var color = ImRaii.PushColor(ImGuiCol.Text, colorU32);
+            using var color = ImRaii.PushColor(ImGuiCol.Text, Ui.TextColor(colorU32));
             var quantityText = quantity > 0 ? $" ({inventoryCount}/{quantity})" : "";
             if (ImGui.Selectable($"{item.Name[GatherBuddy.Language]}{quantityText}##gw_item_{item.ItemId}", false,
                     ImGuiSelectableFlags.SpanAllColumns | ImGuiSelectableFlags.AllowItemOverlap))
@@ -725,7 +780,7 @@ internal sealed class GatherWindowContent(GatherBuddy plugin)
         {
             var disabled = ColorId.DisabledText.Value();
             return disabled == ColorId.DisabledText.Data().DefaultColor
-                ? M3.U32(M3Text.ColorOf(M3TextStyle.Faint))
+                ? ImGui.ColorConvertFloat4ToU32(M3Text.ColorOf(M3TextStyle.Faint))
                 : disabled;
         }
 

@@ -7,12 +7,14 @@ namespace GatherBuddy.Config;
 
 public partial class Configuration
 {
-    public static readonly VirtualKey[] ValidKeys = [VirtualKey.NO_KEY, .. Dalamud.Keys.GetValidVirtualKeys()];
+    public static VirtualKey[] ValidKeys
+        => field ??= [VirtualKey.NO_KEY, .. Dalamud.Keys.GetValidVirtualKeys()];
 
     public const string DefaultIdentifiedGatherableFormat = "\"{Input}\"에서 {Item} 확인.";
     public const string DefaultAlarmFormat = "{Location}에서 {Alarm} {Item} {DelayString}.";
 
-    public static readonly Dictionary<int, uint> ForegroundColors = CreateForegroundColors();
+    public static Dictionary<int, uint> ForegroundColors
+        => field ??= CreateForegroundColors();
 
     private static Dictionary<int, uint> CreateForegroundColors()
     {

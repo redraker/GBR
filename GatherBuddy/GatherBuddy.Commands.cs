@@ -1,5 +1,6 @@
 using Dalamud.Game.Command;
 using Dalamud.Game.Text.SeStringHandling;
+using GatherBuddy.Config.Settings;
 using GatherBuddy.Crafting;
 using GatherBuddy.Enums;
 using GatherBuddy.Plugin;
@@ -42,7 +43,7 @@ public partial class GatherBuddy
 
         _commands["/gbr"] = new CommandInfo(OnGatherBuddy)
         {
-            HelpMessage = "GatherBuddy 인터페이스를 엽니다.",
+            HelpMessage = "Use to open the GatherBuddy interface. Use /gbr cfg to view or change settings.",
             ShowInHelp = true,
         };
 
@@ -137,12 +138,43 @@ public partial class GatherBuddy
 
     private void OnGatherBuddy(string command, string arguments)
     {
+        if (arguments.Equals("cfg", StringComparison.OrdinalIgnoreCase) || arguments.StartsWith("cfg ", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var line in ConfigCommand.Run(ConfigStore, arguments[3..]))
+            {
+                Communicator.Print(line);
+            }
+
+            return;
+        }
+
         if (arguments.Equals("vulcan", StringComparison.OrdinalIgnoreCase))
         {
             _vulcanWindow?.Toggle();
             return;
         }
 
+        if (arguments.Equals("unpin", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var window in WindowSystem.Windows)
+            {
+                window.IsPinned = false;
+            }
+
+            Communicator.Print("Disabled pinning on all GatherBuddy windows.");
+            return;
+        }
+
+        if (arguments.Equals("unclick", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var window in WindowSystem.Windows)
+            {
+                window.IsClickthrough = false;
+            }
+
+            Communicator.Print("Disabled clickthrough on all GatherBuddy windows.");
+            return;
+        }
 
         if (!Executor.DoCommand(arguments))
         {
@@ -275,7 +307,6 @@ public partial class GatherBuddy
 
             break;
             case "unlock":
-            Config.MainWindowLockPosition = false;
             Config.MainWindowLockResize = false;
             break;
             case "collect":
@@ -292,7 +323,7 @@ public partial class GatherBuddy
                 .AddColoredText("        spear", Config.SeColorArguments).AddText(" - 작살 채집 도우미를 켜거나 끕니다.\n")
                 .AddColoredText("        fish", Config.SeColorArguments).AddText(" - 낚시 타이머 창을 켜거나 끕니다.\n")
                 .AddColoredText("        edit", Config.SeColorArguments).AddText(" - 낚시 타이머 편집 모드를 전환합니다.\n")
-                .AddColoredText("        unlock", Config.SeColorArguments).AddText(" - 메인 창의 위치 및 크기 잠금을 해제합니다.")
+                .AddColoredText("        unlock", Config.SeColorArguments).AddText(" - Unlock the main window size.")
                 .BuiltString;
             Communicator.Print(shortHelpString);
             return;

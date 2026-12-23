@@ -137,7 +137,7 @@ public partial class Interface
                     tt += tt.Length > 0 ? "\n소장품!" : "소장품!";
                 }
 
-                using var color = ImRaii.PushColor(ImGuiCol.Text, ColorId.DisabledText.Value(), tt.Length == 0);
+                using var color = ImRaii.PushColor(ImGuiCol.Text, Ui.TextColor(ColorId.DisabledText.Value()), tt.Length == 0);
                 Ui.RightAligned(ToName(record));
                 M3Tooltip.Hovered(tt);
             }
@@ -695,7 +695,7 @@ public partial class Interface
 
     private void DrawRecordPage()
     {
-        using var id = ImRaii.PushId("낚시 기록");
+        using var id = ImRaii.PushId("Fish Records");
         _recordTable.ExtraHeight = TableFooterHeight;
         _recordTable.Draw(ImGui.GetTextLineHeightWithSpacing());
 

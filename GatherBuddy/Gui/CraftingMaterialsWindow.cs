@@ -707,6 +707,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
         ImGui.BeginGroup();
         var min = ImGui.GetCursorScreenPos();
+        ImGui.NewLine();
         var max = min + new Vector2(width, height);
         var drawList = ImGui.GetWindowDrawList();
         M3Card.Paint(drawList, min, max, accent, M3CardStyle.Filled, M3Draw.MouseOver(min, max, true));
@@ -730,10 +731,10 @@ public class CraftingMaterialsWindow : M3PanelWindow
             : ($"{panel.Entries.Count}개 준비 완료", s.Success);
         var countSize = ImGui.CalcTextSize(count);
         var countX = MathF.Max(titleX, x + innerWidth - countSize.X);
-        drawList.AddText(new Vector2(countX, y + (titleHeight - countSize.Y) * 0.5f), M3.U32(countColor, 0.95f), count);
+        drawList.AddText(new Vector2(countX, y + (titleHeight - countSize.Y) * 0.5f), M3.TextU32(countColor, 0.95f), count);
         using (ImRaii.PushFont(M3.TitleMedium))
         {
-            drawList.AddText(new Vector2(titleX, y), M3.U32(s.OnSurface),
+            drawList.AddText(new Vector2(titleX, y), M3.TextU32(s.OnSurface),
                 M3Navigation.Truncate(panel.Label, MathF.Max(8f * scale, countX - 8f * scale - titleX)));
         }
 
@@ -784,6 +785,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
 
         var entries = panel.Entries;
         var lineHeight = ImGui.GetTextLineHeight();
+        var iconSpacing = MaterialRowIconSpacing;
         var maxNameWidth = 0f;
         var maxIconsWidth = 0f;
         var maxNumber = 9999;
@@ -791,10 +793,18 @@ public class CraftingMaterialsWindow : M3PanelWindow
         {
             var e = entries[i];
             maxNameWidth = MathF.Max(maxNameWidth, ImGui.CalcTextSize(e.Name).X);
-            var iconCount = CraftingRowIcons.GetMaterialIcons(e.ItemId, e.IsPrecraft).Count;
+            var iconCount = e.CurrencyOptions.Count + (e.DropInfo.HasData ? 1 : 0);
+            foreach (var icon in CraftingRowIcons.GetMaterialIcons(e.ItemId, e.IsPrecraft))
+            {
+                if (!IsCurrencyPickerIcon(e, icon.IconId))
+                {
+                    iconCount++;
+                }
+            }
+
             if (iconCount > 0)
             {
-                maxIconsWidth = MathF.Max(maxIconsWidth, 4f * M3.Scale + iconCount * (lineHeight + 2f));
+                maxIconsWidth = MathF.Max(maxIconsWidth, MaterialRowIconGutter + iconCount * (lineHeight + iconSpacing) - iconSpacing);
             }
 
             maxNumber = Math.Max(maxNumber, Math.Max(e.Have, Math.Max(e.RetNQ + e.RetHQ, e.Needed)));
@@ -803,16 +813,19 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var headerWidth = MathF.Max(ImGui.CalcTextSize("Need").X, ImGui.CalcTextSize("Have").X);
         var itemHeaderWidth = ImGui.CalcTextSize("Item").X + 12f * M3.Scale;
 
-        var itemWidth = MathF.Max(itemHeaderWidth, lineHeight + 6f * M3.Scale + maxNameWidth + maxIconsWidth + 10f * M3.Scale);
-        var numberWidth = MathF.Max(headerWidth, ImGui.CalcTextSize(maxNumber.ToString()).X) + 12f * M3.Scale;
-        var barWidth = ImGui.CalcTextSize("100%").X + 14f * M3.Scale;
+        var itemWidth = MathF.Ceiling(MathF.Max(itemHeaderWidth, lineHeight + iconSpacing + maxNameWidth + maxIconsWidth));
+        var numberWidth = MathF.Ceiling(MathF.Max(headerWidth, ImGui.CalcTextSize(maxNumber.ToString()).X) + 12f * M3.Scale);
+        var barWidth = MathF.Ceiling(ImGui.CalcTextSize("100%").X + 14f * M3.Scale);
         const ImGuiTableFlags tableFlags = ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.ScrollY | ImGuiTableFlags.ScrollX | ImGuiTableFlags.RowBg
                                          | ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.PadOuterX;
 
         var tableMinX = ImGui.GetCursorScreenPos().X;
         var tableMaxX = tableMinX + (size.X > 0 ? size.X : ImGui.GetContentRegionAvail().X);
         using var colors = M3Table.PushStyle();
-        if (!ImGui.BeginTable($"{panel.Id}_tbl", columnCount, tableFlags, size))
+        var numberColumnCount = columnCount - 1 - (colPct ? 1 : 0);
+        var tableContentWidth = itemWidth + numberColumnCount * numberWidth + (colPct ? barWidth : 0f)
+            + columnCount * 2f * ImGui.GetStyle().CellPadding.X;
+        if (!ImGui.BeginTable($"{panel.Id}_tbl", columnCount, tableFlags, size, tableContentWidth))
         {
             return;
         }
@@ -1293,7 +1306,7 @@ public class CraftingMaterialsWindow : M3PanelWindow
         }
 
         var textSize = ImGui.CalcTextSize(label);
-        drawList.AddText(new Vector2(x, min.Y + (size.Y - textSize.Y) * 0.5f), M3.U32(s.OnSurface), label);
+        drawList.AddText(new Vector2(x, min.Y + (size.Y - textSize.Y) * 0.5f), M3.TextU32(s.OnSurface), label);
 
         if (!string.IsNullOrEmpty(total.Name) && ImGui.IsItemHovered())
         {
@@ -1309,22 +1322,29 @@ public class CraftingMaterialsWindow : M3PanelWindow
             return sourceIcons;
         }
 
-        var currencyIconIds = new HashSet<uint>();
-        foreach (var option in entry.CurrencyOptions)
-        {
-            currencyIconIds.Add(option.IconId);
-        }
-
         var filtered = new List<CraftingRowIcons.RowIcon>(sourceIcons.Count);
         foreach (var sourceIcon in sourceIcons)
         {
-            if (!currencyIconIds.Contains(sourceIcon.IconId))
+            if (!IsCurrencyPickerIcon(entry, sourceIcon.IconId))
             {
                 filtered.Add(sourceIcon);
             }
         }
 
         return filtered;
+    }
+
+    private static bool IsCurrencyPickerIcon(MaterialEntry entry, uint iconId)
+    {
+        foreach (var option in entry.CurrencyOptions)
+        {
+            if (option.IconId == iconId)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool DrawCurrencyPicker(MaterialEntry entry, bool preferBicolorDefault, float size)
@@ -1603,9 +1623,9 @@ public class CraftingMaterialsWindow : M3PanelWindow
         var trailingSize = ImGui.CalcTextSize(trailing);
         var label = M3Navigation.Truncate(zoneName, MathF.Max(8f * scale, max.X - x - trailingSize.X - 16f * scale));
         var labelSize = ImGui.CalcTextSize(label);
-        drawList.AddText(new Vector2(x, min.Y + (size.Y - labelSize.Y) * 0.5f), M3.U32(s.OnSurface), label);
+        drawList.AddText(new Vector2(x, min.Y + (size.Y - labelSize.Y) * 0.5f), M3.TextU32(s.OnSurface), label);
         drawList.AddText(new Vector2(max.X - 8f * scale - trailingSize.X, min.Y + (size.Y - trailingSize.Y) * 0.5f),
-            M3.U32(s.OnSurfaceVariant, 0.85f), trailing);
+            M3.TextU32(s.OnSurfaceVariant, 0.85f), trailing);
 
         if (hovered && label != zoneName)
         {

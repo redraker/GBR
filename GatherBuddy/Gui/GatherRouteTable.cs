@@ -53,6 +53,133 @@ public static class GatherRouteTable
         public required Action<IGatherable, ILocation?> OnChangePreferredLocation { get; init; }
         public required Action<int> OnDelete { get; init; }
         public Action<AutoGatherList, int, int>? OnMoveItem { get; init; }
+        public IReadOnlyList<IGatherable>? ChangeItemCandidates { get; init; }
+        public Action<int, IGatherable>? OnChangeItem { get; init; }
+    }
+
+    private const string ChangeItemPopupId = "##route_change_item";
+    private static int _changeItemListIndex = -1;
+    private static string _changeItemName = string.Empty;
+    private static bool _changeItemOpenRequested;
+    private static string _changeItemFilter = string.Empty;
+    private static string? _changeItemAppliedFilter;
+    private static IReadOnlyList<IGatherable>? _changeItemFilteredSource;
+    private static readonly List<IGatherable> ChangeItemFiltered = [];
+
+    internal static bool CanChangeItem(RouteRow row)
+        => row.ListIndex >= 0 && _gatherEditCallbacks is { OnChangeItem: not null, ChangeItemCandidates: not null };
+
+    internal static void RequestChangeItem(RouteRow row)
+    {
+        if (!CanChangeItem(row))
+        {
+            return;
+        }
+
+        _changeItemListIndex = row.ListIndex;
+        _changeItemName = row.Name;
+        _changeItemFilter = string.Empty;
+        _changeItemAppliedFilter = null;
+        _changeItemOpenRequested = true;
+    }
+
+    private static void DrawChangeItemPopup()
+    {
+        var callbacks = _gatherEditCallbacks;
+        if (callbacks?.OnChangeItem == null || callbacks.ChangeItemCandidates == null)
+        {
+            return;
+        }
+
+        if (_changeItemOpenRequested)
+        {
+            _changeItemOpenRequested = false;
+            ImGui.OpenPopup(ChangeItemPopupId);
+        }
+
+        var scale = M3.Scale;
+        var width = 320f * scale;
+        ImGui.SetNextWindowPos(ImGui.GetMousePos(), ImGuiCond.Appearing);
+        ImGui.SetNextWindowSizeConstraints(new Vector2(width, 0f), new Vector2(width, 440f * scale));
+        using var menu = M3Menu.Begin(ChangeItemPopupId);
+        if (!menu.IsOpen)
+        {
+            return;
+        }
+
+        M3Text.Draw($"Replace {_changeItemName}", M3TextStyle.Muted);
+        if (ImGui.IsWindowAppearing())
+        {
+            ImGui.SetKeyboardFocusHere();
+        }
+
+        M3Widgets.SearchField("##change_item_search", "Search items", ref _changeItemFilter, ImGui.GetContentRegionAvail().X);
+        UpdateChangeItemFilter(callbacks.ChangeItemCandidates);
+        ImGui.Dummy(new Vector2(0f, M3.Space1));
+        if (ChangeItemFiltered.Count == 0)
+        {
+            M3Text.Draw("No items match.", M3TextStyle.Muted);
+            return;
+        }
+
+        var rowHeight = M3Widgets.MenuItemHeight;
+        var listHeight = MathF.Min(ChangeItemFiltered.Count * rowHeight, 360f * scale);
+        using var list = ImRaii.Child("##change_item_results", new Vector2(0f, listHeight), false);
+        if (!list)
+        {
+            return;
+        }
+
+        var clipper = ImGui.ImGuiListClipper();
+        clipper.Begin(ChangeItemFiltered.Count, rowHeight);
+        while (clipper.Step())
+        {
+            for (var i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
+            {
+                var candidate = ChangeItemFiltered[i];
+                if (M3Widgets.MenuItem($"##change_item_{candidate.ItemId}_{i}", candidate.Name[GatherBuddy.Language], false,
+                        texture: M3ActionIcon.GameIcon(candidate.ItemData.Icon)))
+                {
+                    callbacks.OnChangeItem(_changeItemListIndex, candidate);
+                    _changeItemListIndex = -1;
+                    ImGui.CloseCurrentPopup();
+                }
+            }
+        }
+
+        clipper.End();
+        clipper.Destroy();
+    }
+
+    private static void UpdateChangeItemFilter(IReadOnlyList<IGatherable> candidates)
+    {
+        if (ReferenceEquals(_changeItemFilteredSource, candidates) && _changeItemAppliedFilter == _changeItemFilter)
+        {
+            return;
+        }
+
+        _changeItemFilteredSource = candidates;
+        _changeItemAppliedFilter = _changeItemFilter;
+        ChangeItemFiltered.Clear();
+        var keywords = _changeItemFilter.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        foreach (var candidate in candidates)
+        {
+            var name = candidate.Name[GatherBuddy.Language];
+            var matches = true;
+            foreach (var keyword in keywords)
+            {
+                if (!name.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+                {
+                    matches = false;
+                    break;
+                }
+            }
+
+            if (matches)
+            {
+                ChangeItemFiltered.Add(candidate);
+            }
+        }
     }
 
     internal readonly record struct RouteRow(
@@ -230,7 +357,7 @@ public static class GatherRouteTable
                     {
                         if (prepared.UpcomingGroups.Count > 0)
                         {
-                            ImGui.TextColored(UptimeActive, "Upcoming");
+                            ImGui.TextColored(M3.TextColor(UptimeActive), "Upcoming");
                             DrawZoneGroupsResponsive(prepared.UpcomingGroups, "upcoming", defaultOpen: true, showRetainer, availWidth, clipMinY, clipMaxY);
                             ImGui.Spacing();
                         }
@@ -239,13 +366,14 @@ public static class GatherRouteTable
                         if (prepared.CompleteGroups.Count > 0)
                         {
                             ImGui.Spacing();
-                            ImGui.TextColored(SatisfiedGreen, "Completed");
+                            ImGui.TextColored(M3.TextColor(SatisfiedGreen), "Completed");
                             DrawZoneGroupsResponsive(prepared.CompleteGroups, "complete", defaultOpen: false, showRetainer, availWidth, clipMinY, clipMaxY);
                         }
                     }
                 }
 
                 ImGui.EndChild();
+                DrawChangeItemPopup();
             }
         }
         finally
@@ -341,7 +469,8 @@ public static class GatherRouteTable
             var effective = countThis ? have + ret : have;
             var satisfied = hasTarget && effective >= quantity;
 
-            var kind = item.Type == ObjectType.Fish ? RowKind.Fish : RowKind.Gather;
+            var source = loc == null ? item : GatherableSources.Source(item, loc);
+            var kind = source.Type == ObjectType.Fish ? RowKind.Fish : RowKind.Gather;
 
             var territoryId = loc?.Territory.Id ?? loc?.ClosestAetheryte?.Territory.Id ?? 0u;
             var zoneLabel = loc == null
@@ -351,7 +480,7 @@ public static class GatherRouteTable
                     : loc.Territory.Name;
 
             var bait = Bait.Unknown;
-            if (kind == RowKind.Fish && item is Fish fish && !fish.IsSpearFish)
+            if (kind == RowKind.Fish && source is Fish fish && !fish.IsSpearFish)
             {
                 bait = fish.InitialBait;
             }
@@ -392,7 +521,8 @@ public static class GatherRouteTable
             var effective = countThis ? have + ret : have;
             var satisfied = hasTarget && effective >= quantity;
 
-            var kind = item.Type == ObjectType.Fish ? RowKind.Fish : RowKind.Gather;
+            var source = loc == null ? item : GatherableSources.Source(item, loc);
+            var kind = source.Type == ObjectType.Fish ? RowKind.Fish : RowKind.Gather;
 
             var territoryId = loc?.Territory.Id ?? loc?.ClosestAetheryte?.Territory.Id ?? 0u;
             var zoneLabel = loc == null
@@ -402,7 +532,7 @@ public static class GatherRouteTable
                     : loc.Territory.Name;
 
             var bait = Bait.Unknown;
-            if (kind == RowKind.Fish && item is Fish fish && !fish.IsSpearFish)
+            if (kind == RowKind.Fish && source is Fish fish && !fish.IsSpearFish)
             {
                 bait = fish.InitialBait;
             }
@@ -635,13 +765,9 @@ public static class GatherRouteTable
                 ? "Unknown zone"
                 : group.ZoneLabel;
 
-            ImGui.PushStyleColor(ImGuiCol.Text, AccentGather);
-            var open = ImGui.CollapsingHeader(
-                $"{title}##route_zone_{group.TerritoryId}_{group.Kind}_{sectionId}_{title}",
-                defaultOpen ? ImGuiTreeNodeFlags.DefaultOpen : ImGuiTreeNodeFlags.None);
-            ImGui.PopStyleColor();
-
-            if (!open)
+            using var node = M3Tree.Node($"##route_zone_{group.TerritoryId}_{group.Kind}_{sectionId}_{title}", title,
+                icon: FontAwesomeIcon.MapMarkerAlt, color: AccentGather, defaultOpen: defaultOpen);
+            if (!node.Open)
             {
                 continue;
             }
@@ -677,7 +803,7 @@ public static class GatherRouteTable
 
         foreach (var row in rows)
         {
-            var iconCount = CraftingRowIcons.GetMaterialIcons(row.ItemId, isPrecraft: false).Count;
+            var iconCount = GetRowSourceIcons(row).Count;
             if (row.Kind == RowKind.Fish && row.Bait.Id != 0)
             {
                 iconCount++;
@@ -706,10 +832,10 @@ public static class GatherRouteTable
                 uptimeW = MathF.Max(uptimeW, ImGui.CalcTextSize(timeStr).X + pad);
             }
 
-            if (editing && row.GatherableRef is { } item && item.Locations.Count > 0)
+            if (editing && row.GatherableRef is { } item && GatherableSources.Locations(item) is { Count: > 0 } itemLocations)
             {
                 var locLabel = row.PreferredLocation?.Name
-                    ?? (item.Locations.Count == 1 ? item.Locations[0].Name : "No preferred location");
+                    ?? (itemLocations.Count == 1 ? itemLocations[0].Name : "No preferred location");
                 locW = MathF.Max(locW, ImGui.CalcTextSize(locLabel).X + 38f * M3.Scale);
             }
         }
@@ -938,7 +1064,7 @@ public static class GatherRouteTable
         var icon = Icons.DefaultStorage.TextureProvider.GetFromGameIcon(new GameIconLookup(row.IconId));
         if (icon.TryGetWrap(out var wrap, out _))
         {
-            ImGui.Image(wrap.Handle, new Vector2(lineH, lineH));
+            RebornUI.Ui.GameIcon(wrap, new Vector2(lineH, lineH));
         }
         else
         {
@@ -951,7 +1077,7 @@ public static class GatherRouteTable
         {
             using (ImRaii.PushFont(UiBuilder.IconFont))
             {
-                ImGui.TextColored(nameColor, FontAwesomeIcon.Play.ToIconString());
+                ImGui.TextColored(M3.TextColor(nameColor), FontAwesomeIcon.Play.ToIconString());
             }
 
             ImGui.SameLine(0, 4);
@@ -974,7 +1100,9 @@ public static class GatherRouteTable
 
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip("Click to gather / fish (Executor path).");
+            ImGui.SetTooltip(CanChangeItem(row)
+                ? "Left-click to gather / fish (Executor path).\nRight-click to change this item."
+                : "Click to gather / fish (Executor path).");
         }
 
         if (row.GatherableRef != null && ImGui.IsItemClicked(ImGuiMouseButton.Right))
@@ -983,7 +1111,7 @@ public static class GatherRouteTable
         }
 
         ImGui.SameLine(0, 4);
-        var sourceIcons = CraftingRowIcons.GetMaterialIcons(row.ItemId, isPrecraft: false);
+        var sourceIcons = GetRowSourceIcons(row);
         var icons = sourceIcons;
 
         if (row.Kind == RowKind.Fish && row.Bait.Id != 0)
@@ -1145,6 +1273,11 @@ public static class GatherRouteTable
         }
     }
 
+    private static IReadOnlyList<CraftingRowIcons.RowIcon> GetRowSourceIcons(RouteRow row)
+        => row.Location is { } location
+            ? CraftingRowIcons.GetMaterialIcons(row.ItemId, false, location.GatheringType)
+            : CraftingRowIcons.GetMaterialIcons(row.ItemId, false);
+
     private static void DrawLocationCell(RouteRow row, float locW)
     {
         var item = row.GatherableRef;
@@ -1154,7 +1287,7 @@ public static class GatherRouteTable
             return;
         }
 
-        if (Interface.DrawLocationInput(item, row.PreferredLocation, out var newLoc, locW))
+        if (Interface.DrawLocationInput(GatherableSources.Locations(item), row.PreferredLocation, out var newLoc, locW))
         {
             _gatherEditCallbacks?.OnChangePreferredLocation(item, newLoc);
         }
@@ -1196,7 +1329,7 @@ public static class GatherRouteTable
 
     private static void DrawTimerText(string text, uint color)
     {
-        ImGui.PushStyleColor(ImGuiCol.Text, color);
+        ImGui.PushStyleColor(ImGuiCol.Text, Ui.TextColor(color));
         ImGui.Text(text);
         ImGui.PopStyleColor();
     }
@@ -1257,7 +1390,7 @@ public static class GatherRouteTable
             ImGui.SetCursorPosX(ImGui.GetCursorPosX() + off);
         }
 
-        ImGui.TextColored(color, text);
+        ImGui.TextColored(M3.TextColor(color), text);
         if (value > 9999 && ImGui.IsItemHovered())
         {
             ImGui.SetTooltip(value.ToString());

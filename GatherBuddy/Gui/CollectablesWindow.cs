@@ -2,8 +2,9 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Windowing;
 using GatherBuddy.AutoGather.Collectables;
+using GatherBuddy.AutoGather.Collectables.Data;
 using GatherBuddy.Config;
-using GatherBuddy.Helpers;
+using GatherBuddy.Config.Settings;
 using GatherBuddy.RebornUI.Settings;
 using GatherBuddy.Vulcan.Vendors;
 using RebornMaterial;
@@ -50,7 +51,7 @@ public sealed class CollectablesWindow : M3PanelWindow
     }
 
     protected override string Title
-        => "Collectables";
+        => "소장품";
 
     public void Open()
         => OpenAndRestore();
@@ -169,46 +170,40 @@ public sealed class CollectablesWindow : M3PanelWindow
         using var card = M3Card.Begin("collectables_automation", "자동화", FontAwesomeIcon.Robot, M3.AccentFor(1));
 
         var turnInsAvailable = CollectableTurnInRequirements.IsAvailable;
-        var previousHardFailReason = config.AutoTurnInHardFailReason;
-        SettingRows.PluginSwitch("소장품 자동 납품",
-            turnInsAvailable ? "자동 채집 및 Vulcan 대기열에서 소장품을 자동으로 납품합니다." : CollectableTurnInRequirements.UnavailableHelpText,
-            config.AutoTurnInCollectables, v =>
-            {
-                config.AutoTurnInCollectables = v;
-                if (!v)
-                {
-                    return;
-                }
-
-                config.AutoTurnInHardFailReason = string.Empty;
-                if (!manager.IsRunning && string.Equals(manager.StatusText, previousHardFailReason, StringComparison.Ordinal))
-                {
-                    manager.ClearStatus();
-                }
-            }, true, turnInsAvailable || config.AutoTurnInCollectables, RequiredCollectablePlugins);
-
-        SettingRows.Switch("납품 후 상인 구매 목록 실행",
-            "납품 후 선택한 구매 목록을 실행합니다. 화폐 보유 한도에 도달해 공간을 확보해야 할 때도 실행합니다.",
-            config.BuyAfterEachCollect, v => config.BuyAfterEachCollect = v);
-        SettingRows.Switch("Vulcan 대기열 납품 후 귀환",
-            "소장품 납품으로 대기열이 중단된 경우 제작을 재개하기 전에 귀환합니다.",
-            HomeNavigationHelper.ShouldReturnHomeAfterCollectables(), v => GatherBuddy.Config.AutoGatherConfig.GoHomeWhenIdle = v);
-        SettingRows.Switch("인벤토리 가득 참 기준 사용",
-            "소장품 보유 수량이 아니라 인벤토리가 가득 찼을 때 납품합니다.",
-            config.UseInventoryFullThreshold, v => config.UseInventoryFullThreshold = v);
+        SettingRows.PluginSwitch(AutoTurnInSetting, true, turnInsAvailable || config.AutoTurnInCollectables,
+            description: turnInsAvailable ? null : CollectableTurnInRequirements.UnavailableHelpText);
+        SettingRows.Switch(BuyAfterCollectSetting);
+        SettingRows.Switch(GoHomeWhenIdleSetting, "Vulcan 대기열 납품 후 귀환",
+            "소장품 납품으로 대기열이 중단된 경우 제작을 재개하기 전에 귀환합니다.");
+        SettingRows.Switch(UseInventoryFullSetting);
 
         using var sub = M3SubGroup.Begin();
-        if (config.UseInventoryFullThreshold)
-        {
-            SettingRows.Number("인벤토리 사용 슬롯 기준", "인벤토리 슬롯을 지정한 개수만큼 사용하면 납품합니다.",
-                config.InventoryFullThreshold, 1, 140, v => config.InventoryFullThreshold = v, 1, "칸");
-        }
-        else
-        {
-            SettingRows.Number("소장품 수량 기준", "소장품을 지정한 수량만큼 보유하면 납품합니다.",
-                config.CollectableInventoryThreshold, 1, 140, v => config.CollectableInventoryThreshold = v);
-        }
+        SettingRows.Number(config.UseInventoryFullThreshold ? InventoryFullSetting : CollectableThresholdSetting);
     }
+
+    private static ConfigSetting<bool> AutoTurnInSetting
+        => field ??= ConfigSchema.Get(() => GatherBuddy.Config.CollectableConfig.AutoTurnInCollectables);
+
+    private static ConfigSetting<bool> BuyAfterCollectSetting
+        => field ??= ConfigSchema.Get(() => GatherBuddy.Config.CollectableConfig.BuyAfterEachCollect);
+
+    private static ConfigSetting<bool> GoHomeWhenIdleSetting
+        => field ??= ConfigSchema.Get(() => GatherBuddy.Config.AutoGatherConfig.GoHomeWhenIdle);
+
+    private static ConfigSetting<bool> UseInventoryFullSetting
+        => field ??= ConfigSchema.Get(() => GatherBuddy.Config.CollectableConfig.UseInventoryFullThreshold);
+
+    private static ConfigSetting<int> InventoryFullSetting
+        => field ??= ConfigSchema.Get(() => GatherBuddy.Config.CollectableConfig.InventoryFullThreshold);
+
+    private static ConfigSetting<int> CollectableThresholdSetting
+        => field ??= ConfigSchema.Get(() => GatherBuddy.Config.CollectableConfig.CollectableInventoryThreshold);
+
+    private static ConfigSetting<int> ReserveScripsSetting
+        => field ??= ConfigSchema.Get(() => GatherBuddy.Config.CollectableConfig.ReserveScripAmount);
+
+    private static ConfigSetting<CollectableTurnInRoute?> RouteSetting
+        => field ??= ConfigSchema.Get(() => GatherBuddy.Config.CollectableConfig.PreferredTurnInRoute);
 
     private static void DrawRouteCard(IReadOnlyList<CollectableTurnInRouteOption> routes, CollectableTurnInRouteOption? selectedRoute)
     {
@@ -242,13 +237,21 @@ public sealed class CollectablesWindow : M3PanelWindow
         var supporting = selectedRoute != null
             ? $"NPC: {selectedRoute.Vendor.Name} · 지역: {selectedRoute.ZoneName} · 출처: {selectedRoute.Location.Source}"
             : "소장품을 납품할 장소를 선택하세요.";
-        var previous = index;
-        if (M3Widgets.RowCombo("선호 납품 경로", ref index, routes.Count, i => routes[i].DisplayName, supporting, search: routes.Count > 8)
-         && index != previous && index >= 0 && index < routes.Count)
+        SettingRows.Row(RouteSetting, (Routes: routes, Index: index), static (ConfigSetting<CollectableTurnInRoute?> _,
+            (IReadOnlyList<CollectableTurnInRouteOption> Routes, int Index) state, string label, string? description, bool enabled,
+            ref CollectableTurnInRoute? value) =>
         {
-            GatherBuddy.Config.CollectableConfig.PreferredTurnInRoute = CollectableTurnInRouteResolver.ToPreference(routes[index]);
-            GatherBuddy.Config.Save();
-        }
+            var routes = state.Routes;
+            var index = state.Index;
+            if (!M3Widgets.RowCombo(label, ref index, routes.Count, i => routes[i].DisplayName, description, search: routes.Count > 8, enabled: enabled)
+             || index == state.Index || index < 0 || index >= routes.Count)
+            {
+                return false;
+            }
+
+            value = CollectableTurnInRouteResolver.ToPreference(routes[index]);
+            return true;
+        }, description: supporting);
     }
 
     private static bool SameRoute(CollectableTurnInRouteOption route, CollectableTurnInRouteOption selected)
@@ -264,8 +267,7 @@ public sealed class CollectablesWindow : M3PanelWindow
         using var card = M3Card.Begin("collectables_purchase", "구매 목록", FontAwesomeIcon.ShoppingCart, M3.AccentFor(0), M3CardStyle.Filled,
             "소장품 납품 중 화폐를 사용해 구매할 상인 목록입니다.");
 
-        SettingRows.Number("화폐 비축량", "구매 목록에서 화폐를 사용할 때 각 화폐를 최소한 이 수량만큼 남깁니다.",
-            config.ReserveScripAmount, 0, 4000, v => config.ReserveScripAmount = v, 50);
+        SettingRows.Number(ReserveScripsSetting);
 
         if (VendorBuyListManager.Lists.Count == 0)
         {

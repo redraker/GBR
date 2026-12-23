@@ -1,12 +1,12 @@
 using Dalamud.Interface.ImGuiNotification;
 using GatherBuddy.Alarms;
+using GatherBuddy.Config.Settings;
 using GatherBuddy.Interfaces;
 using GatherBuddy.Utility;
-using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Functions = GatherBuddy.Plugin.Functions;
 
 namespace GatherBuddy.GatherHelper;
 
@@ -14,9 +14,12 @@ public partial class GatherWindowManager : IDisposable
 {
     public const string FileName = "gather_window.json";
 
+    private static readonly ConfigSiblingFile SaveFile = new(FileName, 1);
+
     public List<GatherWindowPreset> Presets = [];
 
     public List<IGatherable> ActiveItems = [];
+    internal int ActiveItemsRevision { get; private set; }
     public List<IGatherable> SortedItems = [];
 
     private readonly AlarmManager _alarms;
@@ -31,13 +34,10 @@ public partial class GatherWindowManager : IDisposable
 
     public void SetShowGatherWindowAlarms(bool value)
     {
+        _alarms.ActiveAlarmsChanged -= OnActiveAlarmsChange;
         if (value)
         {
             _alarms.ActiveAlarmsChanged += OnActiveAlarmsChange;
-        }
-        else
-        {
-            _alarms.ActiveAlarmsChanged -= OnActiveAlarmsChange;
         }
 
         SetActiveItems();
@@ -87,6 +87,7 @@ public partial class GatherWindowManager : IDisposable
 
         SortedItems.Clear();
         SortedItems.InsertRange(0, ActiveItems);
+        ActiveItemsRevision++;
         _sortDirty = true;
     }
 
@@ -107,29 +108,14 @@ public partial class GatherWindowManager : IDisposable
     }
 
     public void Save()
-    {
-        var file = Functions.ObtainSaveFile(FileName);
-        if (file == null)
-        {
-            return;
-        }
-
-        try
-        {
-            var text = JsonConvert.SerializeObject(Presets.ConvertAll(p => new GatherWindowPreset.Config(p)), Formatting.Indented);
-            File.WriteAllText(file.FullName, text);
-        }
-        catch (Exception e)
-        {
-            GatherBuddy.Log.Error($"Error serializing gather window data:\n{e}");
-        }
-    }
+        => SaveFile.Save(() => JToken.FromObject(Presets.ConvertAll(p => new GatherWindowPreset.Config(p))));
 
     public static GatherWindowManager Load(AlarmManager alarms)
     {
         var ret = new GatherWindowManager(alarms);
-        var file = Functions.ObtainSaveFile(FileName);
-        if (file is not { Exists: true })
+        var data = SaveFile.Load(static (token, _) => token.ToObject<GatherWindowPreset.Config[]>() ?? throw new InvalidDataException("The file is empty."),
+            "Gather window presets");
+        if (data == null)
         {
             ret.Save();
             return ret;
@@ -137,8 +123,6 @@ public partial class GatherWindowManager : IDisposable
 
         try
         {
-            var text = File.ReadAllText(file.FullName);
-            var data = JsonConvert.DeserializeObject<GatherWindowPreset.Config[]>(text)!;
             ret.Presets.Capacity = data.Length;
             var change = false;
             foreach (var cfg in data)
@@ -162,7 +146,6 @@ public partial class GatherWindowManager : IDisposable
         catch (Exception e)
         {
             GatherBuddy.Log.Error($"Error deserializing gather window data:\n{e}");
-            ret.Save();
         }
 
         ret.SetActiveItems();
