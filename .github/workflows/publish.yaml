@@ -67,6 +67,9 @@ jobs:
           Remove-Item -Recurse -Force raphael-rs-temp
           Write-Host "Successfully built and added raphael-cli.exe to latest.zip"
 
+      - name: Include license and notices
+        run: Compress-Archive -Path LICENSE, GatherBuddy/Vulcan/NOTICE.md -Update -DestinationPath GatherBuddy/bin/Release/GatherBuddyReborn/latest.zip
+
       - name: Publish Plugin
         uses: softprops/action-gh-release@v3
         with:
