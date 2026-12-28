@@ -28,6 +28,14 @@ internal sealed partial class GatherBuddySettings
             "선택된 사용자 프리셋을 해제하고 AutoHook의 글로벌 프리셋을 사용합니다. GBR은 글로벌 프리셋의 미끼를 알 수 없어 미끼 확인을 건너뜁니다."),
     ];
 
+    internal static readonly M3Segment[] NavigationPluginSegments =
+    [
+        new(Loc.N("Auto"), FontAwesomeIcon.Magic, Loc.N("Use the first one loaded: NavReborn, MappingTheRealm, then vnavmesh.")),
+        new("NavReborn", FontAwesomeIcon.Route),
+        new("MappingTheRealm", FontAwesomeIcon.MapMarkedAlt),
+        new("vnavmesh", FontAwesomeIcon.ProjectDiagram),
+    ];
+
     private List<(uint Id, string Name)> _mounts = [];
     private Func<int, string>? _mountName;
     private DateTime _mountsRefreshed = DateTime.MinValue;
@@ -46,7 +54,7 @@ internal sealed partial class GatherBuddySettings
                 Toggle(() => AutoCfg.MoveWhileMounting),
                 Nested(() => AutoCfg.HonkMode, Slider(() => AutoCfg.SoundPlaybackVolume)),
                 Toggle(() => AutoCfg.CheckRetainers),
-                Toggle(() => AutoCfg.TeleportToNextNode),
+                Nested(() => AutoCfg.TeleportBetweenZones, Toggle(() => AutoCfg.TeleportToNextNode)),
                 Toggle(() => AutoCfg.GoHomeWhenDone),
                 Toggle(() => AutoCfg.GoHomeWhenIdle),
                 Toggle(() => AutoCfg.UseGivingLandOnCooldown),
@@ -80,7 +88,7 @@ internal sealed partial class GatherBuddySettings
                 Number(() => AutoCfg.ExecutionDelay),
                 Toggle(() => AutoCfg.DoGathering),
                 Toggle(() => AutoCfg.DisableFlagPathing),
-                Toggle(() => AutoCfg.UseNavigation),
+                Nested(() => AutoCfg.UseNavigation, Custom(NavigationPluginSetting, DrawNavigationPlugin)),
                 Toggle(() => AutoCfg.ForceWalking),
                 Toggle(() => AutoCfg.DisableRandomLandingPositions)));
 
@@ -129,6 +137,22 @@ internal sealed partial class GatherBuddySettings
 
     private static ConfigSetting<AutoHookPresetMode> AutoHookModeSetting
         => field ??= S(() => AutoCfg.AutoHookPresetMode);
+
+    private static ConfigSetting<NavigationPlugin> NavigationPluginSetting
+        => field ??= S(() => AutoCfg.NavigationPlugin);
+
+    private static readonly NavigationPlugin[] NavigationPlugins =
+        [NavigationPlugin.Auto, NavigationPlugin.NavReborn, NavigationPlugin.MappingTheRealm, NavigationPlugin.VNavmesh];
+
+    private static void DrawNavigationPlugin()
+    {
+        var setting = NavigationPluginSetting;
+        var status = Plugin.Navigation.Enabled
+            ? Loc.F("Currently using {0}.", Plugin.Navigation.ActivePluginName)
+            : Loc.T("The selected navigation plugin is not loaded.");
+        SettingRows.Segmented(setting, NavigationPlugins, NavigationPluginSegments, true, $"{setting.Description} {status}",
+            Plugin.Navigation.IsAvailable);
+    }
 
     private static readonly AutoHookPresetMode[] AutoHookPresetModes = [AutoHookPresetMode.Generated, AutoHookPresetMode.Existing, AutoHookPresetMode.Global];
 

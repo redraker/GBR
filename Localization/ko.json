@@ -447,5 +447,17 @@
   "ms": "ms",
   "s": "초",
   "slots": "칸",
-  "y": "얄름"
+  "y": "얄름",
+  "Auto": "자동",
+  "Currently using {0}.": "현재 {0}을(를) 사용 중입니다.",
+  "Let auto-gather move your character with a navigation plugin. When off, auto-gather doesn't move or teleport you to items.": "이동 플러그인으로 자동 채집 중 캐릭터를 이동합니다. 끄면 채집 장소로 이동하거나 텔레포하지 않습니다.",
+  "Let auto-gather travel to other zones by teleport, aethernet and Lifestream. When off, auto-gather waits until you travel there yourself. Going home has its own settings, and /gather uses 'Enable teleport' instead.": "자동 채집 중 텔레포, 도시 내 이동망, Lifestream으로 다른 지역에 이동합니다. 끄면 직접 이동할 때까지 기다립니다. 귀환은 별도로 설정하며 /gather 명령어는 '텔레포 사용' 설정을 따릅니다.",
+  "Marks the next node while Auto-Gather is running. Works without a navigation plugin.": "자동 채집이 실행 중일 때 다음 채집 지점를 표시합니다. 이동 플러그인이 없어도 작동합니다.",
+  "Navigation plugin": "이동 플러그인",
+  "Not installed or not enabled.": "설치되지 않았거나 비활성화되어 있습니다.",
+  "Teleport between zones": "지역 간 텔레포",
+  "The selected navigation plugin is not loaded.": "선택된 이동 플러그인이 로드되지 않았습니다.",
+  "Use navigation plugins to move": "자동 이동에 플러그인 사용",
+  "Use the first one loaded: NavReborn, MappingTheRealm, then vnavmesh.": "NavReborn, MappingTheRealm, vnavmesh 순으로 확인해 처음으로 사용 가능한 플러그인을 선택합니다.",
+  "Which plugin moves your character. Auto uses the first one loaded, in this order: NavReborn, MappingTheRealm, vnavmesh.": "캐릭터 이동을 담당할 플러그인을 선택합니다. 자동으로 설정하면 NavReborn, MappingTheRealm, vnavmesh 순으로 확인해 처음으로 사용 가능한 플러그인을 선택합니다."
 }
