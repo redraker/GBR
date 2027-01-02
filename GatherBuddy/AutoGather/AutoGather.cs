@@ -118,7 +118,8 @@ namespace GatherBuddy.AutoGather
         private readonly List<Vector3> _failedFishingApproachPositions = [];
         private DateTime _fishingApproachLastProgressTime = DateTime.MinValue;
         private DateTime _fishingApproachLastCheckTime = DateTime.MinValue;
-        private float _fishingApproachBestDistance = float.MaxValue;
+        private float _fishingApproachBestRoute = float.MaxValue;
+        private float _fishingApproachStartDistance;
         private int _fishingApproachRetryCount;
         private bool _fishingApproachPathObserved;
         private bool _fishingApproachRecoveryPending;
@@ -231,11 +232,12 @@ namespace GatherBuddy.AutoGather
             _failedFishingApproachPositions.Clear();
             _fishingApproachLastProgressTime = DateTime.MinValue;
             _fishingApproachLastCheckTime = DateTime.MinValue;
-            _fishingApproachBestDistance = float.MaxValue;
+            _fishingApproachBestRoute = float.MaxValue;
             _fishingApproachRetryCount = 0;
             _fishingApproachPathObserved = false;
             _fishingApproachRecoveryPending = false;
             _fishingSpotDismountAttempts.Clear();
+            _fishingMountWaitStart = 0;
         }
 
         private void EnsureFishingApproachTarget(GatherTarget target)
@@ -255,7 +257,7 @@ namespace GatherBuddy.AutoGather
         {
             EnsureFishingApproachTarget(target);
             _fishingApproachPosition = position;
-            _fishingApproachBestDistance = position.DistanceToPlayer();
+            _fishingApproachBestRoute = float.MaxValue;
             _fishingApproachLastProgressTime = DateTime.Now;
             _fishingApproachLastCheckTime = DateTime.MinValue;
             _fishingApproachRetryCount = 0;
@@ -276,7 +278,7 @@ namespace GatherBuddy.AutoGather
                     $"[AutoGather] Fishing approach stalled for {target.Fish!.Name[GatherBuddy.Language]} at {target.FishingSpot!.Name}: {reason}; retrying position={position}; {routeState}");
                 StopNavigation();
                 _fishingSpotArrivalTime.Remove(target);
-                _fishingApproachBestDistance = position.DistanceToPlayer();
+                _fishingApproachBestRoute = float.MaxValue;
                 _fishingApproachLastProgressTime = DateTime.Now;
                 _fishingApproachLastCheckTime = DateTime.MinValue;
                 _fishingApproachPathObserved = false;
@@ -298,7 +300,7 @@ namespace GatherBuddy.AutoGather
             _fishingSpotArrivalTime.Remove(target);
             _jiggleAttempts.Remove(target);
             _fishingApproachPosition = default;
-            _fishingApproachBestDistance = float.MaxValue;
+            _fishingApproachBestRoute = float.MaxValue;
             _fishingApproachLastProgressTime = DateTime.MinValue;
             _fishingApproachLastCheckTime = DateTime.MinValue;
             _fishingApproachPathObserved = false;
@@ -318,6 +320,25 @@ namespace GatherBuddy.AutoGather
             AutoStatus = failureStatus;
         }
 
+        private static float RemainingRouteLength(float fallback)
+        {
+            var waypoints = Navigation.Path.ListWaypoints();
+            if (waypoints.Count == 0)
+            {
+                return fallback;
+            }
+
+            var length = 0f;
+            var previous = Player.Position;
+            foreach (var waypoint in waypoints)
+            {
+                length += Vector3.Distance(previous, waypoint);
+                previous = waypoint;
+            }
+
+            return length;
+        }
+
         private bool CheckFishingApproachProgress(GatherTarget target, Vector3 destination, bool isPathing, bool isPathGenerating)
         {
             var distance = destination.DistanceToPlayer();
@@ -330,7 +351,7 @@ namespace GatherBuddy.AutoGather
             if (_fishingApproachLastCheckTime != DateTime.MinValue
              && (now - _fishingApproachLastCheckTime).TotalSeconds > 1)
             {
-                _fishingApproachBestDistance = System.Math.Min(_fishingApproachBestDistance, distance);
+                _fishingApproachBestRoute = float.MaxValue;
                 _fishingApproachLastProgressTime = now;
             }
             _fishingApproachLastCheckTime = now;
@@ -345,7 +366,7 @@ namespace GatherBuddy.AutoGather
              || Dalamud.Conditions[ConditionFlag.Mounting71]
              || Dalamud.Conditions[ConditionFlag.MountOrOrnamentTransition])
             {
-                _fishingApproachBestDistance = System.Math.Min(_fishingApproachBestDistance, distance);
+                _fishingApproachBestRoute = float.MaxValue;
                 _fishingApproachLastProgressTime = now;
                 return true;
             }
@@ -357,24 +378,26 @@ namespace GatherBuddy.AutoGather
 
             if (isPathing)
             {
+                var remaining = RemainingRouteLength(distance);
                 if (!_fishingApproachPathObserved)
                 {
                     _fishingApproachPathObserved = true;
-                    _fishingApproachBestDistance = distance;
+                    _fishingApproachStartDistance = distance;
+                    _fishingApproachBestRoute = remaining;
                     _fishingApproachLastProgressTime = now;
                     return true;
                 }
 
-                if (_fishingApproachBestDistance - distance >= 1f)
+                if (_fishingApproachBestRoute - remaining >= 1f)
                 {
-                    _fishingApproachBestDistance = distance;
+                    _fishingApproachBestRoute = remaining;
                     _fishingApproachLastProgressTime = now;
                     return true;
                 }
 
                 if ((now - _fishingApproachLastProgressTime).TotalSeconds > GatherBuddy.Config.AutoGatherConfig.NavResetThreshold)
                 {
-                    FailFishingApproach(target, $"no destination progress for {(now - _fishingApproachLastProgressTime).TotalSeconds:F1}s", "낚시 경로가 두 번 막혔습니다. 주변의 다른 지점을 찾습니다...", true, false);
+                    FailFishingApproach(target, $"no route progress for {(now - _fishingApproachLastProgressTime).TotalSeconds:F1}s", "낚시 경로가 두 번 막혔습니다. 주변의 다른 지점을 찾습니다...", true, false);
                     return false;
                 }
 
@@ -384,6 +407,16 @@ namespace GatherBuddy.AutoGather
             if (!_fishingApproachPathObserved)
             {
                 return true;
+            }
+
+            if (_fishingApproachStartDistance - distance >= MaxFishingAlternateDistance)
+            {
+                GatherBuddy.Log.Debug($"[AutoGather] Partial fishing route ended {distance:F1}y from {destination}, started {_fishingApproachStartDistance:F1}y away; continuing from here.");
+                StopNavigation();
+                _fishingApproachPathObserved = false;
+                _fishingApproachBestRoute = float.MaxValue;
+                _fishingApproachLastProgressTime = now;
+                return false;
             }
 
             FailFishingApproach(target, $"path stopped {distance:F1}y from destination", "낚시 경로가 목적지에 도달하기 전에 두 번 중단되었습니다. 주변의 다른 지점을 찾습니다...", true, false);
@@ -670,7 +703,22 @@ namespace GatherBuddy.AutoGather
                 return;
             }
 
+            if (!IsGathering && NavigationEnabled && Navigation.IsControlledElsewhere)
+            {
+                if (CurrentDestination != default)
+                {
+                    StopNavigation();
+                }
+
+                AutoStatus = "MappingTheRealm의 경로 이동이 끝날 때까지 기다리는 중...";
+                return;
+            }
+
             HandlePathfinding(); // This should be done before checking TaskManager
+            if (!Enabled)
+            {
+                return;
+            }
 
             if (Dalamud.Conditions[ConditionFlag.Jumping61] && IsPathing) // Jumping Windmire
             {
@@ -894,7 +942,7 @@ namespace GatherBuddy.AutoGather
             var isPathGenerating = IsPathGenerating;
             var isPathing = IsPathing;
 
-            if (_advancedUnstuck.IsRunning || !FishingApproachOwnsRecovery && !_advancedUnstuck.Check(CurrentDestination, isPathing))
+            if (_advancedUnstuck.IsRunning || !FishingApproachOwnsRecovery && !_advancedUnstuck.Check(CurrentDestination, isPathing && !Navigation.Path.IsPlanning()))
             {
                 StopNavigation();
                 AutoStatus = "고급 끼임 탈출을 진행 중입니다!";

@@ -17,8 +17,8 @@ public partial class VulcanWindow
 
     private static readonly M3Segment[] VendorLocationSegments =
     [
-        new("DataShare 우선", FontAwesomeIcon.Database, "AllaganTools DataShare 위치를 우선 사용하고, 누락된 정보는 Level 시트, ENpcPlace 보조 데이터 및 planevent.lgb에서 보완합니다."),
-        new("LGB 우선", FontAwesomeIcon.Map, "planevent.lgb 위치를 우선 사용하고, 누락된 정보는 Level 시트, ENpcPlace 보조 데이터 및 AllaganTools DataShare에서 보완합니다."),
+        new("DataShare 우선", FontAwesomeIcon.Database, "AllaganTools DataShare 위치를 우선 사용하고, 누락된 정보는 Level 시트, ENpcPlace 보조 데이터 및 planevent.lgb, planner.lgb에서 보완합니다."),
+        new("LGB 우선", FontAwesomeIcon.Map, "planevent.lgb 위치를 우선 사용하고, 누락된 정보는 Level 시트, ENpcPlace 보조 데이터 및 AllaganTools DataShare 및 planner.lgb에서 보완합니다."),
     ];
 
     private void DrawDebugPage()

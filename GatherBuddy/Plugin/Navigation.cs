@@ -92,6 +92,9 @@ internal static class Navigation
     internal static bool Enabled
         => ActiveBackend != NavBackend.None;
 
+    internal static bool IsControlledElsewhere
+        => MappingTheRealm.Enabled && MappingTheRealmNavigation.IsUsedByOthers();
+
     internal static bool IsAvailable(NavigationPlugin plugin)
         => Resolve(plugin) != NavBackend.None;
 
@@ -156,6 +159,12 @@ internal static class Navigation
         NavBackend.MappingTheRealm => MappingTheRealmNavigation.Pathfind(from, to, fly, cancel),
         NavBackend.VNavmesh => VNavmesh.Nav.PathfindCancelable(from, to, fly, cancel),
         _ => Task.FromResult(new List<Vector3>()),
+    };
+
+    internal static readonly Func<Vector3, Vector3, bool, CancellationToken, Task<List<Vector3>>> PathfindNearCancelable = (from, to, fly, cancel) => ActiveBackend switch
+    {
+        NavBackend.MappingTheRealm => MappingTheRealmNavigation.PathfindNear(from, to, fly, cancel),
+        _ => PathfindCancelable(from, to, fly, cancel),
     };
 
     internal static readonly Action PathfindCancelAll = () =>
@@ -266,6 +275,12 @@ internal static class Navigation
             NavBackend.NavReborn => NavReborn.Move.IsFollowing(),
             NavBackend.MappingTheRealm => MappingTheRealmNavigation.IsRunning(),
             NavBackend.VNavmesh => VNavmesh.Path.IsRunning(),
+            _ => false,
+        };
+
+        internal static readonly Func<bool> IsPlanning = () => ActiveBackend switch
+        {
+            NavBackend.MappingTheRealm => MappingTheRealmNavigation.IsPlanning(),
             _ => false,
         };
 

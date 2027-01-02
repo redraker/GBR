@@ -23,6 +23,13 @@ namespace GatherBuddy.AutoGather
 {
     public partial class AutoGather
     {
+        private const float NodeReachHorizontal = 3.5f;
+        private const float NodeReachVertical = 3f;
+        private const float MaxFinalDescent = 5f;
+        private const long MaxFishingMountWaitMs = 10000;
+        private long _fishingMountWaitStart;
+        private Vector3 _lastStraightDescent;
+
         private unsafe void EnqueueDismount()
         {
             TaskManager.Enqueue(StopNavigation);
@@ -206,6 +213,7 @@ namespace GatherBuddy.AutoGather
             StopPathfinding();
 
             _navState = default;
+            _lastStraightDescent = default;
             if (Navigation.Enabled)
             {
                 Navigation.Path.Stop();
@@ -282,7 +290,9 @@ namespace GatherBuddy.AutoGather
 
             if (_navState.direct)
             {
-                _navState.task = Navigation.PathfindCancelable(Player.Position, offsettedDestination, shouldFly, _navState.cts.Token);
+                _navState.task = _navState.offset
+                    ? Navigation.PathfindCancelable(Player.Position, offsettedDestination, shouldFly, _navState.cts.Token)
+                    : Navigation.PathfindNearCancelable(Player.Position, offsettedDestination, shouldFly, _navState.cts.Token);
                 GatherBuddy.Log.Debug($"Starting direct pathfinding to {offsettedDestination} (original: {destination}), flying: {shouldFly}.");
             }
             else
@@ -367,7 +377,18 @@ namespace GatherBuddy.AutoGather
 
             if (path.Count == 0)
             {
-                if (_navState.direct || _navState.stage == PathfindingStage.FallbackDirectPathfinding)
+                if (_navState.offset)
+                {
+                    GatherBuddy.Log.Debug($"Navigation failed to find a path to the offset, falling back to the node.");
+                    _navState.offset = false;
+                    _navState.cts = new CancellationTokenSource();
+                    _navState.task = Navigation.PathfindNearCancelable(player, _navState.destination, _navState.flying, _navState.cts.Token);
+                }
+                else if (TryStraightDescent(player))
+                {
+                    GatherBuddy.Log.Debug($"No ground path from the air to {_navState.destination}, flying straight to it.");
+                }
+                else if (_navState.direct || _navState.stage == PathfindingStage.FallbackDirectPathfinding)
                 {
                     GatherBuddy.Log.Error($"Navigation failed to find a path.");
                     StopNavigation();
@@ -378,13 +399,21 @@ namespace GatherBuddy.AutoGather
                     GatherBuddy.Log.Debug($"Navigation failed to find a combined path, falling back to direct path.");
                     _navState.stage++;
                     _navState.cts = new CancellationTokenSource();
-                    _navState.task = Navigation.PathfindCancelable(player, _navState.destination, _navState.flying, _navState.cts.Token);
+                    _navState.task = Navigation.PathfindNearCancelable(player, _navState.destination, _navState.flying, _navState.cts.Token);
                 }
                 else if (_navState.stage != PathfindingStage.RetryCombinedPathfinding)
                 {
                     GatherBuddy.Log.Error($"BUG: Pathfinding failure at unexpected stage {_navState.stage}.");
                     AbortAutoGather();
                 }
+            }
+            else if (IsDeadEndFishingWalk(path[^1]))
+            {
+                GatherBuddy.Log.Information($"[AutoGather] No walking route to fishing position {_navState.destination}, the closest reachable point is {path[^1]}.");
+                StopNavigation();
+                const string message = "This fishing spot can't be reached on foot from here. Flying is needed: check that flying is unlocked in this zone and Force walking is off.";
+                Communicator.PrintError(message);
+                AbortAutoGather(message);
             }
             else
             {
@@ -411,6 +440,11 @@ namespace GatherBuddy.AutoGather
                         _navState.stage++;
                         break;
                     }
+                }
+
+                if (_navState.flying && _navState.stage != PathfindingStage.Done && _navState.destination == _fishingApproachPosition)
+                {
+                    AddFinalDescent(path, _navState.destination);
                 }
 
                 if (IsPathing)
@@ -450,6 +484,38 @@ namespace GatherBuddy.AutoGather
             }
         }
 
+        private bool IsDeadEndFishingWalk(Vector3 end)
+            => Navigation.ActiveBackend == Navigation.NavBackend.NavReborn
+                && !_navState.flying
+                && _navState.destination == _fishingApproachPosition
+                && Vector3.Distance(end, _navState.destination) > MaxFishingAlternateDistance;
+
+        private static void AddFinalDescent(List<Vector3> path, Vector3 destination)
+        {
+            var last = path[^1];
+            var height = last.Y - destination.Y;
+            if (height > 0.1f && height <= MaxFinalDescent && Vector2.Distance(last.ToVector2(), destination.ToVector2()) < 1f)
+            {
+                path.Add(destination);
+            }
+        }
+
+        private bool TryStraightDescent(Vector3 player)
+        {
+            if (_navState.flying || !Dalamud.Conditions[ConditionFlag.InFlight] || Dalamud.Conditions[ConditionFlag.Diving]
+                || Vector2.Distance(player.ToVector2(), _navState.destination.ToVector2()) >= NodeReachHorizontal
+                || Vector3.Distance(player, _lastStraightDescent) < 1f)
+            {
+                return false;
+            }
+
+            _lastStraightDescent = player;
+            _navState.flying = true;
+            Navigation.Path.Stop();
+            Navigation.Path.MoveTo([_navState.destination], true);
+            return true;
+        }
+
         private unsafe void Dismount()
         {
             ActionManager.Instance()->UseAction(ActionType.GeneralAction, 23); // Hotkey Z
@@ -464,7 +530,9 @@ namespace GatherBuddy.AutoGather
             }
 
             var groundPath = await Navigation.PathfindCancelable(point.Value, target, false, token);
-            if (groundPath.Count == 0)
+            if (groundPath.Count < 2
+                || Vector2.Distance(groundPath[^1].ToVector2(), target.ToVector2()) >= NodeReachHorizontal
+                || Math.Abs(groundPath[^1].Y - target.Y) >= NodeReachVertical)
             {
                 return [];
             }
@@ -518,6 +586,11 @@ namespace GatherBuddy.AutoGather
 
                 // Quadratic coefficients: at^2 + bt + c = 0.
                 var a = Vector2.Dot(d, d);
+                if (a < 1e-6f)
+                {
+                    return p1;
+                }
+
                 var b = 2 * Vector2.Dot(f, d);
                 var c = Vector2.Dot(f, f) - radius * radius;
 
@@ -586,7 +659,34 @@ namespace GatherBuddy.AutoGather
 
         private unsafe void MoveToFishingSpot(Vector3 position, Angle angle)
         {
+            if (ShouldWaitForFishingMount(position))
+            {
+                AutoStatus = "탈것에 탑승할 수 있을 때까지 기다리는 중...";
+                return;
+            }
+
             Navigate(position, ShouldFly(position));
+        }
+
+        private bool ShouldWaitForFishingMount(Vector3 position)
+        {
+            if (Dalamud.Conditions[ConditionFlag.Mounted]
+                || Vector2.Distance(position.ToVector2(), Player.Position.ToVector2()) < GatherBuddy.Config.AutoGatherConfig.MountUpDistance
+                || !ShouldFly(position)
+                || Dalamud.Conditions[ConditionFlag.Diving]
+                || CanMount())
+            {
+                _fishingMountWaitStart = 0;
+                return false;
+            }
+
+            var now = Environment.TickCount64;
+            if (_fishingMountWaitStart == 0)
+            {
+                _fishingMountWaitStart = now;
+            }
+
+            return now - _fishingMountWaitStart < MaxFishingMountWaitMs;
         }
 
         public static Aetheryte? FindClosestAetheryte(ILocation location)

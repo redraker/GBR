@@ -1,6 +1,6 @@
 # GatherBuddy Reborn
 
-GatherBuddy Reborn은 Final Fantasy XIV의 기존 GatherBuddy 플러그인을 기반으로 커뮤니티에서 개발한 파생 플러그인입니다. 채집과 관련된 다양한 기능을 제공하며, vnavmesh를 이용한 자동 이동 경로 기능도 지원합니다.
+GatherBuddy Reborn은 Final Fantasy XIV의 기존 GatherBuddy 플러그인을 기반으로 커뮤니티에서 개발한 파생 플러그인입니다. 채집과 관련된 다양한 기능을 제공하며, NavReborn 또는 MappingTheRealm을 이용한 자동 이동 경로 기능도 지원합니다.
 
 ## 주요 기능
 
@@ -8,7 +8,7 @@ GatherBuddy Reborn은 Final Fantasy XIV의 기존 GatherBuddy 플러그인을 �
 - **자원 대기열**: 원하는 자원을 목록에 추가하면 각 자원을 최대 10묶음까지 채집합니다.
 - **원예가/광부 자동화**: 게임 내의 원예가(BTN) 및 광부(MIN) 채집 아이템을 찾아 자동으로 채집합니다. 최초 설정 이후에는 별도의 조작이 필요하지 않습니다.
 
-**참고:** 완전 자동 이동 및 채집 기능을 사용하려면 vnavmesh 플러그인이 필요합니다. 자세한 내용은 아래 링크를 확인하세요.
+**참고:** 완전 자동 이동 및 채집 기능을 사용하려면 NavReborn 또는 MappingTheRealm 플러그인이 필요합니다. 자세한 내용은 아래 링크를 확인하세요.
 
 ## 설치 방법
 
@@ -37,7 +37,8 @@ https://raw.githubusercontent.com/FFXIV-CombatReborn/CombatRebornRepo/main/plugi
 
 ## 관련 링크
 
-- [vnavmesh](https://github.com/awgil/ffxiv_navmesh): 자동 이동 경로 기능에 필요합니다.
+- 자동 이동에는 [NavReborn](https://github.com/FFXIV-CombatReborn/NavReborn) 또는 [MappingTheRealm](https://github.com/PunishXIV/MappingTheRealm)이 필요합니다.
+- 원본 번역은 [Crowdin](https://crowdin.com/project/gatherbuddy-reborn/)에서 참여할 수 있습니다.
 
 ## 출처 및 감사의 말
 
